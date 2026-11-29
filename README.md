@@ -28,3 +28,7 @@ Le script ajoute à la démo le logo, les couleurs, la photo d'accueil, le séle
 - Logos : `sports/brand/`. Illustrations provisoires : `sports/art/`. Photos : `assets/` (voir `sports/PROMPTS-COMFYUI.md`).
 - Ajouter un sport : liste `SPORTS` dans `sports/build.py`, puis un bloc dans `sports/layer.js` (textes, lexique, données), ses couleurs dans `sports/layer.css`, un logo dans `sports/brand/` et une illustration dans `sports/art/`.
 - `dist/sportsgroup-multisports.html` : fichier autonome avec tous les sports, pour une démo hors ligne.
+
+## Licence
+
+Tous droits réservés © 2026 SportsGroup. Aucune réutilisation sans autorisation écrite : voir [LICENSE](LICENSE).
