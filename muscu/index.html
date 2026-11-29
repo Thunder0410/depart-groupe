@@ -195,6 +195,7 @@ nav.tabs svg{width:22px;height:22px}
 .nm i.on{background:var(--brand)}.n3 .nm i.on,.n4 .nm i.on{background:var(--warn)}
 .nseg{grid-template-columns:repeat(5,1fr)!important}.nseg label{font-size:12px!important;padding:8px 2px!important;line-height:1.15}.nseg label>span{display:flex;flex-direction:column;align-items:center;gap:4px}
 .seg label:has(input:checked) .nm i{background:var(--accent-ink);opacity:.25}.seg label:has(input:checked) .nm i.on{opacity:1}
+.orgb.virt{background:var(--fg);color:var(--bg)}
 .pair{display:flex;flex-direction:column;gap:4px}.pair>small{font-size:12.5px;font-weight:600}
 .axis{display:flex;flex-direction:column;gap:4px}.axis b{font-size:14px}
 .scale{position:relative;height:8px;border-radius:999px;background:linear-gradient(90deg,var(--brand-soft),var(--brand))}
@@ -580,7 +581,7 @@ fr:{
   groupShare:p=>`${p} % de tes kilomètres se font en groupe.`, sugTitle:"Cyclos que tu pourrais connaître", sugSub:"D'après les sorties et les RDV habituels que vous partagez sur Départ groupé.", viaFav:(f,n)=>`A roulé ${n} fois avec ${f}, ton favori`, sameRdv:(v,n)=>`Vous étiez ${n} fois au RDV de ${v}`, common:n=>`${n} sorties dans les mêmes groupes que toi`, privateLab:"Visible par toi seul", optIn2:"Me proposer aux cyclos avec qui je roule souvent", kudosTitle:"Cyclos que tu pourrais connaître", kudosSub:"Ils ont aussi relié Strava, roulent près de chez toi, et vous échangez des kudos.",
   kudosLine:(n,a,pl_)=>`${n} kudos échangés · ${a} · ${pl_}`, optIn:"Me proposer aux cyclos avec qui j'échange des kudos",
   tConnected:"Strava connecté. Tes stats sont à jour.", tDisconnected:"Strava déconnecté. Les données importées sont supprimées.",
-  orgBy:n=>`Organisé par ${n}`, types:{free:"Entre cyclos",club:"Sortie de club",event:"Événement"}, verified:"✓ Club vérifié",
+  orgBy:n=>`Organisé par ${n}`, types:{free:"Entre cyclos",club:"Sortie de club",event:"Événement",virtual:"Sortie virtuelle"}, verified:"✓ Club vérifié",
   openAll:"Ouvert aux non-membres", membersOnly:"Réservé aux membres", clubsTitle:"Événements des clubs près de chez toi",
   clubsSub:"Randonnées, sorties de clubs et d'amicales, annoncées par les clubs eux-mêmes.", fee:"Inscription", onSite:f=>`${f} sur place`,
   routesLab:"Parcours", registered:n=>`${n} inscrits`, participate:"Je participe", startWindow:(a,b)=>`Départs libres de ${a} à ${b}`,
@@ -663,7 +664,13 @@ fr:{
   nervLab:"Ambiance du peloton", nerv:["Cool, relax","Régulier","Soutenu","Nerveux","C'est la guerre"],
   nervDesc:["On papote, allure stable, personne ne pousse.","Allure annoncée tenue, quelques relances en côte.","Relais appuyés, ça accélère dans les bosses.","Ça relance souvent, sprints aux panneaux.","Attaque contre attaque à partir de la seconde moitié. Pour ceux qui aiment souffrir."],
   nervSame:l=>`Ambiance : ${l}`, nervDiff:(a,b)=>`Ambiance : ${a} (toi ${b})`, nervFind:"Les groupes à cette ambiance passent en premier.", nervLead:"Annonce l'ambiance honnêtement : les avis après la sortie le diront.",
-  warRule:"Regroupement à mi-parcours. Ensuite, ça attaque et chacun finit à son rythme : retour possible en petit groupe.", next:"Suivant", skip:"Passer", start:"C'est parti", replay:"Revoir l'intro",
+  warRule:"Regroupement à mi-parcours. Ensuite, ça attaque et chacun finit à son rythme : retour possible en petit groupe.", whereLab:"Où ?", whereOpts:["Dehors","En virtuel"], appLab:"Application", eventLab:"Nom ou lien de l'événement", virtHint:"Sur home trainer, d'où tu veux : ni lieu ni météo.",
+  virtTitle:"En virtuel cette semaine", virtSub:"Les soirs de pluie, on roule ensemble sur MyWhoosh, Zwift, Rouvy…", virtCardT:"Rendez-vous dans l'appli",
+  virtLinkNote:"Le lien et les infos de connexion sont envoyés aux inscrits 1 h avant le départ.", virtJoined:(h,a)=>`Tu es inscrit. Connecte-toi sur ${a} 10 min avant ${h}.`,
+  virtRules:d=>["On garde le groupe ensemble : personne ne part seul devant.",`Départ ${d} dans l'appli, connexion 10 min avant.`,"Le chat de l'appli sert à se regrouper et à prévenir en cas de souci."], virtSame:a=>`En virtuel sur ${a}`,
+  sensWhy:c=>`Un inscrit est attentif à « ${c} », ton point à travailler`, joinTrust:(lv,sc)=>`🛡 Tu rejoins ce groupe au niveau ${lv} (${sc}/100). Sortie sans signalement : +2 points.`,
+  profSens:"Les signalements servent aussi au tri : tant que tu travailles un point, on évite de te placer avec quelqu'un de très attentif à ce point. Ça ne se voit que dans tes propositions.",
+  next:"Suivant", skip:"Passer", start:"C'est parti", replay:"Revoir l'intro",
   plusOnly:"Réservé à Plus", lockedStats:"Tes records, tes départs, tes vélos et la comparaison avec ta saison précédente sont réservés à Plus.",
   vsLast:"+18 % de km en groupe par rapport à 2025", alertCount:(n,m)=>`Alertes actives : ${n} sur ${m} (gratuit)`, alertUnl:"Alertes illimitées avec Plus",
   tAlertLimit:"Limite de 3 alertes atteinte. Passe à Plus pour en avoir plus.",
@@ -752,7 +759,7 @@ nl:{
   groupShare:p=>`${p} % van je kilometers rijd je in groep.`, sugTitle:"Fietsers die je misschien kent", sugSub:"Op basis van de ritten en vaste afspraken die jullie delen op Départ groupé.", viaFav:(f,n)=>`Reed ${n} keer met ${f}, je favoriet`, sameRdv:(v,n)=>`Jullie waren ${n} keer op de afspraak in ${v}`, common:n=>`${n} ritten in dezelfde groepen als jij`, privateLab:"Alleen zichtbaar voor jou", optIn2:"Mij voorstellen aan fietsers met wie ik vaak rijd", kudosTitle:"Fietsers die je misschien kent", kudosSub:"Ze koppelden ook Strava, fietsen in je buurt, en jullie wisselen kudos uit.",
   kudosLine:(n,a,pl_)=>`${n} kudos uitgewisseld · ${a} · ${pl_}`, optIn:"Mij voorstellen aan fietsers met wie ik kudos uitwissel",
   tConnected:"Strava gekoppeld. Je statistieken zijn bijgewerkt.", tDisconnected:"Strava ontkoppeld. De geïmporteerde gegevens zijn verwijderd.",
-  orgBy:n=>`Georganiseerd door ${n}`, types:{free:"Tussen fietsers",club:"Clubrit",event:"Evenement"}, verified:"✓ Geverifieerde club",
+  orgBy:n=>`Georganiseerd door ${n}`, types:{free:"Tussen fietsers",club:"Clubrit",event:"Evenement",virtual:"Virtuele rit"}, verified:"✓ Geverifieerde club",
   openAll:"Open voor niet-leden", membersOnly:"Alleen voor leden", clubsTitle:"Clubevenementen in je buurt",
   clubsSub:"Toertochten, club- en vriendenkringritten, aangekondigd door de clubs zelf.", fee:"Inschrijving", onSite:f=>`${f} ter plaatse`,
   routesLab:"Afstanden", registered:n=>`${n} ingeschreven`, participate:"Ik doe mee", startWindow:(a,b)=>`Vrije start van ${a} tot ${b}`,
@@ -835,7 +842,13 @@ nl:{
   nervLab:"Sfeer in het peloton", nerv:["Cool, relax","Regelmatig","Stevig","Nerveus","Oorlog in het peloton"],
   nervDesc:["We babbelen, stabiel tempo, niemand duwt.","Aangekondigd tempo gehouden, enkele versnellingen op de hellingen.","Stevige aflossingen, het versnelt op de heuvels.","Vaak versnellingen, sprints aan de bordjes.","Aanval na aanval vanaf de tweede helft. Voor wie graag afziet."],
   nervSame:l=>`Sfeer: ${l}`, nervDiff:(a,b)=>`Sfeer: ${a} (jij ${b})`, nervFind:"Groepen met deze sfeer komen eerst.", nervLead:"Kondig de sfeer eerlijk aan: de beoordelingen na de rit zullen het zeggen.",
-  warRule:"Hergroeperen halverwege. Daarna wordt er aangevallen en rijdt iedereen op zijn eigen tempo binnen: terug in een kleine groep kan.", next:"Volgende", skip:"Overslaan", start:"Aan de slag", replay:"Intro opnieuw bekijken",
+  warRule:"Hergroeperen halverwege. Daarna wordt er aangevallen en rijdt iedereen op zijn eigen tempo binnen: terug in een kleine groep kan.", whereLab:"Waar?", whereOpts:["Buiten","Virtueel"], appLab:"App", eventLab:"Naam of link van het evenement", virtHint:"Op de hometrainer, waar je maar wilt: geen plaats en geen weer.",
+  virtTitle:"Virtueel deze week", virtSub:"Op regenavonden rijden we samen op MyWhoosh, Zwift, Rouvy…", virtCardT:"Afspraak in de app",
+  virtLinkNote:"De link en inloggegevens worden 1 u voor vertrek naar de deelnemers gestuurd.", virtJoined:(h,a)=>`Je bent ingeschreven. Log in op ${a} 10 min voor ${h}.`,
+  virtRules:d=>["We houden de groep samen: niemand rijdt alleen weg.",`Vertrek ${d} in de app, inloggen 10 min vooraf.`,"De chat van de app dient om te hergroeperen en problemen te melden."], virtSame:a=>`Virtueel op ${a}`,
+  sensWhy:c=>`Een deelnemer let sterk op „${c}”, jouw werkpunt`, joinTrust:(lv,sc)=>`🛡 Je rijdt mee op niveau ${lv} (${sc}/100). Rit zonder melding: +2 punten.`,
+  profSens:"Meldingen dienen ook om te sorteren: zolang je aan een punt werkt, zetten we je liever niet bij iemand die daar sterk op let. Dat zie je alleen in je voorstellen.",
+  next:"Volgende", skip:"Overslaan", start:"Aan de slag", replay:"Intro opnieuw bekijken",
   plusOnly:"Alleen met Plus", lockedStats:"Je records, vertrekplaatsen, fietsen en de vergelijking met je vorige seizoen zijn voor Plus.",
   vsLast:"+18 % groepskilometers t.o.v. 2025", alertCount:(n,m)=>`Actieve meldingen: ${n} van ${m} (gratis)`, alertUnl:"Onbeperkte meldingen met Plus",
   tAlertLimit:"Limiet van 3 meldingen bereikt. Neem Plus voor meer.",
@@ -924,7 +937,7 @@ en:{
   groupShare:p=>`${p}% of your kilometres are ridden in a group.`, sugTitle:"Riders you may know", sugSub:"Based on the rides and regular meetups you share on Départ groupé.", viaFav:(f,n)=>`Rode ${n} times with ${f}, your favourite`, sameRdv:(v,n)=>`You were both at the ${v} meetup ${n} times`, common:n=>`${n} rides in the same groups as you`, privateLab:"Only visible to you", optIn2:"Suggest me to riders I often ride with", kudosTitle:"Riders you may know", kudosSub:"They also connected Strava, ride near you, and you swap kudos.",
   kudosLine:(n,a,pl_)=>`${n} kudos swapped · ${a} · ${pl_}`, optIn:"Suggest me to riders I swap kudos with",
   tConnected:"Strava connected. Your stats are up to date.", tDisconnected:"Strava disconnected. Imported data has been deleted.",
-  orgBy:n=>`Organised by ${n}`, types:{free:"Between riders",club:"Club ride",event:"Event"}, verified:"✓ Verified club",
+  orgBy:n=>`Organised by ${n}`, types:{free:"Between riders",club:"Club ride",event:"Event",virtual:"Virtual ride"}, verified:"✓ Verified club",
   openAll:"Open to non-members", membersOnly:"Members only", clubsTitle:"Club events near you",
   clubsSub:"Sportives, club and social rides, posted by the clubs themselves.", fee:"Entry", onSite:f=>`${f} on the day`,
   routesLab:"Routes", registered:n=>`${n} registered`, participate:"I'm taking part", startWindow:(a,b)=>`Free start from ${a} to ${b}`,
@@ -1007,7 +1020,13 @@ en:{
   nervLab:"Bunch mood", nerv:["Chilled","Steady","Brisk","Edgy","It's war"],
   nervDesc:["We chat, steady pace, nobody pushes.","Announced pace held, a few surges on climbs.","Strong turns, it speeds up on the hills.","Frequent surges, sprints for town signs.","Attack after attack from the second half. For those who love to suffer."],
   nervSame:l=>`Mood: ${l}`, nervDiff:(a,b)=>`Mood: ${a} (you ${b})`, nervFind:"Groups with this mood come first.", nervLead:"Be honest about the mood: the reviews after the ride will tell.",
-  warRule:"Regroup at halfway. After that it's attack time and everyone finishes at their own pace: you can ride back in a small group.", next:"Next", skip:"Skip", start:"Let's ride", replay:"Replay the intro",
+  warRule:"Regroup at halfway. After that it's attack time and everyone finishes at their own pace: you can ride back in a small group.", whereLab:"Where?", whereOpts:["Outdoors","Virtual"], appLab:"App", eventLab:"Event name or link", virtHint:"On the home trainer, from wherever you like: no place, no weather.",
+  virtTitle:"Virtual this week", virtSub:"On rainy evenings, ride together on MyWhoosh, Zwift, Rouvy…", virtCardT:"Meet in the app",
+  virtLinkNote:"The link and joining details are sent to riders 1 h before the start.", virtJoined:(h,a)=>`You're in. Log in to ${a} 10 min before ${h}.`,
+  virtRules:d=>["We keep the group together: nobody rides off alone.",`Start ${d} in the app, log in 10 min early.`,"Use the app chat to regroup and flag any problem."], virtSame:a=>`Virtual on ${a}`,
+  sensWhy:c=>`A rider here is strict about “${c}”, your point to work on`, joinTrust:(lv,sc)=>`🛡 You join this group at ${lv} level (${sc}/100). Ride with no flag: +2 points.`,
+  profSens:"Flags also help sorting: while you work on a point, we avoid placing you with someone who is strict about it. It only shows in your suggestions.",
+  next:"Next", skip:"Skip", start:"Let's ride", replay:"Replay the intro",
   plusOnly:"Plus only", lockedStats:"Your records, starting points, bikes and comparison with last season are Plus features.",
   vsLast:"+18% group km vs 2025", alertCount:(n,m)=>`Active alerts: ${n} of ${m} (free)`, alertUnl:"Unlimited alerts with Plus",
   tAlertLimit:"3-alert limit reached. Get Plus for more.",
@@ -1096,7 +1115,7 @@ de:{
   groupShare:p=>`${p} % deiner Kilometer fährst du in der Gruppe.`, sugTitle:"Fahrer, die du kennen könntest", sugSub:"Basierend auf den Ausfahrten und festen Treffs, die ihr auf Départ groupé teilt.", viaFav:(f,n)=>`Ist ${n}-mal mit ${f} gefahren, deinem Favoriten`, sameRdv:(v,n)=>`Ihr wart ${n}-mal beim Treff in ${v}`, common:n=>`${n} Ausfahrten in denselben Gruppen wie du`, privateLab:"Nur für dich sichtbar", optIn2:"Mich Fahrern vorschlagen, mit denen ich oft fahre", kudosTitle:"Fahrer, die du kennen könntest", kudosSub:"Sie haben auch Strava verbunden, fahren in deiner Nähe, und ihr tauscht Kudos aus.",
   kudosLine:(n,a,pl_)=>`${n} Kudos ausgetauscht · ${a} · ${pl_}`, optIn:"Mich Fahrern vorschlagen, mit denen ich Kudos austausche",
   tConnected:"Strava verbunden. Deine Statistiken sind aktuell.", tDisconnected:"Strava getrennt. Importierte Daten wurden gelöscht.",
-  orgBy:n=>`Organisiert von ${n}`, types:{free:"Unter Radlern",club:"Vereinsausfahrt",event:"Veranstaltung"}, verified:"✓ Verifizierter Verein",
+  orgBy:n=>`Organisiert von ${n}`, types:{free:"Unter Radlern",club:"Vereinsausfahrt",event:"Veranstaltung",virtual:"Virtuelle Ausfahrt"}, verified:"✓ Verifizierter Verein",
   openAll:"Offen für Nichtmitglieder", membersOnly:"Nur für Mitglieder", clubsTitle:"Vereinsveranstaltungen in deiner Nähe",
   clubsSub:"Touren, Vereins- und Freundeskreisausfahrten, von den Vereinen selbst angekündigt.", fee:"Startgeld", onSite:f=>`${f} vor Ort`,
   routesLab:"Strecken", registered:n=>`${n} angemeldet`, participate:"Ich nehme teil", startWindow:(a,b)=>`Freier Start von ${a} bis ${b}`,
@@ -1179,7 +1198,13 @@ de:{
   nervLab:"Stimmung im Feld", nerv:["Locker, entspannt","Gleichmäßig","Zügig","Nervös","Krieg im Feld"],
   nervDesc:["Wir plaudern, stabiles Tempo, keiner drückt.","Angekündigtes Tempo gehalten, ein paar Antritte am Berg.","Kräftige Führungen, an den Hügeln wird's schneller.","Häufige Antritte, Sprints zu den Ortsschildern.","Angriff auf Angriff ab der zweiten Hälfte. Für alle, die gern leiden."],
   nervSame:l=>`Stimmung: ${l}`, nervDiff:(a,b)=>`Stimmung: ${a} (du ${b})`, nervFind:"Gruppen mit dieser Stimmung kommen zuerst.", nervLead:"Gib die Stimmung ehrlich an: Die Bewertungen nach der Ausfahrt zeigen es.",
-  warRule:"Sammeln auf halber Strecke. Danach wird angegriffen und jeder fährt sein Tempo zu Ende: Rückfahrt in kleiner Gruppe möglich.", next:"Weiter", skip:"Überspringen", start:"Los geht's", replay:"Intro erneut ansehen",
+  warRule:"Sammeln auf halber Strecke. Danach wird angegriffen und jeder fährt sein Tempo zu Ende: Rückfahrt in kleiner Gruppe möglich.", whereLab:"Wo?", whereOpts:["Draußen","Virtuell"], appLab:"App", eventLab:"Name oder Link des Events", virtHint:"Auf dem Rollentrainer, von wo du willst: kein Ort, kein Wetter.",
+  virtTitle:"Virtuell diese Woche", virtSub:"An Regenabenden fahren wir zusammen auf MyWhoosh, Zwift, Rouvy…", virtCardT:"Treffpunkt in der App",
+  virtLinkNote:"Link und Zugangsdaten gehen 1 Std. vor dem Start an die Angemeldeten.", virtJoined:(h,a)=>`Du bist dabei. Melde dich 10 Min. vor ${h} bei ${a} an.`,
+  virtRules:d=>["Wir halten die Gruppe zusammen: Niemand fährt allein davon.",`Start ${d} in der App, 10 Min. vorher einloggen.`,"Über den App-Chat sammeln wir uns und melden Probleme."], virtSame:a=>`Virtuell auf ${a}`,
+  sensWhy:c=>`Ein Teilnehmer achtet sehr auf „${c}“, dein Schwachpunkt`, joinTrust:(lv,sc)=>`🛡 Du trittst auf Stufe ${lv} bei (${sc}/100). Ausfahrt ohne Meldung: +2 Punkte.`,
+  profSens:"Meldungen helfen auch beim Sortieren: Solange du an einem Punkt arbeitest, setzen wir dich nicht zu jemandem, der darauf sehr achtet. Das siehst nur du in deinen Vorschlägen.",
+  next:"Weiter", skip:"Überspringen", start:"Los geht's", replay:"Intro erneut ansehen",
   plusOnly:"Nur mit Plus", lockedStats:"Deine Rekorde, Startorte, Räder und der Vergleich mit deiner letzten Saison gibt es mit Plus.",
   vsLast:"+18 % Gruppenkilometer gegenüber 2025", alertCount:(n,m)=>`Aktive Benachrichtigungen: ${n} von ${m} (kostenlos)`, alertUnl:"Unbegrenzte Benachrichtigungen mit Plus",
   tAlertLimit:"Limit von 3 Benachrichtigungen erreicht. Mit Plus gibt es mehr.",
@@ -1272,8 +1297,19 @@ GROUPES.push(
    membres:[["Antoine","J.",29,70]], msgs:[]}
 );
 GROUPES.find(g=>g.id==="g4").meteo=true;
+/* Sorties virtuelles : g.virtuel = {app, event}. Pas de lieu de RDV, pas de météo, pas de distance. */
+const APPS=["MyWhoosh","Zwift","Rouvy","Wahoo RGT"];
+GROUPES.push(
+  {id:"g11", nom:"Mardi soir sur MyWhoosh", lieu:"namur", jour:"mar1", heure:"20:00", duree:1.25, allure:31, max:30, velo:"route", deniv:380, temp:"", nerv:2, virtuel:{app:"MyWhoosh",event:"Groupe « Mardi soir Départ groupé »"},
+   membres:[["Karim","B.",31,18],["Elke","V.",30,7],["Thomas","D.",31,23],["Hugo","E.",32,15],["Lea","W.",30,8],["Wout","D.",32,80]], msgs:[["Karim","On reste en groupe jusqu'au dernier sprint."]]},
+  {id:"g12", nom:"Jeudi tranquille sur Zwift", lieu:"namur", jour:"jeu3", heure:"19:30", duree:1, allure:28, max:20, velo:"route", deniv:250, temp:"", nerv:1, virtuel:{app:"Zwift",event:"Parcours plat, groupe privé"},
+   membres:[["Sophie","L.",28,42],["Nadia","R.",27,11],["Ann","D.",27,33]], msgs:[]}
+);
+const isVirt=g=>!!(g&&g.virtuel);
+const whereOf=g=>isVirt(g)?g.virtuel.app:lieu(g.lieu);
+const gWx=g=>isVirt(g)?"":wxChip(g.jour,g.lieu);
 const isEv = g => g.org && g.org.type==="event";
-const orgBadge = g => g.org ? `<span class="orgb ${isEv(g)?"ev":""}">${T("types")[g.org.type]}</span>` : "";
+const orgBadge = g => isVirt(g) ? `<span class="orgb virt">${T("types").virtual}</span>` : g.org ? `<span class="orgb ${isEv(g)?"ev":""}">${T("types")[g.org.type]}</span>` : "";
 const ME = {prenom:"Martin", init:"M.", cible:27};
 /* Répartition fictive des vitesses cibles : une loi normale par vélo, ajustée par région et période */
 const PACE={N:8420,velo:{route:[26.2,3,.62],gravel:[21.8,2.6,.16],vtt:[17.5,2.4,.12],vae:[23.8,2.2,.10]},
@@ -1318,7 +1354,7 @@ function vSemaine(){
 }
 const favRides=()=>GROUPES.filter(g=>!hasBlocked(g)&&favsIn(g).length).sort((a,b)=>(JOURS[a.jour]+a.heure).localeCompare(JOURS[b.jour]+b.heure));
 function createRide(d){const id="g"+(GROUPES.length+1), nm=(leadForm.nom||"").trim();
-  GROUPES.push({id,nom:nm||(()=>T("newGroupName")(ME.prenom,lieu(d.lieu))),lieu:d.lieu,jour:d.jour,heure:d.heure,duree:d.duree,allure:d.allure,max:d.max,velo:d.velo,deniv:Math.round(d.duree*230),temp:"4 °C",membres:[],msgs:[],leaderMe:true,mods:[...leadForm.mods],favFirst:leadForm.favFirst,meteo:!!leadForm.meteo,nerv:d.nerv??1,org:d.club?{type:"club",name:d.clubName||T("orgClub"),verified:false,open:d.clubOpen}:null});
+  GROUPES.push({id,nom:nm||(()=>T("newGroupName")(ME.prenom,lieu(d.lieu))),lieu:d.lieu,jour:d.jour,heure:d.heure,duree:d.duree,allure:d.allure,max:d.max,velo:d.velo,deniv:Math.round(d.duree*230),temp:"4 °C",membres:[],msgs:[],leaderMe:true,mods:[...leadForm.mods],favFirst:leadForm.favFirst,meteo:!d.virt&&!!leadForm.meteo,virtuel:d.virt?{app:d.app||"MyWhoosh",event:(leadForm.event||"").trim()}:null,nerv:d.nerv??1,org:d.club?{type:"club",name:d.clubName||T("orgClub"),verified:false,open:d.clubOpen}:null});
   joined.add(id); return id}
 const erf=x=>{const t=1/(1+.3275911*Math.abs(x)),y=1-((((1.061405429*t-1.453152027)*t+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-x*x);return x<0?-y:y};
 function paceDist(f){const [m0,sd,sh]=PACE.velo[f.velo],[dr,kr]=PACE.reg[f.reg],[dp,kp]=PACE.per[f.per];
@@ -1388,23 +1424,25 @@ function toast(t){const el=$("#toast");el.textContent=t;el.hidden=false;clearTim
 function compat(g,d){
   if(g.jour!==d.jour) return null;
   if(hasBlocked(g)) return {hidden:true};
-  const km = distKm(g.lieu,d.lieu); if(km>30) return null;
+  if(!!d.virt!==isVirt(g)) return null;
+  const km = isVirt(g)?0:distKm(g.lieu,d.lieu); if(km>30) return null;
   const why=[]; let s=100;
   const dt=Math.abs(mins(g.heure)-mins(d.heure)); s-=dt/3;
   why.push({ok:dt<=15, t: dt===0?T("sameTime")(g.heure):T("diffTime")(g.heure,dt)});
   s-=km*1.2;
-  why.push({ok:km<5, t: km<5?T("samePlace")(lieu(g.lieu)):T("farPlace")(Math.round(km))});
+  why.push(isVirt(g)?{ok:true,t:T("virtSame")(g.virtuel.app)}:{ok:km<5, t: km<5?T("samePlace")(lieu(g.lieu)):T("farPlace")(Math.round(km))});
   const dd=Math.abs(g.duree-d.duree); s-=dd*14;
   why.push({ok:dd<=.5, t: dd===0?T("sameDur")(fmtDuree(g.duree)):T("diffDur")(fmtDuree(g.duree),fmtDuree(d.duree))});
   const da=Math.abs(g.allure-d.allure); s-=da*4;
   why.push({ok:da<=1, t: da===0?T("samePace")(g.allure):T("diffPace")(g.allure,d.allure)});
   if(!isEv(g)){const gn=nervOf(g), dn=d.nerv??2, dv=gn-dn; s-=Math.abs(dv)*(PROFILE.rythme>.4&&dv===1?4:10);
     why.push({ok:dv===0, t: dv===0?T("nervSame")(T("nerv")[gn]):T("nervDiff")(T("nerv")[gn],T("nerv")[dn])});}
+  if(g.membres.some(m=>SENS[key(m)]===TRUST.lowCrit)){s-=12; why.push({ok:false,t:T("sensWhy")(T("crit")[TRUST.lowCrit])})}
   const low=profLow(d);
   if(low&&!isEv(g)&&g.allure<low) return {profHidden:true};
   if(Math.abs(PROFILE.rythme)>.3&&d.allure>=ME.cible&&g.allure!==d.allure){const up=g.allure>d.allure; s+=PROFILE.rythme*(g.allure-d.allure)*2.5;
     if(up&&g.allure-d.allure<=2) why.push({ok:true,t:T("profFit")}); else if(!up) why.push({ok:false,t:T("profSlow")});}
-  if(g.velo!==d.velo){const proche=(g.velo+d.velo).match(/route.*gravel|gravel.*route/); s-=proche?15:35; why.push({ok:false,t:T("diffBike")(T("bikes")[g.velo],T("bikes")[d.velo])})}
+  if(!isVirt(g)&&g.velo!==d.velo){const proche=(g.velo+d.velo).match(/route.*gravel|gravel.*route/); s-=proche?15:35; why.push({ok:false,t:T("diffBike")(T("bikes")[g.velo],T("bikes")[d.velo])})}
   const fv=favsIn(g);
   if(fv.length){s+=8; why.unshift({ok:true,fav:true,t:T("favGoes")(fv.join(", "),fv.length)})}
   const full = nbMembres(g)>=g.max;
@@ -1417,9 +1455,9 @@ function rideTile(g){
     <div class="time num"><b>${g.heure}</b><small>${jour(g.jour,"wd")}</small></div>
     <div class="meta">
       ${orgBadge(g)}<h3>${esc(gname(g))}</h3>
-      <p class="muted" style="font-size:14px">${lieu(g.lieu)} · ${jour(g.jour)}${g.org?` · ${esc(g.org.name)}`:""}</p>
+      <p class="muted" style="font-size:14px">${whereOf(g)} · ${jour(g.jour)}${g.org?` · ${esc(g.org.name)}`:""}</p>
       ${fv.length?`<span class="fav-badge">★ ${fv.join(", ")}</span>`:""}
-      <div class="wxrow">${isEv(g)?"":nervChip(g)}${wxChip(g.jour,g.lieu)}${g.meteo?`<span class="wx" style="color:var(--brand)">${T("meteoTag")}</span>`:""}</div>
+      <div class="wxrow">${isEv(g)?"":nervChip(g)}${gWx(g)}${g.meteo?`<span class="wx" style="color:var(--brand)">${T("meteoTag")}</span>`:""}</div>
       <div class="chips"><span class="chip velo">${T("bikes")[g.velo]}</span><span class="chip num">${kmh(g.allure)}</span><span class="chip num">${fmtDuree(g.duree)}</span>${SPORT_DIST(g)}</div>
       ${isEv(g)?`<div class="fill num">${T("registered")(g.inscrits+(joined.has(g.id)?1:0))} · ${g.org.routes.join(" / ")} km</div>`:`<div class="fill num"><span class="bar ${full?"full":""}"><i style="width:${n/g.max*100}%"></i></span>${full?T("full"):T("riders")(n,g.max)}</div>`}
     </div>
@@ -1454,8 +1492,9 @@ function vAccueil(){
     </section>
     <section class="stack">
       <div class="row" style="justify-content:space-between"><h2>${T("soon")}</h2><span class="muted" style="font-size:13px">${T("country")}</span></div>
-      ${libres.filter(g=>!g.org).slice(0,3).map(rideTile).join("")}
+      ${libres.filter(g=>!g.org&&!isVirt(g)).slice(0,3).map(rideTile).join("")}
     </section>
+    ${libres.some(isVirt)?`<section class="stack"><div><h2>🖥 ${T("virtTitle")}</h2><p class="muted" style="font-size:14px">${T("virtSub")}</p></div>${libres.filter(isVirt).map(rideTile).join("")}</section>`:""}
     <section class="card stack">
       <span class="eyebrow">${T("how")}</span>
       <ol class="rules" style="font-size:14.5px">${T("howSteps").map(x=>`<li>${x}</li>`).join("")}</ol>
@@ -1475,8 +1514,15 @@ function vPublier(mode){
       <label for="jour">${T("day")}<select id="jour">${opt(Object.keys(JOURS),d.jour,k=>jour(k))}</select></label>
       <label for="heure">${T("time")}<input id="heure" type="time" value="${d.heure}" step="900"></label>
     </div>
-    <p class="wxline" id="wx-line"></p>
-    <label for="lieu">${T("place")}<select id="lieu">${opt(Object.keys(LIEUX),d.lieu,lieu)}</select><span class="hint">${T("radius")}</span></label>
+    <p class="wxline" id="wx-line" ${d.virt?"hidden":""}></p>
+    <fieldset style="border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:6px"><legend style="font-weight:600;font-size:14px;margin-bottom:6px">${T("whereLab")}</legend>
+      <div class="seg" style="grid-template-columns:1fr 1fr">${T("whereOpts").map((t,i)=>`<label><input type="radio" name="where" value="${i}" ${(!!d.virt)===(i===1)?"checked":""}><span>${i?"🖥 ":""}${t}</span></label>`).join("")}</div>
+    </fieldset>
+    <div class="stack" id="virt-box" style="gap:10px" ${d.virt?"":"hidden"}>
+      <label for="app">${T("appLab")}<select id="app">${APPS.map(a=>`<option ${a===(d.app||"MyWhoosh")?"selected":""}>${a}</option>`).join("")}</select><span class="hint">${T("virtHint")}</span></label>
+      ${lead?`<label for="v-event">${T("eventLab")}<input id="v-event" value="${esc(leadForm.event||"")}" placeholder="https://…"></label>`:""}
+    </div>
+    <label for="lieu" id="lieu-box" ${d.virt?"hidden":""}>${T("place")}<select id="lieu">${opt(Object.keys(LIEUX),d.lieu,lieu)}</select><span class="hint">${T("radius")}</span></label>
     <label for="duree"><span class="range-head">${T("duration")} <output id="o-duree" class="num"></output></span><input id="duree" type="range" min="1" max="6" step="0.5" value="${d.duree}"></label>
     <label for="allure"><span class="range-head">${T("pace")} <output id="o-allure" class="num"></output></span><input id="allure" type="range" min="14" max="35" step="1" value="${d.allure}"><span class="hint" id="h-allure"></span></label>
     <div class="dayform" role="group" aria-label="${T("pace")}">${T("dayForm").map((t,i)=>{const v=ME.cible+DAYOFF[i];return `<button type="button" data-day="${v}" aria-pressed="${d.allure===v}">${t}<small class="num">${v}</small></button>`}).join("")}</div>
@@ -1515,7 +1561,7 @@ function vGroupes(){
   <div class="stack" style="gap:4px"><span class="eyebrow">${T("step")(2)}</span><h1>${res.length?T("groupsFor")(res.length):T("noGroup")}</h1>${res.length>1?`<p class="muted" style="font-size:14px">${T("sortNote")}</p>`:""}</div>
   <div class="summary num">${jour(d.jour)} · ${d.heure} · ${lieu(d.lieu)} · ${fmtDuree(d.duree)} · ${d.allure!==ME.cible?T("dayTag")(d.allure,ME.cible).replace(/km\/h/g,T("kmh")):kmh(d.allure)} · ${T("bikes")[d.velo]} · ${T("nerv")[d.nerv??2]}</div>
   ${res.map(r=>{const g=r.g,n=nbMembres(g);return `<article class="card match">
-    <div class="match-head"><div class="stack" style="gap:4px">${orgBadge(g)}<h3>${esc(gname(g))}</h3><p class="muted" style="font-size:14px">${esc(LIEUX[g.lieu].rdv)} · ${wxChip(g.jour,g.lieu)}</p></div><span class="score ${r.score>=75?"hi":"mid"} num">${r.score}%</span></div>
+    <div class="match-head"><div class="stack" style="gap:4px">${orgBadge(g)}<h3>${esc(gname(g))}</h3><p class="muted" style="font-size:14px">${isVirt(g)?`🖥 ${esc(g.virtuel.app)}`:`${esc(LIEUX[g.lieu].rdv)} · ${gWx(g)}`}</p></div><span class="score ${r.score>=75?"hi":"mid"} num">${r.score}%</span></div>
     <ul class="why">${r.why.map(w=>`<li class="${w.ok?"":"off"}" ${w.fav?'style="color:var(--warn);font-weight:600"':""}>${esc(w.t)}</li>`).join("")}</ul>
     <div class="fill num">${isEv(g)?"":`<span class="bar ${r.full?"full":""}"><i style="width:${n/g.max*100}%"></i></span>`}${isEv(g)?T("registered")(g.inscrits):r.full?T("fullWait"):T("ridersPlaces")(n,g.max,g.max-n)}</div>
     <button class="btn ${r.score>=75&&!r.full?"btn-main":"btn-ghost"}" data-go="groupe-${g.id}">${T("seeGroup")}</button>
@@ -1559,9 +1605,9 @@ function vGroupe(id){
   const fx=T("facts");
   return `<button class="back" data-back>${T("back")}</button>
   <div class="stack" style="gap:6px">
-    <span class="eyebrow">${jour(g.jour)} · ${lieu(g.lieu)}</span>
+    <span class="eyebrow">${jour(g.jour)} · ${whereOf(g)}</span>
     ${orgBadge(g)}<h1>${esc(gname(g))}</h1>
-    <div class="chips"><span class="chip velo">${T("bikes")[g.velo]}</span><span class="chip">${T("paceChip")[paceIdx(g.allure)]}</span>${isEv(g)?"":`<span class="chip">${nervChip(g)}</span>`}<span class="chip num">${wxChip(g.jour,g.lieu)}</span>${g.meteo?`<span class="chip">${T("meteoTag")}</span>`:""}</div>
+    <div class="chips"><span class="chip velo">${T("bikes")[g.velo]}</span><span class="chip">${T("paceChip")[paceIdx(g.allure)]}</span>${isEv(g)?"":`<span class="chip">${nervChip(g)}</span>`}${isVirt(g)?`<span class="chip">🖥 ${esc(g.virtuel.app)}</span>`:`<span class="chip num">${gWx(g)}</span>`}${g.meteo?`<span class="chip">${T("meteoTag")}</span>`:""}</div>
   </div>
   ${g.org?`<div class="orgline"><span class="av">${g.org.name[0]}</span><div><b>${T("orgBy")(esc(g.org.name))}</b><br>${g.org.verified?`<span class="ver">${T("verified")}</span> · `:""}<span class="muted" style="font-size:13px">${g.org.open?T("openAll"):T("membersOnly")}</span></div></div>`:""}
   ${isEv(g)?`<section class="card stack" style="gap:8px"><div class="kv"><span>${T("fee")}</span><b>${T("onSite")(g.org.fee)}</b></div><div class="kv"><span>${T("routesLab")}</span><b>${g.org.routes.join(" · ")} km</b></div><div class="kv"><span>${T("startWindow")(g.org.window[0],g.org.window[1])}</span><b>${T("supplies")(g.org.supplies)}</b></div><div class="kv"><span class="muted">${T("registered")(g.inscrits+(isIn?1:0))}</span></div></section>`:""}
@@ -1571,17 +1617,17 @@ function vGroupe(id){
     <div><b>${SPORT_NUM(g.allure)}</b><small>${fx[2]}</small></div>
     <div><b>${g.deniv}</b><small>${fx[3]}</small></div>
   </div>
-  <section class="map">
+  ${isVirt(g)?`<section class="card stack virtcard"><h2>🖥 ${T("virtCardT")}</h2><div class="kv"><span>${T("appLab")}</span><b>${esc(g.virtuel.app)}</b></div>${g.virtuel.event?`<div class="kv"><span>${T("eventLab")}</span><b>${esc(g.virtuel.event)}</b></div>`:""}<p class="muted" style="font-size:13.5px">${T("virtLinkNote")}</p></section>`:`<section class="map">
     ${mapSvg(g)}
     <div class="addr"><div><b>${esc(L.rdv)}</b><p class="muted" style="font-size:13.5px">${esc(L.adr)}</p></div>
       <a class="btn btn-ghost" style="padding:9px 12px;font-size:14px;flex:none" href="https://www.google.com/maps/search/?api=1&query=${L.lat},${L.lng}" target="_blank" rel="noopener">${T("directions")}</a></div>
-  </section>
+  </section>`}
   ${isEv(g)?"":`<p class="hint"><b>${T("nervLab")} : ${T("nerv")[nervOf(g)]}.</b> ${T("nervDesc")[nervOf(g)]}</p>`}
   ${g.meteo?`<p class="hint">☂ ${T("meteoHint")}</p>`:""}
   ${isIn&&g.leaderMe?`<div class="joined">★ ${T("leaderBox")}</div>`:""}
   ${isIn&&!isEv(g)?`<a class="reflnk" href="#parrainer">${T("refInvite")} →</a>`:""}
-  ${isIn?`<div class="joined">${isEv(g)?T("participating"):T("inGroup")(g.heure,esc(L.rdv))}</div>`:
-    `<div class="sticky-cta"><button class="btn btn-main" id="join" ${full?"disabled style='opacity:.6'":""}>${isEv(g)?T("participate"):full?T("joinWait"):T("join")(left)}</button></div>`}
+  ${isIn?`<div class="joined">${isEv(g)?T("participating"):(isVirt(g)?T("virtJoined")(g.heure,esc(g.virtuel.app)):T("inGroup")(g.heure,esc(L.rdv)))}</div>`:
+    `${isEv(g)?"":`<p class="hint">${T("joinTrust")(T("levels")[lvlOfScore(trustScore())],trustScore())}</p>`}<div class="sticky-cta"><button class="btn btn-main" id="join" ${full?"disabled style='opacity:.6'":""}>${isEv(g)?T("participate"):full?T("joinWait"):T("join")(left)}</button></div>`}
   <section class="card stack">
     <div class="row" style="justify-content:space-between"><h2>${isEv(g)?T("youKnow"):T("theGroup")}</h2><span class="muted num" style="font-size:14px">${isEv(g)?"":T("riders")(n,g.max)}</span></div>
     ${(()=>{const v=g.membres.map(m=>m[2]).concat(isIn?[ME.cible]:[]);if(!v.length||isEv(g))return "";const a=Math.min(...v),b=Math.max(...v),m=fmtN(v.reduce((x,y)=>x+y,0)/v.length,1);return `<p class="tgt num">◎ ${T("groupTargets")(a,b,m).replace(/km\/h/g,T("kmh"))}</p>`})()}
@@ -1594,7 +1640,7 @@ function vGroupe(id){
   </section>
   <section class="card stack">
     <h2>${T("rulesTitle")}</h2>
-    <ul class="rules">${(g.mods?g.mods.map(i=>T("mods")[i]).concat([T("rules")(dep)[2]]):nervOf(g)>=3?[T("warRule"),...T("rules")(dep).slice(2)]:T("rules")(dep)).map(x=>`<li>${x}</li>`).join("")}</ul>
+    <ul class="rules">${(g.mods?g.mods.map(i=>T("mods")[i]).concat([T("rules")(dep)[2]]):isVirt(g)?T("virtRules")(dep):nervOf(g)>=3?[T("warRule"),...T("rules")(dep).slice(2)]:T("rules")(dep)).map(x=>`<li>${x}</li>`).join("")}</ul>
   </section>
   <section class="card stack">
     <h2>${T("infoTitle")}</h2>
@@ -1620,6 +1666,8 @@ const PAST = {id:"p1", nom:"Brabant wallon roulant", jour:"2026-11-22", membres:
 const REASONS=[{c:0},{c:1,p:["style",-1]},{c:1,p:["style",1]},{c:2},{c:3},{c:4,p:["rythme",-1]},{c:4,p:["rythme",1]},{c:5},{c:6}];
 const SINGLE_IDS=[0,3,4,7,8], PAIR_IDS=[[1,2],[5,6]];
 const PROFILE={n:14,rythme:.55,style:.1};
+/* Critère que certains cyclos signalent souvent (privé, sert seulement au tri) */
+const SENS={"Jean-Luc M.":2,"Antoine J.":0,"Pieter V.":3};
 const profLow=d=>PROFILE.rythme>.4&&d.allure>=ME.cible?d.allure-2:0;
 let rated=false, rateState={}, plus=false, role="free", handled=new Set(); TRUST.excl=-1;
 const alertsOn=()=>[...favs.values()].filter(Boolean).length;
@@ -1765,6 +1813,7 @@ function vConfiance(){
   <section class="card stack prof">
     <div><h2>${T("profTitle")}</h2><p class="muted" style="font-size:13.5px">${T("profSub")(PROFILE.n)}</p></div>
     ${T("profAxes").map(([lab,lo,hi],i)=>{const v=i?PROFILE.style:PROFILE.rythme;return `<div class="axis"><b>${lab}</b><div class="scale" role="img" aria-label="${lab} : ${lo} → ${hi}"><i style="left:${50+v*45}%"></i></div><div class="ends"><span>${lo}</span><span>${hi}</span></div></div>`}).join("")}
+    <p class="muted" style="font-size:13.5px">${T("profSens")}</p>
     <p style="font-size:14px">${T("profEffect")(demande.allure-2).replace(/km\/h/g,T("kmh"))}</p>
   </section>
   <section class="card stack">
@@ -1970,7 +2019,7 @@ function vCyclos(){
   ${waitAlert?`<div class="alert"><span class="star" aria-hidden="true">🔔</span><div><b>${T("waitActive")(jour(waitAlert.jour),waitAlert.a,waitAlert.b)}</b><br><span class="muted" style="font-size:13.5px">${T("waitSub")}</span></div></div>`:""}
   <section class="card stack friends">
     <div><h2>${T("friendsTitle")}</h2><p class="muted" style="font-size:13.5px">${T("friendsSub")}</p></div>
-    ${favRides().map(g=>`<a class="kv frow" href="#groupe-${g.id}"><span><b>${esc(gname(g))}</b><br><small class="muted num">${jour(g.jour)} · ${g.heure} · ${lieu(g.lieu)} · ${kmh(g.allure)}</small></span><span class="fw">★ ${esc(T("friendsWith")(favsIn(g).join(", ")))}${joined.has(g.id)?` · ${T("you").replace("· ","")}`:""}</span></a>`).join("")||`<p class="muted">${T("friendsNone")}</p>`}
+    ${favRides().map(g=>`<a class="kv frow" href="#groupe-${g.id}"><span><b>${esc(gname(g))}</b><br><small class="muted num">${jour(g.jour)} · ${g.heure} · ${whereOf(g)} · ${kmh(g.allure)}</small></span><span class="fw">★ ${esc(T("friendsWith")(favsIn(g).join(", ")))}${joined.has(g.id)?` · ${T("you").replace("· ","")}`:""}</span></a>`).join("")||`<p class="muted">${T("friendsNone")}</p>`}
   </section>
   <section class="card stack">
     <div><h2>${T("favTitle")}</h2><p class="muted" style="font-size:13.5px">${T("favText")}</p></div>
@@ -2147,6 +2196,8 @@ function bind(h){
     document.querySelectorAll("[data-day]").forEach(b=>b.addEventListener("click",()=>{$("#allure").value=b.dataset.day;upd()}));
     const upd=()=>{
       demande.jour=$("#jour").value; demande.heure=$("#heure").value||"08:30"; demande.lieu=$("#lieu").value;
+      demande.virt=(f.querySelector("input[name=where]:checked")||{}).value==="1"; demande.app=$("#app").value; if($("#v-event")) leadForm.event=$("#v-event").value;
+      $("#virt-box").hidden=!demande.virt; $("#lieu-box").hidden=demande.virt; $("#wx-line").hidden=demande.virt;
       demande.duree=+$("#duree").value; demande.allure=+$("#allure").value; demande.max=+$("#max").value;
       demande.velo=(f.querySelector("input[name=velo]:checked")||{}).value||"route";
       demande.nerv=+((f.querySelector("input[name=nerv]:checked")||{}).value??2); $("#h-nerv").textContent=T("nervDesc")[demande.nerv]+" "+(f.dataset.mode==="lead"?T("nervLead"):T("nervFind"));
