@@ -11,16 +11,16 @@ Sorties (racine du dépôt, servies par GitHub Pages) :
     index.html          site vélo
     course/index.html   site course à pied
     rando/index.html    site randonnée
-    dist/ronde-multisports.html  fichier autonome avec les trois sports (bascule par le sélecteur)
+    dist/sportsgroup-multisports.html  fichier autonome avec les trois sports (bascule par le sélecteur)
 
 Photos : déposer assets/hero-velo.jpg, assets/hero-course.jpg, assets/hero-rando.jpg ;
 tant qu'elles manquent, l'illustration provisoire (sports/art/*.svg) s'affiche.
 """
 import base64, json, pathlib, re, sys
 
-BRAND = "Ronde"          # nom de marque commun : à changer ici si Martin en choisit un autre
-SPORTS = ["velo", "course", "rando", "natation"]  # ajouter un sport : ici, dans layer.js (SPORTS, SPORT_TXT, SPORT_LEX, SPORT_DATA), layer.css, brand/ et art/
-TAGS = {"velo": "Bike", "course": "Run", "rando": "Hike", "natation": "Swim"}
+BRAND = "SportsGroup"          # nom de marque commun : à changer ici si Martin en choisit un autre
+SPORTS = ["velo", "course", "rando", "natation", "muscu"]  # ajouter un sport : ici, dans layer.js (SPORTS, SPORT_TXT, SPORT_LEX, SPORT_DATA), layer.css, brand/ et art/
+TAGS = {"velo": "Bike", "course": "Run", "rando": "Hike", "natation": "Swim", "muscu": "Gym"}
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 HERE = ROOT / "sports"
@@ -59,7 +59,7 @@ def build(src, sport, mode, depth):
 
     # 2. Allures affichées dans l'unité du sport (les valeurs restent sur l'échelle vélo)
     html = patch(html, "<b>${g.allure}</b>", "<b>${SPORT_NUM(g.allure)}</b>", "allure fiche")
-    html = patch(html, "g.allure*g.duree", "SPORT_KMH(g.allure)*g.duree", "distance", count=0)
+    html = patch(html, '<span class="chip num">~${Math.round(g.allure*g.duree)} km</span>', "${SPORT_DIST(g)}", "distance tuile")
     html = patch(html, ">${v}</text>`:\"\"}", ">${SPORT_NUM(v)}</text>`:\"\"}", "graduations courbe")
     html = patch(html, "fmtN(S.allure,1)", '(SPORT_KEY==="velo"?fmtN(S.allure,1):SPORT_NUM(S.allure))', "moyenne saison")
     html = patch(html, '${T("youLab")} · ${c}', '${T("youLab")} · ${SPORT_NUM(c)}', "repère courbe")
@@ -93,7 +93,8 @@ def main():
             ROOT / "course" / "index.html": ("course", "pages", 1),
             ROOT / "rando" / "index.html": ("rando", "pages", 1),
             ROOT / "natation" / "index.html": ("natation", "pages", 1),
-            ROOT / "dist" / "ronde-multisports.html": ("velo", "single", 0)}
+            ROOT / "muscu" / "index.html": ("muscu", "pages", 1),
+            ROOT / "dist" / "sportsgroup-multisports.html": ("velo", "single", 0)}
     for path, (sport, mode, depth) in outs.items():
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(build(src, sport, mode, depth))

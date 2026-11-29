@@ -2,16 +2,19 @@
 html[data-sport="velo"]{--hero:#1f4e79}
 html[data-sport="course"]{--bg:#f6f1ef;--line:#e6dad5;--brand:#b8341a;--brand-soft:#fbe5de;--accent:#c6f432;--accent-ink:#1b2400;--hero:#9e2c15}
 html[data-sport="natation"]{--bg:#edf4f5;--line:#d3e3e6;--brand:#0a7287;--brand-soft:#dcf0f3;--accent:#4fd6e0;--accent-ink:#022a30;--hero:#075264}
+html[data-sport="muscu"]{--bg:#f1eff7;--line:#dcd7ea;--brand:#5a3fc0;--brand-soft:#ebe6fb;--accent:#ff9f1c;--accent-ink:#2a1600;--hero:#3a2585}
 html[data-sport="rando"]{--bg:#eef2ec;--line:#d6e0d4;--brand:#2e6b3f;--brand-soft:#e0eee2;--accent:#f4a93b;--accent-ink:#2a1700;--hero:#24532f}
 @media (prefers-color-scheme: dark){
   html[data-sport="velo"]:not([data-theme="light"]){--hero:#163a5c}
   html[data-sport="course"]:not([data-theme="light"]){--bg:#17100e;--surface:#221917;--line:#3a2a26;--brand:#ff8f6e;--brand-soft:#3b1f17;--accent:#c6f432;--accent-ink:#1b2400;--hero:#7a2312}
   html[data-sport="natation"]:not([data-theme="light"]){--bg:#0c1517;--surface:#142226;--line:#24383d;--brand:#6fd3e3;--brand-soft:#0f2f36;--accent:#4fd6e0;--accent-ink:#022a30;--hero:#06414f}
+  html[data-sport="muscu"]:not([data-theme="light"]){--bg:#12101a;--surface:#1c1828;--line:#2f2942;--brand:#b4a2ff;--brand-soft:#2a2150;--accent:#ff9f1c;--accent-ink:#2a1600;--hero:#2c1d66}
   html[data-sport="rando"]:not([data-theme="light"]){--bg:#0e1510;--surface:#17211a;--line:#2a3a2d;--brand:#86d39b;--brand-soft:#18301f;--accent:#f4a93b;--accent-ink:#2a1700;--hero:#1d4426}
 }
 html[data-sport="velo"][data-theme="dark"]{--hero:#163a5c}
 html[data-sport="course"][data-theme="dark"]{--bg:#17100e;--surface:#221917;--line:#3a2a26;--brand:#ff8f6e;--brand-soft:#3b1f17;--accent:#c6f432;--accent-ink:#1b2400;--hero:#7a2312}
 html[data-sport="natation"][data-theme="dark"]{--bg:#0c1517;--surface:#142226;--line:#24383d;--brand:#6fd3e3;--brand-soft:#0f2f36;--accent:#4fd6e0;--accent-ink:#022a30;--hero:#06414f}
+html[data-sport="muscu"][data-theme="dark"]{--bg:#12101a;--surface:#1c1828;--line:#2f2942;--brand:#b4a2ff;--brand-soft:#2a2150;--accent:#ff9f1c;--accent-ink:#2a1600;--hero:#2c1d66}
 html[data-sport="rando"][data-theme="dark"]{--bg:#0e1510;--surface:#17211a;--line:#2a3a2d;--brand:#86d39b;--brand-soft:#18301f;--accent:#f4a93b;--accent-ink:#2a1700;--hero:#1d4426}
 
 /* Logo : pictogramme du sport + nom de marque + étiquette du sport */
@@ -44,3 +47,6 @@ html[data-sport="rando"][data-theme="dark"]{--bg:#0e1510;--surface:#17211a;--lin
   .logo .emb{width:38px;height:38px}
   .logo .wm{font-size:26px}
 }
+/* Sports en salle : pas de météo */
+html[data-sport="natation"] .wx,html[data-sport="muscu"] .wx,
+html[data-sport="natation"] .chip:has(>.wx:only-child),html[data-sport="muscu"] .chip:has(>.wx:only-child){display:none}

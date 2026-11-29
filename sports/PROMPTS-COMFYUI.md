@@ -11,7 +11,7 @@ Ces prompts servent à remplacer l'illustration par une vraie photo, et à explo
 - **SDXL** : 30 à 40 étapes, CFG 5 à 6, dpmpp_2m karras.
 - **Cadrage** : le sujet à droite ou au centre droit, ciel ou fond calme à gauche. Sur ordinateur le texte s'affiche à gauche, sur téléphone la photo est en haut de la carte et le texte en dessous.
 - **Export** : JPEG qualité 80, 1600 px de large, moins de 400 Ko.
-- **Où les mettre** : dans le dépôt, `assets/hero-velo.jpg`, `assets/hero-course.jpg`, `assets/hero-rando.jpg`, `assets/hero-natation.jpg`. Le site les prend automatiquement à la place de l'illustration (rien à recoder).
+- **Où les mettre** : dans le dépôt, `assets/hero-velo.jpg`, `assets/hero-course.jpg`, `assets/hero-rando.jpg`, `assets/hero-natation.jpg`, `assets/hero-muscu.jpg`. Le site les prend automatiquement à la place de l'illustration (rien à recoder).
 
 ## Prompt négatif commun (SDXL)
 
@@ -52,7 +52,7 @@ Variante Hautes Fagnes :
 Editorial outdoor photography, four hikers walking on a wooden boardwalk across the Hautes Fagnes moorland in Belgium, golden autumn grasses, low morning fog, soft sunrise light, backpacks and poles, plain outdoor clothing without logos, subject on the right, wide open sky on the left, 35mm lens, f/5.6, premium outdoor magazine, cinematic, green and amber tones
 ```
 
-## Natation : `assets/hero-natation.jpg`
+## Natation : `assets/hero-natation.jpg`, `assets/hero-muscu.jpg`
 
 ```
 Editorial sports photography, overhead drone view of an indoor 50 m swimming pool, three swimmers doing front crawl side by side in neighbouring lanes, athletic swimmers at the peak of their form, plain dark swimsuits and bright turquoise swim caps without logos, crisp lane ropes, sunlight caustics rippling on the pool floor, splashes and wake behind the swimmers, swimmers placed on the right half, calm water on the left, turquoise and deep teal tones, premium swimming magazine, high detail, cinematic
@@ -68,6 +68,19 @@ Prompt négatif à ajouter pour la natation (SDXL) : `extra arms, merged swimmer
 Natation (logo) :
 ```
 Minimal flat vector logo icon, a swimmer doing front crawl drawn with a few bold strokes above two wavy water lines, light aqua line on a deep teal rounded square, geometric, plenty of negative space, app icon, Swiss design, centered, no text
+```
+
+## Muscu : `assets/hero-muscu.jpg`
+
+```
+Editorial fitness photography, two training partners in a modern premium gym, one performing a heavy barbell squat in a power rack while the other spots from behind, athletic people at the peak of their form, plain dark training clothes without logos, dramatic overhead spotlight, warm amber rim light, chalk dust in the air, dark purple and charcoal background, subjects placed on the right third, dark calm space on the left, 50mm lens, f/2, premium fitness magazine, cinematic, deep violet and amber tones
+```
+
+Prompt négatif à ajouter pour la muscu (SDXL) : `bent barbell, extra plates floating, distorted hands on the bar, mirror selfie, phone, text on walls`.
+
+Muscu (logo) :
+```
+Minimal flat vector logo icon, a bold geometric dumbbell, amber orange on a deep violet rounded square, plenty of negative space, app icon, Swiss design, centered, no text
 ```
 
 ## Pistes de logo (exploration)

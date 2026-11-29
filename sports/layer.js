@@ -5,7 +5,7 @@
    - Les textes de la démo sont adaptés à la volée (lexique par langue) pour que les ajouts de la démo vélo suivent automatiquement. */
 var SPORT_KEY = (function(){
   var k = SPORT_BUILD.sport;
-  if (SPORT_BUILD.mode === "single") { try { var s = localStorage.getItem("ronde-sport"); if (s && SPORT_BUILD.links[s] !== undefined) k = s; } catch(e) {} }
+  if (SPORT_BUILD.mode === "single") { try { var s = localStorage.getItem("sg-sport"); if (s && SPORT_BUILD.links[s] !== undefined) k = s; } catch(e) {} }
   return k;
 })();
 document.documentElement.setAttribute("data-sport", SPORT_KEY);
@@ -22,15 +22,17 @@ var SP = SPORTS[SPORT_KEY];
 function SPORT_KMH(v){ return v * SP.k; }
 function SPORT_NUM(v){
   v = +v; if (SPORT_KEY === "velo") return v;
+  if (SP.unit === "level") return SPORT_LEVEL(v) + "/5";
   if (SP.unit === "minkm" || SP.unit === "min100") { var s = Math.round((SP.unit === "minkm" ? 3600 : 360) / (v * SP.k)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
   return fmtN(v * SP.k, 1);
 }
 function SPORT_DELTA(v){ /* écart de ±1 « unité vélo » */
+  if (SP.unit === "level") return "1 " + LEVEL_WORD[LANG];
   if (SP.unit === "minkm") return Math.round(v * 12) + "\u202fs/km";
   if (SP.unit === "min100") return Math.round(v * 4) + "\u202fs/100\u00a0m";
   return fmtN(v * SP.k, 1) + "\u202fkm/h";
 }
-function SPORT_UNIT(){ return SP.unit === "min100" ? "min/100\u00a0m" : SP.unit === "minkm" ? "min/km" : (LANG === "nl" ? "km/u" : "km/h"); }
+function SPORT_UNIT(){ if (SP.unit === "level") return LEVEL_WORD[LANG]; return SP.unit === "min100" ? "min/100\u00a0m" : SP.unit === "minkm" ? "min/km" : (LANG === "nl" ? "km/u" : "km/h"); }
 
 /* ---------- Textes par sport ---------- */
 var SPORT_TXT = {
@@ -258,7 +260,86 @@ SPORT_DATA.natation = {
   rdvs:{r1:{ville:"Tournai",spot:"Piscine de l'Orient, ligne du midi",wd:2,h:"12:15",saison:"all",allure:26},r2:{spot:"Piscine communale",wd:0,h:"09:00",allure:25},r3:{spot:"Zwembad, vroege baantjes",h:"07:30",allure:27},r4:{spot:"Piscine de Ciney",h:"10:00",allure:24},r5:{spot:"Piscine de Leuze",wd:3,h:"19:30",allure:26}}
 };
 
+/* ---------- Muscu (salle, binôme) : pas de vitesse, des niveaux de 1 à 5 ---------- */
+SPORTS.muscu = {tag:"Gym", k:0, unit:"level", name:{fr:"Muscu",nl:"Fitness",en:"Gym",de:"Krafttraining"}};
+var LEVEL_WORD = {fr:"niveau", nl:"niveau", en:"level", de:"Stufe"};
+function SPORT_LEVEL(v){ v = +v; return v < 19 ? 1 : v < 23 ? 2 : v < 27 ? 3 : v < 31 ? 4 : 5; }
+SPORT_TXT.muscu = {
+  fr:{heroTitle:"Tu t'entraînes quand cette semaine ?", heroText:"Dis-nous quand, dans quelle salle et à quel niveau. On te trouve un binôme ou un petit groupe qui s'entraîne au même moment.",
+    bike:"Type d'entraînement", veloLab:"Type", bikesTitle:"Tes entraînements", pace:"Niveau",
+    bikes:{route:"Musculation",gravel:"Cross-training",vtt:"Haltérophilie",vae:"Remise en forme"},
+    facts:["RDV","Durée","niveau","exercices"], tiles:["séances","t soulevées","séries","h en salle","niveau moyen","partenaires croisés"],
+    rules:function(d){return ["On se pare à tour de rôle sur les charges lourdes.","On ajuste la charge, pas l'ambiance : chacun à son niveau.","Début "+d+" précis, 10 min après le RDV à l'accueil.","Serviette et chaussures propres, on range le matériel après."]},
+    paceHint:["Débutant, on apprend les bons gestes.","Régulier, deux séances par semaine.","Confirmé, programme structuré.","Avancé, charges lourdes avec pareur."], paceChip:["Débutant","Régulier","Confirmé","Avancé"],
+    groupTargets:function(a,b,m){return "Niveaux des membres : "+a+" à "+b+" km/h"}},
+  nl:{heroTitle:"Wanneer train jij deze week?", heroText:"Zeg wanneer, in welke zaal en op welk niveau. We vinden een trainingsmaatje of een kleine groep die op hetzelfde moment traint.",
+    bike:"Soort training", veloLab:"Soort", bikesTitle:"Jouw trainingen", pace:"Niveau",
+    bikes:{route:"Krachttraining",gravel:"Crosstraining",vtt:"Gewichtheffen",vae:"Conditie"},
+    facts:["Verzamel","Duur","niveau","oefeningen"], tiles:["trainingen","ton gelift","sets","uur in de zaal","gemiddeld niveau","partners ontmoet"],
+    rules:function(d){return ["Bij zware gewichten spotten we om beurten.","We passen het gewicht aan, niet de sfeer: iedereen op zijn niveau.","Start stipt om "+d+", 10 min na het verzamelen aan het onthaal.","Handdoek en propere schoenen, materiaal opruimen na gebruik."]},
+    paceHint:["Beginner, we leren de juiste techniek.","Regelmatig, twee keer per week.","Gevorderd, gestructureerd programma.","Expert, zware gewichten met spotter."], paceChip:["Beginner","Regelmatig","Gevorderd","Expert"],
+    groupTargets:function(a,b,m){return "Niveaus van de leden: "+a+" tot "+b+" km/u"}},
+  en:{heroTitle:"When are you training this week?", heroText:"Tell us when, at which gym and at what level. We find you a training partner or a small group working out at the same time.",
+    bike:"Training type", veloLab:"Type", bikesTitle:"Your training types", pace:"Level",
+    bikes:{route:"Strength",gravel:"Cross-training",vtt:"Weightlifting",vae:"General fitness"},
+    facts:["Meet","Length","level","exercises"], tiles:["sessions","t lifted","sets","hours at the gym","average level","partners met"],
+    rules:function(d){return ["We take turns spotting on heavy lifts.","Adjust the weight, not the mood: everyone at their own level.","Start sharp at "+d+", 10 min after meeting at reception.","Towel and clean shoes, put the kit back after use."]},
+    paceHint:["Beginner, learning good form.","Regular, twice a week.","Experienced, structured programme.","Advanced, heavy lifts with a spotter."], paceChip:["Beginner","Regular","Experienced","Advanced"],
+    groupTargets:function(a,b,m){return "Members' levels: "+a+" to "+b+" km/h"}},
+  de:{heroTitle:"Wann trainierst du diese Woche?", heroText:"Sag uns wann, in welchem Studio und auf welcher Stufe. Wir finden dir einen Trainingspartner oder eine kleine Gruppe, die zur selben Zeit trainiert.",
+    bike:"Trainingsart", veloLab:"Art", bikesTitle:"Deine Trainingsarten", pace:"Stufe",
+    bikes:{route:"Krafttraining",gravel:"Cross-Training",vtt:"Gewichtheben",vae:"Fitness"},
+    facts:["Treff","Dauer","Stufe","Übungen"], tiles:["Einheiten","t gehoben","Sätze","Std. im Studio","Ø Stufe","Partner getroffen"],
+    rules:function(d){return ["Bei schweren Gewichten sichern wir uns abwechselnd.","Wir passen das Gewicht an, nicht die Stimmung: jeder auf seiner Stufe.","Start pünktlich um "+d+", 10 Min. nach dem Treffen am Empfang.","Handtuch und saubere Schuhe, Geräte nach Gebrauch aufräumen."]},
+    paceHint:["Einsteiger, wir lernen die Technik.","Regelmäßig, zweimal pro Woche.","Fortgeschritten, strukturierter Plan.","Erfahren, schwere Gewichte mit Sicherung."], paceChip:["Einsteiger","Regelmäßig","Fortgeschritten","Erfahren"],
+    groupTargets:function(a,b,m){return "Stufen der Mitglieder: "+a+" bis "+b+" km/h"}}
+};
+SPORT_LEX.muscu = {
+  fr:[["Cyclo-club Les Mosans","Mosan Fitness Club"],["Les allures des cyclos","Les niveaux des sportifs"],["vises plus vite","vises plus haut"],["m de dénivelé","séries"],["en selle","en salle"],["Vitesses cibles","Niveaux visés"],["vitesses cibles","niveaux visés"],["Vitesse cible","Niveau visé"],["vitesse cible","niveau visé"],["la même allure","le même niveau"],["même allure","même niveau"],["cette allure","ce niveau"],["ton allure","ton niveau"],["leur allure","leur niveau"],["l'allure","le niveau"],["allures","niveaux"],["allure","niveau"],["Allure","Niveau"],["cyclistes","sportifs"],["cycliste","sportif"],["cyclos","sportifs"],["cyclo","sportif"],["Roule","Entraîne-toi"],["roulage","entraînement en groupe"],["roulent","s'entraînent"],["roulez","vous entraînez"],["roulons","nous entraînons"],["rouler","s'entraîner"],["roulés","faits"],["roulé","fait"],["roulant","s'entraînant"],["roules","t'entraînes"],["roule","s'entraîne"],["vélos","entraînements"],["vélo","entraînement"],["peloton","groupe"],["crevaisons","blessures"],["crevaison","blessure"],["sorties","séances"],["sortie","séance"]],
+  nl:[["Cyclo-club Les Mosans","Maas Fitness Club"],["Hoe snel fietsers rijden","Op welk niveau sporters trainen"],["uur op de fiets","uur in de zaal"],["hoogtemeters","sets"],["doelsnelheden","niveaus"],["doelsnelheid","niveau"],["tempo","niveau"],["fietsmaten","trainingsmaatjes"],["Fietsbeheersing","Techniek"],["wielrenners","sporters"],["fietsers","sporters"],["fietser","sporter"],["fietsen","trainen"],["fiets","soort"],["Clubrit","Clubtraining"],["groepsritten","groepstrainingen"],["vriendenkringritten","vriendentrainingen"],["ritten","trainingen"],["rit","training"],["rijden","trainen"],["rijdt","traint"],["rijd","train"],["reed","trainde"],["peloton","groep"],["lekke banden","blessures"],["lekke band","blessure"]],
+  en:[["Cyclo-club Les Mosans","Meuse Fitness Club"],["How fast riders ride","Who trains at what level"],["aim for that speed","aim for that level"],["aim faster than","aim higher than"],["Bike handling","Lifting technique"],["m climbed","sets"],["target speeds","target levels"],["target speed","target level"],["pace","level"],["cyclists","athletes"],["cyclist","athlete"],["cycling","training"],["riders","athletes"],["rider","athlete"],["riding","training"],["ridden","trained"],["rides","sessions"],["ride","session"],["rode","trained"],["bike type","training type"],["bikes","training types"],["bike","training"],["bunch","group"],["peloton","group"],["punctures","injuries"],["puncture","injury"]],
+  de:[["Cyclo-club Les Mosans","Fitnessclub Maastal"],["Wie schnell Radfahrer fahren","Wer auf welcher Stufe trainiert"],["Fahrtechnik","Technik"],["Zielgeschwindigkeit","Zielstufe"],["Zieltempo","Zielstufe"],["Tempo","Stufe"],["im Sattel","im Studio"],["Höhenmeter","Sätze"],["Radfahrern","Sportlern"],["Radfahrer","Sportler"],["Radfahren","Trainieren"],["Radlern","Sportlern"],["Radler","Sportler"],["Fahrern","Sportlern"],["Fahrer","Sportler"],["Vereinsausfahrt","Vereinstraining"],["Gruppenausfahrten","Gruppentrainings"],["Freundeskreisausfahrten","Freundeskreis-Trainings"],["Mitfahrer","Trainingspartner"],["mitfahren","mittrainieren"],["gefahren","trainiert"],["Ausfahrten","Trainingseinheiten"],["Ausfahrt","Trainingseinheit"],["Fahrradtyp","Trainingsart"],["Radtyp","Trainingsart"],["Räder","Trainingsarten"],["Fahrt","Einheit"],["fahren","trainieren"],["fährst","trainierst"],["fährt","trainiert"],["fahre","trainiere"],["Rad","Training"],["im Feld","in der Gruppe"]]
+};
+SPORT_DATA.muscu = {
+  demande:{duree:1, heure:"18:30"},
+  pace:{N:5240, velo:{route:[25,4,.5],gravel:[27,3.5,.25],vtt:[29,3,.07],vae:[20,3,.18]}},
+  saison:{sorties:48, km:186, deniv:940, heures:61, allure:25.6, croises:17,
+    mois:[["2026-03",14,4],["2026-04",18,5],["2026-05",20,6],["2026-06",22,6],["2026-07",16,4],["2026-08",15,4],["2026-09",24,7],["2026-10",28,7],["2026-11",29,5]],
+    records:[{v:"140 kg",g:"Squat du lundi soir",d:"2026-10-04"},{v:"100 kg",g:"Développé couché en binôme",d:"2026-09-12"},{v:"30 km/h",g:"Séance cross-training",d:"2026-06-21"},{streak:11}],
+    velos:[["route",30],["gravel",12],["vae",6]]},
+  strava:{sorties:96, km:0, deniv:0},
+  trustRide:"Squat du lundi soir",
+  lieux:{namur:{rdv:"Salle de sport de Jambes, accueil",adr:"5100 Jambes (Namur)"},bxl:{rdv:"Basic-Fit Ixelles, accueil",adr:"1050 Ixelles"},wavre:{rdv:"Salle de sport du centre, accueil",adr:"1300 Wavre"},lln:{rdv:"Centre sportif du Blocry, salle de muscu",adr:"1348 Louvain-la-Neuve"},liege:{rdv:"Salle de muscu Guillemins, accueil",adr:"4000 Liège"},spa:{rdv:"Fitness du lac, accueil",adr:"4900 Spa"},gand:{rdv:"Fitness Gent-Zuid, onthaal",adr:"9000 Gent"},tournai:{rdv:"Salle de sport de Kain, accueil",adr:"7540 Kain"},oudenaarde:{rdv:"Sporthal Oudenaarde, fitnesszaal",adr:"9700 Oudenaarde"}},
+  groupes:[
+  {id:"g1", nom:"Squat et soulevé de terre", lieu:"namur", jour:"dim6", heure:"10:00", duree:1.5, allure:26, max:4, velo:"route", deniv:5, temp:"20 °C",
+   membres:[["Sophie","L.",27,42],["Karim","B.",26,18],["Jean-Luc","M.",25,95]],
+   msgs:[["Jean-Luc","5 × 5 au squat, on se pare à tour de rôle."],["Karim","Je prends ma ceinture, on partage la cage 2."]]},
+  {id:"g2", nom:"Remise en forme du dimanche", lieu:"namur", jour:"dim6", heure:"11:00", duree:1, allure:19, max:8, velo:"vae", deniv:8, temp:"20 °C", org:{type:"club",name:"Mosan Fitness Club",verified:true,open:true},
+   membres:[["Marc","F.",19,60],["Inès","C.",18,5],["Pierre","H.",20,31]],
+   msgs:[["Marc","Circuit léger, coach présent pour les nouveaux."]]},
+  {id:"g3", nom:"WOD cross-training", lieu:"namur", jour:"dim6", heure:"09:00", duree:1, allure:28, max:10, velo:"gravel", deniv:6, temp:"20 °C",
+   membres:[["Lucas","P.",28,14],["Amélie","G.",27,9],["Bart","S.",29,40],["Youssef","A.",28,6],["Chloé","T.",27,3],["Olivier","N.",28,52]],
+   msgs:[["Bart","WOD du jour : 21-15-9 thrusters et tractions."]]},
+  {id:"g4", nom:"Développé couché en binôme", lieu:"wavre", jour:"dim6", heure:"10:00", duree:1.25, allure:27, max:4, velo:"route", deniv:6, temp:"20 °C",
+   membres:[["Antoine","J.",28,70],["Julie","M.",26,22],["Sam","V.",27,30]],
+   msgs:[["Antoine","Pecs et triceps, on alterne pareur et tireur."]]},
+  {id:"g5", nom:"Early Gym Ixelles", lieu:"bxl", jour:"sam5", heure:"07:00", duree:1, allure:27, max:6, velo:"route", deniv:7, temp:"20 °C",
+   membres:[["Wout","D.",28,80],["Sarah","B.",26,19],["Mehdi","Z.",27,26],["Laura","P.",27,14]],
+   msgs:[["Sarah","Upper body today, out by 8."],["Wout","Ik neem de weerstandsbanden mee."]]},
+  {id:"g6", nom:"Zaterdagtraining Oudenaarde", lieu:"oudenaarde", jour:"sam5", heure:"09:00", duree:1.5, allure:25, max:8, velo:"route", deniv:8, temp:"20 °C", org:{type:"club",name:"Fitnessclub Oudenaarde",verified:true,open:true},
+   membres:[["Pieter","V.",27,120],["Ann","D.",25,33],["Jens","M.",25,21],["Lotte","C.",24,9],["Frank","H.",26,64],["Margot","L.",25,17]],
+   msgs:[["Pieter","Benen en core, daarna koffie."],["Margot","Je serai là, je cherche un binôme pour la presse !"]]},
+  {id:"g7", nom:"Haltérophilie : technique de l'arraché", lieu:"lln", jour:"sam5", heure:"10:00", duree:1.5, allure:30, max:6, velo:"vtt", deniv:4, temp:"20 °C",
+   membres:[["Michel","G.",30,36],["Brigitte","S.",29,28]],
+   msgs:[["Michel","Barres d'entraînement de 15 et 20 kg, on filme pour corriger."]]},
+  {id:"g8", nom:"Krafttraining Guillemins", lieu:"liege", jour:"dim6", heure:"10:00", duree:1, allure:24, max:6, velo:"route", deniv:6, temp:"20 °C",
+   membres:[["Arnaud","T.",24,25],["Sofia","D.",23,8],["Kevin","L.",25,40]],
+   msgs:[["Kevin","Treffpunkt am Empfang, Ganzkörperplan."]]}],
+  rdvs:{r1:{ville:"Tournai",spot:"Salle de sport de Kain, accueil",wd:1,h:"18:30",saison:"all",allure:26},r2:{spot:"Salle omnisports, coin muscu",wd:3,h:"19:00",allure:25},r3:{spot:"Fitness, vroege sessie",h:"07:00",allure:27},r4:{spot:"Salle de sport de Ciney",h:"10:00",allure:24},r5:{spot:"Salle de sport de Leuze",wd:4,h:"18:00",allure:26}}
+};
+
 /* ---------- Application des données et textes ---------- */
+SP = SPORTS[SPORT_KEY];
 (function(){
   if (SPORT_KEY === "velo") return;
   var T_ = SPORT_TXT[SPORT_KEY], D = SPORT_DATA[SPORT_KEY];
@@ -298,12 +379,17 @@ var SPORT_RX = (function(){
 var NUM_ = "(\\d+(?:[.,]\\d+)?)";
 var RX_RANGE = new RegExp(NUM_ + "(\\s+(?:à|tot|to|bis|-|–)\\s+)" + NUM_ + "[ \\u00a0]?km\\/[hu]", "g");
 var RX_ONE = new RegExp(NUM_ + "[ \\u00a0]?km\\/[hu]", "g");
-function SPORT_SPEED(n){ var v = parseFloat(String(n).replace(",", ".")); return v <= 3 ? SPORT_DELTA(v) : SPORT_NUM(v) + "\u202f" + SPORT_UNIT(); }
+function SPORT_SPEED(n){ var v = parseFloat(String(n).replace(",", ".")); if (v <= 3) return SPORT_DELTA(v);
+  if (SP.unit === "level") return LEVEL_WORD[LANG] + "\u202f" + SPORT_NUM(v);
+  return SPORT_NUM(v) + "\u202f" + SPORT_UNIT(); }
+function SPORT_DIST(g){ return SP.unit === "level" ? "" : '<span class="chip num">~' + Math.round(SPORT_KMH(g.allure) * g.duree) + " km</span>"; }
 function SPORT_FIX(s){
   if (!s) return s;
   var t = s.replace(/Départ groupé/g, SPORT_BUILD.brand);
   if (SPORT_KEY === "velo") return t;
-  t = t.replace(RX_RANGE, function(_, a, sep, b){ return SPORT_NUM(parseFloat(a.replace(",", "."))) + sep + SPORT_SPEED(b); })
+  t = t.replace(RX_RANGE, function(_, a, sep, b){ var x = parseFloat(a.replace(",", ".")), y = parseFloat(b.replace(",", "."));
+         if (SP.unit === "level") return LEVEL_WORD[LANG] + "\u202f" + SPORT_LEVEL(x) + sep + SPORT_LEVEL(y) + "/5";
+         return SPORT_NUM(x) + sep + SPORT_SPEED(b); })
        .replace(RX_ONE, function(_, a){ return SPORT_SPEED(a); });
   if (SP.unit !== "kmh") t = t.replace(/km\/[hu]/g, SPORT_UNIT());
   var L = SPORT_RX[LANG]; if (L) t = t.replace(L.rx, function(m){ return L.map[m] || m; });
@@ -346,7 +432,7 @@ function SPORT_SHELL(){
   }).join("");
   if (SPORT_BUILD.mode !== "pages") nav.querySelectorAll("[data-sport-go]").forEach(function(a){
     a.addEventListener("click", function(e){ e.preventDefault(); var k = a.dataset.sportGo; if (k === SPORT_KEY) return;
-      try { localStorage.setItem("ronde-sport", k); } catch(_) {}
+      try { localStorage.setItem("sg-sport", k); } catch(_) {}
       location.hash = ""; location.reload(); });
   });
 }
