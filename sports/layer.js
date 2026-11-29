@@ -13,7 +13,8 @@ document.documentElement.setAttribute("data-sport", SPORT_KEY);
 var SPORTS = {
   velo:   {tag:"Bike", k:1,    unit:"kmh",   name:{fr:"Vélo",nl:"Fietsen",en:"Cycling",de:"Radfahren"}},
   course: {tag:"Run",  k:0.42, unit:"minkm", name:{fr:"Course à pied",nl:"Lopen",en:"Running",de:"Laufen"}},
-  rando:  {tag:"Hike", k:0.17, unit:"kmh",   name:{fr:"Rando",nl:"Wandelen",en:"Hiking",de:"Wandern"}}
+  rando:  {tag:"Hike", k:0.17, unit:"kmh",   name:{fr:"Rando",nl:"Wandelen",en:"Hiking",de:"Wandern"}},
+  natation:{tag:"Swim", k:0.111, unit:"min100", name:{fr:"Natation",nl:"Zwemmen",en:"Swimming",de:"Schwimmen"}}
 };
 var SP = SPORTS[SPORT_KEY];
 
@@ -21,14 +22,15 @@ var SP = SPORTS[SPORT_KEY];
 function SPORT_KMH(v){ return v * SP.k; }
 function SPORT_NUM(v){
   v = +v; if (SPORT_KEY === "velo") return v;
-  if (SP.unit === "minkm") { var s = Math.round(3600 / (v * SP.k)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
+  if (SP.unit === "minkm" || SP.unit === "min100") { var s = Math.round((SP.unit === "minkm" ? 3600 : 360) / (v * SP.k)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
   return fmtN(v * SP.k, 1);
 }
 function SPORT_DELTA(v){ /* écart de ±1 « unité vélo » */
-  if (SP.unit === "minkm") return Math.round(v * 12) + " s/km";
-  return fmtN(v * SP.k, 1) + " km/h";
+  if (SP.unit === "minkm") return Math.round(v * 12) + "\u202fs/km";
+  if (SP.unit === "min100") return Math.round(v * 4) + "\u202fs/100\u00a0m";
+  return fmtN(v * SP.k, 1) + "\u202fkm/h";
 }
-function SPORT_UNIT(){ return SP.unit === "minkm" ? "min/km" : (LANG === "nl" ? "km/u" : "km/h"); }
+function SPORT_UNIT(){ return SP.unit === "min100" ? "min/100\u00a0m" : SP.unit === "minkm" ? "min/km" : (LANG === "nl" ? "km/u" : "km/h"); }
 
 /* ---------- Textes par sport ---------- */
 var SPORT_TXT = {
@@ -179,6 +181,83 @@ rando: {
   rdvs:{r1:{spot:"Place de Taintignies, devant l'église",wd:0,h:"09:30",saison:"all",allure:26},r2:{spot:"Pont sur l'Escaut, rive gauche",wd:3,h:"14:00",allure:25},r3:{spot:"Kerkplein Kwaremont",h:"10:00",allure:26},r4:{spot:"Place Monseu",h:"13:30",allure:24},r5:{spot:"Gare de Leuze, côté parking",wd:6,h:"09:00",allure:27}}
 }};
 
+/* ---------- Natation (piscine et eau libre) ---------- */
+SPORT_TXT.natation = {
+  fr:{heroTitle:"Tu nages quand cette semaine ?", bike:"Bassin", veloLab:"Bassin", bikesTitle:"Tes bassins",
+    bikes:{route:"Piscine 25 m",gravel:"Piscine 50 m",vtt:"Eau libre",vae:"Découverte"},
+    facts:["RDV","Durée","km/h","m prévus"], tiles:["séances","km en groupe","longueurs","h dans l'eau","km/h de moyenne","nageurs croisés"],
+    rules:function(d){return ["Une ligne d'eau par allure : on double par la gauche, on attend au mur.","Personne n'est lâché : on nage à l'allure annoncée.","Départ "+d+" précis, 10 min après le RDV au bord du bassin.","Bonnet et lunettes. En eau libre : bouée de signalement et combinaison obligatoires."]},
+    paceHint:["Découverte, chacun à son rythme.","Rythme cool, nageur occasionnel.","Rythme soutenu, nageur régulier.","Rapide, habitué des séries."], paceChip:["Découverte","Cool","Soutenu","Rapide"],
+    groupTargets:function(a,b,m){return "Allures cibles des membres : "+a+" à "+b+" km/h, moyenne "+m+" km/h"}},
+  nl:{heroTitle:"Wanneer zwem jij deze week?", bike:"Bad", veloLab:"Bad", bikesTitle:"Jouw baden",
+    bikes:{route:"Zwembad 25 m",gravel:"Zwembad 50 m",vtt:"Open water",vae:"Kennismaking"},
+    facts:["Verzamel","Duur","km/u","m gepland"], tiles:["trainingen","km in groep","baantjes","uur in het water","km/u gemiddeld","zwemmers ontmoet"],
+    rules:function(d){return ["Eén baan per tempo: links inhalen, wachten aan de muur.","Niemand wordt gelost: we zwemmen aan het aangekondigde tempo.","Vertrek stipt om "+d+", 10 min na het verzamelen aan de rand.","Badmuts en bril. In open water: zwemboei en wetsuit verplicht."]},
+    paceHint:["Kennismaking, iedereen op zijn ritme.","Rustig tempo, occasionele zwemmer.","Stevig tempo, regelmatige zwemmer.","Snel, gewend aan reeksen."], paceChip:["Kennismaking","Rustig","Stevig","Snel"],
+    groupTargets:function(a,b,m){return "Doeltempo's van de leden: "+a+" tot "+b+" km/u, gemiddeld "+m+" km/u"}},
+  en:{heroTitle:"When are you swimming this week?", bike:"Pool", veloLab:"Pool", bikesTitle:"Your pools",
+    bikes:{route:"25 m pool",gravel:"50 m pool",vtt:"Open water",vae:"Beginners"},
+    facts:["Meet","Length","km/h","m planned"], tiles:["sessions","km in a group","lengths","hours in the water","km/h average","swimmers met"],
+    rules:function(d){return ["One lane per pace: overtake on the left, wait at the wall.","No one gets dropped: we swim at the stated pace.","Start sharp at "+d+", 10 min after meeting poolside.","Cap and goggles. Open water: tow float and wetsuit required."]},
+    paceHint:["Beginners, everyone at their own pace.","Relaxed pace, occasional swimmers.","Steady pace, regular swimmers.","Fast, used to interval sets."], paceChip:["Beginners","Relaxed","Steady","Fast"],
+    groupTargets:function(a,b,m){return "Members' target paces: "+a+" to "+b+" km/h, average "+m+" km/h"}},
+  de:{heroTitle:"Wann schwimmst du diese Woche?", bike:"Becken", veloLab:"Becken", bikesTitle:"Deine Becken",
+    bikes:{route:"25-m-Becken",gravel:"50-m-Becken",vtt:"Freiwasser",vae:"Einsteiger"},
+    facts:["Treff","Dauer","km/h","m geplant"], tiles:["Einheiten","km in der Gruppe","Bahnen","Std. im Wasser","km/h Schnitt","Schwimmer getroffen"],
+    rules:function(d){return ["Eine Bahn pro Tempo: links überholen, an der Wand warten.","Niemand wird abgehängt: Wir schwimmen im angekündigten Tempo.","Start pünktlich um "+d+", 10 Min. nach dem Treffen am Beckenrand.","Badekappe und Brille. Im Freiwasser: Schwimmboje und Neoprenanzug Pflicht."]},
+    paceHint:["Einsteiger, jeder in seinem Tempo.","Lockeres Tempo, gelegentliche Schwimmer.","Zügiges Tempo, regelmäßige Schwimmer.","Schnell, Intervalle gewohnt."], paceChip:["Einsteiger","Locker","Zügig","Schnell"],
+    groupTargets:function(a,b,m){return "Zieltempo der Mitglieder: "+a+" bis "+b+" km/h, im Schnitt "+m+" km/h"}}
+};
+SPORT_LEX.natation = {
+  fr:[["Cyclo-club Les Mosans","Cercle de natation mosan"],["m de dénivelé","longueurs"],["en selle","dans l'eau"],["Vitesses cibles","Allures cibles"],["vitesses cibles","allures cibles"],["Vitesse cible","Allure cible"],["vitesse cible","allure cible"],["cyclistes","nageurs"],["cycliste","nageur"],["cyclos","nageurs"],["cyclo","nageur"],["Roule","Nage"],["roulage","nage en groupe"],["roulent","nagent"],["roulez","nagez"],["roulons","nageons"],["rouler","nager"],["roulés","nagés"],["roulé","nagé"],["roulant","nageant"],["roules","nages"],["roule","nage"],["vélos","bassins"],["vélo","bassin"],["peloton","groupe"],["crevaisons","crampes"],["crevaison","crampe"]],
+  nl:[["Cyclo-club Les Mosans","Zwemclub Maasvallei"],["uur op de fiets","uur in het water"],["hoogtemeters","baantjes"],["doelsnelheden","doeltempo's"],["doelsnelheid","doeltempo"],["fietsmaten","zwemmaatjes"],["Fietsbeheersing","Baandiscipline"],["wielrenners","zwemmers"],["fietsers","zwemmers"],["fietser","zwemmer"],["fietsen","zwemmen"],["fiets","bad"],["Clubrit","Clubtraining"],["groepsritten","groepstrainingen"],["vriendenkringritten","vriendentrainingen"],["ritten","trainingen"],["rit","training"],["rijden","zwemmen"],["rijdt","zwemt"],["rijd","zwem"],["reed","zwom"],["peloton","groep"],["lekke banden","krampen"],["lekke band","kramp"]],
+  en:[["Cyclo-club Les Mosans","Meuse Valley Swim Club"],["Bike handling","Lane etiquette"],["m climbed","lengths"],["target speeds","target paces"],["target speed","target pace"],["cyclists","swimmers"],["cyclist","swimmer"],["cycling","swimming"],["riders","swimmers"],["rider","swimmer"],["riding","swimming"],["ridden","swum"],["rides","sessions"],["ride","swim"],["rode","swam"],["bike type","pool type"],["bikes","pools"],["bike","pool"],["bunch","group"],["peloton","group"],["punctures","cramps"],["puncture","cramp"]],
+  de:[["Cyclo-club Les Mosans","Schwimmverein Maastal"],["Fahrtechnik","Bahndisziplin"],["Zielgeschwindigkeit","Zieltempo"],["im Sattel","im Wasser"],["Höhenmeter","Bahnen"],["Radfahrern","Schwimmern"],["Radfahrer","Schwimmer"],["Radfahren","Schwimmen"],["Radlern","Schwimmern"],["Radler","Schwimmer"],["Fahrern","Schwimmern"],["Fahrer","Schwimmer"],["Vereinsausfahrt","Vereinseinheit"],["Gruppenausfahrten","Gruppeneinheiten"],["Freundeskreisausfahrten","Freundeskreis-Einheiten"],["Mitfahrer","Schwimmpartner"],["mitfahren","mitschwimmen"],["gefahren","geschwommen"],["Ausfahrten","Schwimmeinheiten"],["Ausfahrt","Schwimmeinheit"],["Fahrradtyp","Beckenart"],["Radtyp","Beckenart"],["Räder","Becken"],["Fahrt","Einheit"],["fahren","schwimmen"],["fährst","schwimmst"],["fährt","schwimmt"],["fahre","schwimme"],["Rad","Becken"],["im Feld","in der Gruppe"]]
+};
+SPORT_DATA.natation = {
+  demande:{duree:1, heure:"09:00"},
+  pace:{N:4380, velo:{route:[25.5,3,.62],gravel:[28,2.8,.18],vtt:[24,3,.08],vae:[19,2.4,.12]}},
+  saison:{sorties:22, km:58, deniv:2320, heures:24, allure:25.6, croises:29,
+    mois:[["2026-03",5,2],["2026-04",6,2],["2026-05",7,3],["2026-06",9,3],["2026-07",8,2],["2026-08",6,2],["2026-09",7,3],["2026-10",6,3],["2026-11",4,2]],
+    records:[{v:"3 800 m",g:"Longueurs du dimanche matin",d:"2026-10-04"},{v:"1 500 m",g:"Openwater Watersportbaan",d:"2026-08-02"},{v:"30,0 km/h",g:"Nage du Brabant wallon",d:"2026-06-21"},{streak:8}],
+    velos:[["route",16],["gravel",4],["vtt",2]]},
+  strava:{sorties:118, km:310, deniv:0},
+  trustRide:"Openwater Watersportbaan",
+  lieux:{namur:{rdv:"Piscine de Jambes, entrée principale",adr:"5100 Jambes (Namur)"},bxl:{rdv:"Piscine Victor Boin",adr:"1060 Saint-Gilles"},wavre:{rdv:"Piscine de Wavre",adr:"1300 Wavre"},lln:{rdv:"Piscine du Blocry, bassin 50 m",adr:"1348 Louvain-la-Neuve"},liege:{rdv:"Piscine de la Sauvenière",adr:"4000 Liège"},spa:{rdv:"Lac de Warfaaz (eau libre, l'été)",adr:"4900 Spa"},gand:{rdv:"Watersportbaan, ponton eau libre",adr:"9000 Gent"},tournai:{rdv:"Piscine de l'Orient",adr:"7500 Tournai"},oudenaarde:{rdv:"Stedelijk zwembad",adr:"9700 Oudenaarde"}},
+  groupes:[
+  {id:"g1", nom:"Longueurs du dimanche matin", lieu:"namur", jour:"dim6", heure:"09:00", duree:1, allure:26, max:8, velo:"route", deniv:2500, temp:"28 °C (eau)",
+   membres:[["Sophie","L.",27,42],["Karim","B.",26,18],["Jean-Luc","M.",25,95],["Elke","V.",27,7],["Thomas","D.",26,23],["Nadia","R.",25,11]],
+   msgs:[["Jean-Luc","Échauffement 400 m, puis 8 × 100 m, récup 20 s. Ligne 3."],["Elke","Je prends mes plaquettes, qui en veut ?"],["Karim","Entrée avec l'abonnement, pensez à votre carte."]]},
+  {id:"g2", nom:"Nage découverte", lieu:"namur", jour:"dim6", heure:"10:00", duree:1, allure:20, max:10, velo:"vae", deniv:1200, temp:"29 °C (eau)", org:{type:"club",name:"Cercle de natation mosan",verified:true,open:true},
+   membres:[["Marc","F.",21,60],["Inès","C.",19,5],["Pierre","H.",21,31]],
+   msgs:[["Marc","Rythme tranquille, conseils de crawl pour ceux qui le veulent."]]},
+  {id:"g3", nom:"Séries en bassin olympique", lieu:"lln", jour:"dim6", heure:"08:00", duree:1.5, allure:30, max:8, velo:"gravel", deniv:4000, temp:"27 °C (eau)",
+   membres:[["Lucas","P.",30,14],["Amélie","G.",29,9],["Bart","S.",31,40],["Youssef","A.",30,6],["Chloé","T.",29,3],["Olivier","N.",30,52],["Ruben","K.",29,12],["Lea","W.",30,8]],
+   msgs:[["Bart","10 × 200 m au seuil, pull-buoy conseillé."]]},
+  {id:"g4", nom:"Nage du Brabant wallon", lieu:"wavre", jour:"dim6", heure:"09:00", duree:1, allure:27, max:8, velo:"route", deniv:2800, temp:"28 °C (eau)",
+   membres:[["Antoine","J.",28,70],["Julie","M.",26,22],["Sam","V.",27,30],["Hugo","E.",27,15]],
+   msgs:[["Antoine","Pyramide 100-200-300-200-100, ligne rapide."]]},
+  {id:"g5", nom:"Early Swim Victor Boin", lieu:"bxl", jour:"sam5", heure:"07:00", duree:1, allure:29, max:8, velo:"route", deniv:3000, temp:"28 °C (eau)",
+   membres:[["Wout","D.",30,80],["Sarah","B.",28,19],["Mehdi","Z.",29,26],["Laura","P.",29,14],["Gilles","R.",30,44]],
+   msgs:[["Sarah","Out by 8:00, breakfast at the Parvis after."],["Wout","Ik neem de pull-buoys mee."]]},
+  {id:"g6", nom:"Zaterdagbaantjes Oudenaarde", lieu:"oudenaarde", jour:"sam5", heure:"09:00", duree:1, allure:26, max:10, velo:"route", deniv:2400, temp:"28 °C (eau)", org:{type:"club",name:"Zwemclub Oudenaarde",verified:true,open:true},
+   membres:[["Pieter","V.",27,120],["Ann","D.",26,33],["Jens","M.",26,21],["Lotte","C.",25,9],["Frank","H.",27,64],["Margot","L.",26,17],["Koen","B.",26,48]],
+   msgs:[["Pieter","Twee banen gereserveerd, één snel en één rustig."],["Margot","Je serai là, ligne rustig pour moi !"]]},
+  {id:"g7", nom:"Openwater Watersportbaan", lieu:"gand", jour:"sam5", heure:"10:00", duree:0.75, allure:24, max:10, velo:"vtt", deniv:1000, temp:"9 °C (eau)",
+   membres:[["Michel","G.",24,36],["Brigitte","S.",23,28]],
+   msgs:[["Michel","Winterzwemmen : combinaison, bonnet néoprène, et on reste groupés le long de la berge."]]},
+  {id:"g8", nom:"Schwimmtreff Sauvenière", lieu:"liege", jour:"dim6", heure:"10:00", duree:1, allure:24, max:8, velo:"route", deniv:2000, temp:"28 °C (eau)",
+   membres:[["Arnaud","T.",24,25],["Sofia","D.",23,8],["Kevin","L.",25,40]],
+   msgs:[["Kevin","Treffpunkt wie immer am Eingang, danach Kaffee."]]},
+  {id:"g9", nom:"Nage solidaire : 1 000 longueurs pour Namur", lieu:"namur", jour:"dim6", heure:"09:00", duree:1, allure:25, max:999, velo:"route", deniv:1000, temp:"28 °C (eau)", inscrits:212,
+   org:{type:"event",name:"Cercle de natation mosan",verified:true,open:true,fee:"5 €",routes:[1,2,5],supplies:1,window:["09:00","17:00"]},
+   membres:[["Sophie","L.",27,42],["Marc","F.",21,60],["Thomas","D.",26,23]], msgs:[]},
+  {id:"g10", nom:"Défi des 1 500 m de l'Orient", lieu:"tournai", jour:"sam5", heure:"14:00", duree:1, allure:26, max:999, velo:"gravel", deniv:1500, temp:"27 °C (eau)", inscrits:96,
+   org:{type:"event",name:"Tournai Natation",verified:true,open:true,fee:"4 €",routes:[0.5,1,1.5],supplies:1,window:["14:00","16:00"]},
+   membres:[["Antoine","J.",28,70]], msgs:[]}],
+  rdvs:{r1:{ville:"Tournai",spot:"Piscine de l'Orient, ligne du midi",wd:2,h:"12:15",saison:"all",allure:26},r2:{spot:"Piscine communale",wd:0,h:"09:00",allure:25},r3:{spot:"Zwembad, vroege baantjes",h:"07:30",allure:27},r4:{spot:"Piscine de Ciney",h:"10:00",allure:24},r5:{spot:"Piscine de Leuze",wd:3,h:"19:30",allure:26}}
+};
+
 /* ---------- Application des données et textes ---------- */
 (function(){
   if (SPORT_KEY === "velo") return;
@@ -193,6 +272,7 @@ rando: {
     TRUST.lowRide = D.trustRide;
     PAST.nom = GROUPES[3].nom;
     RDVS.forEach(function(r){ if (D.rdvs[r.id]) Object.assign(r, D.rdvs[r.id]); });
+    if (D.lieux) Object.keys(D.lieux).forEach(function(k){ if (LIEUX[k]) Object.assign(LIEUX[k], D.lieux[k]); });
   } catch(e) { console.warn("Couche sport : données non appliquées", e); }
 })();
 
@@ -218,14 +298,14 @@ var SPORT_RX = (function(){
 var NUM_ = "(\\d+(?:[.,]\\d+)?)";
 var RX_RANGE = new RegExp(NUM_ + "(\\s+(?:à|tot|to|bis|-|–)\\s+)" + NUM_ + "[ \\u00a0]?km\\/[hu]", "g");
 var RX_ONE = new RegExp(NUM_ + "[ \\u00a0]?km\\/[hu]", "g");
-function SPORT_SPEED(n){ var v = parseFloat(String(n).replace(",", ".")); return v <= 3 ? SPORT_DELTA(v) : SPORT_NUM(v) + " " + SPORT_UNIT(); }
+function SPORT_SPEED(n){ var v = parseFloat(String(n).replace(",", ".")); return v <= 3 ? SPORT_DELTA(v) : SPORT_NUM(v) + "\u202f" + SPORT_UNIT(); }
 function SPORT_FIX(s){
   if (!s) return s;
   var t = s.replace(/Départ groupé/g, SPORT_BUILD.brand);
   if (SPORT_KEY === "velo") return t;
   t = t.replace(RX_RANGE, function(_, a, sep, b){ return SPORT_NUM(parseFloat(a.replace(",", "."))) + sep + SPORT_SPEED(b); })
        .replace(RX_ONE, function(_, a){ return SPORT_SPEED(a); });
-  if (SP.unit === "minkm") t = t.replace(/km\/[hu]/g, "min/km");
+  if (SP.unit !== "kmh") t = t.replace(/km\/[hu]/g, SPORT_UNIT());
   var L = SPORT_RX[LANG]; if (L) t = t.replace(L.rx, function(m){ return L.map[m] || m; });
   return t;
 }
@@ -262,7 +342,7 @@ function SPORT_SHELL(){
   var nav = document.getElementById("sports"); if (!nav) return;
   nav.setAttribute("aria-label", {fr:"Choisir le sport",nl:"Kies je sport",en:"Choose your sport",de:"Sportart wählen"}[LANG]);
   nav.innerHTML = Object.keys(SPORTS).map(function(k){
-    return '<a href="' + (SPORT_BUILD.mode === "pages" ? SPORT_BUILD.links[k] : "#") + '" data-sport-go="' + k + '"' + (k === SPORT_KEY ? ' aria-current="true"' : "") + ">" + SPORT_EMBLEM[k] + "<span>" + SPORTS[k].name[LANG] + "</span></a>";
+    return '<a href="' + (SPORT_BUILD.mode === "pages" ? SPORT_BUILD.links[k] : "#") + '" data-sport-go="' + k + '" aria-label="' + SPORTS[k].name[LANG] + '" title="' + SPORTS[k].name[LANG] + '"' + (k === SPORT_KEY ? ' aria-current="true"' : "") + ">" + SPORT_EMBLEM[k] + "<span>" + SPORTS[k].name[LANG] + "</span></a>";
   }).join("");
   if (SPORT_BUILD.mode !== "pages") nav.querySelectorAll("[data-sport-go]").forEach(function(a){
     a.addEventListener("click", function(e){ e.preventDefault(); var k = a.dataset.sportGo; if (k === SPORT_KEY) return;

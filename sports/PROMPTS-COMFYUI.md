@@ -11,7 +11,7 @@ Ces prompts servent à remplacer l'illustration par une vraie photo, et à explo
 - **SDXL** : 30 à 40 étapes, CFG 5 à 6, dpmpp_2m karras.
 - **Cadrage** : le sujet à droite ou au centre droit, ciel ou fond calme à gauche. Sur ordinateur le texte s'affiche à gauche, sur téléphone la photo est en haut de la carte et le texte en dessous.
 - **Export** : JPEG qualité 80, 1600 px de large, moins de 400 Ko.
-- **Où les mettre** : dans le dépôt, `assets/hero-velo.jpg`, `assets/hero-course.jpg`, `assets/hero-rando.jpg`. Le site les prend automatiquement à la place de l'illustration (rien à recoder).
+- **Où les mettre** : dans le dépôt, `assets/hero-velo.jpg`, `assets/hero-course.jpg`, `assets/hero-rando.jpg`, `assets/hero-natation.jpg`. Le site les prend automatiquement à la place de l'illustration (rien à recoder).
 
 ## Prompt négatif commun (SDXL)
 
@@ -52,6 +52,24 @@ Variante Hautes Fagnes :
 Editorial outdoor photography, four hikers walking on a wooden boardwalk across the Hautes Fagnes moorland in Belgium, golden autumn grasses, low morning fog, soft sunrise light, backpacks and poles, plain outdoor clothing without logos, subject on the right, wide open sky on the left, 35mm lens, f/5.6, premium outdoor magazine, cinematic, green and amber tones
 ```
 
+## Natation : `assets/hero-natation.jpg`
+
+```
+Editorial sports photography, overhead drone view of an indoor 50 m swimming pool, three swimmers doing front crawl side by side in neighbouring lanes, athletic swimmers at the peak of their form, plain dark swimsuits and bright turquoise swim caps without logos, crisp lane ropes, sunlight caustics rippling on the pool floor, splashes and wake behind the swimmers, swimmers placed on the right half, calm water on the left, turquoise and deep teal tones, premium swimming magazine, high detail, cinematic
+```
+
+Variante eau libre :
+```
+Editorial sports photography, a small group of open water swimmers in wetsuits and bright orange tow floats swimming together across a calm lake at sunrise in the Belgian Ardennes, mist on the water, forest on the shore, low golden light, swimmers on the right third, calm water and sky on the left, 70-200mm lens, premium triathlon magazine, cinematic, teal and gold tones
+```
+
+Prompt négatif à ajouter pour la natation (SDXL) : `extra arms, merged swimmers, distorted face under water, goggles missing, text on caps`.
+
+Natation (logo) :
+```
+Minimal flat vector logo icon, a swimmer doing front crawl drawn with a few bold strokes above two wavy water lines, light aqua line on a deep teal rounded square, geometric, plenty of negative space, app icon, Swiss design, centered, no text
+```
+
 ## Pistes de logo (exploration)
 
 Le logo actuel est vectoriel et net à toutes les tailles : c'est lui qu'il faut garder pour le site.
@@ -80,5 +98,5 @@ Minimal flat vector logo icon, two mountain peaks with a dotted trail winding up
 
 Marque commune (les trois sports réunis) :
 ```
-Minimal flat vector logo icon, three small circles in a row forming a loop, like a group meeting point and a round trip, each circle in a different color (navy blue, deep red, forest green), bold geometric, app icon, centered, no text, white background
+Minimal flat vector logo icon, small circles forming a loop, like a group meeting point and a round trip, four circles in a loop, each in a different color (navy blue, deep red, forest green, teal), bold geometric, app icon, centered, no text, white background
 ```

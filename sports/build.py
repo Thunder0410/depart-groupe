@@ -11,7 +11,7 @@ Sorties (racine du dépôt, servies par GitHub Pages) :
     index.html          site vélo
     course/index.html   site course à pied
     rando/index.html    site randonnée
-    dist/ronde-3-sports.html  fichier autonome avec les trois sports (bascule par le sélecteur)
+    dist/ronde-multisports.html  fichier autonome avec les trois sports (bascule par le sélecteur)
 
 Photos : déposer assets/hero-velo.jpg, assets/hero-course.jpg, assets/hero-rando.jpg ;
 tant qu'elles manquent, l'illustration provisoire (sports/art/*.svg) s'affiche.
@@ -19,8 +19,8 @@ tant qu'elles manquent, l'illustration provisoire (sports/art/*.svg) s'affiche.
 import base64, json, pathlib, re, sys
 
 BRAND = "Ronde"          # nom de marque commun : à changer ici si Martin en choisit un autre
-SPORTS = ["velo", "course", "rando"]
-TAGS = {"velo": "Bike", "course": "Run", "rando": "Hike"}
+SPORTS = ["velo", "course", "rando", "natation"]  # ajouter un sport : ici, dans layer.js (SPORTS, SPORT_TXT, SPORT_LEX, SPORT_DATA), layer.css, brand/ et art/
+TAGS = {"velo": "Bike", "course": "Run", "rando": "Hike", "natation": "Swim"}
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 HERE = ROOT / "sports"
@@ -43,7 +43,7 @@ def data_uri(path):
 
 def build(src, sport, mode, depth):
     up = "../" * depth
-    links = {"velo": up or "./", "course": up + "course/", "rando": up + "rando/"}
+    links = {s: (up or "./") if s == "velo" else up + s + "/" for s in SPORTS}
     emblems = {s: (HERE / "brand" / f"emblem-{s}.svg").read_text().strip() for s in SPORTS}
     html = src
 
@@ -92,7 +92,8 @@ def main():
     outs = {ROOT / "index.html": ("velo", "pages", 0),
             ROOT / "course" / "index.html": ("course", "pages", 1),
             ROOT / "rando" / "index.html": ("rando", "pages", 1),
-            ROOT / "dist" / "ronde-3-sports.html": ("velo", "single", 0)}
+            ROOT / "natation" / "index.html": ("natation", "pages", 1),
+            ROOT / "dist" / "ronde-multisports.html": ("velo", "single", 0)}
     for path, (sport, mode, depth) in outs.items():
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(build(src, sport, mode, depth))
