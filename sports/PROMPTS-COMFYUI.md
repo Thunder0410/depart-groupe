@@ -83,6 +83,19 @@ Muscu (logo) :
 Minimal flat vector logo icon, a bold geometric dumbbell, amber orange on a deep violet rounded square, plenty of negative space, app icon, Swiss design, centered, no text
 ```
 
+## Padel : `assets/hero-padel.jpg`
+
+```
+Editorial sports photography, four padel players in a doubles match on a blue indoor padel court with glass walls, one player hitting an overhead smash at the net, athletic men and women at the peak of their form, plain white and magenta sportswear without logos, bright yellow ball in the air, dramatic warm spotlights, slight motion blur, subject placed on the right third, calm dark background on the left, 70-200mm lens, f/2.8, premium racket sports magazine, cinematic, magenta and deep blue tones with yellow accents
+```
+
+Prompt négatif à ajouter pour le padel (SDXL) : `tennis court, tennis racket with strings, extra rackets, deformed racket, text on glass, crowd`.
+
+Padel (logo) :
+```
+Minimal flat vector logo icon, a solid padel racket with holes and a small ball, bright yellow on a deep magenta rounded square, plenty of negative space, app icon, Swiss design, centered, no text
+```
+
 ## Pistes de logo (exploration)
 
 Le logo actuel est vectoriel et net à toutes les tailles : c'est lui qu'il faut garder pour le site.

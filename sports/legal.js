@@ -85,10 +85,9 @@ function SG_FOOTER(){
   var L = LEGAL[LANG] || LEGAL.fr, app = document.querySelector(".app"); if (!app) return;
   var f = document.getElementById("sgfoot");
   if (!f) { f = document.createElement("footer"); f.id = "sgfoot"; f.className = "sgfoot"; f.setAttribute("data-nofix", ""); app.appendChild(f); }
-  var sites = Object.keys(SPORTS).map(function(k){
-    var href = SPORT_BUILD.mode === "pages" ? SPORT_BUILD.links[k] : "#";
-    return '<a href="' + href + '" data-sport-go="' + k + '">' + SPORT_BUILD.brand + " " + SPORTS[k].tag + "</a>";
-  }).join("");
+  var siteLink = function(k){ var href = SPORT_BUILD.mode === "pages" ? SPORT_BUILD.links[k] : "#";
+    return '<a href="' + href + '" data-sport-go="' + k + '">' + SPORT_BUILD.brand + " " + SPORTS[k].tag + "</a>"; };
+  var sites = SPORT_GROUPS.main.map(siteLink).join("") + "<span>" + SPORT_GROUPS.label[LANG] + "</span>" + SPORT_GROUPS.others.filter(function(k){ return SPORTS[k]; }).map(siteLink).join("");
   f.innerHTML =
     '<div class="sgf-brand"><span class="emb">' + SPORT_EMBLEM[SPORT_KEY] + '</span><div><b>' + SPORT_BUILD.brand + '</b><p>' + L.pages.about[1].replace(/<[^>]+>/g, " ").split(". ")[0] + '.</p></div></div>' +
     '<nav class="sgf-links" aria-label="' + L.foot.legal + '">' + SG_FOOT_KEYS.map(function(k){ return '<button type="button" data-legal="' + k + '">' + L.foot[k] + "</button>"; }).join("") + "</nav>" +
@@ -98,6 +97,7 @@ function SG_FOOTER(){
   document.body.dataset.wcoTitle = SPORT_BUILD.brand + " " + SP.tag;
   f.querySelectorAll("[data-legal]").forEach(function(b){ b.addEventListener("click", function(){ SG_LEGAL(b.dataset.legal); }); });
   f.querySelectorAll("[data-install]").forEach(function(b){ b.addEventListener("click", SG_INSTALL); });
+  if (typeof SG_ACCOUNT_BAR === "function") SG_ACCOUNT_BAR();
   if (SPORT_BUILD.mode !== "pages") f.querySelectorAll("[data-sport-go]").forEach(function(a){
     a.addEventListener("click", function(e){ e.preventDefault(); try { localStorage.setItem("sg-sport", a.dataset.sportGo); } catch(_) {} location.hash = ""; location.reload(); });
   });

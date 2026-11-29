@@ -6,7 +6,7 @@ const { chromium } = require("playwright");
 const fs = require("fs"), path = require("path");
 const root = path.resolve(__dirname, ".."), out = path.join(root, "assets", "icons");
 fs.mkdirSync(out, { recursive: true });
-const sports = ["velo", "course", "rando", "natation", "muscu"];
+const sports = ["velo", "course", "natation", "rando", "muscu", "padel"];
 function fullBleed(svg, scale) {
   const fill = svg.match(/<rect[^>]*fill="([^"]+)"/)[1];
   const inner = svg.replace(/^<svg[^>]*>/, "").replace(/<\/svg>\s*$/, "").replace(/<rect[^>]*\/>/, "");

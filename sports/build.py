@@ -19,12 +19,12 @@ tant qu'elles manquent, l'illustration provisoire (sports/art/*.svg) s'affiche.
 import base64, json, pathlib, re, sys
 
 BRAND = "SportsGroup"          # nom de marque commun : à changer ici si Martin en choisit un autre
-SPORTS = ["velo", "course", "rando", "natation", "muscu"]  # ajouter un sport : ici, dans layer.js (SPORTS, SPORT_TXT, SPORT_LEX, SPORT_DATA), layer.css, brand/ et art/
-TAGS = {"velo": "Bike", "course": "Run", "rando": "Hike", "natation": "Swim", "muscu": "Gym"}
+SPORTS = ["velo", "course", "natation", "rando", "muscu", "padel"]  # ajouter un sport : ici, dans layer.js (SPORTS, SPORT_TXT, SPORT_LEX, SPORT_DATA), layer.css, brand/ et art/
+TAGS = {"velo": "Bike", "course": "Run", "rando": "Hike", "natation": "Swim", "muscu": "Gym", "padel": "Padel"}
 # Couleurs de la fenêtre de l'appli installée (barre de titre, écran de lancement) : mêmes valeurs que layer.css
 THEME = {"velo": ("#1f4e79", "#eef1f4"), "course": ("#9e2c15", "#f6f1ef"), "rando": ("#24532f", "#eef2ec"),
-         "natation": ("#075264", "#edf4f5"), "muscu": ("#3a2585", "#f1eff7")}
-NAMES = {"velo": "vélo", "course": "course à pied", "rando": "randonnée", "natation": "natation", "muscu": "muscu"}
+         "natation": ("#075264", "#edf4f5"), "muscu": ("#3a2585", "#f1eff7"), "padel": ("#8e1046", "#f8eff3")}
+NAMES = {"velo": "vélo", "course": "course à pied", "rando": "randonnée", "natation": "natation", "muscu": "muscu", "padel": "padel"}
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 HERE = ROOT / "sports"
@@ -80,6 +80,7 @@ def build(src, sport, mode, depth):
     html = patch(html, '<span class="chip num">~${Math.round(g.allure*g.duree)} km</span>', "${SPORT_DIST(g)}", "distance tuile")
     html = patch(html, ">${v}</text>`:\"\"}", ">${SPORT_NUM(v)}</text>`:\"\"}", "graduations courbe")
     html = patch(html, "fmtN(S.allure,1)", '(SPORT_KEY==="velo"?fmtN(S.allure,1):SPORT_NUM(S.allure))', "moyenne saison")
+    html = patch(html, '<small class="num">${v}</small></button>', '<small class="num">${SPORT_KEY==="velo"?v:SPORT_NUM(v)}</small></button>', "allure du jour")
     html = patch(html, '${T("youLab")} · ${c}', '${T("youLab")} · ${SPORT_NUM(c)}', "repère courbe")
 
     # 3. Styles : couleurs par sport + photo d'accueil (photo si présente, sinon illustration)
@@ -98,7 +99,10 @@ def build(src, sport, mode, depth):
     cfg = {"mode": mode, "sport": sport, "brand": BRAND, "links": links}
     layer = ("var SPORT_BUILD = " + json.dumps(cfg, ensure_ascii=False) + ";\n"
              "var SPORT_EMBLEM = " + json.dumps(emblems, ensure_ascii=False) + ";\n"
-             + (HERE / "layer.js").read_text() + "\n" + (HERE / "legal.js").read_text())
+             + (HERE / "layer.js").read_text().replace(
+                 "/* ---------- Application des données et textes ---------- */",
+                 (HERE / "padel.js").read_text().replace("SPORT_VOCAB.padel", "var SPORT_VOCAB_PADEL") + "\n" + (HERE / "vocab.js").read_text() + "\n/* ---------- Application des données et textes ---------- */", 1)
+             + "\n" + (HERE / "legal.js").read_text() + "\n" + (HERE / "account.js").read_text())
     html = patch(html, 'window.addEventListener("hashchange",render);',
                  layer + '\nwindow.addEventListener("hashchange",render);', "injection", required=True)
     return html
@@ -139,6 +143,7 @@ def main():
             ROOT / "rando" / "index.html": ("rando", "pages", 1),
             ROOT / "natation" / "index.html": ("natation", "pages", 1),
             ROOT / "muscu" / "index.html": ("muscu", "pages", 1),
+            ROOT / "padel" / "index.html": ("padel", "pages", 1),
             ROOT / "dist" / "sportsgroup-multisports.html": ("velo", "single", 0)}
     for path, (sport, mode, depth) in outs.items():
         path.parent.mkdir(parents=True, exist_ok=True)

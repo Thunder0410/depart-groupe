@@ -35,6 +35,14 @@ Le script ajoute à la démo le logo, les couleurs, la photo d'accueil, le séle
 - Chaque site est une appli installable (PWA) : `manifest.webmanifest` et `sw.js` dans chaque dossier, icônes dans `assets/icons/`. Sur ordinateur (Chrome, Edge) l'appli s'ouvre dans sa propre fenêtre, barre de titre à la couleur du sport ; sur Android et iPhone elle s'ajoute à l'écran d'accueil avec le logo du sport.
 - Si un pictogramme change dans `sports/brand/`, relancer `node sports/make_icons.js` puis `python3 sports/build.py`.
 
+## Catégories, padel et comptes
+
+- Sélecteur : Vélo, Course à pied, Natation (les sports du triathlon), puis « Autres sports » qui ouvre une seconde ligne Rando, Muscu, Padel. Groupes définis par `SPORT_GROUPS` dans `sports/layer.js`.
+- Padel (`sports/padel.js`, site `padel/`) : on publie une partie à 4 et le site affiche « Cherche 1, 2 ou 3 joueurs », avec le niveau de 1 à 5.
+- Avis après une sortie, critères de confiance, conseils de sécurité, ambiance et modalités propres à chaque sport : `sports/vocab.js`.
+- Sorties virtuelles (venues de la démo) : vélo sur MyWhoosh, Zwift, Rouvy, Wahoo RGT ; course sur tapis connecté (Zwift, Kinomap, iFit) ; masquées pour les autres sports.
+- Compte (`sports/account.js`) : inscription en 3 étapes (compte, sports et région, niveau par sport), connexion, « Continuer avec Strava », profil modifiable (identité, sports et niveaux, visibilité de l'agenda, notifications, Strava, mot de passe, téléchargement des données, suppression du compte). En démo tout reste dans le navigateur et aucun mot de passe n'est enregistré : la vraie version demandera un serveur.
+
 ## Licence
 
 Tous droits réservés © 2026 SportsGroup. Aucune réutilisation sans autorisation écrite : voir [LICENSE](LICENSE).

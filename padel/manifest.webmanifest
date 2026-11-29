@@ -1,0 +1,43 @@
+{
+  "id": "./",
+  "name": "SportsGroup Padel",
+  "short_name": "SportsGroup Padel",
+  "description": "Trouve des partenaires de padel près de chez toi, au bon moment et au bon niveau.",
+  "lang": "fr",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": [
+    "window-controls-overlay",
+    "standalone",
+    "minimal-ui"
+  ],
+  "theme_color": "#8e1046",
+  "background_color": "#f8eff3",
+  "categories": [
+    "sports",
+    "health",
+    "social"
+  ],
+  "icons": [
+    {
+      "src": "../assets/icons/padel-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "../assets/icons/padel-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "../assets/icons/padel-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
