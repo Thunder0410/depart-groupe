@@ -190,6 +190,11 @@ nav.tabs svg{width:22px;height:22px}
 .tgt{font-size:13.5px;color:var(--muted)}
 .reflink{display:flex;gap:8px}.reflink input{flex:1;min-width:0;font:inherit;font-size:14.5px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg)}.reflink .btn{width:auto;flex:none;padding:10px 16px}
 .reflnk{font-size:14px;color:var(--brand);font-weight:600;text-decoration:none}
+.nerv{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.nm{display:inline-flex;gap:2px}.nm i{width:6px;height:10px;border-radius:2px;background:var(--line)}
+.nm i.on{background:var(--brand)}.n3 .nm i.on,.n4 .nm i.on{background:var(--warn)}
+.nseg{grid-template-columns:repeat(5,1fr)!important}.nseg label{font-size:12px!important;padding:8px 2px!important;line-height:1.15}.nseg label>span{display:flex;flex-direction:column;align-items:center;gap:4px}
+.seg label:has(input:checked) .nm i{background:var(--accent-ink);opacity:.25}.seg label:has(input:checked) .nm i.on{opacity:1}
 .pair{display:flex;flex-direction:column;gap:4px}.pair>small{font-size:12.5px;font-weight:600}
 .axis{display:flex;flex-direction:column;gap:4px}.axis b{font-size:14px}
 .scale{position:relative;height:8px;border-radius:999px;background:linear-gradient(90deg,var(--brand-soft),var(--brand))}
@@ -655,7 +660,10 @@ fr:{
   refHowT:"Comment ça marche", refHow:["Envoie ton lien à un ami qui roule seul.","Il s'inscrit, et sa première sortie t'est proposée pour rouler avec lui.","Après ses 3 sorties sans signalement, tu gagnes +3 de confiance."],
   refMine:"Tes filleuls", refProg:n=>`${n}/3 sorties sans signalement`, refRules:"Un filleul compte après 3 sorties sans signalement : ça évite les faux comptes. Aucune récompense en argent.",
   refNudge:"Parraine un ami : +3 de confiance", refNudgeSub:"Tu l'accompagnes sur ses premières sorties.", refInvite:"👋 Invite un ami à cette sortie", refDone:"✓ Compté",
-  next:"Suivant", skip:"Passer", start:"C'est parti", replay:"Revoir l'intro",
+  nervLab:"Ambiance du peloton", nerv:["Cool, relax","Régulier","Soutenu","Nerveux","C'est la guerre"],
+  nervDesc:["On papote, allure stable, personne ne pousse.","Allure annoncée tenue, quelques relances en côte.","Relais appuyés, ça accélère dans les bosses.","Ça relance souvent, sprints aux panneaux.","Attaque contre attaque à partir de la seconde moitié. Pour ceux qui aiment souffrir."],
+  nervSame:l=>`Ambiance : ${l}`, nervDiff:(a,b)=>`Ambiance : ${a} (toi ${b})`, nervFind:"Les groupes à cette ambiance passent en premier.", nervLead:"Annonce l'ambiance honnêtement : les avis après la sortie le diront.",
+  warRule:"Regroupement à mi-parcours. Ensuite, ça attaque et chacun finit à son rythme : retour possible en petit groupe.", next:"Suivant", skip:"Passer", start:"C'est parti", replay:"Revoir l'intro",
   plusOnly:"Réservé à Plus", lockedStats:"Tes records, tes départs, tes vélos et la comparaison avec ta saison précédente sont réservés à Plus.",
   vsLast:"+18 % de km en groupe par rapport à 2025", alertCount:(n,m)=>`Alertes actives : ${n} sur ${m} (gratuit)`, alertUnl:"Alertes illimitées avec Plus",
   tAlertLimit:"Limite de 3 alertes atteinte. Passe à Plus pour en avoir plus.",
@@ -824,7 +832,10 @@ nl:{
   refHowT:"Hoe werkt het", refHow:["Stuur je link naar een vriend die alleen rijdt.","Hij schrijft zich in, en zijn eerste rit wordt jou voorgesteld om samen te rijden.","Na zijn 3 ritten zonder melding krijg je +3 vertrouwen."],
   refMine:"Je petekinderen", refProg:n=>`${n}/3 ritten zonder melding`, refRules:"Een petekind telt na 3 ritten zonder melding: zo vermijden we valse accounts. Geen geldbeloning.",
   refNudge:"Word peter van een vriend: +3 vertrouwen", refNudgeSub:"Je begeleidt hem op zijn eerste ritten.", refInvite:"👋 Nodig een vriend uit voor deze rit", refDone:"✓ Geteld",
-  next:"Volgende", skip:"Overslaan", start:"Aan de slag", replay:"Intro opnieuw bekijken",
+  nervLab:"Sfeer in het peloton", nerv:["Cool, relax","Regelmatig","Stevig","Nerveus","Oorlog in het peloton"],
+  nervDesc:["We babbelen, stabiel tempo, niemand duwt.","Aangekondigd tempo gehouden, enkele versnellingen op de hellingen.","Stevige aflossingen, het versnelt op de heuvels.","Vaak versnellingen, sprints aan de bordjes.","Aanval na aanval vanaf de tweede helft. Voor wie graag afziet."],
+  nervSame:l=>`Sfeer: ${l}`, nervDiff:(a,b)=>`Sfeer: ${a} (jij ${b})`, nervFind:"Groepen met deze sfeer komen eerst.", nervLead:"Kondig de sfeer eerlijk aan: de beoordelingen na de rit zullen het zeggen.",
+  warRule:"Hergroeperen halverwege. Daarna wordt er aangevallen en rijdt iedereen op zijn eigen tempo binnen: terug in een kleine groep kan.", next:"Volgende", skip:"Overslaan", start:"Aan de slag", replay:"Intro opnieuw bekijken",
   plusOnly:"Alleen met Plus", lockedStats:"Je records, vertrekplaatsen, fietsen en de vergelijking met je vorige seizoen zijn voor Plus.",
   vsLast:"+18 % groepskilometers t.o.v. 2025", alertCount:(n,m)=>`Actieve meldingen: ${n} van ${m} (gratis)`, alertUnl:"Onbeperkte meldingen met Plus",
   tAlertLimit:"Limiet van 3 meldingen bereikt. Neem Plus voor meer.",
@@ -993,7 +1004,10 @@ en:{
   refHowT:"How it works", refHow:["Send your link to a friend who rides alone.","They sign up, and their first ride is suggested to you so you can ride together.","After their 3 rides with no flag, you earn +3 trust."],
   refMine:"Your riders", refProg:n=>`${n}/3 rides with no flag`, refRules:"A rider counts after 3 rides with no flag: this stops fake accounts. No cash rewards.",
   refNudge:"Sponsor a friend: +3 trust", refNudgeSub:"You ride with them on their first outings.", refInvite:"👋 Invite a friend to this ride", refDone:"✓ Counted",
-  next:"Next", skip:"Skip", start:"Let's ride", replay:"Replay the intro",
+  nervLab:"Bunch mood", nerv:["Chilled","Steady","Brisk","Edgy","It's war"],
+  nervDesc:["We chat, steady pace, nobody pushes.","Announced pace held, a few surges on climbs.","Strong turns, it speeds up on the hills.","Frequent surges, sprints for town signs.","Attack after attack from the second half. For those who love to suffer."],
+  nervSame:l=>`Mood: ${l}`, nervDiff:(a,b)=>`Mood: ${a} (you ${b})`, nervFind:"Groups with this mood come first.", nervLead:"Be honest about the mood: the reviews after the ride will tell.",
+  warRule:"Regroup at halfway. After that it's attack time and everyone finishes at their own pace: you can ride back in a small group.", next:"Next", skip:"Skip", start:"Let's ride", replay:"Replay the intro",
   plusOnly:"Plus only", lockedStats:"Your records, starting points, bikes and comparison with last season are Plus features.",
   vsLast:"+18% group km vs 2025", alertCount:(n,m)=>`Active alerts: ${n} of ${m} (free)`, alertUnl:"Unlimited alerts with Plus",
   tAlertLimit:"3-alert limit reached. Get Plus for more.",
@@ -1162,7 +1176,10 @@ de:{
   refHowT:"So funktioniert's", refHow:["Schick deinen Link an einen Freund, der allein fährt.","Er meldet sich an, und seine erste Ausfahrt wird dir vorgeschlagen, damit ihr zusammen fahrt.","Nach seinen 3 Ausfahrten ohne Meldung bekommst du +3 Vertrauen."],
   refMine:"Deine Patenkinder", refProg:n=>`${n}/3 Ausfahrten ohne Meldung`, refRules:"Ein Patenkind zählt nach 3 Ausfahrten ohne Meldung: So vermeiden wir Fake-Konten. Keine Geldprämie.",
   refNudge:"Werde Pate eines Freundes: +3 Vertrauen", refNudgeSub:"Du begleitest ihn bei seinen ersten Ausfahrten.", refInvite:"👋 Lade einen Freund zu dieser Ausfahrt ein", refDone:"✓ Gezählt",
-  next:"Weiter", skip:"Überspringen", start:"Los geht's", replay:"Intro erneut ansehen",
+  nervLab:"Stimmung im Feld", nerv:["Locker, entspannt","Gleichmäßig","Zügig","Nervös","Krieg im Feld"],
+  nervDesc:["Wir plaudern, stabiles Tempo, keiner drückt.","Angekündigtes Tempo gehalten, ein paar Antritte am Berg.","Kräftige Führungen, an den Hügeln wird's schneller.","Häufige Antritte, Sprints zu den Ortsschildern.","Angriff auf Angriff ab der zweiten Hälfte. Für alle, die gern leiden."],
+  nervSame:l=>`Stimmung: ${l}`, nervDiff:(a,b)=>`Stimmung: ${a} (du ${b})`, nervFind:"Gruppen mit dieser Stimmung kommen zuerst.", nervLead:"Gib die Stimmung ehrlich an: Die Bewertungen nach der Ausfahrt zeigen es.",
+  warRule:"Sammeln auf halber Strecke. Danach wird angegriffen und jeder fährt sein Tempo zu Ende: Rückfahrt in kleiner Gruppe möglich.", next:"Weiter", skip:"Überspringen", start:"Los geht's", replay:"Intro erneut ansehen",
   plusOnly:"Nur mit Plus", lockedStats:"Deine Rekorde, Startorte, Räder und der Vergleich mit deiner letzten Saison gibt es mit Plus.",
   vsLast:"+18 % Gruppenkilometer gegenüber 2025", alertCount:(n,m)=>`Aktive Benachrichtigungen: ${n} von ${m} (kostenlos)`, alertUnl:"Unbegrenzte Benachrichtigungen mit Plus",
   tAlertLimit:"Limit von 3 Benachrichtigungen erreicht. Mit Plus gibt es mehr.",
@@ -1301,7 +1318,7 @@ function vSemaine(){
 }
 const favRides=()=>GROUPES.filter(g=>!hasBlocked(g)&&favsIn(g).length).sort((a,b)=>(JOURS[a.jour]+a.heure).localeCompare(JOURS[b.jour]+b.heure));
 function createRide(d){const id="g"+(GROUPES.length+1), nm=(leadForm.nom||"").trim();
-  GROUPES.push({id,nom:nm||(()=>T("newGroupName")(ME.prenom,lieu(d.lieu))),lieu:d.lieu,jour:d.jour,heure:d.heure,duree:d.duree,allure:d.allure,max:d.max,velo:d.velo,deniv:Math.round(d.duree*230),temp:"4 °C",membres:[],msgs:[],leaderMe:true,mods:[...leadForm.mods],favFirst:leadForm.favFirst,meteo:!!leadForm.meteo,org:d.club?{type:"club",name:d.clubName||T("orgClub"),verified:false,open:d.clubOpen}:null});
+  GROUPES.push({id,nom:nm||(()=>T("newGroupName")(ME.prenom,lieu(d.lieu))),lieu:d.lieu,jour:d.jour,heure:d.heure,duree:d.duree,allure:d.allure,max:d.max,velo:d.velo,deniv:Math.round(d.duree*230),temp:"4 °C",membres:[],msgs:[],leaderMe:true,mods:[...leadForm.mods],favFirst:leadForm.favFirst,meteo:!!leadForm.meteo,nerv:d.nerv??1,org:d.club?{type:"club",name:d.clubName||T("orgClub"),verified:false,open:d.clubOpen}:null});
   joined.add(id); return id}
 const erf=x=>{const t=1/(1+.3275911*Math.abs(x)),y=1-((((1.061405429*t-1.453152027)*t+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-x*x);return x<0?-y:y};
 function paceDist(f){const [m0,sd,sh]=PACE.velo[f.velo],[dr,kr]=PACE.reg[f.reg],[dp,kp]=PACE.per[f.per];
@@ -1347,7 +1364,10 @@ let pending = null;
 const key = m => m[0]+" "+m[1];
 const favsIn = g => g.membres.filter(m=>favs.has(key(m))).map(key);
 const hasBlocked = g => g.membres.some(m=>blocked.has(key(m)));
-let demande = {jour:"dim6", heure:"08:30", lieu:"namur", duree:3, allure:27, max:10, velo:"route"};
+let demande = {jour:"dim6", heure:"08:30", lieu:"namur", duree:3, allure:27, max:10, velo:"route", nerv:2};
+const nervOf=g=>g.nerv??({g1:2,g2:0,g3:1,g4:3,g5:4,g6:2,g7:0,g8:1,g9:0,g10:0}[g.id]??1);
+const nervMeter=n=>`<span class="nm" aria-hidden="true">${[0,1,2,3,4].map(i=>`<i class="${i<=n?"on":""}"></i>`).join("")}</span>`;
+const nervChip=g=>{const n=nervOf(g);return `<span class="nerv n${n}" title="${esc(T("nervDesc")[n])}">${nervMeter(n)}${T("nerv")[n]}</span>`};
 const myChat = {};
 
 const $ = s => document.querySelector(s);
@@ -1378,6 +1398,8 @@ function compat(g,d){
   why.push({ok:dd<=.5, t: dd===0?T("sameDur")(fmtDuree(g.duree)):T("diffDur")(fmtDuree(g.duree),fmtDuree(d.duree))});
   const da=Math.abs(g.allure-d.allure); s-=da*4;
   why.push({ok:da<=1, t: da===0?T("samePace")(g.allure):T("diffPace")(g.allure,d.allure)});
+  if(!isEv(g)){const gn=nervOf(g), dn=d.nerv??2, dv=gn-dn; s-=Math.abs(dv)*(PROFILE.rythme>.4&&dv===1?4:10);
+    why.push({ok:dv===0, t: dv===0?T("nervSame")(T("nerv")[gn]):T("nervDiff")(T("nerv")[gn],T("nerv")[dn])});}
   const low=profLow(d);
   if(low&&!isEv(g)&&g.allure<low) return {profHidden:true};
   if(Math.abs(PROFILE.rythme)>.3&&d.allure>=ME.cible&&g.allure!==d.allure){const up=g.allure>d.allure; s+=PROFILE.rythme*(g.allure-d.allure)*2.5;
@@ -1397,7 +1419,7 @@ function rideTile(g){
       ${orgBadge(g)}<h3>${esc(gname(g))}</h3>
       <p class="muted" style="font-size:14px">${lieu(g.lieu)} · ${jour(g.jour)}${g.org?` · ${esc(g.org.name)}`:""}</p>
       ${fv.length?`<span class="fav-badge">★ ${fv.join(", ")}</span>`:""}
-      <div class="wxrow">${wxChip(g.jour,g.lieu)}${g.meteo?`<span class="wx" style="color:var(--brand)">${T("meteoTag")}</span>`:""}</div>
+      <div class="wxrow">${isEv(g)?"":nervChip(g)}${wxChip(g.jour,g.lieu)}${g.meteo?`<span class="wx" style="color:var(--brand)">${T("meteoTag")}</span>`:""}</div>
       <div class="chips"><span class="chip velo">${T("bikes")[g.velo]}</span><span class="chip num">${kmh(g.allure)}</span><span class="chip num">${fmtDuree(g.duree)}</span>${SPORT_DIST(g)}</div>
       ${isEv(g)?`<div class="fill num">${T("registered")(g.inscrits+(joined.has(g.id)?1:0))} · ${g.org.routes.join(" / ")} km</div>`:`<div class="fill num"><span class="bar ${full?"full":""}"><i style="width:${n/g.max*100}%"></i></span>${full?T("full"):T("riders")(n,g.max)}</div>`}
     </div>
@@ -1459,6 +1481,10 @@ function vPublier(mode){
     <label for="allure"><span class="range-head">${T("pace")} <output id="o-allure" class="num"></output></span><input id="allure" type="range" min="14" max="35" step="1" value="${d.allure}"><span class="hint" id="h-allure"></span></label>
     <div class="dayform" role="group" aria-label="${T("pace")}">${T("dayForm").map((t,i)=>{const v=ME.cible+DAYOFF[i];return `<button type="button" data-day="${v}" aria-pressed="${d.allure===v}">${t}<small class="num">${v}</small></button>`}).join("")}</div>
     <p class="hint" style="margin-top:-6px">${T("dayHint")(ME.cible)}</p>
+    <fieldset style="border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:6px"><legend style="font-weight:600;font-size:14px;margin-bottom:6px">${T("nervLab")}</legend>
+      <div class="seg nseg">${T("nerv").map((t,i)=>`<label><input type="radio" name="nerv" value="${i}" ${i===(d.nerv??2)?"checked":""}><span>${nervMeter(i)}${t}</span></label>`).join("")}</div>
+      <span class="hint" id="h-nerv"></span>
+    </fieldset>
     <label for="max"><span class="range-head">${T("maxSize")} <output id="o-max" class="num"></output></span><input id="max" type="range" min="3" max="20" step="1" value="${d.max}"></label>
     <fieldset style="border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:6px"><legend style="font-weight:600;font-size:14px;margin-bottom:6px">${T("bike")}</legend>
       <div class="seg">${Object.entries(T("bikes")).map(([k,v])=>`<label><input type="radio" name="velo" id="velo-${k}" value="${k}" ${k===d.velo?"checked":""}><span>${v}</span></label>`).join("")}</div>
@@ -1487,7 +1513,7 @@ function vGroupes(){
   const res=all.filter(r=>!r.hidden&&!r.profHidden).sort((a,b)=>b.score-a.score);
   return `<button class="back" data-go="trouver">${T("editSearch")}</button>
   <div class="stack" style="gap:4px"><span class="eyebrow">${T("step")(2)}</span><h1>${res.length?T("groupsFor")(res.length):T("noGroup")}</h1>${res.length>1?`<p class="muted" style="font-size:14px">${T("sortNote")}</p>`:""}</div>
-  <div class="summary num">${jour(d.jour)} · ${d.heure} · ${lieu(d.lieu)} · ${fmtDuree(d.duree)} · ${d.allure!==ME.cible?T("dayTag")(d.allure,ME.cible).replace(/km\/h/g,T("kmh")):kmh(d.allure)} · ${T("bikes")[d.velo]}</div>
+  <div class="summary num">${jour(d.jour)} · ${d.heure} · ${lieu(d.lieu)} · ${fmtDuree(d.duree)} · ${d.allure!==ME.cible?T("dayTag")(d.allure,ME.cible).replace(/km\/h/g,T("kmh")):kmh(d.allure)} · ${T("bikes")[d.velo]} · ${T("nerv")[d.nerv??2]}</div>
   ${res.map(r=>{const g=r.g,n=nbMembres(g);return `<article class="card match">
     <div class="match-head"><div class="stack" style="gap:4px">${orgBadge(g)}<h3>${esc(gname(g))}</h3><p class="muted" style="font-size:14px">${esc(LIEUX[g.lieu].rdv)} · ${wxChip(g.jour,g.lieu)}</p></div><span class="score ${r.score>=75?"hi":"mid"} num">${r.score}%</span></div>
     <ul class="why">${r.why.map(w=>`<li class="${w.ok?"":"off"}" ${w.fav?'style="color:var(--warn);font-weight:600"':""}>${esc(w.t)}</li>`).join("")}</ul>
@@ -1535,7 +1561,7 @@ function vGroupe(id){
   <div class="stack" style="gap:6px">
     <span class="eyebrow">${jour(g.jour)} · ${lieu(g.lieu)}</span>
     ${orgBadge(g)}<h1>${esc(gname(g))}</h1>
-    <div class="chips"><span class="chip velo">${T("bikes")[g.velo]}</span><span class="chip">${T("paceChip")[paceIdx(g.allure)]}</span><span class="chip num">${wxChip(g.jour,g.lieu)}</span>${g.meteo?`<span class="chip">${T("meteoTag")}</span>`:""}</div>
+    <div class="chips"><span class="chip velo">${T("bikes")[g.velo]}</span><span class="chip">${T("paceChip")[paceIdx(g.allure)]}</span>${isEv(g)?"":`<span class="chip">${nervChip(g)}</span>`}<span class="chip num">${wxChip(g.jour,g.lieu)}</span>${g.meteo?`<span class="chip">${T("meteoTag")}</span>`:""}</div>
   </div>
   ${g.org?`<div class="orgline"><span class="av">${g.org.name[0]}</span><div><b>${T("orgBy")(esc(g.org.name))}</b><br>${g.org.verified?`<span class="ver">${T("verified")}</span> · `:""}<span class="muted" style="font-size:13px">${g.org.open?T("openAll"):T("membersOnly")}</span></div></div>`:""}
   ${isEv(g)?`<section class="card stack" style="gap:8px"><div class="kv"><span>${T("fee")}</span><b>${T("onSite")(g.org.fee)}</b></div><div class="kv"><span>${T("routesLab")}</span><b>${g.org.routes.join(" · ")} km</b></div><div class="kv"><span>${T("startWindow")(g.org.window[0],g.org.window[1])}</span><b>${T("supplies")(g.org.supplies)}</b></div><div class="kv"><span class="muted">${T("registered")(g.inscrits+(isIn?1:0))}</span></div></section>`:""}
@@ -1550,6 +1576,7 @@ function vGroupe(id){
     <div class="addr"><div><b>${esc(L.rdv)}</b><p class="muted" style="font-size:13.5px">${esc(L.adr)}</p></div>
       <a class="btn btn-ghost" style="padding:9px 12px;font-size:14px;flex:none" href="https://www.google.com/maps/search/?api=1&query=${L.lat},${L.lng}" target="_blank" rel="noopener">${T("directions")}</a></div>
   </section>
+  ${isEv(g)?"":`<p class="hint"><b>${T("nervLab")} : ${T("nerv")[nervOf(g)]}.</b> ${T("nervDesc")[nervOf(g)]}</p>`}
   ${g.meteo?`<p class="hint">☂ ${T("meteoHint")}</p>`:""}
   ${isIn&&g.leaderMe?`<div class="joined">★ ${T("leaderBox")}</div>`:""}
   ${isIn&&!isEv(g)?`<a class="reflnk" href="#parrainer">${T("refInvite")} →</a>`:""}
@@ -1567,7 +1594,7 @@ function vGroupe(id){
   </section>
   <section class="card stack">
     <h2>${T("rulesTitle")}</h2>
-    <ul class="rules">${(g.mods?g.mods.map(i=>T("mods")[i]).concat([T("rules")(dep)[2]]):T("rules")(dep)).map(x=>`<li>${x}</li>`).join("")}</ul>
+    <ul class="rules">${(g.mods?g.mods.map(i=>T("mods")[i]).concat([T("rules")(dep)[2]]):nervOf(g)>=3?[T("warRule"),...T("rules")(dep).slice(2)]:T("rules")(dep)).map(x=>`<li>${x}</li>`).join("")}</ul>
   </section>
   <section class="card stack">
     <h2>${T("infoTitle")}</h2>
@@ -2122,6 +2149,7 @@ function bind(h){
       demande.jour=$("#jour").value; demande.heure=$("#heure").value||"08:30"; demande.lieu=$("#lieu").value;
       demande.duree=+$("#duree").value; demande.allure=+$("#allure").value; demande.max=+$("#max").value;
       demande.velo=(f.querySelector("input[name=velo]:checked")||{}).value||"route";
+      demande.nerv=+((f.querySelector("input[name=nerv]:checked")||{}).value??2); $("#h-nerv").textContent=T("nervDesc")[demande.nerv]+" "+(f.dataset.mode==="lead"?T("nervLead"):T("nervFind"));
       if($("#club-box")){demande.club=(f.querySelector("input[name=org]:checked")||{}).value==="club"; $("#club-box").hidden=!demande.club;
       demande.clubName=$("#club-name").value.trim(); demande.clubOpen=$("#club-open").checked;}
       if($("#ride-name")){leadForm.nom=$("#ride-name").value; leadForm.mods=[...f.querySelectorAll("[data-mod]:checked")].map(x=>+x.dataset.mod); leadForm.favFirst=$("#fav-first").checked; leadForm.meteo=$("#meteo-opt").checked}
@@ -2141,7 +2169,7 @@ function bind(h){
     document.querySelectorAll("[data-dmeteo]").forEach(c=>c.addEventListener("change",()=>{c.checked?dispoMeteo.add(c.dataset.dmeteo):dispoMeteo.delete(c.dataset.dmeteo);rerender()}));
     document.querySelectorAll("[data-form]").forEach(b=>b.addEventListener("click",()=>{const sk=b.dataset.form,[k,si]=sk.split("|"),i=+si,n=slotCount(k,i),id="g"+(GROUPES.length+1);
       const mem=(n>=6?[POOL[10]]:[]).concat(POOL.filter((_,j)=>j!==10).slice(0,Math.min(n,8)-(n>=6?1:0)));
-      GROUPES.push({id,nom:()=>T("formedName")(jour(k),T("slots")[i].toLowerCase()),lieu:demande.lieu,jour:k,heure:SLOTH[i],duree:2.5,allure:ME.cible,max:Math.max(8,n+2),velo:"route",deniv:600,temp:"",membres:mem,msgs:[],meteo:dispoMeteo.has(k)});
+      GROUPES.push({id,nom:()=>T("formedName")(jour(k),T("slots")[i].toLowerCase()),lieu:demande.lieu,jour:k,heure:SLOTH[i],duree:2.5,allure:ME.cible,max:Math.max(8,n+2),velo:"route",deniv:600,temp:"",membres:mem,msgs:[],meteo:dispoMeteo.has(k),nerv:demande.nerv??2});
       formed[sk]=id;joined.add(id);toast(T("tJoined"));rerender()}));
   }
   if(h==="groupes"){
