@@ -1,0 +1,105 @@
+#!/usr/bin/env python3
+"""Génère les trois sites jumeaux (vélo, course à pied, randonnée) à partir de la démo vélo.
+
+La démo vélo (src/demo.html, copie de /mnt/project-files/demo/index.html) n'est jamais modifiée :
+ce script y ajoute le logo, les couleurs, la photo d'accueil et la couche sport.
+
+    python3 sports/build.py                 # source par défaut : src/demo.html
+    python3 sports/build.py chemin/demo.html
+
+Sorties (racine du dépôt, servies par GitHub Pages) :
+    index.html          site vélo
+    course/index.html   site course à pied
+    rando/index.html    site randonnée
+    dist/ronde-3-sports.html  fichier autonome avec les trois sports (bascule par le sélecteur)
+
+Photos : déposer assets/hero-velo.jpg, assets/hero-course.jpg, assets/hero-rando.jpg ;
+tant qu'elles manquent, l'illustration provisoire (sports/art/*.svg) s'affiche.
+"""
+import base64, json, pathlib, re, sys
+
+BRAND = "Ronde"          # nom de marque commun : à changer ici si Martin en choisit un autre
+SPORTS = ["velo", "course", "rando"]
+TAGS = {"velo": "Bike", "course": "Run", "rando": "Hike"}
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+HERE = ROOT / "sports"
+warnings = []
+
+
+def patch(html, old, new, label, count=1, required=False):
+    if old not in html:
+        msg = f"[{label}] ancre introuvable"
+        if required:
+            sys.exit("ERREUR " + msg)
+        warnings.append(msg)
+        return html
+    return html.replace(old, new) if count == 0 else html.replace(old, new, count)
+
+
+def data_uri(path):
+    return "data:image/svg+xml;base64," + base64.b64encode(path.read_bytes()).decode()
+
+
+def build(src, sport, mode, depth):
+    up = "../" * depth
+    links = {"velo": up or "./", "course": up + "course/", "rando": up + "rando/"}
+    emblems = {s: (HERE / "brand" / f"emblem-{s}.svg").read_text().strip() for s in SPORTS}
+    html = src
+
+    # 1. Titre et logo
+    html = re.sub(r"<title>.*?</title>", f"<title>{BRAND} {TAGS[sport]}</title>", html, count=1)
+    html = re.sub(r'<html lang="fr">', f'<html lang="fr" data-sport="{sport}">', html, count=1)
+    logo = (f'<div class="logo" data-nofix><span class="emb">{emblems[sport]}</span>'
+            f'<span class="wm">{BRAND}<span class="stag">{TAGS[sport]}</span></span></div>')
+    html, n = re.subn(r'<div class="logo">.*?</div>', logo, html, count=1, flags=re.S)
+    if not n:
+        warnings.append("[logo] bloc introuvable")
+    html = patch(html, '<div class="demorow">', '<nav class="sports" id="sports" data-nofix></nav>\n  <div class="demorow">', "sélecteur")
+
+    # 2. Allures affichées dans l'unité du sport (les valeurs restent sur l'échelle vélo)
+    html = patch(html, "<b>${g.allure}</b>", "<b>${SPORT_NUM(g.allure)}</b>", "allure fiche")
+    html = patch(html, "g.allure*g.duree", "SPORT_KMH(g.allure)*g.duree", "distance", count=0)
+    html = patch(html, ">${v}</text>`:\"\"}", ">${SPORT_NUM(v)}</text>`:\"\"}", "graduations courbe")
+    html = patch(html, "fmtN(S.allure,1)", '(SPORT_KEY==="velo"?fmtN(S.allure,1):SPORT_NUM(S.allure))', "moyenne saison")
+    html = patch(html, '${T("youLab")} · ${c}', '${T("youLab")} · ${SPORT_NUM(c)}', "repère courbe")
+
+    # 3. Styles : couleurs par sport + photo d'accueil (photo si présente, sinon illustration)
+    css = (HERE / "layer.css").read_text()
+    for s in SPORTS if mode == "single" else [sport]:
+        layers = []
+        if mode == "pages":
+            layers.append(f'url("{up}assets/hero-{s}.jpg")')
+        layers.append(f'url("{data_uri(HERE / "art" / f"hero-{s}.svg")}")')
+        css += f'html[data-sport="{s}"] .hero{{background-image:{",".join(layers)}}}\n'
+    html, n = re.subn(r'</style>(\s*<div class="app">)', "</style>\n<style>\n" + css + "</style>\\1", html, count=1)
+    if not n:
+        sys.exit("ERREUR [styles] ancre </style><div class=\"app\"> introuvable")
+
+    # 4. Couche sport, juste avant le premier affichage
+    cfg = {"mode": mode, "sport": sport, "brand": BRAND, "links": links}
+    layer = ("var SPORT_BUILD = " + json.dumps(cfg, ensure_ascii=False) + ";\n"
+             "var SPORT_EMBLEM = " + json.dumps(emblems, ensure_ascii=False) + ";\n"
+             + (HERE / "layer.js").read_text())
+    html = patch(html, 'window.addEventListener("hashchange",render);',
+                 layer + '\nwindow.addEventListener("hashchange",render);', "injection", required=True)
+    return html
+
+
+def main():
+    src_path = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "src" / "demo.html"
+    src = src_path.read_text()
+    outs = {ROOT / "index.html": ("velo", "pages", 0),
+            ROOT / "course" / "index.html": ("course", "pages", 1),
+            ROOT / "rando" / "index.html": ("rando", "pages", 1),
+            ROOT / "dist" / "ronde-3-sports.html": ("velo", "single", 0)}
+    for path, (sport, mode, depth) in outs.items():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(build(src, sport, mode, depth))
+        print("écrit", path.relative_to(ROOT))
+    for w in sorted(set(warnings)):
+        print("ATTENTION", w, "(la démo a changé : vérifier sports/build.py)")
+
+
+if __name__ == "__main__":
+    main()

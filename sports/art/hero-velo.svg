@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1200 720" preserveAspectRatio="xMidYMid slice">
+<defs>
+<linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b2036"/><stop offset=".42" stop-color="#1f4e79"/><stop offset=".66" stop-color="#d98d4a"/><stop offset=".78" stop-color="#ffd27a"/></linearGradient>
+<radialGradient id="g"><stop offset="0" stop-color="#fff4cc"/><stop offset=".3" stop-color="#ffd66b" stop-opacity=".9"/><stop offset="1" stop-color="#ffcc1f" stop-opacity="0"/></radialGradient>
+<symbol id="r" viewBox="0 0 130 92" overflow="visible"><g fill="none" stroke="#02070c" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="70" r="20" stroke-width="5"/><circle cx="104" cy="70" r="20" stroke-width="5"/><path d="M24 70H56L47 38L92 40L104 70M56 70L92 40M24 70L47 38M92 40L96 30L107 31L107 38" stroke-width="5"/><path d="M46 32L84 20" stroke-width="15"/><path d="M84 22L103 34" stroke-width="7"/><path d="M48 34L67 50L59 72" stroke-width="10"/><path d="M50 36L54 57L51 74" stroke-width="7" opacity=".8"/></g><circle cx="95" cy="14" r="9.5" fill="#02070c"/><path d="M85 10Q95 0 106 9L100 12Z" fill="#02070c"/></symbol>
+</defs>
+<rect width="1200" height="720" fill="url(#s)"/>
+<circle cx="820" cy="480" r="300" fill="url(#g)"/>
+<circle cx="820" cy="480" r="62" fill="#fff2c2"/>
+<path d="M0 468C150 430 270 446 390 422C530 394 650 442 770 432C910 420 1030 382 1200 402V720H0Z" fill="#3b6189" opacity=".8"/>
+<path d="M0 522C180 482 310 502 470 472C630 442 770 502 930 486C1050 475 1130 452 1200 456V720H0Z" fill="#2b5078"/>
+<path d="M0 584C210 548 430 562 610 542C810 520 1010 562 1200 542V720H0Z" fill="#1d3a58"/>
+<path d="M-60 720C190 636 520 598 770 548C850 532 905 524 960 520L985 523C930 532 870 546 810 566C610 632 430 684 400 720Z" fill="#2a4a6b"/>
+<path d="M170 720C390 648 650 598 900 532" stroke="#ffcc1f" stroke-width="4" stroke-dasharray="28 24" fill="none" opacity=".65"/>
+<use xlink:href="#r" href="#r" x="760" y="507" width="92" height="65"/>
+<use xlink:href="#r" href="#r" x="585" y="494" width="150" height="106"/>
+<use xlink:href="#r" href="#r" x="250" y="520" width="270" height="191"/>
+</svg>
