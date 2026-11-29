@@ -1,0 +1,43 @@
+{
+  "id": "./",
+  "name": "SportsGroup Run",
+  "short_name": "SportsGroup Run",
+  "description": "Trouve des partenaires de course à pied près de chez toi, au bon moment et au bon niveau.",
+  "lang": "fr",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": [
+    "window-controls-overlay",
+    "standalone",
+    "minimal-ui"
+  ],
+  "theme_color": "#9e2c15",
+  "background_color": "#f6f1ef",
+  "categories": [
+    "sports",
+    "health",
+    "social"
+  ],
+  "icons": [
+    {
+      "src": "../assets/icons/course-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "../assets/icons/course-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "../assets/icons/course-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

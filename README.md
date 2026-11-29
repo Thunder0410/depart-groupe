@@ -29,6 +29,12 @@ Le script ajoute à la démo le logo, les couleurs, la photo d'accueil, le séle
 - Ajouter un sport : liste `SPORTS` dans `sports/build.py`, puis un bloc dans `sports/layer.js` (textes, lexique, données), ses couleurs dans `sports/layer.css`, un logo dans `sports/brand/` et une illustration dans `sports/art/`.
 - `dist/sportsgroup-multisports.html` : fichier autonome avec tous les sports, pour une démo hors ligne.
 
+## Pages légales et appli installable
+
+- Le pied de page de chaque site ouvre : Qui sommes-nous, Mentions légales, Conditions d'utilisation, Confidentialité, Cookies, Contact, en FR/NL/EN/DE (`sports/legal.js`). Les zones surlignées `[…]` (forme juridique, adresse, numéro BCE, responsable de publication, e-mails, prix, tribunal) restent à compléter avant le lancement public, et les textes sont à faire relire par un juriste.
+- Chaque site est une appli installable (PWA) : `manifest.webmanifest` et `sw.js` dans chaque dossier, icônes dans `assets/icons/`. Sur ordinateur (Chrome, Edge) l'appli s'ouvre dans sa propre fenêtre, barre de titre à la couleur du sport ; sur Android et iPhone elle s'ajoute à l'écran d'accueil avec le logo du sport.
+- Si un pictogramme change dans `sports/brand/`, relancer `node sports/make_icons.js` puis `python3 sports/build.py`.
+
 ## Licence
 
 Tous droits réservés © 2026 SportsGroup. Aucune réutilisation sans autorisation écrite : voir [LICENSE](LICENSE).

@@ -1,0 +1,43 @@
+{
+  "id": "./",
+  "name": "SportsGroup Swim",
+  "short_name": "SportsGroup Swim",
+  "description": "Trouve des partenaires de natation près de chez toi, au bon moment et au bon niveau.",
+  "lang": "fr",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": [
+    "window-controls-overlay",
+    "standalone",
+    "minimal-ui"
+  ],
+  "theme_color": "#075264",
+  "background_color": "#edf4f5",
+  "categories": [
+    "sports",
+    "health",
+    "social"
+  ],
+  "icons": [
+    {
+      "src": "../assets/icons/natation-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "../assets/icons/natation-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "../assets/icons/natation-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

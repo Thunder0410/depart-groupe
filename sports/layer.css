@@ -50,3 +50,48 @@ html[data-sport="rando"][data-theme="dark"]{--bg:#0e1510;--surface:#17211a;--lin
 /* Sports en salle : pas de météo */
 html[data-sport="natation"] .wx,html[data-sport="muscu"] .wx,
 html[data-sport="natation"] .chip:has(>.wx:only-child),html[data-sport="muscu"] .chip:has(>.wx:only-child){display:none}
+
+/* Pied de page : à propos, pages légales, autres sports, installation */
+.sgfoot{margin-top:40px;padding:24px 0 8px;border-top:1px solid var(--line);display:grid;gap:18px;color:var(--muted);font-size:13.5px}
+.sgfoot .sgf-brand{display:flex;gap:12px;align-items:flex-start}
+.sgfoot .sgf-brand .emb{width:36px;height:36px;flex:none}
+.sgfoot .emb svg{width:100%;height:100%;display:block}
+.sgfoot .sgf-brand b{color:var(--fg);font-size:15px}
+.sgfoot .sgf-brand p{margin:2px 0 0;max-width:52ch}
+.sgfoot .sgf-links{display:flex;flex-wrap:wrap;gap:6px 18px}
+.sgfoot .sgf-links button{all:unset;cursor:pointer;color:var(--fg);font-weight:600;padding:4px 0}
+.sgfoot .sgf-links button:hover,.sgfoot .sgf-links button:focus-visible{color:var(--brand);text-decoration:underline}
+.sgfoot .sgf-sites{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline}
+.sgfoot .sgf-sites span{font-weight:600}
+.sgfoot .sgf-sites a{color:var(--brand);text-decoration:none}
+.sgfoot .sgf-sites a:hover{text-decoration:underline}
+.sgfoot .sgf-install{justify-self:start}
+.sgfoot .sgf-copy{margin:0;font-size:12.5px}
+@media (min-width:960px){.sgfoot{grid-template-columns:1.2fr 1fr;align-items:start}.sgfoot .sgf-copy,.sgfoot .sgf-sites{grid-column:1/-1}.sgfoot .sgf-install{justify-self:end;grid-row:1;grid-column:2}}
+
+/* Fenêtre des pages légales et de l'installation */
+.sglegal{position:fixed;inset:0;z-index:40;background:color-mix(in srgb,#000 55%,transparent);display:grid;place-items:center;padding:max(16px,env(safe-area-inset-top,0px)) 16px max(16px,env(safe-area-inset-bottom,0px))}
+.sgl-card{background:var(--surface);color:var(--fg);border-radius:18px;width:min(640px,100%);max-height:min(86vh,900px);display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.35);overflow:hidden}
+.sgl-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;background:var(--hero);color:#fff}
+.sgl-head h2{margin:0;font-size:22px}
+.sgl-x{all:unset;cursor:pointer;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:26px;line-height:1;background:rgba(255,255,255,.15)}
+.sgl-x:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.sgl-body{padding:6px 20px 20px;overflow:auto;font-size:14.5px;line-height:1.55}
+.sgl-body h3{margin:18px 0 4px;font-size:16px;color:var(--brand)}
+.sgl-body ul{padding-left:20px;margin:6px 0}
+.sgl-body li{margin:4px 0}
+.sgl-body mark.sg-fill{background:color-mix(in srgb,var(--accent) 45%,transparent);color:inherit;border-radius:4px;padding:0 3px}
+.sgl-upd{color:var(--muted);font-size:12.5px;margin-top:18px}
+.sgl-inst{display:flex;gap:14px;align-items:center;margin-top:14px}
+.sgl-inst .emb{width:64px;height:64px;flex:none}
+.sgl-inst .emb svg{width:100%;height:100%;display:block}
+
+/* Appli installée : fenêtre sans barre de navigateur, en-tête dans la barre de titre */
+@media (display-mode: standalone),(display-mode: window-controls-overlay){
+  .sgf-install{display:none!important}
+}
+@media (display-mode: window-controls-overlay){
+  body{padding-top:env(titlebar-area-height,0px)}
+  body::before{content:"";position:fixed;z-index:30;left:env(titlebar-area-x,0);top:0;width:env(titlebar-area-width,100%);height:env(titlebar-area-height,0px);background:var(--hero);-webkit-app-region:drag;app-region:drag}
+  body::after{content:attr(data-wco-title);position:fixed;z-index:31;top:0;left:calc(env(titlebar-area-x,0px) + 14px);height:env(titlebar-area-height,0px);display:flex;align-items:center;color:#fff;font:700 13px/1 "Barlow Condensed",system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;pointer-events:none}
+}

@@ -425,6 +425,7 @@ function SPORT_SHELL(){
   var emb = document.querySelector(".logo .emb"), tg = document.querySelector(".logo .stag");
   if (emb && emb.dataset.s !== SPORT_KEY) { emb.innerHTML = SPORT_EMBLEM[SPORT_KEY]; emb.dataset.s = SPORT_KEY; }
   if (tg) tg.textContent = SP.tag;
+  SG_FOOTER();
   var nav = document.getElementById("sports"); if (!nav) return;
   nav.setAttribute("aria-label", {fr:"Choisir le sport",nl:"Kies je sport",en:"Choose your sport",de:"Sportart wählen"}[LANG]);
   nav.innerHTML = Object.keys(SPORTS).map(function(k){

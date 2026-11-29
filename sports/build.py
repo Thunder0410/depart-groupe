@@ -21,6 +21,10 @@ import base64, json, pathlib, re, sys
 BRAND = "SportsGroup"          # nom de marque commun : à changer ici si Martin en choisit un autre
 SPORTS = ["velo", "course", "rando", "natation", "muscu"]  # ajouter un sport : ici, dans layer.js (SPORTS, SPORT_TXT, SPORT_LEX, SPORT_DATA), layer.css, brand/ et art/
 TAGS = {"velo": "Bike", "course": "Run", "rando": "Hike", "natation": "Swim", "muscu": "Gym"}
+# Couleurs de la fenêtre de l'appli installée (barre de titre, écran de lancement) : mêmes valeurs que layer.css
+THEME = {"velo": ("#1f4e79", "#eef1f4"), "course": ("#9e2c15", "#f6f1ef"), "rando": ("#24532f", "#eef2ec"),
+         "natation": ("#075264", "#edf4f5"), "muscu": ("#3a2585", "#f1eff7")}
+NAMES = {"velo": "vélo", "course": "course à pied", "rando": "randonnée", "natation": "natation", "muscu": "muscu"}
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 HERE = ROOT / "sports"
@@ -55,6 +59,20 @@ def build(src, sport, mode, depth):
     html, n = re.subn(r'<div class="logo">.*?</div>', logo, html, count=1, flags=re.S)
     if not n:
         warnings.append("[logo] bloc introuvable")
+    # Icônes, couleur de fenêtre et manifeste de l'appli installable
+    theme, bg = THEME[sport]
+    head = f'<meta name="theme-color" content="{theme}">\n<meta name="application-name" content="{BRAND} {TAGS[sport]}">\n'
+    if mode == "pages":
+        head += (f'<link rel="manifest" href="manifest.webmanifest">\n'
+                 f'<link rel="icon" type="image/png" sizes="32x32" href="{up}assets/icons/{sport}-32.png">\n'
+                 f'<link rel="icon" type="image/png" sizes="192x192" href="{up}assets/icons/{sport}-192.png">\n'
+                 f'<link rel="apple-touch-icon" href="{up}assets/icons/{sport}-apple-180.png">\n'
+                 f'<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="mobile-web-app-capable" content="yes">\n'
+                 f'<meta name="apple-mobile-web-app-title" content="{BRAND} {TAGS[sport]}">\n'
+                 f'<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">\n')
+    else:
+        head += f'<link rel="icon" href="{data_uri(HERE / "brand" / f"emblem-{sport}.svg")}">\n'
+    html = patch(html, "</title>", "</title>\n" + head, "en-tête", required=True)
     html = patch(html, '<div class="demorow">', '<nav class="sports" id="sports" data-nofix></nav>\n  <div class="demorow">', "sélecteur")
 
     # 2. Allures affichées dans l'unité du sport (les valeurs restent sur l'échelle vélo)
@@ -80,10 +98,37 @@ def build(src, sport, mode, depth):
     cfg = {"mode": mode, "sport": sport, "brand": BRAND, "links": links}
     layer = ("var SPORT_BUILD = " + json.dumps(cfg, ensure_ascii=False) + ";\n"
              "var SPORT_EMBLEM = " + json.dumps(emblems, ensure_ascii=False) + ";\n"
-             + (HERE / "layer.js").read_text())
+             + (HERE / "layer.js").read_text() + "\n" + (HERE / "legal.js").read_text())
     html = patch(html, 'window.addEventListener("hashchange",render);',
                  layer + '\nwindow.addEventListener("hashchange",render);', "injection", required=True)
     return html
+
+
+def manifest(sport, depth):
+    up = "../" * depth
+    theme, bg = THEME[sport]
+    icon = lambda f, size, purpose: {"src": f"{up}assets/icons/{sport}-{f}.png", "sizes": f"{size}x{size}", "type": "image/png", "purpose": purpose}
+    return json.dumps({
+        "id": "./", "name": f"{BRAND} {TAGS[sport]}", "short_name": f"{BRAND} {TAGS[sport]}",
+        "description": f"Trouve des partenaires de {NAMES[sport]} près de chez toi, au bon moment et au bon niveau.",
+        "lang": "fr", "dir": "ltr", "start_url": "./", "scope": "./",
+        "display": "standalone", "display_override": ["window-controls-overlay", "standalone", "minimal-ui"],
+        "theme_color": theme, "background_color": bg, "categories": ["sports", "health", "social"],
+        "icons": [icon("192", 192, "any"), icon("512", 512, "any"), icon("maskable-512", 512, "maskable")],
+    }, ensure_ascii=False, indent=2)
+
+
+def service_worker(sport):
+    # Garde une copie de la page pour l'ouvrir hors connexion ; le réseau reste prioritaire.
+    return f"""const CACHE = "sg-{sport}-v1";
+self.addEventListener("install", e => {{ self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.add("./"))); }});
+self.addEventListener("activate", e => {{ e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith("sg-{sport}-") && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); }});
+self.addEventListener("fetch", e => {{
+  if (e.request.method !== "GET" || new URL(e.request.url).origin !== location.origin) return;
+  e.respondWith(fetch(e.request).then(r => {{ const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); return r; }})
+    .catch(() => caches.match(e.request).then(r => r || caches.match("./"))));
+}});
+"""
 
 
 def main():
@@ -99,6 +144,9 @@ def main():
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(build(src, sport, mode, depth))
         print("écrit", path.relative_to(ROOT))
+        if mode == "pages":
+            (path.parent / "manifest.webmanifest").write_text(manifest(sport, depth))
+            (path.parent / "sw.js").write_text(service_worker(sport))
     for w in sorted(set(warnings)):
         print("ATTENTION", w, "(la démo a changé : vérifier sports/build.py)")
 
