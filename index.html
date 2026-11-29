@@ -170,6 +170,13 @@ nav.tabs svg{width:22px;height:22px}
 .chart .bar-hit:focus{outline:none}
 .chart .bar-hit:focus-visible rect.hit{stroke:var(--brand);stroke-width:2}
 .chart-read{font-size:14px;min-height:1.4em}
+.pace svg{width:100%;height:auto;max-height:240px;display:block}
+.pbar{cursor:pointer}.pbar:focus{outline:none}.pbar:focus-visible rect{stroke:var(--brand);stroke-width:2}
+.pfilters{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}
+.pf{display:flex;flex-direction:column;gap:2px;flex:1;min-width:110px}.pf small{font-size:12px;color:var(--muted)}
+.pf select{font:inherit;font-size:14px;padding:7px 8px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:var(--fg)}
+.pflock{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--fg);text-decoration:none;border:1.5px dashed var(--line);border-radius:10px;padding:8px 10px}
+.tgt{font-size:13.5px;color:var(--muted)}
 .chart-read b{font-family:var(--display);font-size:17px}
 .podium{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-items:end}
 .pod{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;min-width:0}
@@ -394,7 +401,7 @@ fr:{
   directions:"Itinéraire", inGroup:(h,r)=>`Tu fais partie du groupe. RDV ${h} à ${r}.`,
   joinWait:"Complet · rejoindre la liste d'attente", join:l=>`Rejoindre le groupe · ${l} ${pl(l,"place","places")}`,
   theGroup:"Le groupe", favTag:"★ favori", avoidedTag:"· évité", starter:"· a lancé le groupe", you:"· toi",
-  ridesAt:(a,n)=>`Roule à ${a} km/h · ${n} sorties de groupe`, addFav:"Ajouter aux favoris", removeFav:"Retirer des favoris", avoid:k=>`Éviter ${k}`,
+  ridesAt:(a,n)=>`Vitesse cible ${a} km/h · ${n} sorties de groupe`, addFav:"Ajouter aux favoris", removeFav:"Retirer des favoris", avoid:k=>`Éviter ${k}`,
   confirmAvoid:k=>`Éviter <b>${k}</b> ? Tu ne verras plus les groupes où il ou elle roule. Personne n'est prévenu.`,
   cancel:"Annuler", avoidBtn:"Éviter", rulesTitle:"Règles du groupe",
   rules:d=>["On attend tout le monde au sommet des côtes.","Personne n'est lâché : on roule à l'allure annoncée.",`Départ ${d} précis, 10 min après le RDV.`,"Casque obligatoire, éclairage avant et arrière en hiver."],
@@ -444,7 +451,7 @@ fr:{
   anonBox:"Anonyme à 100 % : personne ne saura que l'avis vient de toi, pas même la personne concernée. Seuls les signalements répétés par plusieurs cyclos comptent, alors juge en toute franchise.", anonTag:"Anonyme",
   plusPitch:"L'essentiel reste gratuit : trouver un groupe, rejoindre une sortie, les RDV habituels, la confiance peloton et tous les défis. Plus ajoute des outils pour ceux qui veulent aller plus loin.",
   priceMonth:"3,99 €", perMonth:"/ mois", priceYear:"ou 29,99 € par an, soit 2,50 € par mois", freeCol:"Gratuit",
-  perks:[["Trouver et rejoindre des groupes","✓","✓"],["RDV habituels et événements des clubs","✓","✓"],["Niveau de confiance et plan pour remonter","✓","✓"],["Défis et classements : gardiens des RDV, rassembleur du mois, coupe des communes","✓","✓"],["Détail de ton score, critère par critère","—","✓"],["Retirer de ton score un critère qui ne te concerne pas","—","✓"],["Alertes sur tes favoris","3","∞"],["Stats avancées et comparaison de saisons","—","✓"],["Défis privés entre amis","—","✓"]],
+  perks:[["Trouver et rejoindre des groupes","✓","✓"],["RDV habituels et événements des clubs","✓","✓"],["Niveau de confiance et plan pour remonter","✓","✓"],["Défis et classements : gardiens des RDV, rassembleur du mois, coupe des communes","✓","✓"],["Détail de ton score, critère par critère","—","✓"],["Retirer de ton score un critère qui ne te concerne pas","—","✓"],["Alertes sur tes favoris","3","∞"],["Stats avancées et comparaison de saisons","—","✓"],["Défis privés entre amis","—","✓"],["Vitesse cible des cyclos et courbe des allures","✓","✓"],["Filtres de la courbe : région, période, vélo","—","✓"]],
   trialBtn:"Essayer Plus gratuitement 1 mois (démo)", plusActive:"Tu es abonné à Plus.", cancelPlus:"Résilier (démo)", tPlusOn:"Bienvenue dans Plus !", tPlusOff:"Abonnement Plus résilié.",
   lockedCrit:"Le détail par critère est réservé à Plus. Ce qui t'a fait baisser et le plan pour remonter restent gratuits.", seePlus:"Découvrir Plus",
   exclLab:"Critère qui ne compte pas dans ton score", exclNone:"Aucun, tous les critères comptent", exclNote:"Les groupes voient que ton score porte sur 6 critères sur 7.",
@@ -456,6 +463,14 @@ fr:{
   cupTitle:"Coupe des communes", cupText:"Kilomètres roulés en groupe ce mois-ci, comptés pour la commune d'où part chaque sortie.", yourTown:(t,r)=>`Ta commune : ${t}, ${r}e`,
   viewAs:"Voir la démo en tant que", roles:{free:"Gratuit",plus:"Plus",admin:"Admin"},
   intro:[["Bienvenue sur Départ groupé","Le site pour trouver des cyclos qui roulent au même moment que toi. Pas un site de rencontre : ici, on se donne rendez-vous pour rouler ensemble et se motiver."],["Publie ta sortie","Dis quand, d'où, combien de temps et à quelle allure tu veux rouler. On te propose les groupes qui partent au même moment, ou on crée le tien."],["Roule en confiance","Après chaque sortie, les cyclos peuvent signaler anonymement un comportement dangereux. Chacun a un niveau de confiance, et un plan clair pour progresser."],["Les RDV et les clubs du coin","Retrouve les départs habituels des villages et les événements des clubs, et relève les défis : on y gagne en roulant avec les autres, pas plus vite qu'eux."]],
+  paceTitle:"Les allures des cyclos", paceSub:f=>`Vitesse cible des cyclos inscrits · ${f}`, paceTotal:n=>`${n} cyclos`,
+  paceRead:(c,near,pct)=>`Ta vitesse cible : <b>${c} km/h</b>. <b>${near}</b> cyclos visent la même allure à 1 km/h près : c'est ton vivier pour rouler en groupe. Tu vises plus vite que ${pct} % des cyclos.`,
+  barRead:(v,n)=>`<b>${v} km/h</b> : ${n} cyclos`, paceHintChart:"Touche une barre pour voir combien de cyclos visent cette vitesse.",
+  myTarget:"Ma vitesse cible", targetHint:"Affichée sur ta fiche et dans les groupes, pour que chacun sache à quoi s'attendre.", youLab:"Toi",
+  filtLocked:"Filtrer par région, période et type de vélo", regLab:"Région", perLab:"Période", veloLab:"Vélo",
+  regs:{all:"Toute la Belgique",hainaut:"Hainaut",namur:"Namur",liege:"Liège",bxl:"Bruxelles",flandre:"Flandre"},
+  pers:{"12m":"12 derniers mois",winter:"Cet hiver",summer:"Cet été"},
+  groupTargets:(a,b,m)=>`Vitesses cibles des membres : ${a} à ${b} km/h, moyenne ${m}`, paceAt:n=>`${n} cyclos visent cette allure`,
   next:"Suivant", skip:"Passer", start:"C'est parti", replay:"Revoir l'intro",
   plusOnly:"Réservé à Plus", lockedStats:"Tes records, tes départs, tes vélos et la comparaison avec ta saison précédente sont réservés à Plus.",
   vsLast:"+18 % de km en groupe par rapport à 2025", alertCount:(n,m)=>`Alertes actives : ${n} sur ${m} (gratuit)`, alertUnl:"Alertes illimitées avec Plus",
@@ -521,7 +536,7 @@ nl:{
   directions:"Route", inGroup:(h,r)=>`Je rijdt mee. Afspraak om ${h} aan ${r}.`,
   joinWait:"Volzet · op de wachtlijst", join:l=>`Meerijden · nog ${l} ${pl(l,"plaats","plaatsen")}`,
   theGroup:"De groep", favTag:"★ favoriet", avoidedTag:"· vermeden", starter:"· startte de groep", you:"· jij",
-  ridesAt:(a,n)=>`Rijdt ${a} km/u · ${n} groepsritten`, addFav:"Toevoegen aan favorieten", removeFav:"Verwijderen uit favorieten", avoid:k=>`${k} vermijden`,
+  ridesAt:(a,n)=>`Doelsnelheid ${a} km/u · ${n} groepsritten`, addFav:"Toevoegen aan favorieten", removeFav:"Verwijderen uit favorieten", avoid:k=>`${k} vermijden`,
   confirmAvoid:k=>`<b>${k}</b> vermijden? Je ziet de groepen waar die persoon meerijdt niet meer. Niemand krijgt een melding.`,
   cancel:"Annuleren", avoidBtn:"Vermijden", rulesTitle:"Groepsregels",
   rules:d=>["We wachten op iedereen boven op de hellingen.","Niemand wordt gelost: we rijden aan het aangekondigde tempo.",`Vertrek stipt om ${d}, 10 min na het verzamelen.`,"Helm verplicht, voor- en achterlicht in de winter."],
@@ -571,7 +586,7 @@ nl:{
   anonBox:"100 % anoniem: niemand weet dat de beoordeling van jou komt, ook de betrokken persoon niet. Alleen meldingen van meerdere fietsers tellen, dus oordeel eerlijk.", anonTag:"Anoniem",
   plusPitch:"Het belangrijkste blijft gratis: een groep vinden, meerijden, vaste afspraken, vertrouwen in de groep en alle uitdagingen. Plus voegt extra's toe voor wie verder wil gaan.",
   priceMonth:"€ 3,99", perMonth:"/ maand", priceYear:"of € 29,99 per jaar, € 2,50 per maand", freeCol:"Gratis",
-  perks:[["Groepen vinden en meerijden","✓","✓"],["Vaste afspraken en clubevenementen","✓","✓"],["Vertrouwensniveau en plan om te stijgen","✓","✓"],["Uitdagingen en klassementen: hoeders, verbinder van de maand, gemeentebeker","✓","✓"],["Je score per criterium","—","✓"],["Een criterium dat niet bij jou past uit je score halen","—","✓"],["Meldingen over je favorieten","3","∞"],["Geavanceerde statistieken en seizoensvergelijking","—","✓"],["Privé-uitdagingen met vrienden","—","✓"]],
+  perks:[["Groepen vinden en meerijden","✓","✓"],["Vaste afspraken en clubevenementen","✓","✓"],["Vertrouwensniveau en plan om te stijgen","✓","✓"],["Uitdagingen en klassementen: hoeders, verbinder van de maand, gemeentebeker","✓","✓"],["Je score per criterium","—","✓"],["Een criterium dat niet bij jou past uit je score halen","—","✓"],["Meldingen over je favorieten","3","∞"],["Geavanceerde statistieken en seizoensvergelijking","—","✓"],["Privé-uitdagingen met vrienden","—","✓"],["Doelsnelheid van fietsers en snelheidscurve","✓","✓"],["Filters op de curve: regio, periode, fiets","—","✓"]],
   trialBtn:"Plus 1 maand gratis proberen (demo)", plusActive:"Je hebt Plus.", cancelPlus:"Opzeggen (demo)", tPlusOn:"Welkom bij Plus!", tPlusOff:"Plus opgezegd.",
   lockedCrit:"Het detail per criterium is voor Plus. Waarom je score daalde en het plan om te stijgen blijven gratis.", seePlus:"Ontdek Plus",
   exclLab:"Criterium dat niet meetelt in je score", exclNone:"Geen, alle criteria tellen", exclNote:"Groepen zien dat je score op 6 van de 7 criteria gebaseerd is.",
@@ -583,6 +598,14 @@ nl:{
   cupTitle:"Gemeentebeker", cupText:"Kilometers in groep deze maand, geteld voor de gemeente waar elke rit vertrekt.", yourTown:(t,r)=>`Jouw gemeente: ${t}, ${r}e`,
   viewAs:"Demo bekijken als", roles:{free:"Gratis",plus:"Plus",admin:"Admin"},
   intro:[["Welkom bij Départ groupé","De site om fietsers te vinden die op hetzelfde moment rijden als jij. Geen datingsite: hier spreek je af om samen te fietsen en elkaar te motiveren."],["Plaats je rit","Zeg wanneer, van waar, hoe lang en aan welk tempo je wilt rijden. We stellen groepen voor die op hetzelfde moment vertrekken, of we maken de jouwe aan."],["Rij met vertrouwen","Na elke rit kunnen fietsers anoniem gevaarlijk gedrag melden. Iedereen heeft een vertrouwensniveau en een duidelijk plan om te stijgen."],["Afspraken en clubs in de buurt","Vind de vaste vertrekken in de dorpen en de clubevenementen, en ga de uitdagingen aan: je wint door samen te rijden, niet door sneller te zijn."]],
+  paceTitle:"Hoe snel fietsers rijden", paceSub:f=>`Doelsnelheid van de ingeschreven fietsers · ${f}`, paceTotal:n=>`${n} fietsers`,
+  paceRead:(c,near,pct)=>`Je doelsnelheid: <b>${c} km/u</b>. <b>${near}</b> fietsers mikken op hetzelfde tempo, op 1 km/u na: dat is je vijver om in groep te rijden. Je mikt sneller dan ${pct} % van de fietsers.`,
+  barRead:(v,n)=>`<b>${v} km/u</b>: ${n} fietsers`, paceHintChart:"Tik op een staaf om te zien hoeveel fietsers die snelheid nastreven.",
+  myTarget:"Mijn doelsnelheid", targetHint:"Zichtbaar op je profiel en in de groepen, zodat iedereen weet wat te verwachten.", youLab:"Jij",
+  filtLocked:"Filteren op regio, periode en type fiets", regLab:"Regio", perLab:"Periode", veloLab:"Fiets",
+  regs:{all:"Heel België",hainaut:"Henegouwen",namur:"Namen",liege:"Luik",bxl:"Brussel",flandre:"Vlaanderen"},
+  pers:{"12m":"Laatste 12 maanden",winter:"Deze winter",summer:"Deze zomer"},
+  groupTargets:(a,b,m)=>`Doelsnelheden van de leden: ${a} tot ${b} km/u, gemiddeld ${m}`, paceAt:n=>`${n} fietsers mikken op dit tempo`,
   next:"Volgende", skip:"Overslaan", start:"Aan de slag", replay:"Intro opnieuw bekijken",
   plusOnly:"Alleen met Plus", lockedStats:"Je records, vertrekplaatsen, fietsen en de vergelijking met je vorige seizoen zijn voor Plus.",
   vsLast:"+18 % groepskilometers t.o.v. 2025", alertCount:(n,m)=>`Actieve meldingen: ${n} van ${m} (gratis)`, alertUnl:"Onbeperkte meldingen met Plus",
@@ -648,7 +671,7 @@ en:{
   directions:"Directions", inGroup:(h,r)=>`You're in. Meet at ${h} at ${r}.`,
   joinWait:"Full · join the waiting list", join:l=>`Join the group · ${l} ${pl(l,"spot","spots")} left`,
   theGroup:"The group", favTag:"★ favourite", avoidedTag:"· avoided", starter:"· started the group", you:"· you",
-  ridesAt:(a,n)=>`Rides at ${a} km/h · ${n} group rides`, addFav:"Add to favourites", removeFav:"Remove from favourites", avoid:k=>`Avoid ${k}`,
+  ridesAt:(a,n)=>`Target speed ${a} km/h · ${n} group rides`, addFav:"Add to favourites", removeFav:"Remove from favourites", avoid:k=>`Avoid ${k}`,
   confirmAvoid:k=>`Avoid <b>${k}</b>? You won't see groups this person rides in any more. Nobody is notified.`,
   cancel:"Cancel", avoidBtn:"Avoid", rulesTitle:"Group rules",
   rules:d=>["We regroup at the top of every climb.","No one gets dropped: we ride at the stated pace.",`Start sharp at ${d}, 10 min after meeting.`,"Helmet required, front and rear lights in winter."],
@@ -698,7 +721,7 @@ en:{
   anonBox:"100% anonymous: nobody will know the feedback came from you, not even the rider concerned. Only flags repeated by several riders count, so be honest.", anonTag:"Anonymous",
   plusPitch:"The essentials stay free: finding a group, joining rides, regular meetups, group trust and all challenges. Plus adds tools for riders who want more.",
   priceMonth:"€3.99", perMonth:"/ month", priceYear:"or €29.99 a year, €2.50 a month", freeCol:"Free",
-  perks:[["Find and join groups","✓","✓"],["Regular meetups and club events","✓","✓"],["Trust level and plan to climb back","✓","✓"],["Challenges and rankings: meetup keepers, rallier of the month, town cup","✓","✓"],["Your score, criterion by criterion","—","✓"],["Drop one criterion that doesn't apply to you from your score","—","✓"],["Alerts on your favourites","3","∞"],["Advanced stats and season comparison","—","✓"],["Private challenges with friends","—","✓"]],
+  perks:[["Find and join groups","✓","✓"],["Regular meetups and club events","✓","✓"],["Trust level and plan to climb back","✓","✓"],["Challenges and rankings: meetup keepers, rallier of the month, town cup","✓","✓"],["Your score, criterion by criterion","—","✓"],["Drop one criterion that doesn't apply to you from your score","—","✓"],["Alerts on your favourites","3","∞"],["Advanced stats and season comparison","—","✓"],["Private challenges with friends","—","✓"],["Target speed of riders and pace curve","✓","✓"],["Curve filters: region, period, bike","—","✓"]],
   trialBtn:"Try Plus free for 1 month (demo)", plusActive:"You're on Plus.", cancelPlus:"Cancel (demo)", tPlusOn:"Welcome to Plus!", tPlusOff:"Plus cancelled.",
   lockedCrit:"The per-criterion breakdown is a Plus feature. What lowered your score and the plan to climb back stay free.", seePlus:"Discover Plus",
   exclLab:"Criterion left out of your score", exclNone:"None, all criteria count", exclNote:"Groups can see your score is based on 6 of 7 criteria.",
@@ -710,6 +733,14 @@ en:{
   cupTitle:"Town cup", cupText:"Group kilometres this month, counted for the town each ride starts from.", yourTown:(t,r)=>`Your town: ${t}, #${r}`,
   viewAs:"View the demo as", roles:{free:"Free",plus:"Plus",admin:"Admin"},
   intro:[["Welcome to Départ groupé","The site for finding riders who ride when you do. Not a dating site: here you meet up to ride together and keep each other motivated."],["Post your ride","Say when, where from, how long and at what pace you want to ride. We suggest groups leaving at the same time, or create yours."],["Ride with confidence","After each ride, riders can anonymously flag dangerous behaviour. Everyone has a trust level and a clear plan to improve."],["Local meetups and clubs","Find villages' regular departures and club events, and take on the challenges: you win by riding with others, not faster than them."]],
+  paceTitle:"How fast riders ride", paceSub:f=>`Target speed of registered riders · ${f}`, paceTotal:n=>`${n} riders`,
+  paceRead:(c,near,pct)=>`Your target speed: <b>${c} km/h</b>. <b>${near}</b> riders aim for the same pace, within 1 km/h: that's your pool for group rides. You aim faster than ${pct}% of riders.`,
+  barRead:(v,n)=>`<b>${v} km/h</b>: ${n} riders`, paceHintChart:"Tap a bar to see how many riders aim for that speed.",
+  myTarget:"My target speed", targetHint:"Shown on your profile and in groups, so everyone knows what to expect.", youLab:"You",
+  filtLocked:"Filter by region, period and bike type", regLab:"Region", perLab:"Period", veloLab:"Bike",
+  regs:{all:"All of Belgium",hainaut:"Hainaut",namur:"Namur",liege:"Liège",bxl:"Brussels",flandre:"Flanders"},
+  pers:{"12m":"Last 12 months",winter:"This winter",summer:"This summer"},
+  groupTargets:(a,b,m)=>`Members' target speeds: ${a} to ${b} km/h, average ${m}`, paceAt:n=>`${n} riders aim for this pace`,
   next:"Next", skip:"Skip", start:"Let's ride", replay:"Replay the intro",
   plusOnly:"Plus only", lockedStats:"Your records, starting points, bikes and comparison with last season are Plus features.",
   vsLast:"+18% group km vs 2025", alertCount:(n,m)=>`Active alerts: ${n} of ${m} (free)`, alertUnl:"Unlimited alerts with Plus",
@@ -775,7 +806,7 @@ de:{
   directions:"Route", inGroup:(h,r)=>`Du bist dabei. Treffen um ${h}: ${r}.`,
   joinWait:"Voll · auf die Warteliste", join:l=>`Mitfahren · noch ${l} ${pl(l,"Platz","Plätze")}`,
   theGroup:"Die Gruppe", favTag:"★ Favorit", avoidedTag:"· gemieden", starter:"· hat die Gruppe gestartet", you:"· du",
-  ridesAt:(a,n)=>`Fährt ${a} km/h · ${n} Gruppenausfahrten`, addFav:"Zu Favoriten hinzufügen", removeFav:"Aus Favoriten entfernen", avoid:k=>`${k} meiden`,
+  ridesAt:(a,n)=>`Zieltempo ${a} km/h · ${n} Gruppenausfahrten`, addFav:"Zu Favoriten hinzufügen", removeFav:"Aus Favoriten entfernen", avoid:k=>`${k} meiden`,
   confirmAvoid:k=>`<b>${k}</b> meiden? Du siehst keine Gruppen mehr, in denen diese Person mitfährt. Niemand wird benachrichtigt.`,
   cancel:"Abbrechen", avoidBtn:"Meiden", rulesTitle:"Gruppenregeln",
   rules:d=>["Oben am Anstieg wird auf alle gewartet.","Niemand wird abgehängt: Wir fahren im angekündigten Tempo.",`Start pünktlich um ${d}, 10 Min. nach dem Treffen.`,"Helmpflicht, im Winter Licht vorne und hinten."],
@@ -825,7 +856,7 @@ de:{
   anonBox:"100 % anonym: Niemand erfährt, dass die Bewertung von dir kommt, auch nicht die betroffene Person. Nur Meldungen mehrerer Fahrer zählen, also urteile ehrlich.", anonTag:"Anonym",
   plusPitch:"Das Wichtigste bleibt kostenlos: Gruppe finden, mitfahren, feste Treffs, Vertrauen in der Gruppe und alle Challenges. Plus bietet mehr für alle, die weiter gehen wollen.",
   priceMonth:"3,99 €", perMonth:"/ Monat", priceYear:"oder 29,99 € im Jahr, also 2,50 € im Monat", freeCol:"Kostenlos",
-  perks:[["Gruppen finden und mitfahren","✓","✓"],["Feste Treffs und Vereinsveranstaltungen","✓","✓"],["Vertrauensniveau und Plan zum Aufsteigen","✓","✓"],["Challenges und Ranglisten: Hüter der Treffs, Gruppenmacher des Monats, Gemeindepokal","✓","✓"],["Dein Wert, Kriterium für Kriterium","—","✓"],["Ein Kriterium, das nicht zu dir passt, aus deinem Wert streichen","—","✓"],["Benachrichtigungen zu Favoriten","3","∞"],["Erweiterte Statistiken und Saisonvergleich","—","✓"],["Private Challenges mit Freunden","—","✓"]],
+  perks:[["Gruppen finden und mitfahren","✓","✓"],["Feste Treffs und Vereinsveranstaltungen","✓","✓"],["Vertrauensniveau und Plan zum Aufsteigen","✓","✓"],["Challenges und Ranglisten: Hüter der Treffs, Gruppenmacher des Monats, Gemeindepokal","✓","✓"],["Dein Wert, Kriterium für Kriterium","—","✓"],["Ein Kriterium, das nicht zu dir passt, aus deinem Wert streichen","—","✓"],["Benachrichtigungen zu Favoriten","3","∞"],["Erweiterte Statistiken und Saisonvergleich","—","✓"],["Private Challenges mit Freunden","—","✓"],["Zieltempo der Radfahrer und Tempokurve","✓","✓"],["Kurvenfilter: Region, Zeitraum, Rad","—","✓"]],
   trialBtn:"Plus 1 Monat kostenlos testen (Demo)", plusActive:"Du hast Plus.", cancelPlus:"Kündigen (Demo)", tPlusOn:"Willkommen bei Plus!", tPlusOff:"Plus gekündigt.",
   lockedCrit:"Die Aufschlüsselung pro Kriterium gibt es mit Plus. Was deinen Wert gesenkt hat und der Plan zum Aufsteigen bleiben kostenlos.", seePlus:"Plus entdecken",
   exclLab:"Kriterium, das nicht in deinen Wert einfließt", exclNone:"Keins, alle Kriterien zählen", exclNote:"Gruppen sehen, dass dein Wert auf 6 von 7 Kriterien beruht.",
@@ -837,6 +868,14 @@ de:{
   cupTitle:"Gemeindepokal", cupText:"Gruppenkilometer in diesem Monat, gezählt für die Gemeinde, in der jede Ausfahrt startet.", yourTown:(t,r)=>`Deine Gemeinde: ${t}, Platz ${r}`,
   viewAs:"Demo ansehen als", roles:{free:"Kostenlos",plus:"Plus",admin:"Admin"},
   intro:[["Willkommen bei Départ groupé","Die Seite, um Radfahrer zu finden, die zur gleichen Zeit fahren wie du. Keine Dating-Seite: Hier verabredet man sich, um gemeinsam zu fahren und sich zu motivieren."],["Trag deine Ausfahrt ein","Sag, wann, von wo, wie lange und in welchem Tempo du fahren willst. Wir schlagen Gruppen vor, die zur gleichen Zeit starten, oder legen deine an."],["Fahr mit Vertrauen","Nach jeder Ausfahrt können Fahrer gefährliches Verhalten anonym melden. Jeder hat ein Vertrauensniveau und einen klaren Plan, um sich zu verbessern."],["Treffs und Vereine in der Nähe","Finde die festen Starts in den Dörfern und die Vereinsveranstaltungen, und stell dich den Challenges: Man gewinnt, indem man mit anderen fährt, nicht schneller als sie."]],
+  paceTitle:"Wie schnell Radfahrer fahren", paceSub:f=>`Zieltempo der registrierten Radfahrer · ${f}`, paceTotal:n=>`${n} Radfahrer`,
+  paceRead:(c,near,pct)=>`Dein Zieltempo: <b>${c} km/h</b>. <b>${near}</b> Radfahrer peilen auf 1 km/h genau dasselbe Tempo an: dein Pool für Gruppenausfahrten. Du peilst schneller als ${pct} % der Radfahrer.`,
+  barRead:(v,n)=>`<b>${v} km/h</b>: ${n} Radfahrer`, paceHintChart:"Tippe auf einen Balken, um zu sehen, wie viele Radfahrer dieses Tempo anpeilen.",
+  myTarget:"Mein Zieltempo", targetHint:"Sichtbar in deinem Profil und in den Gruppen, damit alle wissen, was sie erwartet.", youLab:"Du",
+  filtLocked:"Nach Region, Zeitraum und Radtyp filtern", regLab:"Region", perLab:"Zeitraum", veloLab:"Rad",
+  regs:{all:"Ganz Belgien",hainaut:"Hennegau",namur:"Namur",liege:"Lüttich",bxl:"Brüssel",flandre:"Flandern"},
+  pers:{"12m":"Letzte 12 Monate",winter:"Diesen Winter",summer:"Diesen Sommer"},
+  groupTargets:(a,b,m)=>`Zieltempo der Mitglieder: ${a} bis ${b} km/h, im Schnitt ${m}`, paceAt:n=>`${n} Radfahrer peilen dieses Tempo an`,
   next:"Weiter", skip:"Überspringen", start:"Los geht's", replay:"Intro erneut ansehen",
   plusOnly:"Nur mit Plus", lockedStats:"Deine Rekorde, Startorte, Räder und der Vergleich mit deiner letzten Saison gibt es mit Plus.",
   vsLast:"+18 % Gruppenkilometer gegenüber 2025", alertCount:(n,m)=>`Aktive Benachrichtigungen: ${n} von ${m} (kostenlos)`, alertUnl:"Unbegrenzte Benachrichtigungen mit Plus",
@@ -930,7 +969,48 @@ GROUPES.push(
 );
 const isEv = g => g.org && g.org.type==="event";
 const orgBadge = g => g.org ? `<span class="orgb ${isEv(g)?"ev":""}">${T("types")[g.org.type]}</span>` : "";
-const ME = {prenom:"Martin", init:"M."};
+const ME = {prenom:"Martin", init:"M.", cible:27};
+/* Répartition fictive des vitesses cibles : une loi normale par vélo, ajustée par région et période */
+const PACE={N:8420,velo:{route:[26.2,3,.62],gravel:[21.8,2.6,.16],vtt:[17.5,2.4,.12],vae:[23.8,2.2,.10]},
+  reg:{all:[0,1],hainaut:[.3,.21],namur:[-.2,.17],liege:[-.5,.12],bxl:[.4,.12],flandre:[.8,.38]},
+  per:{"12m":[0,1],winter:[-1.2,.55],summer:[.7,.9]}};
+let PF={reg:"all",per:"12m",velo:"route"};
+const erf=x=>{const t=1/(1+.3275911*Math.abs(x)),y=1-((((1.061405429*t-1.453152027)*t+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-x*x);return x<0?-y:y};
+function paceDist(f){const [m0,sd,sh]=PACE.velo[f.velo],[dr,kr]=PACE.reg[f.reg],[dp,kp]=PACE.per[f.per];
+  const m=m0+dr+dp, n=Math.round(PACE.N*sh*kr*kp), cdf=v=>.5*(1+erf((v-m)/(sd*Math.SQRT2)));
+  const bins=[];for(let v=12;v<=38;v++)bins.push([v,Math.round(n*(cdf(v+.5)-cdf(v-.5)))]);
+  return {m,sd,n,cdf,bins}}
+function paceChart(D,c){
+  const W=360,H=170,top=22,bot=22,left=8,lo=12,hi=38,step=(W-left*2)/(hi-lo+1),bw=step-2;
+  const max=Math.max(...D.bins.map(b=>b[1]))*1.12, y=v=>top+(H-top-bot)*(1-v/max), x=v=>left+(v-lo)*step;
+  let g=`<line x1="${left}" x2="${W-left}" y1="${y(0)}" y2="${y(0)}" stroke="var(--muted)" stroke-opacity=".5"/>`;
+  g+=D.bins.map(([v,k])=>{const near=Math.abs(v-c)<=1, yt=y(k), h=y(0)-yt, rr=Math.min(3,h/2);
+    return `<g class="pbar" tabindex="0" role="img" aria-label="${v} ${T("kmh")} : ${k}" data-v="${v}" data-k="${k}">
+    <rect x="${x(v)}" y="${top}" width="${step}" height="${H-top-bot}" fill="transparent"/>
+    ${k>0?`<path d="M${x(v)+1} ${y(0)} V${yt+rr} Q${x(v)+1} ${yt} ${x(v)+1+rr} ${yt} H${x(v)+1+bw-rr} Q${x(v)+1+bw} ${yt} ${x(v)+1+bw} ${yt+rr} V${y(0)} Z" fill="var(--brand)" fill-opacity="${near?1:.35}"/>`:""}
+    ${v%4===0?`<text x="${x(v)+step/2}" y="${H-6}" text-anchor="middle" font-size="10.5" fill="var(--muted)">${v}</text>`:""}</g>`}).join("");
+  const pts=[];for(let v=lo-.5;v<=hi+.5;v+=.25){const d=D.n*Math.exp(-((v-D.m)**2)/(2*D.sd*D.sd))/(D.sd*Math.sqrt(2*Math.PI));pts.push(`${(x(v)+step/2).toFixed(1)},${y(d).toFixed(1)}`)}
+  g+=`<polyline points="${pts.join(" ")}" fill="none" stroke="var(--fg)" stroke-opacity=".55" stroke-width="2" pointer-events="none"/>`;
+  const cx=x(c)+step/2;
+  g+=`<line x1="${cx}" x2="${cx}" y1="${top-4}" y2="${y(0)}" stroke="var(--fg)" stroke-width="2" stroke-dasharray="3 3" pointer-events="none"/><text x="${cx}" y="${top-8}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--fg)">${T("youLab")} · ${c}</text>`;
+  g+=`<text x="${W-left}" y="${top+8}" text-anchor="end" font-size="11" fill="var(--muted)">${T("kmh")}</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}" font-family="Barlow, system-ui, sans-serif" aria-label="${T("paceTitle")}">${g}</svg>`;
+}
+function paceBlock(){
+  const f=plus?PF:{reg:"all",per:"12m",velo:"route"}, D=paceDist(f), c=ME.cible;
+  const near=D.bins.filter(([v])=>Math.abs(v-c)<=1).reduce((a,b)=>a+b[1],0), pct=Math.round(D.cdf(c)*100);
+  const lab=[T("regs")[f.reg],T("pers")[f.per],T("bikes")[f.velo]].join(" · ");
+  const sel=(id,l,o,v)=>`<label class="pf" for="${id}"><small>${l}</small><select id="${id}">${Object.entries(o).map(([k,t])=>`<option value="${k}" ${k===v?"selected":""}>${t}</option>`).join("")}</select></label>`;
+  return `<section class="card stack pace" id="pace">
+    <div><h2>${T("paceTitle")}</h2><p class="muted" style="font-size:13.5px">${T("paceSub")(lab)} · <span class="num">${T("paceTotal")(fmtN(D.n))}</span></p></div>
+    ${plus?`<div class="pfilters"><span class="plusb">Plus</span>${sel("pf-reg",T("regLab"),T("regs"),PF.reg)}${sel("pf-per",T("perLab"),T("pers"),PF.per)}${sel("pf-velo",T("veloLab"),T("bikes"),PF.velo)}</div>`
+      :`<a class="pflock" href="#plus"><span class="plusb">Plus</span> ${T("filtLocked")}</a>`}
+    ${paceChart(D,c)}
+    <p class="chart-read muted" id="pace-hover" aria-live="polite">${T("paceHintChart")}</p>
+    <p style="font-size:14.5px">${T("paceRead")(c,fmtN(near),pct)}</p>
+    <label for="cible"><span class="range-head">${T("myTarget")} <output class="num" id="o-cible">${kmh(c)}</output></span><input id="cible" type="range" min="14" max="36" step="1" value="${c}"><span class="hint">${T("targetHint")}</span></label>
+  </section>`;
+}
 let joined = new Set(["g6"]);
 /* Listes perso : favoris (avec alerte) et cyclos évités. Personne n'est prévenu. */
 let favs = new Map([["Sophie L.",true],["Pieter V.",false]]);
@@ -1120,11 +1200,12 @@ function vGroupe(id){
     `<div class="sticky-cta"><button class="btn btn-main" id="join" ${full?"disabled style='opacity:.6'":""}>${isEv(g)?T("participate"):full?T("joinWait"):T("join")(left)}</button></div>`}
   <section class="card stack">
     <div class="row" style="justify-content:space-between"><h2>${isEv(g)?T("youKnow"):T("theGroup")}</h2><span class="muted num" style="font-size:14px">${isEv(g)?"":T("riders")(n,g.max)}</span></div>
+    ${(()=>{const v=g.membres.map(m=>m[2]).concat(isIn?[ME.cible]:[]);if(!v.length||isEv(g))return "";const a=Math.min(...v),b=Math.max(...v),m=fmtN(v.reduce((x,y)=>x+y,0)/v.length,1);return `<p class="tgt num">◎ ${T("groupTargets")(a,b,m).replace(/km\/h/g,T("kmh"))}</p>`})()}
     <div class="members">
       ${g.membres.map((m,i)=>{const k=key(m),f=favs.has(k),b=blocked.has(k);return `<div class="member"><span class="av">${m[0][0]}</span><div class="who"><b>${esc(k)}</b> ${tBadge(trustLvl(m))}${f?` <span class="tag" style="color:var(--warn)">${T("favTag")}</span>`:""}${b?` <span class="tag" style="color:var(--muted)">${T("avoidedTag")}</span>`:""}${i===0?` <span class="tag">${T("starter")}</span>`:""}<br><small class="num">${T("ridesAt")(m[2],m[3]).replace("km/h",T("kmh"))}</small></div>
         <div class="mact"><button class="ib ${f?"on-fav":""}" data-fav="${esc(k)}" aria-pressed="${f}" aria-label="${f?T("removeFav"):T("addFav")} : ${esc(k)}" title="${f?T("removeFav"):T("addFav")}">${STAR}</button><button class="ib" data-block="${esc(k)}" aria-label="${esc(T("avoid")(k))}" title="${esc(T("avoid")(k))}">${HIDE}</button></div></div>
         ${pending===k?`<div class="confirm"><span>${T("confirmAvoid")(esc(k))}</span><div class="row"><button class="btn btn-ghost" style="padding:8px" data-cancel>${T("cancel")}</button><button class="btn btn-main" style="padding:8px;font-size:15px" data-confirm="${esc(k)}">${T("avoidBtn")}</button></div></div>`:""}`}).join("")}
-      ${isIn?`<div class="member"><span class="av me">M</span><div class="who"><b>${ME.prenom} ${ME.init}</b> ${tBadge(lvlOfScore(trustScore()))} ${plus?'<span class="plusb">Plus</span> ':""}<span class="tag">${T("you")}</span><br><small class="num">${T("ridesAt")(demande.allure,12)}</small></div></div>`:""}
+      ${isIn?`<div class="member"><span class="av me">M</span><div class="who"><b>${ME.prenom} ${ME.init}</b> ${tBadge(lvlOfScore(trustScore()))} ${plus?'<span class="plusb">Plus</span> ':""}<span class="tag">${T("you")}</span><br><small class="num">${T("ridesAt")(ME.cible,12)}</small></div></div>`:""}
     </div>
   </section>
   <section class="card stack">
@@ -1241,6 +1322,8 @@ function vMes(){
     <h2>${T("season")}</h2>
     <div class="tiles num">${tiles.map((v,i)=>`<div class="tile"><b>${v}</b><small>${tl[i]}</small></div>`).join("")}</div>
   </section>
+
+  ${paceBlock()}
 
   <section class="card stack chart">
     <h3>${T("kmMonth")}</h3>
@@ -1589,6 +1672,12 @@ function bind(h){
     on("#st-ok",()=>{strava.state="on";toast(T("tConnected"));rerender()});
     on("#st-off",()=>{strava.state="off";toast(T("tDisconnected"));rerender()});
     const oi=$("#st-optin"); if(oi) oi.addEventListener("change",()=>{strava.optIn=oi.checked});
+    const ph=$("#pace-hover");
+    document.querySelectorAll(".pbar").forEach(b=>{const show=()=>{document.querySelectorAll(".pbar path").forEach(x=>x.style.opacity=x.parentNode===b?"1":".5");ph.innerHTML=T("barRead")(b.dataset.v,fmtN(+b.dataset.k)).replace("km/h",T("kmh"));ph.classList.remove("muted")};
+      b.addEventListener("pointerenter",show);b.addEventListener("focus",show);b.addEventListener("click",show)});
+    const psvg=document.querySelector(".pace svg"); if(psvg) psvg.addEventListener("pointerleave",()=>{document.querySelectorAll(".pbar path").forEach(x=>x.style.opacity="");ph.textContent=T("paceHintChart");ph.classList.add("muted")});
+    const cb=$("#cible"); if(cb){cb.addEventListener("input",()=>{$("#o-cible").textContent=kmh(cb.value)});cb.addEventListener("change",()=>{ME.cible=+cb.value;keepScroll=true;rerender()})}
+    ["reg","per","velo"].forEach(k=>{const e=$("#pf-"+k); if(e) e.addEventListener("change",()=>{PF[k]=e.value;keepScroll=true;rerender()})});
     const out=$("#chart-read");
     document.querySelectorAll(".bar-hit").forEach(b=>{
       const show=()=>{document.querySelectorAll(".bar-hit .b").forEach(x=>x.setAttribute("fill-opacity",x.parentNode===b?"1":".45"));out.innerHTML=T("monthRead")(b.dataset.m,b.dataset.k,+b.dataset.r);out.classList.remove("muted")};
@@ -1606,7 +1695,7 @@ function bind(h){
       demande.club=(f.querySelector("input[name=org]:checked")||{}).value==="club"; $("#club-box").hidden=!demande.club;
       demande.clubName=$("#club-name").value.trim(); demande.clubOpen=$("#club-open").checked;
       $("#o-duree").textContent=fmtDuree(demande.duree); $("#o-allure").textContent=kmh(demande.allure);
-      $("#o-max").textContent=T("ridersN")(demande.max); $("#h-allure").textContent=T("paceHint")[paceIdx(demande.allure)];
+      $("#o-max").textContent=T("ridersN")(demande.max); {const pv=PACE.velo[demande.velo]?demande.velo:"route",D=paceDist({reg:"all",per:"12m",velo:pv}),nn=D.bins.filter(([v])=>Math.abs(v-demande.allure)<=1).reduce((a,b)=>a+b[1],0);$("#h-allure").textContent=T("paceHint")[paceIdx(demande.allure)]+" · "+T("paceAt")(fmtN(nn))}
       const ln=$("#live-n"); if(ln){const n=GROUPES.map(g=>compat(g,demande)).filter(r=>r&&!r.hidden).length; ln.textContent=n; $("#live-t").textContent=n?T("groupsFor")(n):T("noGroup")}
     };
     f.addEventListener("input",upd); upd();
@@ -1633,5 +1722,3 @@ let introSeen=false; try{introSeen=localStorage.getItem("dg-intro")==="1"}catch(
 if(!introSeen) showIntro(0);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#intro").hidden){$("#intro").hidden=true;try{localStorage.setItem("dg-intro","1")}catch(_){}}});
 </script>
-
-</html>
