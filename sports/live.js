@@ -32,7 +32,7 @@ var SG_INVCANDS = null;
   /* ---------- Textes propres au mode test ---------- */
   var LVT = {
   fr:{noRank:"Pas encore de classement : il se remplit avec les sorties terminées.", paceFew:"Il faut encore quelques membres pour dessiner la courbe des allures.", banner:"Phase de test · comptes réels", note:"Phase de test : ton compte est réel et tes données sont hébergées en Europe (Supabase, Irlande). Tu peux les télécharger ou tout supprimer depuis ton profil.",
-    needAcc:"Crée ton compte (gratuit) ou connecte-toi pour faire ça.", checkMail:function(e){ return "Presque fini : on vient d'envoyer un lien à " + e + ". Clique dessus pour activer ton compte, puis connecte-toi."; },
+    google:"Continuer avec Google", gTitle:"Dernière étape", gIntro:"Bienvenue ! Vérifie ton prénom et ton nom : seuls ton prénom et l'initiale de ton nom seront visibles. Tes autres informations Google ne sont pas utilisées.", gCancel:"Inscription annulée : rien n'a été gardé à part ton adresse e-mail de connexion. Tu peux supprimer le compte depuis ton profil.", gErr:"La connexion avec Google n'a pas abouti. Réessaie ou utilise ton e-mail.", needAcc:"Crée ton compte (gratuit) ou connecte-toi pour faire ça.", checkMail:function(e){ return "Presque fini : on vient d'envoyer un lien à " + e + ". Clique dessus pour activer ton compte, puis connecte-toi."; },
     confirmed:"Adresse confirmée. Tu peux te connecter.", errLogin:"E-mail ou mot de passe incorrect.", notConfirmed:"Ton adresse n'est pas encore confirmée : clique sur le lien reçu par e-mail.",
     taken:"Un compte existe déjà avec cette adresse. Connecte-toi.", weak:"Mot de passe trop faible : mélange lettres, chiffres et au moins 8 caractères.", rate:"Trop d'essais. Réessaie dans quelques minutes.",
     netErr:"Connexion au serveur impossible. Réessaie dans un instant.", saveErr:"Pas enregistré : ", full:"Ce groupe est complet.", gone:"Cette sortie n'est plus disponible.",
@@ -47,7 +47,7 @@ var SG_INVCANDS = null;
       reports:"Profils signalés", flags:"Membres signalés après une sortie (90 j)", rdv:"RDV habituels à valider", clubs:"Clubs à vérifier", none:"Rien à traiter.", done:"Traité", dismiss:"Classer", publish:"Publier", refuse:"Refuser", verify:"Vérifier",
       signups:"Inscriptions par semaine", wd:"Sorties par jour", places:"Lieux les plus actifs", sports:"Sorties par sport", by:"signalé par", times:function(n){ return n + " personne" + (n > 1 ? "s" : ""); }}},
   nl:{noRank:"Nog geen klassement: het vult zich met de afgelopen ritten.", paceFew:"Nog een paar leden nodig om de tempocurve te tekenen.", banner:"Testfase · echte accounts", note:"Testfase: je account is echt en je gegevens worden in Europa bewaard (Supabase, Ierland). Je kunt ze downloaden of alles wissen via je profiel.",
-    needAcc:"Maak een (gratis) account aan of log in om dit te doen.", checkMail:function(e){ return "Bijna klaar: we stuurden een link naar " + e + ". Klik erop om je account te activeren en log dan in."; },
+    google:"Doorgaan met Google", gTitle:"Laatste stap", gIntro:"Welkom! Controleer je voornaam en naam: alleen je voornaam en de initiaal van je naam zijn zichtbaar. Je andere Google-gegevens worden niet gebruikt.", gCancel:"Inschrijving geannuleerd.", gErr:"Inloggen met Google is niet gelukt. Probeer opnieuw of gebruik je e-mail.", needAcc:"Maak een (gratis) account aan of log in om dit te doen.", checkMail:function(e){ return "Bijna klaar: we stuurden een link naar " + e + ". Klik erop om je account te activeren en log dan in."; },
     confirmed:"Adres bevestigd. Je kunt inloggen.", errLogin:"Verkeerd e-mailadres of wachtwoord.", notConfirmed:"Je adres is nog niet bevestigd: klik op de link in je e-mail.",
     taken:"Er bestaat al een account met dit adres. Log in.", weak:"Wachtwoord te zwak: minstens 8 tekens met letters en cijfers.", rate:"Te veel pogingen. Probeer het over enkele minuten opnieuw.",
     netErr:"Geen verbinding met de server. Probeer het zo meteen opnieuw.", saveErr:"Niet opgeslagen: ", full:"Deze groep is volzet.", gone:"Deze rit is niet meer beschikbaar.",
@@ -60,7 +60,7 @@ var SG_INVCANDS = null;
     critSoon:"Details per criterium van andere leden volgen zodra er genoeg beoordelingen zijn.", photoErr:"De foto kon niet verstuurd worden.", loginFirst:"Log in om de leden en berichten van de groep te zien.",
     adm:null},
   en:{noRank:"No ranking yet: it fills up as rides are completed.", paceFew:"A few more members are needed to draw the pace curve.", banner:"Test phase · real accounts", note:"Test phase: your account is real and your data is stored in Europe (Supabase, Ireland). You can download it or delete everything from your profile.",
-    needAcc:"Create a (free) account or log in to do this.", checkMail:function(e){ return "Almost done: we've sent a link to " + e + ". Click it to activate your account, then log in."; },
+    google:"Continue with Google", gTitle:"Last step", gIntro:"Welcome! Check your first and last name: only your first name and the initial of your last name will be visible. Your other Google information is not used.", gCancel:"Sign-up cancelled.", gErr:"Signing in with Google failed. Try again or use your email.", needAcc:"Create a (free) account or log in to do this.", checkMail:function(e){ return "Almost done: we've sent a link to " + e + ". Click it to activate your account, then log in."; },
     confirmed:"Email confirmed. You can log in.", errLogin:"Wrong email or password.", notConfirmed:"Your email isn't confirmed yet: click the link we sent you.",
     taken:"An account already exists with this email. Log in.", weak:"Password too weak: at least 8 characters with letters and numbers.", rate:"Too many attempts. Try again in a few minutes.",
     netErr:"Can't reach the server. Try again in a moment.", saveErr:"Not saved: ", full:"This group is full.", gone:"This ride is no longer available.",
@@ -73,7 +73,7 @@ var SG_INVCANDS = null;
     critSoon:"Other members' per-criterion details will come once there are enough reviews.", photoErr:"The photo couldn't be uploaded.", loginFirst:"Log in to see the group's members and messages.",
     adm:null},
   de:{noRank:"Noch keine Wertung: Sie füllt sich mit den beendeten Ausfahrten.", paceFew:"Es braucht noch ein paar Mitglieder, um die Tempokurve zu zeichnen.", banner:"Testphase · echte Konten", note:"Testphase: Dein Konto ist echt und deine Daten liegen in Europa (Supabase, Irland). Du kannst sie in deinem Profil herunterladen oder alles löschen.",
-    needAcc:"Erstelle ein (kostenloses) Konto oder melde dich an, um das zu tun.", checkMail:function(e){ return "Fast fertig: Wir haben einen Link an " + e + " geschickt. Klicke darauf, um dein Konto zu aktivieren, und melde dich dann an."; },
+    google:"Weiter mit Google", gTitle:"Letzter Schritt", gIntro:"Willkommen! Prüfe Vor- und Nachnamen: Sichtbar sind nur dein Vorname und der Anfangsbuchstabe deines Nachnamens. Deine anderen Google-Daten werden nicht verwendet.", gCancel:"Anmeldung abgebrochen.", gErr:"Die Anmeldung mit Google hat nicht geklappt. Versuche es erneut oder nutze deine E-Mail.", needAcc:"Erstelle ein (kostenloses) Konto oder melde dich an, um das zu tun.", checkMail:function(e){ return "Fast fertig: Wir haben einen Link an " + e + " geschickt. Klicke darauf, um dein Konto zu aktivieren, und melde dich dann an."; },
     confirmed:"Adresse bestätigt. Du kannst dich anmelden.", errLogin:"Falsche E-Mail oder falsches Passwort.", notConfirmed:"Deine Adresse ist noch nicht bestätigt: Klicke auf den Link in der E-Mail.",
     taken:"Mit dieser Adresse gibt es schon ein Konto. Melde dich an.", weak:"Passwort zu schwach: mindestens 8 Zeichen mit Buchstaben und Ziffern.", rate:"Zu viele Versuche. Versuche es in ein paar Minuten erneut.",
     netErr:"Keine Verbindung zum Server. Versuche es gleich noch einmal.", saveErr:"Nicht gespeichert: ", full:"Diese Gruppe ist voll.", gone:"Diese Ausfahrt ist nicht mehr verfügbar.",
@@ -171,7 +171,10 @@ var SG_INVCANDS = null;
   function chk(res){ if (res && res.error) throw res.error; return res ? res.data : null; }
   function errText(e){ var m = (e && (e.message || e.error_description)) || ""; if (/fetch|network|Failed/i.test(m)) return LV("netErr");
     if (/complet/i.test(m)) return LV("full"); if (/indisponible|partie|hors de la p/i.test(m)) return LV("gone"); return LV("saveErr") + m; }
-  function fail(e){ console.warn("SportsGroup", e); toast(errText(e)); reload(); }
+  function fail(e){ console.warn("SportsGroup", e); toast(errText(e)); S.sig = null; reload(); }
+  /* Actualisation automatique : on ne redessine la page que si les données ont changé (évite les sautillements) */
+  function same(o){ var sig = JSON.stringify(o, function(k, v){ return v instanceof Set ? Array.from(v) : v; }) + "|" + S.uid + "|" + LANG;
+    if (S.ready && sig === S.sig && !S.busy) return true; S.sig = sig; return false; }
   function typing(){ var a = document.activeElement; return a && a.matches && a.matches("input, textarea, select") && a.closest("#main, #sglegal"); }
   function soft(){ if (typing()) { S.dirty = true; return; } rerender(); }
   document.addEventListener("focusout", function(){ if (S.dirty) setTimeout(function(){ if (S.dirty && !typing()) { S.dirty = false; rerender(); } }, 50); });
@@ -224,7 +227,8 @@ var SG_INVCANDS = null;
       var rides = chk(res[0]) || [], rdv = chk(res[1]) || [];
       var cnt = rides.length ? chk(await sb.rpc("sg_ride_counts", {p_ids:rides.map(function(r){ return r.id; })})) || [] : [];
       var cm = {}; cnt.forEach(function(c){ cm[c.ride_id] = c.n; });
-      apply({rides:rides, past:[], members:{}, rdv:rdv, anonCounts:cm, rcounts:chk(res[2]) || []});
+      var ao = {rides:rides, past:[], members:{}, rdv:rdv, anonCounts:cm, rcounts:chk(res[2]) || []};
+      if (!same(ao)) apply(ao);
       return;
     }
     var uid = S.uid;
@@ -280,16 +284,27 @@ var SG_INVCANDS = null;
     out.rides = rides.filter(function(r){ return mineIds.indexOf(r.id) >= 0 || (!hidden.has(r.id) && brussels(r.jour, String(r.heure).slice(0, 5)) > new Date()); });
     out.past = past; out.members = members; out.msgs = msgs; out.rdv = rdv; out.mine = new Set(mineIds);
     S.prof = out.prof; S.priv = out.priv;
+    if (same([out, S.admin, S.adminRdv, S.adminClubs, Array.from(S.people.values()).map(function(p){ return [p.id, p.n, p.lvl, p.photo_path, p.prenom]; })])) return;
     apply(out);
     loadPhotos();
     if (S.prof.is_admin) loadAdminExtra();
+    if (needsOnboard()) setTimeout(onboardPanel, 300);
+    else introOnce();
+  }
+  /* Nouveau membre : la présentation du site s'enchaîne juste après l'inscription (une fois par compte et par appareil) */
+  function introOnce(){
+    if (!S.prof || Date.now() - new Date(S.prof.created_at) > 3 * 864e5) return;
+    var key = "sg-intro-" + S.uid; try { if (localStorage.getItem(key)) return; localStorage.setItem(key, "1"); } catch(e) { return; }
+    setTimeout(function(){ var lg = document.getElementById("sglegal"), it = document.getElementById("intro");
+      if (it && it.hidden && (!lg || lg.hidden) && typeof showIntro === "function") showIntro(0); }, 900);
   }
 
   function slotRefresh(){
     if (!S.uid) return Promise.resolve();
     var L = LIEUX[demande.lieu] || LIEUX[Object.keys(LIEUX)[0]];
     return sb.rpc("sg_slot_counts", {p_sport:SPORT_KEY, p_lat:L.lat, p_lng:L.lng, p_from:WEEK[0], p_to:WEEK[WEEK.length - 1]}).then(function(res){
-      var rows = chk(res) || []; SG_LV.slots = {}; rows.forEach(function(r){ SG_LV.slots[r.jour + "|" + r.slot] = r.n; }); soft();
+      var rows = chk(res) || [], m = {}; rows.forEach(function(r){ m[r.jour + "|" + r.slot] = r.n; });
+      var ch = JSON.stringify(m) !== JSON.stringify(SG_LV.slots); SG_LV.slots = m; if (ch) soft();
     }).catch(function(e){ console.warn(e); });
   }
 
@@ -550,6 +565,9 @@ var SG_INVCANDS = null;
     if (dUp.length) jobs.push(sb.from("dispos").upsert(dUp, {onConflict:"user_id,sport,jour,slot"}).then(chk));
     dDel.forEach(function(p){ jobs.push(sb.from("dispos").delete().eq("user_id", S.uid).eq("sport", SPORT_KEY).eq("jour", p[0]).eq("slot", +p[1]).then(chk)); });
     if (dUp.length || dDel.length) after.push(slotRefresh);
+    // Affichage immédiat du compte de dispos (la base confirme ensuite)
+    n.dispos.forEach(function(k){ if (!o.dispos.has(k)) SG_LV.slots[k] = (SG_LV.slots[k] || 0) + 1; });
+    o.dispos.forEach(function(k){ if (!n.dispos.has(k)) SG_LV.slots[k] = Math.max(0, (SG_LV.slots[k] || 0) - 1); });
     // Allure cible et guide du peloton
     if (n.cible !== o.cible && S.prof) { var c = Object.assign({}, S.prof.cibles || {}); c[SPORT_KEY] = n.cible; S.prof.cibles = c; jobs.push(sb.from("profiles").update({cibles:c}).eq("id", S.uid).then(chk)); }
     if (n.guide && !o.guide) jobs.push(sb.from("profiles").update({guide_done:true}).eq("id", S.uid).then(chk));
@@ -802,8 +820,69 @@ var SG_INVCANDS = null;
   function panelFix(el){
     if (!el) return;
     var lk = el.querySelector(".sga-sec [data-strava]"); if (lk) lk.closest(".sga-sec").remove();
-    el.querySelectorAll("[data-strava], .sga-or").forEach(function(x){ x.remove(); });
+    var st = el.querySelector("[data-strava]");
+    if (st && el.querySelector("#a-first, #l-email")) {
+      var gb = document.createElement("button"); gb.type = "button"; gb.className = "sga-google"; gb.setAttribute("data-google", "");
+      gb.innerHTML = '<svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.2C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.8c4.3-4 6.9-9.9 6.9-17.2z"/><path fill="#FBBC05" d="M10.6 28.5c-.5-1.4-.8-2.9-.8-4.5s.3-3.1.8-4.5l-7.9-6.2C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.8c-2.1 1.4-4.8 2.3-8.5 2.3-6.2 0-11.5-4.1-13.4-9.8l-7.9 6.2C6.6 42.6 14.6 48 24 48z"/></svg><span>' + esc(LV("google")) + "</span>";
+      st.replaceWith(gb);
+      gb.addEventListener("click", function(){ google(el); });
+    }
+    el.querySelectorAll("[data-strava]").forEach(function(x){ x.remove(); });
+    if (!el.querySelector("[data-google]")) el.querySelectorAll(".sga-or").forEach(function(x){ x.remove(); });
   }
+  /* ---------- Connexion avec Google (Supabase OAuth) ----------
+     À l'inscription, les cases « 18 ans et plus » et « conditions » restent obligatoires avant de partir chez Google.
+     Au retour, un dernier écran fait vérifier prénom, nom, région et sports, et redemande les cases si elles manquent. */
+  function google(el){
+    var signup = !!el.querySelector("#a-first"), A = SG_A(), c = {};
+    if (signup) {
+      c = {age:el.querySelector("#a-age").checked, terms:el.querySelector("#a-terms").checked, news:!!(el.querySelector("#a-news") || {}).checked};
+      if (!SG_ERR(el, !c.age ? A.errAge : !c.terms ? A.errTerms : "")) { var bx = el.querySelector(!c.age ? "#a-age" : "#a-terms"); bx.focus(); bx.scrollIntoView({block:"center", behavior:"smooth"}); return; }
+      c.at = new Date().toISOString();
+    }
+    try { sessionStorage.setItem("sg-google", JSON.stringify(c)); } catch(e) {}
+    sb.auth.signInWithOAuth({provider:"google", options:{redirectTo:siteUrl()}}).then(function(res){ if (res.error) SG_ERR(el, LV("gErr")); });
+  }
+  function needsOnboard(){
+    var u = S.user, st = (S.priv && S.priv.settings) || {};
+    return !!(u && S.prof && !st.onboarded && u.app_metadata && u.app_metadata.provider && u.app_metadata.provider !== "email");
+  }
+  function onboardPanel(){
+    if (S.onb || !needsOnboard()) return;
+    S.onb = true;
+    var A = SG_A(), md = (S.user && S.user.user_metadata) || {}, full = String(md.full_name || md.name || "").trim().split(/\s+/);
+    var pre = S.prof.prenom && S.prof.prenom !== "Membre" ? S.prof.prenom : (md.given_name || full[0] || ""), nom = (S.priv && S.priv.nom) || md.family_name || (full.length > 1 ? full.slice(1).join(" ") : "");
+    var c = {}; try { c = JSON.parse(sessionStorage.getItem("sg-google") || "{}"); } catch(e) {}
+    var region = S.prof.region && LIEUX[S.prof.region] ? S.prof.region : demande.lieu, sports = (S.prof.sports && S.prof.sports.length) ? S.prof.sports : [SPORT_KEY];
+    var el = SG_PANEL(LV("gTitle"), '<p class="muted" style="font-size:14px">' + esc(LV("gIntro")) + "</p>" +
+      '<div class="sga-row">' + SG_FIELD("g-first", A.first, "text", pre.slice(0, 40), "", 'autocomplete="given-name" required') + SG_FIELD("g-last", A.last, "text", nom.slice(0, 60), A.lastHint, 'autocomplete="family-name"') + "</div>" +
+      '<fieldset class="sga-sports"><legend>' + A.sportsLab + "</legend>" + SG_SPORT_ORDER().map(function(k){ return '<label><input type="checkbox" name="g-sport" value="' + k + '"' + (sports.indexOf(k) >= 0 ? " checked" : "") + ">" + SPORT_EMBLEM[k] + "<span>" + SPORTS[k].name[LANG] + "</span></label>"; }).join("") + "</fieldset>" +
+      '<label class="sga-f" for="g-region"><span>' + A.region + '</span><select id="g-region">' + Object.keys(LIEUX).map(function(k){ return '<option value="' + k + '"' + (k === region ? " selected" : "") + ">" + esc(LIEUX[k].nom[LANG] || LIEUX[k].nom.fr) + "</option>"; }).join("") + "</select></label>" +
+      SG_CHECK("a-age", A.age, c.age) + SG_CHECK("a-terms", A.terms, c.terms) + SG_CHECK("a-news", A.news, c.news) +
+      '<p class="sga-err" role="alert" hidden></p><div class="sga-actions"><button type="button" class="btn btn-main" data-g-done>' + A.finish + "</button></div>");
+    SG_WIRE(el);
+    var done = false;
+    var mo = new MutationObserver(function(){ if (el.hidden && !done) { mo.disconnect(); S.onb = false; sb.auth.signOut().then(function(){ toast(LV("gCancel")); }); } });
+    mo.observe(el, {attributes:true, attributeFilter:["hidden"]});
+    el.querySelector("[data-g-done]").addEventListener("click", function(){
+      var b = this, p = el.querySelector("#g-first").value.trim(), n = el.querySelector("#g-last").value.trim();
+      var sp = [].slice.call(el.querySelectorAll('input[name="g-sport"]:checked')).map(function(i){ return i.value; });
+      var age = el.querySelector("#a-age").checked, terms = el.querySelector("#a-terms").checked, news = el.querySelector("#a-news").checked;
+      if (!SG_ERR(el, !p ? A.errFirst : !sp.length ? A.errSports : !age ? A.errAge : !terms ? A.errTerms : "")) return;
+      var ini = /^\p{Lu}$/u.test(n.charAt(0).toUpperCase()) ? n.charAt(0).toUpperCase() + "." : "";
+      var st = Object.assign({refVis:0, agenda:0, suggest:true, notifPush:true, notifFav:true}, (S.priv && S.priv.settings) || {},
+        {onboarded:true, news:news, notifMail:news, consent:{age:true, terms:true, at:c.at || new Date().toISOString(), via:"google"}});
+      b.disabled = true;
+      Promise.all([
+        sb.from("profiles").update({prenom:p.slice(0, 40), initiale:ini, sports:sp, region:el.querySelector("#g-region").value, lang:LANG}).eq("id", S.uid).then(chk),
+        sb.from("private_profiles").update({nom:n.slice(0, 60), settings:st}).eq("id", S.uid).then(chk)
+      ]).then(function(){
+        done = true; mo.disconnect(); S.onb = false; S.lieuSet = false; try { sessionStorage.removeItem("sg-google"); } catch(e) {}
+        el.hidden = true; toast(A.welcome(p)); S.people.clear(); S.byKey.clear(); reload();
+      }, function(e){ b.disabled = false; SG_ERR(el, errText(e)); });
+    });
+  }
+  SG_LV.onboard = onboardPanel;
   var PWD = "";
   var _signup = SG_SIGNUP;
   SG_SIGNUP = function(){ _signup.apply(this, arguments); panelFix(document.getElementById("sglegal")); };
@@ -912,7 +991,7 @@ var SG_INVCANDS = null;
     if (ev === "SIGNED_IN" || ev === "SIGNED_OUT" || ev === "INITIAL_SESSION" || ev === "USER_UPDATED") {
       setTimeout(function(){
         var was = S.uid; setUser(session ? session.user : null);
-        if (ev === "SIGNED_IN" && !was && session) setTimeout(function(){ toast(SG_A().hello(ME.prenom || "")); }, 600);
+        if (ev === "SIGNED_IN" && !was && session) setTimeout(function(){ if (!needsOnboard()) toast(SG_A().hello(ME.prenom || "")); }, 600);
       }, 0);
     }
   });

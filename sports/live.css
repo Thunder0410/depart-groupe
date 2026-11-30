@@ -6,3 +6,7 @@ html.sg-live .demo{background:var(--ok-soft,#e6f4ea);color:var(--ok,#1e7b3a)}
 .lv-rdv[hidden]{display:none}
 .sga-ok{font-size:15px;line-height:1.5;padding:12px 14px;border-radius:12px;background:var(--ok-soft,#e6f4ea);color:var(--fg)}
 .av.ph-on{background-size:cover;background-position:center;color:transparent}
+.sga-google{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;border:1px solid var(--line);border-radius:10px;background:#fff;color:#1f1f1f;font:600 15px/1 inherit;font-family:inherit;padding:12px 14px;cursor:pointer}
+.sga-google:hover{background:#f6f6f6}
+.sga-google:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.view.still{animation:none}

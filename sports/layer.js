@@ -338,6 +338,38 @@ SPORT_DATA.muscu = {
   rdvs:{r1:{ville:"Tournai",spot:"Salle de sport de Kain, accueil",wd:1,h:"18:30",saison:"all",allure:26},r2:{spot:"Salle omnisports, coin muscu",wd:3,h:"19:00",allure:25},r3:{spot:"Fitness, vroege sessie",h:"07:00",allure:27},r4:{spot:"Salle de sport de Ciney",h:"10:00",allure:24},r5:{spot:"Salle de sport de Leuze",wd:4,h:"18:00",allure:26}}
 };
 
+/* ---------- Présentation (intro) : textes courts et icônes, pour tous les sports ----------
+   Écrits en vocabulaire vélo : SPORT_FIX les adapte ensuite à chaque sport. */
+(function(){
+  var IN = {
+    fr:[["Bienvenue sur Départ groupé","Trouve des cyclos qui roulent au même moment que toi, près de chez toi. Ici, on se donne rendez-vous pour rouler ensemble, rien d'autre."],
+        ["Lance ta sortie","Choisis le jour, le départ et ton allure. On te montre les groupes qui partent au même moment, ou tu crées le tien."],
+        ["Roule en confiance","Après chaque sortie, chacun peut signaler anonymement un comportement à risque. La note de confiance aide à rouler avec des gens fiables."],
+        ["Les RDV du coin","Retrouve les départs habituels, les sorties des clubs et les défis du mois. Ici, on gagne en roulant ensemble, pas en allant plus vite."]],
+    nl:[["Welkom bij Départ groupé","Vind fietsers in je buurt die op hetzelfde moment rijden als jij. Hier spreek je af om samen te fietsen, niets anders."],
+        ["Start je rit","Kies de dag, het vertrekpunt en je tempo. We tonen je de groepen die op hetzelfde moment vertrekken, of je maakt je eigen groep."],
+        ["Rij met vertrouwen","Na elke rit kan iedereen anoniem riskant gedrag melden. De vertrouwensscore helpt je om met betrouwbare mensen te rijden."],
+        ["Afspraken in de buurt","Vind de vaste vertrekken, de clubritten en de uitdagingen van de maand. Hier win je door samen te rijden, niet door sneller te gaan."]],
+    en:[["Welcome to Départ groupé","Find riders near you who ride when you do. Here, people meet up to ride together, nothing else."],
+        ["Start your ride","Pick the day, the start and your pace. We show you the groups leaving at the same time, or you create your own."],
+        ["Ride with confidence","After each ride, anyone can anonymously flag risky behaviour. The trust score helps you ride with reliable people."],
+        ["Local meetups","Find the regular departures, club rides and this month's challenges. Here you win by riding together, not by going faster."]],
+    de:[["Willkommen bei Départ groupé","Finde Radfahrer in deiner Nähe, die zur gleichen Zeit fahren wie du. Hier verabredet man sich zum gemeinsamen Fahren, sonst nichts."],
+        ["Starte deine Ausfahrt","Wähle Tag, Startpunkt und Tempo. Wir zeigen dir die Gruppen, die zur gleichen Zeit starten, oder du legst deine eigene an."],
+        ["Fahr mit Vertrauen","Nach jeder Ausfahrt kann jeder riskantes Verhalten anonym melden. Der Vertrauenswert hilft dir, mit zuverlässigen Leuten zu fahren."],
+        ["Treffs in der Nähe","Finde die festen Starts, die Vereinsausfahrten und die Challenges des Monats. Hier gewinnt man durch gemeinsames Fahren, nicht durch Tempo."]]
+  };
+  Object.keys(IN).forEach(function(l){ if (I18N[l]) I18N[l].intro = IN[l]; });
+})();
+/* Illustration de chaque écran de l'intro : l'emblème du sport, puis des pictogrammes (au lieu des chiffres) */
+function SG_INTRO_ILL(i){
+  var S = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">';
+  return ["DG",
+    S + '<rect x="3" y="4.5" width="18" height="16" rx="2.5"/><path d="M3 9.5h18M8 2.8v3.4M16 2.8v3.4"/><path d="M12 12.2c-1.9 0-3.2 1.4-3.2 3.1 0 2.2 3.2 4.4 3.2 4.4s3.2-2.2 3.2-4.4c0-1.7-1.3-3.1-3.2-3.1z"/><circle cx="12" cy="15.2" r="1"/></svg>',
+    S + '<path d="M12 2.8l7.5 3v5.6c0 4.7-3.2 8.4-7.5 9.8-4.3-1.4-7.5-5.1-7.5-9.8V5.8z"/><path d="M8.6 12.2l2.4 2.4 4.6-4.8"/></svg>',
+    S + '<path d="M12 21s-6.5-5.4-6.5-11a6.5 6.5 0 0113 0c0 5.6-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/><path d="M4 21h16"/></svg>'][i] || "";
+}
+
 /* ---------- Application des données et textes ---------- */
 SP = SPORTS[SPORT_KEY];
 (function(){

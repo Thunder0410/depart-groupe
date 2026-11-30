@@ -10,7 +10,7 @@ const users = new Map(); // email -> {id, password, confirmed}
 const files = new Map(); // path -> Buffer
 const b64 = o => Buffer.from(JSON.stringify(o)).toString("base64url");
 function jwt(u) { const now = Math.floor(Date.now() / 1000); return b64({ alg: "HS256", typ: "JWT" }) + "." + b64({ sub: u.id, email: u.email, role: "authenticated", aud: "authenticated", exp: now + 3600, iat: now }) + ".sig"; }
-function userObj(u) { return { id: u.id, aud: "authenticated", role: "authenticated", email: u.email, email_confirmed_at: u.confirmed ? new Date().toISOString() : null, user_metadata: u.meta || {}, app_metadata: { provider: "email" }, identities: [{ id: u.id, provider: "email" }], created_at: u.created }; }
+function userObj(u) { return { id: u.id, aud: "authenticated", role: "authenticated", email: u.email, email_confirmed_at: u.confirmed ? new Date().toISOString() : null, user_metadata: u.meta || {}, app_metadata: { provider: u.provider || "email" }, identities: [{ id: u.id, provider: "email" }], created_at: u.created }; }
 function session(u) { return { access_token: jwt(u), token_type: "bearer", expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600, refresh_token: "r-" + u.id, user: userObj(u) }; }
 function uidOf(req) { const a = req.headers.authorization || ""; const t = a.replace(/^Bearer /, "").split("."); if (t.length !== 3) return null; try { const p = JSON.parse(Buffer.from(t[1], "base64url")); return p.sub || null; } catch (e) { return null; } }
 function send(res, code, body, headers) { res.writeHead(code, Object.assign({ "content-type": "application/json", "access-control-allow-origin": "*" }, headers || {})); res.end(body === undefined ? "" : typeof body === "string" ? body : JSON.stringify(body)); }
@@ -79,6 +79,14 @@ async function auth(req, res, u) {
     users.set(d.email, x);
     return send(res, 200, CONFIRM ? userObj(x) : session(x));
   }
+  if (p === "/authorize") { // faux Google : crée le compte et revient avec un code
+    const email = "jeanne.google@test.be"; let x = users.get(email);
+    if (!x) { const id = crypto.randomUUID(); x = { id, email, password: crypto.randomUUID(), confirmed: true, provider: "google", meta: { full_name: "Jeanne Dupont", avatar_url: "https://x/y.jpg", email } };
+      await pool.query("insert into auth.users(id,email,raw_user_meta_data) values ($1,$2,$3)", [id, email, x.meta]); users.set(email, x); }
+    const code = "c" + crypto.randomUUID(); x.code = code;
+    res.writeHead(302, { location: u.searchParams.get("redirect_to") + "?code=" + code }); return res.end();
+  }
+  if (p === "/token" && u.searchParams.get("grant_type") === "pkce") { const x = [...users.values()].find(y => y.code && y.code === d.auth_code); if (!x) return send(res, 400, { msg: "bad code" }); x.code = null; return send(res, 200, session(x)); }
   if (p === "/token" && u.searchParams.get("grant_type") === "password") {
     const x = users.get(d.email); if (!x || x.password !== d.password) return send(res, 400, { error: "invalid_grant", error_description: "Invalid login credentials", error_code: "invalid_credentials", msg: "Invalid login credentials" });
     if (!x.confirmed) return send(res, 400, { error_code: "email_not_confirmed", msg: "Email not confirmed" });
