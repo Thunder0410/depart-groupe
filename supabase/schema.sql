@@ -154,6 +154,10 @@ begin
     end if;
   else
     new.id := old.id; new.leader := old.leader; new.sport := old.sport; new.created_at := old.created_at;
+    if (new.jour, new.heure) is distinct from (old.jour, old.heure) and auth.uid() is not null and not public.is_admin()
+       and (new.jour < public.sg_today() or new.jour > public.sg_today() + 30) then
+      raise exception 'Date hors de la période autorisée' using errcode = 'check_violation';
+    end if;
   end if;
   -- Badge « club vérifié » : seulement par l'équipe
   if new.org is not null and not public.is_admin() then
@@ -208,9 +212,12 @@ language sql stable security definer set search_path = public as $$
   select exists (select 1 from public.ride_members where ride_id = p_ride and user_id = auth.uid())
 $$;
 
+-- Sécurité (audit du 30/11/2026) : ne répond que si l'on fait partie de la paire (ou admin),
+-- sinon n'importe qui pouvait reconstituer qui sort avec qui.
 create or replace function public.sg_met(a uuid, b uuid) returns boolean
 language sql stable security definer set search_path = public as $$
-  select exists (select 1 from public.ride_members x join public.ride_members y on y.ride_id = x.ride_id
+  select (auth.uid() is not null and (auth.uid() in (a, b) or public.is_admin()))
+     and exists (select 1 from public.ride_members x join public.ride_members y on y.ride_id = x.ride_id
                   where x.user_id = a and y.user_id = b)
 $$;
 
@@ -223,6 +230,24 @@ create table if not exists public.ride_invites (
   primary key (ride_id, user_id)
 );
 create index if not exists ride_invites_user on public.ride_invites (user_id);
+
+create or replace function public.sg_check_invite() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare v_leader uuid;
+begin
+  select leader into v_leader from public.rides where id = new.ride_id;
+  new.declined := false; new.created_at := now();
+  if new.user_id = v_leader then raise exception 'Invitation impossible' using errcode = 'check_violation'; end if;
+  -- quelqu'un qui t'a mis dans ses « évités » ne reçoit pas tes invitations (sans qu'on te dise pourquoi)
+  if exists (select 1 from public.lists l where l.owner = new.user_id and l.target = v_leader and l.kind = 'block') then
+    raise exception 'Invitation impossible' using errcode = 'check_violation'; end if;
+  if (select count(*) from public.ride_invites where ride_id = new.ride_id) >= 50 then
+    raise exception 'Trop d''invitations pour cette sortie' using errcode = 'check_violation'; end if;
+  return new;
+end $$;
+drop trigger if exists sg_check_invite on public.ride_invites;
+create trigger sg_check_invite before insert on public.ride_invites
+  for each row execute function public.sg_check_invite();
 
 create table if not exists public.ride_maybe (
   ride_id    uuid not null references public.rides on delete cascade,
@@ -350,6 +375,19 @@ create table if not exists public.reports (
   created_at timestamptz not null default now()
 );
 
+create or replace function public.sg_check_report() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  new.reporter := auth.uid(); new.status := 'open'; new.created_at := now();
+  if new.reporter = new.target then raise exception 'Signalement impossible' using errcode = 'check_violation'; end if;
+  if (select count(*) from public.reports where reporter = new.reporter and created_at > now() - interval '1 day') >= 10 then
+    raise exception 'Trop de signalements aujourd''hui' using errcode = 'check_violation'; end if;
+  return new;
+end $$;
+drop trigger if exists sg_check_report on public.reports;
+create trigger sg_check_report before insert on public.reports
+  for each row execute function public.sg_check_report();
+
 -- ---------- RDV habituels (départs publics non organisés) ---------------------------
 create table if not exists public.rdv_spots (
   id         uuid primary key default gen_random_uuid(),
@@ -475,6 +513,9 @@ grant select, update on public.profiles, public.private_profiles to authenticate
 grant select, insert, update, delete on public.rides, public.ride_members, public.messages, public.dispos, public.lists, public.rdv_spots to authenticated;
 grant select, insert on public.reviews to authenticated;
 grant select, insert, update, delete on public.ride_invites, public.ride_maybe, public.rdv_responses to authenticated;
+-- Sécurité (audit du 30/11/2026) : sans cela, un invité pouvait déplacer son invitation vers une autre sortie privée
+revoke update on public.ride_invites from authenticated;
+grant update (declined) on public.ride_invites to authenticated;
 grant select, insert, update on public.reports to authenticated;
 
 -- ---------- Note de confiance (règles de la fiche, version de test) ------------------
@@ -548,7 +589,7 @@ $$;
 create or replace function public.sg_ride_counts(p_ids uuid[])
 returns table (ride_id uuid, n int)
 language sql stable security definer set search_path = public as $$
-  select ride_id, count(*)::int from public.ride_members where ride_id = any(p_ids[1:500]) group by ride_id
+  select ride_id, count(*)::int from public.ride_members where ride_id = any(p_ids[1:500]) and public.sg_ride_visible(ride_id) group by ride_id
 $$;
 
 -- Sorties à masquer parce qu'un membre m'évite (sans dire qui)
@@ -679,6 +720,8 @@ revoke all on function public.sg_rdv_counts(text) from public;
 grant execute on function public.sg_rdv_counts(text) to anon, authenticated;
 grant execute on function public.sg_ride_visible(uuid) to anon, authenticated;
 grant execute on function public.sg_is_leader(uuid) to authenticated;
+revoke all on function public.sg_met(uuid, uuid), public.sg_is_member(uuid), public.sg_is_leader(uuid) from public, anon;
+grant execute on function public.sg_met(uuid, uuid), public.sg_is_member(uuid), public.sg_is_leader(uuid) to authenticated;
 
 -- ---------- Photos de profil (stockage privé) ----------------------------------------
 -- Le site recadre et réenregistre la photo en JPEG 320 px (ce qui retire le GPS et l'appareil) avant l'envoi.
@@ -701,6 +744,51 @@ create policy "sg avatars remplacer" on storage.objects for update to authentica
   using (bucket_id = 'avatars' and (storage.foldername(name))[1] = auth.uid()::text);
 create policy "sg avatars supprimer" on storage.objects for delete to authenticated
   using (bucket_id = 'avatars' and (storage.foldername(name))[1] = auth.uid()::text);
+
+-- ---------- Durées de conservation (politique de confidentialité, art. 5.1.e RGPD) ------
+-- Exécutée chaque nuit par pg_cron. Les durées ici doivent rester identiques à celles du site.
+create or replace function public.sg_purge() returns jsonb
+language plpgsql security definer set search_path = public, auth as $$
+declare n_msg int; n_rev int; n_rep int; n_disp int; n_resp int; n_loc int; n_inv int; n_acc int := 0;
+begin
+  -- messages de groupe : 30 jours après la fin de la sortie
+  delete from public.messages m using public.rides r where r.id = m.ride_id and public.sg_ride_end(r) < now() - interval '30 days';
+  get diagnostics n_msg = row_count;
+  -- avis : 90 jours (au-delà, ils ne comptent plus dans la note)
+  delete from public.reviews where created_at < now() - interval '90 days';
+  get diagnostics n_rev = row_count;
+  -- signalements traités : 12 mois (preuve en cas de contestation), les signalements ouverts restent
+  delete from public.reports where status <> 'open' and created_at < now() - interval '12 months';
+  get diagnostics n_rep = row_count;
+  -- disponibilités et réponses aux RDV passées
+  delete from public.dispos where jour < public.sg_today() - 1;
+  get diagnostics n_disp = row_count;
+  delete from public.rdv_responses where jour < public.sg_today() - 7;
+  get diagnostics n_resp = row_count;
+  -- sorties terminées depuis 30 jours : on efface le point de rendez-vous précis (on garde la commune)
+  update public.rides r set rdv = '', adr = '', lat = null, lng = null
+   where public.sg_ride_end(r) < now() - interval '30 days' and (rdv <> '' or adr <> '' or lat is not null);
+  get diagnostics n_loc = row_count;
+  delete from public.ride_invites i using public.rides r where r.id = i.ride_id and public.sg_ride_end(r) < now() - interval '30 days';
+  get diagnostics n_inv = row_count;
+  delete from public.ride_maybe x using public.rides r where r.id = x.ride_id and public.sg_ride_end(r) < now() - interval '30 days';
+  -- comptes sans connexion depuis 3 ans (la photo éventuelle est à effacer du stockage par l'équipe)
+  if exists (select 1 from information_schema.columns where table_schema = 'auth' and table_name = 'users' and column_name = 'last_sign_in_at') then
+    execute $q$delete from auth.users u where coalesce(u.last_sign_in_at, u.created_at) < now() - interval '3 years'
+               and not coalesce((select is_admin from public.profiles p where p.id = u.id), false)$q$;
+    get diagnostics n_acc = row_count;
+  end if;
+  return jsonb_build_object('messages', n_msg, 'avis', n_rev, 'signalements', n_rep, 'dispos', n_disp,
+                            'reponses_rdv', n_resp, 'lieux_effaces', n_loc, 'invitations', n_inv, 'comptes', n_acc);
+end $$;
+revoke all on function public.sg_purge() from public, anon, authenticated;
+
+do $$ begin
+  create extension if not exists pg_cron;
+  perform cron.schedule('sg-purge', '17 3 * * *', 'select public.sg_purge()');
+exception when others then
+  raise notice 'pg_cron indisponible (%). Active-le dans Database > Extensions puis relance ce script.', sqlerrm;
+end $$;
 
 -- ---------- Toi, administrateur ---------------------------------------------------------
 -- Après t'être inscrit sur le site, relance seulement cette ligne en remplaçant l'adresse :

@@ -22,7 +22,7 @@ Pas encore réel : connexion Strava (boutons masqués), notifications par e-mail
 ## Mise en route (une fois)
 
 1. Créer un compte gratuit sur supabase.com, puis un projet : nom `sportsgroup`, une région de l'Union européenne (par exemple **West EU (Ireland)**, celle choisie, ou **Central EU (Frankfurt)**), plan **Free**. Garder le mot de passe de la base dans un gestionnaire de mots de passe.
-2. Dans le projet : **SQL Editor → New query**, coller tout le contenu de `supabase/schema.sql`, puis **Run**. Le script peut être relancé sans perte (à refaire après chaque mise à jour de `schema.sql`).
+2. Dans le projet, d'abord **Database → Extensions** : activer **pg_cron** (effacement automatique, chaque nuit, des données selon les durées annoncées dans la politique de confidentialité). Puis **SQL Editor → New query**, coller tout le contenu de `supabase/schema.sql`, puis **Run**. Le script peut être relancé sans perte (à refaire après chaque mise à jour de `schema.sql`).
 3. **Authentication → URL Configuration** : Site URL `https://sportsgroup.be` ; dans Redirect URLs, ajouter `https://sportsgroup.be/**` et `https://www.sportsgroup.be/**`.
 4. E-mails : le service d'e-mail intégré de Supabase n'envoie qu'aux membres de l'équipe du projet. Pour de vrais testeurs, brancher un SMTP (gratuit chez Brevo, 300 e-mails par jour) dans **Authentication → Emails → SMTP Settings**. En attendant, on peut désactiver « Confirm email » (Authentication → Sign In / Providers → Email), mais « mot de passe oublié » ne marchera pas sans SMTP.
 5. Copier dans `LIVE` de `sports/build.py` l'adresse du projet (**Project Settings → Data API**, `https://xxxx.supabase.co`) et la clé **publishable** (ou « anon ») de **Project Settings → API Keys**. **Jamais** la clé secret / service_role. Relancer `python3 sports/build.py` et publier.
@@ -45,4 +45,4 @@ Plan Free : 0 €. Limites utiles : 500 Mo de base, 1 Go de photos, 50 000 utili
 
 ## Tester en local
 
-`outils/test-mode-test/` contient un faux serveur Supabase (sur un Postgres local, avec les vraies règles de sécurité de `schema.sql`) et un scénario de bout en bout (Playwright) : visiteur, deux inscriptions, publier, rejoindre, messages, favori, dispo, avis, admin, photo, suppression de compte.
+`outils/test-mode-test/` contient un faux serveur Supabase (sur un Postgres local, avec les vraies règles de sécurité de `schema.sql`) et un scénario de bout en bout (Playwright ; socle Postgres local : `bootstrap.sql`, puis `e2e.js`, `e2e-v23.js` et `e2e-legal-securite.js` pour les pages légales, l'inscription et l'injection de code) : visiteur, deux inscriptions, publier, rejoindre, messages, favori, dispo, avis, admin, photo, suppression de compte.

@@ -111,7 +111,12 @@ def build(src, sport, mode, depth):
                  'if(k.indexOf(q)>=0)localStorage.setItem("sg-da",q);var s=localStorage.getItem("sg-da");if(k.indexOf(s)>=0)d=s;'
                  'var t=localStorage.getItem("sg-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}'
                  'document.documentElement.setAttribute("data-da",d)})()</script>\n')
-    if DA_SWITCH or DA_DEFAULT != "orig":
+    # Polices : servies depuis notre domaine en ligne (sports/fonts.py), aucune adresse IP transmise à Google
+    if mode == "pages":
+        html = html.replace('<link rel="preconnect" href="https://fonts.googleapis.com">\n', "")
+        html = re.sub(r'<link rel="stylesheet" href="https://fonts\.googleapis\.com/[^"]*">\n?', "", html)
+        head += f'<link rel="stylesheet" href="{up}assets/fonts/fonts.css">\n'
+    elif DA_SWITCH or DA_DEFAULT != "orig":
         head += f'<link rel="stylesheet" href="{DA_FONTS}">\n'
     if mode == "pages" and LIVE["url"]:
         head += f'<script src="{up}{SUPABASE_JS}"></script>\n'
@@ -200,7 +205,8 @@ def build(src, sport, mode, depth):
              + (HERE / "layer.js").read_text().replace(
                  "/* ---------- Application des données et textes ---------- */",
                  (HERE / "padel.js").read_text().replace("SPORT_VOCAB.padel", "var SPORT_VOCAB_PADEL") + "\n" + (HERE / "vocab.js").read_text() + "\n/* ---------- Application des données et textes ---------- */", 1)
-             + "\n" + (HERE / "legal.js").read_text() + "\n" + (HERE / "account.js").read_text() + "\n" + (HERE / "refs.js").read_text() + "\n" + (HERE / "finance.js").read_text() + "\n" + (HERE / "design.js").read_text()
+             + "\nvar LEGAL_DOCS = " + json.dumps({f.stem: f.read_text() for f in sorted((HERE / "legal").glob("*.html"))}, ensure_ascii=False).replace("</", "<\\/") + ";\n"
+             + (HERE / "legal.js").read_text() + "\n" + (HERE / "account.js").read_text() + "\n" + (HERE / "refs.js").read_text() + "\n" + (HERE / "finance.js").read_text() + "\n" + (HERE / "design.js").read_text()
              + "\n" + (HERE / "profile.js").read_text() + "\n" + (HERE / "photo.js").read_text()
              + "\n" + live_cfg + (HERE / "live.js").read_text())
     html = patch(html, 'window.addEventListener("hashchange",render);',

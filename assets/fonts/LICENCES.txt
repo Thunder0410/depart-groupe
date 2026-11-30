@@ -1,0 +1,6 @@
+Polices auto-hébergées par SportsGroup (fichiers .woff2 de ce dossier, générés par sports/fonts.py).
+
+Space Grotesk, Manrope, Sora, IBM Plex Sans, IBM Plex Mono, Archivo, DM Sans, Barlow, Barlow Condensed
+sont distribuées sous la SIL Open Font License, version 1.1 (https://openfontlicense.org).
+Les droits d'auteur restent à leurs auteurs respectifs ; ces polices ne sont pas couvertes par la
+mention « Tous droits réservés » du reste du dépôt.
