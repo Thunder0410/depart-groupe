@@ -1154,7 +1154,7 @@ html[data-da="mineral"][data-theme="dark"] .bar i,html[data-da="mineral"][data-t
 .sgn-paused svg{width:20px;height:20px;flex:none;color:var(--warn)}
 .sgn-f{padding:10px 16px 12px;border-top:1px solid var(--line);text-align:right}
 @media (max-width:959px){.sgn-panel{position:fixed;top:64px;left:10px;right:10px;width:auto}}
-@media (max-width:420px){.sgn{margin-right:6px}.sgn-btn{width:34px;height:34px}.sgn-btn svg{width:18px;height:18px}.top .logo .stag{display:none}}
+@media (max-width:420px){.sgn-btn{width:38px;height:38px}.sgn-btn svg{width:19px;height:19px}}
 @media (min-width:960px){
   .sgn{order:1;margin:0 0 0 auto}
   html:is([data-da="teal"],[data-da="indigo"],[data-da="mineral"]) .sgn{position:fixed;z-index:25;top:14px;right:24px;margin:0}
@@ -1164,6 +1164,114 @@ html[data-da="mineral"][data-theme="dark"] .bar i,html[data-da="mineral"][data-t
 }
 html[data-da="teal"] .sgn-n,html[data-da="indigo"] .sgn-n,html[data-da="mineral"] .sgn-n{background:#e5484d}
 @media (max-width:959px){html[data-da="teal"] .top .sgn-btn{background:transparent;color:var(--sb-fg);border-color:var(--sb-line)}html[data-da="teal"] .top .sgn-n{box-shadow:0 0 0 2px var(--sb-bg)}}
+
+
+
+/* =====================================================================
+   7. ALLÈGEMENT FUTURISTE (commun aux trois identités)
+   Fond lumineux discret, surfaces translucides floutées, boutons transparents, moins de bordures,
+   accès direct à « trouver / lancer une sortie » sous la photo d'accueil.
+   ===================================================================== */
+html:is([data-da="teal"],[data-da="indigo"],[data-da="mineral"]){--glass:color-mix(in srgb,var(--surface) 66%,transparent);--glass-2:color-mix(in srgb,var(--surface) 38%,transparent);--hair:color-mix(in srgb,var(--fg) 9%,transparent);--blur:saturate(160%) blur(18px)}
+html:is([data-da="teal"],[data-da="indigo"],[data-da="mineral"]) body{background:radial-gradient(1100px 620px at 92% -8%,color-mix(in srgb,var(--accent) 22%,transparent),transparent 62%),radial-gradient(900px 600px at -12% 38%,color-mix(in srgb,var(--id-2) 16%,transparent),transparent 60%),radial-gradient(800px 500px at 60% 110%,color-mix(in srgb,var(--brand) 12%,transparent),transparent 60%),var(--bg);background-attachment:fixed}
+/* Surfaces : verre dépoli, filets fins, pas d'ombres lourdes */
+html:is([data-da="teal"],[data-da="indigo"],[data-da="mineral"]) .card,html:is([data-da="teal"],[data-da="indigo"],[data-da="mineral"]) .sg-buddies,html:is([data-da="teal"],[data-da="indigo"],[data-da="mineral"]) .sg-dash [data-blk="soon"],html:is([data-da="teal"],[data-da="indigo"],[data-da="mineral"]) .sg-dash [data-blk="clubs"],html:is([data-da="teal"],[data-da="indigo"],[data-da="mineral"]) .sg-dash [data-blk="virt"],html:is([data-da="teal"],[data-da="indigo"],[data-da="mineral"]) .tile,html:is([data-da="teal"],[data-da="indigo"],[data-da="mineral"]) .facts div,html:is([data-da="teal"],[data-da="indigo"],[data-da="mineral"]) .map,html:is([data-da="teal"],[data-da="indigo"],[data-da="mineral"]) .summary,html:is([data-da="teal"],[data-da="indigo"],[data-da="mineral"]) .sga-me{background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border:1px solid var(--hair);box-shadow:none}
+html:is([data-da="teal"],[data-da="indigo"],[data-da="mineral"]) .sg-dash [data-blk] .card.ride{background:var(--glass-2);border:1px solid var(--hair)}
+html:is([data-da="teal"],[data-da="indigo"],[data-da="mineral"]) .alert,html:is([data-da="teal"],[data-da="indigo"],[data-da="mineral"]) .warnbox{background:color-mix(in srgb,var(--warn-soft) 60%,transparent);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border:1px solid color-mix(in srgb,var(--warn) 18%,transparent)}
+/* Boutons transparents */
+html:is([data-da="teal"],[data-da="indigo"],[data-da="mineral"]) .btn-ghost,html:is([data-da="teal"],[data-da="indigo"],[data-da="mineral"]) .sga-btn:not(.sga-pri),html:is([data-da="teal"],[data-da="indigo"],[data-da="mineral"]) .quick button,html:is([data-da="teal"],[data-da="indigo"],[data-da="mineral"]) .chipsel button,html:is([data-da="teal"],[data-da="indigo"],[data-da="mineral"]) .toggle2,html:is([data-da="teal"],[data-da="indigo"],[data-da="mineral"]) .langs,html:is([data-da="teal"],[data-da="indigo"],[data-da="mineral"]) .roles .rs,html:is([data-da="teal"],[data-da="indigo"],[data-da="mineral"]) .sgn-btn,html:is([data-da="teal"],[data-da="indigo"],[data-da="mineral"]) .sgm-btn,html:is([data-da="teal"],[data-da="indigo"],[data-da="mineral"]) .ib{background:var(--glass-2);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border-color:var(--hair)}
+html:is([data-da="teal"],[data-da="indigo"],[data-da="mineral"]) .btn-main{box-shadow:0 8px 28px color-mix(in srgb,var(--accent) 38%,transparent)}
+html:is([data-da="teal"],[data-da="indigo"],[data-da="mineral"]) .seg label,html:is([data-da="teal"],[data-da="indigo"],[data-da="mineral"]) .slots button,html:is([data-da="teal"],[data-da="indigo"],[data-da="mineral"]) .dayform button,html:is([data-da="teal"],[data-da="indigo"],[data-da="mineral"]) .modes a,html:is([data-da="teal"],[data-da="indigo"],[data-da="mineral"]) input,html:is([data-da="teal"],[data-da="indigo"],[data-da="mineral"]) select{background:var(--glass-2);border-color:var(--hair)}
+html:is([data-da="teal"],[data-da="indigo"],[data-da="mineral"]) .chip{background:color-mix(in srgb,var(--fg) 6%,transparent);border-color:transparent}
+html:is([data-da="teal"],[data-da="indigo"],[data-da="mineral"]) .chip.velo{background:color-mix(in srgb,var(--brand) 14%,transparent)}
+html:is([data-da="teal"],[data-da="indigo"],[data-da="mineral"]) .sg-hero .hero-2,html:is([data-da="teal"],[data-da="indigo"],[data-da="mineral"]) .sg-head-ph .btn-ghost{background:rgba(255,255,255,.12);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.35);color:#fff}
+html:is([data-da="teal"],[data-da="indigo"],[data-da="mineral"]) .sg-stats{background:color-mix(in srgb,var(--panel) 62%,transparent);-webkit-backdrop-filter:saturate(150%) blur(22px);backdrop-filter:saturate(150%) blur(22px);border:1px solid rgba(255,255,255,.16)}
+html[data-da="mineral"] .sg-stats{background:color-mix(in srgb,var(--panel) 74%,transparent)}
+/* Les blocs « signature » sombres gardent un fond teinté lisible */
+html[data-da="indigo"] .sg-buddies{background:color-mix(in srgb,var(--id) 90%,transparent);border:1px solid rgba(255,255,255,.08)}
+/* Le cœur du service : trouver / lancer / ma semaine */
+html:is([data-da="teal"],[data-da="indigo"],[data-da="mineral"]) .sg-hero .hero-btns,html:is([data-da="teal"],[data-da="indigo"],[data-da="mineral"]) .sg-hero .hero-link{display:none}
+html:is([data-da="teal"],[data-da="indigo"],[data-da="mineral"]) .sg-dock{display:grid;gap:10px;position:relative;z-index:2}
+html:is([data-da="teal"],[data-da="indigo"],[data-da="mineral"]) .sg-dk{display:grid;grid-template-columns:44px 1fr 20px;align-items:center;gap:12px;padding:14px 16px;border-radius:18px;text-decoration:none;color:var(--fg);background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border:1px solid var(--hair);transition:transform .15s,box-shadow .15s,background .15s}
+html:is([data-da="teal"],[data-da="indigo"],[data-da="mineral"]) .sg-dk:hover{transform:translateY(-2px);box-shadow:0 12px 30px color-mix(in srgb,var(--fg) 12%,transparent)}
+html:is([data-da="teal"],[data-da="indigo"],[data-da="mineral"]) .sg-dk:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+html:is([data-da="teal"],[data-da="indigo"],[data-da="mineral"]) .sg-dk-ic{display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:color-mix(in srgb,var(--fg) 7%,transparent)}
+html:is([data-da="teal"],[data-da="indigo"],[data-da="mineral"]) .sg-dk-ic svg{width:22px;height:22px}
+html:is([data-da="teal"],[data-da="indigo"],[data-da="mineral"]) .sg-dk-t b{display:block;font-family:var(--display);font-size:17px;line-height:1.15}
+html:is([data-da="teal"],[data-da="indigo"],[data-da="mineral"]) .sg-dk-t small{display:block;color:var(--muted);font-size:13px;line-height:1.3;margin-top:2px}
+html:is([data-da="teal"],[data-da="indigo"],[data-da="mineral"]) .sg-dk>svg{color:var(--muted)}
+html:is([data-da="teal"],[data-da="indigo"],[data-da="mineral"]) .sg-dk-pri{background:var(--accent);color:var(--accent-ink);border-color:transparent;box-shadow:0 10px 30px color-mix(in srgb,var(--accent) 40%,transparent)}
+html:is([data-da="teal"],[data-da="indigo"],[data-da="mineral"]) .sg-dk-pri .sg-dk-ic{background:color-mix(in srgb,var(--accent-ink) 12%,transparent)}
+html:is([data-da="teal"],[data-da="indigo"],[data-da="mineral"]) .sg-dk-pri small,html:is([data-da="teal"],[data-da="indigo"],[data-da="mineral"]) .sg-dk-pri>svg{color:color-mix(in srgb,var(--accent-ink) 75%,transparent)}
+html:is([data-da="teal"],[data-da="indigo"],[data-da="mineral"]) .sg-dk-sec .sg-dk-ic{background:color-mix(in srgb,var(--brand) 16%,transparent);color:var(--brand)}
+html[data-da="mineral"] .sg-dk{border-radius:10px}html[data-da="mineral"] .sg-dk-ic{border-radius:8px}
+html[data-da="mineral"] .sg-dk-t b{text-transform:uppercase;font-stretch:80%;font-weight:800;font-size:18px}
+/* Accueil plus léger : l'essentiel d'abord */
+html:is([data-da="teal"],[data-da="indigo"],[data-da="mineral"]) .sg-home [data-blk="ref"]{display:none}
+html:is([data-da="teal"],[data-da="indigo"],[data-da="mineral"]) .sg-how{background:transparent!important;color:var(--fg)!important;border:1px solid var(--hair)!important;padding:16px 18px}
+html:is([data-da="teal"],[data-da="indigo"],[data-da="mineral"]) .sg-how .eyebrow{color:var(--brand)!important}
+html:is([data-da="teal"],[data-da="indigo"],[data-da="mineral"]) .sg-how .muted{color:var(--muted)!important}
+html:is([data-da="teal"],[data-da="indigo"],[data-da="mineral"]) .sg-how .back{color:var(--brand)!important}
+@media (min-width:960px){
+  html:is([data-da="teal"],[data-da="indigo"],[data-da="mineral"]) .sg-dock{grid-template-columns:1.25fr 1fr 1fr;margin:-58px 28px 0}
+  html:is([data-da="teal"],[data-da="indigo"],[data-da="mineral"]) .sg-dk{padding:16px 18px}
+  /* pas de backdrop-filter ici : il ferait de la barre latérale le repère de la cloche fixe */
+  html:is([data-da="teal"],[data-da="indigo"],[data-da="mineral"]) .top{background:color-mix(in srgb,var(--sb-bg) 94%,transparent)}
+  html:is([data-da="teal"],[data-da="indigo"],[data-da="mineral"]) .top .sga-btn:not(.sga-pri){background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;border-color:var(--sb-line)}
+  html:is([data-da="teal"],[data-da="indigo"],[data-da="mineral"]) .sg-hero-txt{padding-bottom:96px}
+}
+@media (max-width:959px){
+  /* Accueil mobile allégé : photo plus courte, saison compacte, actions juste après */
+  html:is([data-da="teal"],[data-da="indigo"],[data-da="mineral"]) .sg-hero-txt{padding-top:150px}
+  html:is([data-da="teal"],[data-da="indigo"],[data-da="mineral"]) .hero.sg-hero::before{background:linear-gradient(180deg,rgba(0,0,0,0) 0,rgba(0,0,0,.1) 80px,color-mix(in srgb,var(--hero) 94%,transparent) 220px,var(--hero) 100%)}
+  html:is([data-da="teal"],[data-da="indigo"],[data-da="mineral"]) .sg-hero h1{font-size:30px}
+  html:is([data-da="teal"],[data-da="indigo"],[data-da="mineral"]) .sg-hero p{font-size:14.5px}
+  html:is([data-da="teal"],[data-da="indigo"],[data-da="mineral"]) .sg-stats .sg-bars{display:none}
+  html:is([data-da="teal"],[data-da="indigo"],[data-da="mineral"]) .sg-stats{padding:12px 14px}
+  html:is([data-da="teal"],[data-da="indigo"],[data-da="mineral"]) .sg-dock{margin-top:2px}
+  html:is([data-da="teal"],[data-da="indigo"],[data-da="mineral"]) .sg-dk-ter{display:none}
+  /* En-tête translucide qui reste visible */
+  html:is([data-da="teal"],[data-da="indigo"],[data-da="mineral"]) .top{position:sticky;top:0;z-index:15;background:color-mix(in srgb,var(--bg) 72%,transparent);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);margin:0 -16px 10px;padding:12px 16px 10px;border-bottom:1px solid var(--hair);box-shadow:none;clip-path:none}
+  html[data-da="teal"] .top{background:color-mix(in srgb,var(--sb-bg) 78%,transparent);border-bottom-color:transparent}
+  /* Barre d'onglets flottante */
+  html:is([data-da="teal"],[data-da="indigo"],[data-da="mineral"]) nav.tabs{left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));padding-bottom:0;border-radius:22px;border:1px solid var(--hair);background:color-mix(in srgb,var(--surface) 70%,transparent);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:0 10px 30px color-mix(in srgb,#000 18%,transparent)}
+  html[data-da="teal"] nav.tabs,html[data-da="indigo"] nav.tabs{background:color-mix(in srgb,var(--sb-bg) 80%,transparent);border-color:rgba(255,255,255,.08)}
+  html:is([data-da="teal"],[data-da="indigo"],[data-da="mineral"]) nav.tabs a{padding:8px 0 9px}
+  html:is([data-da="teal"],[data-da="indigo"],[data-da="mineral"]) .app{padding-bottom:110px}
+  html:is([data-da="teal"],[data-da="indigo"],[data-da="mineral"]) .dasw{bottom:calc(86px + env(safe-area-inset-bottom,0px))}
+  html:is([data-da="teal"],[data-da="indigo"],[data-da="mineral"]) .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+  html:is([data-da="teal"],[data-da="indigo"],[data-da="mineral"]) .sticky-cta{bottom:92px}
+}
+
+/* ---------- En-tête mobile épuré : logo, cloche, menu (toutes les identités) ---------- */
+.sgm-btn{display:none}
+@media (max-width:959px){
+  .top{gap:6px}
+  .top>.langs{display:none}
+  .demorow{display:none}
+  .sgm-sheet .demorow{display:flex}
+  .sgm-btn{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer;padding:0;flex:none}
+  .sgm-btn svg{width:20px;height:20px}
+  .sgm-btn:focus-visible,.sgm-x:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+  .sgn{margin-right:0}
+  .sgm-sheet{position:fixed;inset:0;z-index:50;background:color-mix(in srgb,#000 45%,transparent);display:flex;align-items:flex-start;justify-content:flex-end;padding:max(10px,env(safe-area-inset-top,0px)) 10px 10px}
+  .sgm-sheet[hidden]{display:none}
+  .sgm-card{width:min(380px,100%);background:var(--surface);color:var(--fg);border-radius:16px;padding:14px 16px 18px;box-shadow:0 18px 48px rgba(0,0,0,.3);display:flex;flex-direction:column;gap:10px;max-height:calc(100vh - 20px);overflow:auto}
+  .sgm-h{display:flex;justify-content:space-between;align-items:center}
+  .sgm-h b{font-family:var(--display);font-size:18px}
+  .sgm-x{all:unset;cursor:pointer;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:26px;line-height:1;background:color-mix(in srgb,var(--fg) 7%,transparent)}
+  .sgm-k{margin:6px 0 0;font-size:11.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  .sgm-lang .langs{display:inline-flex;width:100%}
+  .sgm-lang .langs button{flex:1;padding:9px 6px;font-size:15px}
+  .sgm-demo .demorow{flex-direction:column;align-items:stretch;gap:12px;padding:0}
+  .sgm-demo .demorow .sgacct-row{margin:0;display:flex;gap:8px;order:-1}
+  .sgm-demo .demorow .sgacct-row .sga-btn,.sgm-demo .demorow .sgacct-row .sga-me{flex:1;justify-content:center;padding:12px}
+  .sgm-demo .demo{align-self:flex-start}
+  .sgm-demo .roles{flex-wrap:wrap}
+  .top .logo .stag{display:inline-block}
+  html[data-da="teal"] .top .sgm-btn{background:transparent;color:var(--sb-fg);border-color:var(--sb-line)}
+}
+@media (max-width:360px){.top .logo .stag{display:none}}
 
 /* ---------- 5. Sélecteur d'identité (outil de test, à supprimer pour la version officielle) ---------- */
 .dasw{position:fixed;z-index:60;left:max(10px,env(safe-area-inset-left,0px));bottom:calc(74px + env(safe-area-inset-bottom,0px));font:500 13px/1.3 system-ui,-apple-system,"Segoe UI",sans-serif;color:#1b1f24}
@@ -4291,6 +4399,7 @@ function SG_HOME(view){
     hero.appendChild(inner); hero.appendChild(SG_STATS());
     view.appendChild(hero);
   }
+  view.appendChild(SG_DOCK());
   view.appendChild(SG_SPORTS_ROW());
   var dash = document.createElement("div"); dash.className = "sg-dash";
   var a = document.createElement("div"); a.className = "sg-col-a";
@@ -4304,6 +4413,19 @@ function SG_HOME(view){
   if (how) { how.setAttribute("data-blk", "how"); how.classList.add("sg-how"); view.appendChild(how); }
   /* Sous-titres de section : lien « Voir tout » vers la page correspondante */
   if (soon) { var t = soon.querySelector(".row"); if (t && !t.querySelector(".sg-more")) t.insertAdjacentHTML("beforeend", '<a href="#groupes" class="sg-more">' + SG_T("see") + SG_IC.arrow + "</a>"); }
+}
+
+/* Accès direct au cœur du service : trouver un groupe, lancer le sien, organiser sa semaine */
+function SG_DOCK(){
+  var el = document.createElement("nav"); el.className = "sg-dock"; el.setAttribute("aria-label", SG_T("menu"));
+  var ic = {
+    trouver:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>',
+    publier:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+    semaine:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>'};
+  el.innerHTML = [["trouver", T("find"), T("modeFindSub"), "pri"], ["publier", T("publish"), T("modeLeadSub"), "sec"], ["semaine", T("weekTitle"), T("weekModeSub"), "ter"]].map(function(m){
+    return '<a href="#' + m[0] + '" class="sg-dk sg-dk-' + m[3] + '"><span class="sg-dk-ic" aria-hidden="true">' + ic[m[0]] + '</span><span class="sg-dk-t"><b>' + m[1] + "</b><small>" + m[2] + "</small></span>" + SG_IC.arrow + "</a>";
+  }).join("");
+  return el;
 }
 
 /* En-tête de page : bandeau photo pour les pages communautaires, sobre pour les pages pratiques */
@@ -4407,6 +4529,51 @@ function SG_NDRAW(){
 }
 var _renderNotif = render;
 render = function(){ _renderNotif.apply(this, arguments); SG_NOTIF(); };
+
+/* ---------- En-tête mobile épuré : logo, cloche, menu ----------
+   Sous 960 px, la langue, les boutons de compte et le mode démo passent dans un menu qui s'ouvre depuis l'en-tête. */
+var SG_MTXT = {fr:{menu:"Menu", close:"Fermer", lang:"Langue", account:"Compte", demo:"Démo"}, nl:{menu:"Menu", close:"Sluiten", lang:"Taal", account:"Account", demo:"Demo"},
+  en:{menu:"Menu", close:"Close", lang:"Language", account:"Account", demo:"Demo"}, de:{menu:"Menü", close:"Schließen", lang:"Sprache", account:"Konto", demo:"Demo"}};
+var SG_MQ = window.matchMedia("(max-width:959px)");
+var SG_MOPEN = false;
+function SG_MPLACE(){
+  var top = document.querySelector(".top"), langs = document.getElementById("langs"), demo = document.querySelector(".demorow"), sheet = document.getElementById("sgm-sheet");
+  if (!top || !langs || !demo || !sheet) return;
+  var inSheet = SG_MQ.matches && SG_MOPEN;
+  var slotL = sheet.querySelector(".sgm-lang"), slotD = sheet.querySelector(".sgm-demo");
+  if (inSheet) { if (langs.parentNode !== slotL) slotL.appendChild(langs); if (demo.parentNode !== slotD) slotD.appendChild(demo); }
+  else {
+    if (langs.parentNode !== top) top.insertBefore(langs, document.getElementById("sgm-btn"));
+    if (demo.parentNode === slotD) { var main = document.getElementById("main"); main.parentNode.insertBefore(demo, main); }
+  }
+}
+function SG_MMENU(){
+  var top = document.querySelector(".top"); if (!top) return;
+  var L = SG_MTXT[LANG] || SG_MTXT.fr, btn = document.getElementById("sgm-btn"), sheet = document.getElementById("sgm-sheet");
+  if (!btn) {
+    btn = document.createElement("button"); btn.type = "button"; btn.id = "sgm-btn"; btn.className = "sgm-btn"; btn.setAttribute("aria-controls", "sgm-sheet");
+    top.appendChild(btn);
+    sheet = document.createElement("div"); sheet.id = "sgm-sheet"; sheet.className = "sgm-sheet"; sheet.hidden = true; sheet.setAttribute("role", "dialog"); sheet.setAttribute("data-nofix", "");
+    sheet.innerHTML = '<div class="sgm-card"><div class="sgm-h"><b class="sgm-t"></b><button type="button" class="sgm-x"></button></div><p class="sgm-k sgm-k-lang"></p><div class="sgm-lang"></div><p class="sgm-k sgm-k-demo"></p><div class="sgm-demo"></div></div>';
+    document.body.appendChild(sheet);
+    var toggle = function(v){ SG_MOPEN = v; sheet.hidden = !v; btn.setAttribute("aria-expanded", v); document.documentElement.classList.toggle("sgm-open", v); SG_MPLACE(); if (v) sheet.querySelector(".sgm-x").focus(); else btn.focus(); };
+    btn.onclick = function(){ toggle(!SG_MOPEN); };
+    sheet.querySelector(".sgm-x").onclick = function(){ toggle(false); };
+    sheet.addEventListener("click", function(e){ if (e.target === sheet) toggle(false); });
+    document.addEventListener("keydown", function(e){ if (e.key === "Escape" && SG_MOPEN) toggle(false); });
+    SG_MQ.addEventListener("change", function(){ if (!SG_MQ.matches && SG_MOPEN) toggle(false); SG_MPLACE(); });
+    window.addEventListener("hashchange", function(){ if (SG_MOPEN) toggle(false); });
+  }
+  btn.setAttribute("aria-label", L.menu); btn.setAttribute("aria-expanded", SG_MOPEN);
+  btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
+  sheet.setAttribute("aria-label", L.menu);
+  sheet.querySelector(".sgm-t").textContent = L.menu;
+  sheet.querySelector(".sgm-x").setAttribute("aria-label", L.close); sheet.querySelector(".sgm-x").textContent = "×";
+  sheet.querySelector(".sgm-k-lang").textContent = L.lang; sheet.querySelector(".sgm-k-demo").textContent = L.account + " · " + L.demo;
+  SG_MPLACE();
+}
+var _renderMenu = render;
+render = function(){ _renderMenu.apply(this, arguments); SG_MMENU(); };
 
 window.addEventListener("hashchange",render);
 render();

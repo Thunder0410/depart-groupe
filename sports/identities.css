@@ -490,7 +490,7 @@
 .sgn-paused svg{width:20px;height:20px;flex:none;color:var(--warn)}
 .sgn-f{padding:10px 16px 12px;border-top:1px solid var(--line);text-align:right}
 @media (max-width:959px){.sgn-panel{position:fixed;top:64px;left:10px;right:10px;width:auto}}
-@media (max-width:420px){.sgn{margin-right:6px}.sgn-btn{width:34px;height:34px}.sgn-btn svg{width:18px;height:18px}.top .logo .stag{display:none}}
+@media (max-width:420px){.sgn-btn{width:38px;height:38px}.sgn-btn svg{width:19px;height:19px}}
 @media (min-width:960px){
   .sgn{order:1;margin:0 0 0 auto}
   @X .sgn{position:fixed;z-index:25;top:14px;right:24px;margin:0}
@@ -500,6 +500,114 @@
 }
 @TL .sgn-n,@IN .sgn-n,@MN .sgn-n{background:#e5484d}
 @media (max-width:959px){@TL .top .sgn-btn{background:transparent;color:var(--sb-fg);border-color:var(--sb-line)}@TL .top .sgn-n{box-shadow:0 0 0 2px var(--sb-bg)}}
+
+
+
+/* =====================================================================
+   7. ALLÈGEMENT FUTURISTE (commun aux trois identités)
+   Fond lumineux discret, surfaces translucides floutées, boutons transparents, moins de bordures,
+   accès direct à « trouver / lancer une sortie » sous la photo d'accueil.
+   ===================================================================== */
+@X{--glass:color-mix(in srgb,var(--surface) 66%,transparent);--glass-2:color-mix(in srgb,var(--surface) 38%,transparent);--hair:color-mix(in srgb,var(--fg) 9%,transparent);--blur:saturate(160%) blur(18px)}
+@X body{background:radial-gradient(1100px 620px at 92% -8%,color-mix(in srgb,var(--accent) 22%,transparent),transparent 62%),radial-gradient(900px 600px at -12% 38%,color-mix(in srgb,var(--id-2) 16%,transparent),transparent 60%),radial-gradient(800px 500px at 60% 110%,color-mix(in srgb,var(--brand) 12%,transparent),transparent 60%),var(--bg);background-attachment:fixed}
+/* Surfaces : verre dépoli, filets fins, pas d'ombres lourdes */
+@X .card,@X .sg-buddies,@X .sg-dash [data-blk="soon"],@X .sg-dash [data-blk="clubs"],@X .sg-dash [data-blk="virt"],@X .tile,@X .facts div,@X .map,@X .summary,@X .sga-me{background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border:1px solid var(--hair);box-shadow:none}
+@X .sg-dash [data-blk] .card.ride{background:var(--glass-2);border:1px solid var(--hair)}
+@X .alert,@X .warnbox{background:color-mix(in srgb,var(--warn-soft) 60%,transparent);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border:1px solid color-mix(in srgb,var(--warn) 18%,transparent)}
+/* Boutons transparents */
+@X .btn-ghost,@X .sga-btn:not(.sga-pri),@X .quick button,@X .chipsel button,@X .toggle2,@X .langs,@X .roles .rs,@X .sgn-btn,@X .sgm-btn,@X .ib{background:var(--glass-2);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border-color:var(--hair)}
+@X .btn-main{box-shadow:0 8px 28px color-mix(in srgb,var(--accent) 38%,transparent)}
+@X .seg label,@X .slots button,@X .dayform button,@X .modes a,@X input,@X select{background:var(--glass-2);border-color:var(--hair)}
+@X .chip{background:color-mix(in srgb,var(--fg) 6%,transparent);border-color:transparent}
+@X .chip.velo{background:color-mix(in srgb,var(--brand) 14%,transparent)}
+@X .sg-hero .hero-2,@X .sg-head-ph .btn-ghost{background:rgba(255,255,255,.12);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.35);color:#fff}
+@X .sg-stats{background:color-mix(in srgb,var(--panel) 62%,transparent);-webkit-backdrop-filter:saturate(150%) blur(22px);backdrop-filter:saturate(150%) blur(22px);border:1px solid rgba(255,255,255,.16)}
+@MN .sg-stats{background:color-mix(in srgb,var(--panel) 74%,transparent)}
+/* Les blocs « signature » sombres gardent un fond teinté lisible */
+@IN .sg-buddies{background:color-mix(in srgb,var(--id) 90%,transparent);border:1px solid rgba(255,255,255,.08)}
+/* Le cœur du service : trouver / lancer / ma semaine */
+@X .sg-hero .hero-btns,@X .sg-hero .hero-link{display:none}
+@X .sg-dock{display:grid;gap:10px;position:relative;z-index:2}
+@X .sg-dk{display:grid;grid-template-columns:44px 1fr 20px;align-items:center;gap:12px;padding:14px 16px;border-radius:18px;text-decoration:none;color:var(--fg);background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border:1px solid var(--hair);transition:transform .15s,box-shadow .15s,background .15s}
+@X .sg-dk:hover{transform:translateY(-2px);box-shadow:0 12px 30px color-mix(in srgb,var(--fg) 12%,transparent)}
+@X .sg-dk:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+@X .sg-dk-ic{display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:color-mix(in srgb,var(--fg) 7%,transparent)}
+@X .sg-dk-ic svg{width:22px;height:22px}
+@X .sg-dk-t b{display:block;font-family:var(--display);font-size:17px;line-height:1.15}
+@X .sg-dk-t small{display:block;color:var(--muted);font-size:13px;line-height:1.3;margin-top:2px}
+@X .sg-dk>svg{color:var(--muted)}
+@X .sg-dk-pri{background:var(--accent);color:var(--accent-ink);border-color:transparent;box-shadow:0 10px 30px color-mix(in srgb,var(--accent) 40%,transparent)}
+@X .sg-dk-pri .sg-dk-ic{background:color-mix(in srgb,var(--accent-ink) 12%,transparent)}
+@X .sg-dk-pri small,@X .sg-dk-pri>svg{color:color-mix(in srgb,var(--accent-ink) 75%,transparent)}
+@X .sg-dk-sec .sg-dk-ic{background:color-mix(in srgb,var(--brand) 16%,transparent);color:var(--brand)}
+@MN .sg-dk{border-radius:10px}@MN .sg-dk-ic{border-radius:8px}
+@MN .sg-dk-t b{text-transform:uppercase;font-stretch:80%;font-weight:800;font-size:18px}
+/* Accueil plus léger : l'essentiel d'abord */
+@X .sg-home [data-blk="ref"]{display:none}
+@X .sg-how{background:transparent!important;color:var(--fg)!important;border:1px solid var(--hair)!important;padding:16px 18px}
+@X .sg-how .eyebrow{color:var(--brand)!important}
+@X .sg-how .muted{color:var(--muted)!important}
+@X .sg-how .back{color:var(--brand)!important}
+@media (min-width:960px){
+  @X .sg-dock{grid-template-columns:1.25fr 1fr 1fr;margin:-58px 28px 0}
+  @X .sg-dk{padding:16px 18px}
+  /* pas de backdrop-filter ici : il ferait de la barre latérale le repère de la cloche fixe */
+  @X .top{background:color-mix(in srgb,var(--sb-bg) 94%,transparent)}
+  @X .top .sga-btn:not(.sga-pri){background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;border-color:var(--sb-line)}
+  @X .sg-hero-txt{padding-bottom:96px}
+}
+@media (max-width:959px){
+  /* Accueil mobile allégé : photo plus courte, saison compacte, actions juste après */
+  @X .sg-hero-txt{padding-top:150px}
+  @X .hero.sg-hero::before{background:linear-gradient(180deg,rgba(0,0,0,0) 0,rgba(0,0,0,.1) 80px,color-mix(in srgb,var(--hero) 94%,transparent) 220px,var(--hero) 100%)}
+  @X .sg-hero h1{font-size:30px}
+  @X .sg-hero p{font-size:14.5px}
+  @X .sg-stats .sg-bars{display:none}
+  @X .sg-stats{padding:12px 14px}
+  @X .sg-dock{margin-top:2px}
+  @X .sg-dk-ter{display:none}
+  /* En-tête translucide qui reste visible */
+  @X .top{position:sticky;top:0;z-index:15;background:color-mix(in srgb,var(--bg) 72%,transparent);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);margin:0 -16px 10px;padding:12px 16px 10px;border-bottom:1px solid var(--hair);box-shadow:none;clip-path:none}
+  @TL .top{background:color-mix(in srgb,var(--sb-bg) 78%,transparent);border-bottom-color:transparent}
+  /* Barre d'onglets flottante */
+  @X nav.tabs{left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));padding-bottom:0;border-radius:22px;border:1px solid var(--hair);background:color-mix(in srgb,var(--surface) 70%,transparent);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:0 10px 30px color-mix(in srgb,#000 18%,transparent)}
+  @TL nav.tabs,@IN nav.tabs{background:color-mix(in srgb,var(--sb-bg) 80%,transparent);border-color:rgba(255,255,255,.08)}
+  @X nav.tabs a{padding:8px 0 9px}
+  @X .app{padding-bottom:110px}
+  @X .dasw{bottom:calc(86px + env(safe-area-inset-bottom,0px))}
+  @X .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+  @X .sticky-cta{bottom:92px}
+}
+
+/* ---------- En-tête mobile épuré : logo, cloche, menu (toutes les identités) ---------- */
+.sgm-btn{display:none}
+@media (max-width:959px){
+  .top{gap:6px}
+  .top>.langs{display:none}
+  .demorow{display:none}
+  .sgm-sheet .demorow{display:flex}
+  .sgm-btn{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer;padding:0;flex:none}
+  .sgm-btn svg{width:20px;height:20px}
+  .sgm-btn:focus-visible,.sgm-x:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+  .sgn{margin-right:0}
+  .sgm-sheet{position:fixed;inset:0;z-index:50;background:color-mix(in srgb,#000 45%,transparent);display:flex;align-items:flex-start;justify-content:flex-end;padding:max(10px,env(safe-area-inset-top,0px)) 10px 10px}
+  .sgm-sheet[hidden]{display:none}
+  .sgm-card{width:min(380px,100%);background:var(--surface);color:var(--fg);border-radius:16px;padding:14px 16px 18px;box-shadow:0 18px 48px rgba(0,0,0,.3);display:flex;flex-direction:column;gap:10px;max-height:calc(100vh - 20px);overflow:auto}
+  .sgm-h{display:flex;justify-content:space-between;align-items:center}
+  .sgm-h b{font-family:var(--display);font-size:18px}
+  .sgm-x{all:unset;cursor:pointer;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:26px;line-height:1;background:color-mix(in srgb,var(--fg) 7%,transparent)}
+  .sgm-k{margin:6px 0 0;font-size:11.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  .sgm-lang .langs{display:inline-flex;width:100%}
+  .sgm-lang .langs button{flex:1;padding:9px 6px;font-size:15px}
+  .sgm-demo .demorow{flex-direction:column;align-items:stretch;gap:12px;padding:0}
+  .sgm-demo .demorow .sgacct-row{margin:0;display:flex;gap:8px;order:-1}
+  .sgm-demo .demorow .sgacct-row .sga-btn,.sgm-demo .demorow .sgacct-row .sga-me{flex:1;justify-content:center;padding:12px}
+  .sgm-demo .demo{align-self:flex-start}
+  .sgm-demo .roles{flex-wrap:wrap}
+  .top .logo .stag{display:inline-block}
+  @TL .top .sgm-btn{background:transparent;color:var(--sb-fg);border-color:var(--sb-line)}
+}
+@media (max-width:360px){.top .logo .stag{display:none}}
 
 /* ---------- 5. Sélecteur d'identité (outil de test, à supprimer pour la version officielle) ---------- */
 .dasw{position:fixed;z-index:60;left:max(10px,env(safe-area-inset-left,0px));bottom:calc(74px + env(safe-area-inset-bottom,0px));font:500 13px/1.3 system-ui,-apple-system,"Segoe UI",sans-serif;color:#1b1f24}
