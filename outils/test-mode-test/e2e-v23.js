@@ -21,6 +21,7 @@ async function signup(p, prenom, nom, email) {
   await p.check("#a-age"); await p.check("#a-terms"); await p.click("#sglegal [data-next]"); await sleep(200);
   await p.selectOption("#a-region", "tournai"); await p.click("#sglegal [data-next]"); await sleep(200);
   await p.click("#sglegal [data-next]"); await sleep(2500);
+  await sleep(800); global.INTRO = await p.evaluate(() => !document.getElementById("intro").hidden); await p.evaluate(() => { document.getElementById("intro").hidden = true; });
 }
 (async () => {
   const browser = await chromium.launch();

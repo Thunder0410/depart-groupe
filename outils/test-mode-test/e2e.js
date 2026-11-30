@@ -25,6 +25,7 @@ async function signup(p, prenom, nom, email) {
   await p.selectOption("#a-region", "tournai");
   await p.click("#sglegal [data-next]"); await sleep(200);
   await p.click("#sglegal [data-next]"); await sleep(2500);
+  await sleep(800); global.INTRO = await p.evaluate(() => !document.getElementById("intro").hidden); await p.evaluate(() => { document.getElementById("intro").hidden = true; });
 }
 (async () => {
   const browser = await chromium.launch();
@@ -42,6 +43,7 @@ async function signup(p, prenom, nom, email) {
   const a = await newPage(browser, "A");
   await signup(a, "Martin", "Martens", "martin@test.be");
   ok(await a.evaluate(() => SG_LOGGED() && ME.prenom === "Martin" && ME.init === "M."), "A inscrit et connecté");
+  ok(global.INTRO, "présentation du site affichée juste après l'inscription");
   let r = await db.query("select p.prenom, p.initiale, p.region, f.nom from profiles p join private_profiles f using(id)");
   ok(r.rows.length === 1 && r.rows[0].nom === "Martens" && r.rows[0].region === "tournai", "profil A en base (nom privé séparé)");
   // 3. Publier
@@ -118,7 +120,7 @@ async function signup(p, prenom, nom, email) {
   ok((await a.evaluate(() => document.querySelector("#sglegal .sga-err").textContent)).includes("incorrect"), "mauvais mot de passe refusé");
   await a.fill("#l-pwd", "motdepasse123"); await a.click("#sglegal [data-go-login]"); await sleep(2500);
   ok(await a.evaluate(() => SG_LOGGED() && role === "admin"), "A reconnecté (admin)");
-  await a.screenshot({ path: "/tmp/claude-0/-home-claude/c79981ad-4a46-56dd-8f71-e177142f42dc/scratchpad/harness/a-final.png" });
+  await a.screenshot({ path: "a-final.png" });
   console.log("ERREURS JS :", errors.length ? "\n" + errors.join("\n") : "aucune");
   await browser.close(); await db.end();
 })().catch(e => { console.error(e); process.exit(1); });
