@@ -33,7 +33,7 @@ Pas encore réel : connexion Strava (boutons masqués), notifications par e-mail
 Le bouton « Continuer avec Google » apparaît sur l'inscription et la connexion. Il ne marche qu'une fois ces réglages faits :
 
 1. Sur console.cloud.google.com, créer un projet `SportsGroup`.
-2. **Google Auth Platform → Branding** (écran de consentement) : nom de l'application `SportsGroup`, e-mail d'assistance, domaines autorisés `sportsgroup.be` et `pakolkhmykjyonmcgweg.supabase.co`. **Audience** : Externe, puis **Publier l'application** (sinon seuls les testeurs ajoutés à la main peuvent se connecter). Les autorisations de base (e-mail, profil) ne demandent pas de validation par Google.
+2. **Google Auth Platform → Branding** (écran de consentement) : nom de l'application `SportsGroup`, e-mail d'assistance, domaines autorisés `sportsgroup.be` et `pakolkhmykjyonmcgweg.supabase.co`. Liens à donner sur cet écran : règles de confidentialité `https://sportsgroup.be/#legal-privacy`, conditions d'utilisation `https://sportsgroup.be/#legal-terms`. **Audience** : Externe, puis **Publier l'application** (sinon seuls les testeurs ajoutés à la main peuvent se connecter). Les autorisations de base (e-mail, profil) ne demandent pas de validation par Google.
 3. **Clients → Créer un client** : type « Application Web ». Origines JavaScript autorisées : `https://sportsgroup.be`. URI de redirection autorisés : `https://pakolkhmykjyonmcgweg.supabase.co/auth/v1/callback`. Copier l'ID client et le code secret.
 4. Dans Supabase : **Authentication → Sign In / Providers → Google**, activer, coller l'ID client et le code secret, enregistrer. Ce code secret reste dans Supabase : ne l'envoie à personne, ne le mets pas dans le code.
 
