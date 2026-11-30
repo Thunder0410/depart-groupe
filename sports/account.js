@@ -1,0 +1,210 @@
+/* ---------- Compte : inscription, connexion, profil (démo : tout reste dans le navigateur, aucun mot de passe n'est enregistré) ---------- */
+var ACC = {
+fr:{login:"Se connecter", signup:"S'inscrire", logout:"Se déconnecter", profile:"Mon profil", demo:"Démo : rien n'est envoyé, le compte reste dans ce navigateur et aucun mot de passe n'est enregistré.",
+  first:"Prénom", last:"Nom", lastHint:"Seule l'initiale est visible des autres.", email:"E-mail", pwd:"Mot de passe", pwdHint:"8 caractères minimum.", show:"Afficher",
+  age:"J'ai 16 ans ou plus.", terms:"J'accepte les <a data-legal=\"terms\">conditions d'utilisation</a> et la <a data-legal=\"privacy\">politique de confidentialité</a>.", news:"Je veux recevoir les alertes de groupes par e-mail (facultatif).",
+  strava:"Continuer avec Strava", or:"ou", next:"Continuer", back:"Retour", finish:"Créer mon compte", save:"Enregistrer", forgot:"Mot de passe oublié ?", forgotOk:"Si un compte existe, un lien de réinitialisation vient d'être envoyé.",
+  noAcc:"Pas encore de compte ?", hasAcc:"Déjà inscrit ?", step:function(n){return "Étape "+n+" sur 3"},
+  s1:"Ton compte", s2:"Tes sports et ta région", s3:"Ton niveau par sport", sportsLab:"Sports pratiqués", region:"Région", lang:"Langue",
+  levels:["Débutant","Intermédiaire","Confirmé","Avancé"], welcome:function(p){return "Bienvenue "+p+" ! Ton compte est créé."}, hello:function(p){return "Content de te revoir, "+p+"."}, saved:"Profil enregistré.", bye:"Tu es déconnecté.",
+  errFirst:"Indique ton prénom.", errEmail:"Cette adresse e-mail n'a pas l'air valide.", errPwd:"Le mot de passe doit faire au moins 8 caractères.", errAge:"Il faut avoir 16 ans ou plus.", errTerms:"Accepte les conditions pour continuer.", errSports:"Choisis au moins un sport.", errLogin:"Aucun compte avec cette adresse dans ce navigateur. Inscris-toi d'abord.",
+  pId:"Identité", pSports:"Sports et niveaux", pPriv:"Visibilité", pNotif:"Notifications", pLinks:"Applis reliées", pSec:"Sécurité", pData:"Mes données",
+  agenda:"Mon agenda de disponibilités est visible par", agendaOpts:["Mes amis","Personne"], suggest:"Me proposer aux personnes avec qui je fais souvent du sport", notifMail:"Alertes par e-mail", notifPush:"Notifications sur le téléphone", notifFav:"Quand un favori publie une sortie",
+  stravaOn:"Strava relié", stravaOff:"Relier Strava", newPwd:"Nouveau mot de passe", changePwd:"Changer le mot de passe", pwdOk:"Mot de passe modifié.",
+  export:"Télécharger mes données", del:"Supprimer mon compte", delAsk:"Supprimer définitivement ton compte et toutes tes données ?", delYes:"Oui, supprimer", delOk:"Compte supprimé.", cancel:"Annuler", since:function(d){return "Membre depuis le "+d}},
+nl:{login:"Inloggen", signup:"Registreren", logout:"Uitloggen", profile:"Mijn profiel", demo:"Demo: er wordt niets verstuurd, het account blijft in deze browser en er wordt geen wachtwoord bewaard.",
+  first:"Voornaam", last:"Achternaam", lastHint:"Enkel de initiaal is zichtbaar voor anderen.", email:"E-mail", pwd:"Wachtwoord", pwdHint:"Minstens 8 tekens.", show:"Tonen",
+  age:"Ik ben 16 jaar of ouder.", terms:"Ik aanvaard de <a data-legal=\"terms\">gebruiksvoorwaarden</a> en het <a data-legal=\"privacy\">privacybeleid</a>.", news:"Ik wil groepsmeldingen per e-mail ontvangen (optioneel).",
+  strava:"Doorgaan met Strava", or:"of", next:"Verder", back:"Terug", finish:"Account aanmaken", save:"Opslaan", forgot:"Wachtwoord vergeten?", forgotOk:"Als er een account bestaat, is er een link gestuurd om het wachtwoord te herstellen.",
+  noAcc:"Nog geen account?", hasAcc:"Al geregistreerd?", step:function(n){return "Stap "+n+" van 3"},
+  s1:"Je account", s2:"Je sporten en regio", s3:"Je niveau per sport", sportsLab:"Sporten", region:"Regio", lang:"Taal",
+  levels:["Beginner","Gemiddeld","Gevorderd","Expert"], welcome:function(p){return "Welkom "+p+"! Je account is aangemaakt."}, hello:function(p){return "Fijn je terug te zien, "+p+"."}, saved:"Profiel opgeslagen.", bye:"Je bent uitgelogd.",
+  errFirst:"Vul je voornaam in.", errEmail:"Dit e-mailadres lijkt niet geldig.", errPwd:"Het wachtwoord moet minstens 8 tekens hebben.", errAge:"Je moet 16 jaar of ouder zijn.", errTerms:"Aanvaard de voorwaarden om verder te gaan.", errSports:"Kies minstens één sport.", errLogin:"Geen account met dit adres in deze browser. Registreer je eerst.",
+  pId:"Identiteit", pSports:"Sporten en niveaus", pPriv:"Zichtbaarheid", pNotif:"Meldingen", pLinks:"Gekoppelde apps", pSec:"Beveiliging", pData:"Mijn gegevens",
+  agenda:"Mijn beschikbaarheden zijn zichtbaar voor", agendaOpts:["Mijn vrienden","Niemand"], suggest:"Mij voorstellen aan mensen met wie ik vaak sport", notifMail:"Meldingen per e-mail", notifPush:"Meldingen op de telefoon", notifFav:"Als een favoriet een activiteit plaatst",
+  stravaOn:"Strava gekoppeld", stravaOff:"Strava koppelen", newPwd:"Nieuw wachtwoord", changePwd:"Wachtwoord wijzigen", pwdOk:"Wachtwoord gewijzigd.",
+  export:"Mijn gegevens downloaden", del:"Mijn account verwijderen", delAsk:"Je account en al je gegevens definitief verwijderen?", delYes:"Ja, verwijderen", delOk:"Account verwijderd.", cancel:"Annuleren", since:function(d){return "Lid sinds "+d}},
+en:{login:"Log in", signup:"Sign up", logout:"Log out", profile:"My profile", demo:"Demo: nothing is sent, the account stays in this browser and no password is stored.",
+  first:"First name", last:"Last name", lastHint:"Only your initial is visible to others.", email:"Email", pwd:"Password", pwdHint:"At least 8 characters.", show:"Show",
+  age:"I am 16 or older.", terms:"I accept the <a data-legal=\"terms\">terms of use</a> and the <a data-legal=\"privacy\">privacy policy</a>.", news:"Send me group alerts by email (optional).",
+  strava:"Continue with Strava", or:"or", next:"Continue", back:"Back", finish:"Create my account", save:"Save", forgot:"Forgot your password?", forgotOk:"If an account exists, a reset link has just been sent.",
+  noAcc:"No account yet?", hasAcc:"Already signed up?", step:function(n){return "Step "+n+" of 3"},
+  s1:"Your account", s2:"Your sports and region", s3:"Your level per sport", sportsLab:"Sports", region:"Region", lang:"Language",
+  levels:["Beginner","Intermediate","Experienced","Advanced"], welcome:function(p){return "Welcome "+p+"! Your account is ready."}, hello:function(p){return "Good to see you again, "+p+"."}, saved:"Profile saved.", bye:"You're logged out.",
+  errFirst:"Enter your first name.", errEmail:"This email address doesn't look valid.", errPwd:"The password needs at least 8 characters.", errAge:"You must be 16 or older.", errTerms:"Accept the terms to continue.", errSports:"Pick at least one sport.", errLogin:"No account with this address in this browser. Sign up first.",
+  pId:"Identity", pSports:"Sports and levels", pPriv:"Visibility", pNotif:"Notifications", pLinks:"Connected apps", pSec:"Security", pData:"My data",
+  agenda:"My availability is visible to", agendaOpts:["My friends","Nobody"], suggest:"Suggest me to people I often do sport with", notifMail:"Email alerts", notifPush:"Phone notifications", notifFav:"When a favourite posts an outing",
+  stravaOn:"Strava connected", stravaOff:"Connect Strava", newPwd:"New password", changePwd:"Change password", pwdOk:"Password changed.",
+  export:"Download my data", del:"Delete my account", delAsk:"Permanently delete your account and all your data?", delYes:"Yes, delete", delOk:"Account deleted.", cancel:"Cancel", since:function(d){return "Member since "+d}},
+de:{login:"Anmelden", signup:"Registrieren", logout:"Abmelden", profile:"Mein Profil", demo:"Demo: Es wird nichts gesendet, das Konto bleibt in diesem Browser und es wird kein Passwort gespeichert.",
+  first:"Vorname", last:"Nachname", lastHint:"Andere sehen nur deine Initiale.", email:"E-Mail", pwd:"Passwort", pwdHint:"Mindestens 8 Zeichen.", show:"Anzeigen",
+  age:"Ich bin 16 Jahre oder älter.", terms:"Ich akzeptiere die <a data-legal=\"terms\">Nutzungsbedingungen</a> und die <a data-legal=\"privacy\">Datenschutzerklärung</a>.", news:"Gruppen-Benachrichtigungen per E-Mail erhalten (optional).",
+  strava:"Weiter mit Strava", or:"oder", next:"Weiter", back:"Zurück", finish:"Konto erstellen", save:"Speichern", forgot:"Passwort vergessen?", forgotOk:"Falls ein Konto existiert, wurde ein Link zum Zurücksetzen gesendet.",
+  noAcc:"Noch kein Konto?", hasAcc:"Schon registriert?", step:function(n){return "Schritt "+n+" von 3"},
+  s1:"Dein Konto", s2:"Deine Sportarten und Region", s3:"Deine Stufe pro Sportart", sportsLab:"Sportarten", region:"Region", lang:"Sprache",
+  levels:["Einsteiger","Mittel","Fortgeschritten","Erfahren"], welcome:function(p){return "Willkommen "+p+"! Dein Konto ist erstellt."}, hello:function(p){return "Schön, dich wiederzusehen, "+p+"."}, saved:"Profil gespeichert.", bye:"Du bist abgemeldet.",
+  errFirst:"Gib deinen Vornamen ein.", errEmail:"Diese E-Mail-Adresse scheint ungültig.", errPwd:"Das Passwort braucht mindestens 8 Zeichen.", errAge:"Du musst 16 Jahre oder älter sein.", errTerms:"Akzeptiere die Bedingungen, um fortzufahren.", errSports:"Wähle mindestens eine Sportart.", errLogin:"Kein Konto mit dieser Adresse in diesem Browser. Registriere dich zuerst.",
+  pId:"Identität", pSports:"Sportarten und Stufen", pPriv:"Sichtbarkeit", pNotif:"Benachrichtigungen", pLinks:"Verbundene Apps", pSec:"Sicherheit", pData:"Meine Daten",
+  agenda:"Meine Verfügbarkeit sehen", agendaOpts:["Meine Freunde","Niemand"], suggest:"Mich Leuten vorschlagen, mit denen ich oft Sport mache", notifMail:"Benachrichtigungen per E-Mail", notifPush:"Benachrichtigungen auf dem Handy", notifFav:"Wenn ein Favorit eine Aktivität veröffentlicht",
+  stravaOn:"Strava verbunden", stravaOff:"Strava verbinden", newPwd:"Neues Passwort", changePwd:"Passwort ändern", pwdOk:"Passwort geändert.",
+  export:"Meine Daten herunterladen", del:"Mein Konto löschen", delAsk:"Dein Konto und alle deine Daten endgültig löschen?", delYes:"Ja, löschen", delOk:"Konto gelöscht.", cancel:"Abbrechen", since:function(d){return "Mitglied seit "+d}}
+};
+var SG_ACC_KEY = "sg-account", SG_SESSION_KEY = "sg-session";
+var SG_ME_DEMO = {prenom: ME.prenom, init: ME.init};
+function SG_A(){ return ACC[LANG] || ACC.fr; }
+function SG_LOAD(){ try { return JSON.parse(localStorage.getItem(SG_ACC_KEY) || "null"); } catch(e) { return null; } }
+function SG_STORE(a){ try { if (a) localStorage.setItem(SG_ACC_KEY, JSON.stringify(a)); else localStorage.removeItem(SG_ACC_KEY); } catch(e) {} }
+function SG_LOGGED(){ try { return localStorage.getItem(SG_SESSION_KEY) === "1" && !!SG_LOAD(); } catch(e) { return false; } }
+function SG_SET_SESSION(on){ try { if (on) localStorage.setItem(SG_SESSION_KEY, "1"); else localStorage.removeItem(SG_SESSION_KEY); } catch(e) {} }
+function SG_APPLY_ME(){
+  var a = SG_LOGGED() ? SG_LOAD() : null;
+  ME.prenom = a ? a.prenom : SG_ME_DEMO.prenom;
+  ME.init = a ? (a.nom ? a.nom.charAt(0).toUpperCase() + "." : "") : SG_ME_DEMO.init;
+}
+var SG_ESC = function(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); };
+var SG_SPORT_ORDER = function(){ return SPORT_GROUPS.main.concat(SPORT_GROUPS.others).filter(function(k){ return SPORTS[k]; }); };
+
+/* Barre de compte : en-tête sur ordinateur, ligne « démo » sur téléphone */
+function SG_ACCOUNT_BAR(){
+  var A = SG_A(), a = SG_LOGGED() ? SG_LOAD() : null;
+  var html = a
+    ? '<button type="button" class="sga-me" data-acc="profile" title="' + A.profile + '"><span class="sga-av">' + SG_ESC(a.prenom.charAt(0).toUpperCase()) + '</span><span class="sga-name">' + SG_ESC(a.prenom) + "</span></button>"
+    : '<button type="button" class="sga-btn" data-acc="login">' + A.login + '</button><button type="button" class="sga-btn sga-pri" data-acc="signup">' + A.signup + "</button>";
+  [[".top", "sgacct-top"], [".demorow", "sgacct-row"]].forEach(function(p){
+    var host = document.querySelector(p[0]); if (!host) return;
+    var el = document.getElementById(p[1]);
+    if (!el) { el = document.createElement("div"); el.id = p[1]; el.className = "sgacct " + p[1]; el.setAttribute("data-nofix", ""); if (p[0] === ".demorow") host.insertBefore(el, host.children[1] || null); else host.appendChild(el); }
+    el.innerHTML = html;
+    el.querySelectorAll("[data-acc]").forEach(function(b){ b.addEventListener("click", function(){ var k = b.dataset.acc; if (k === "login") SG_LOGIN(); else if (k === "signup") SG_SIGNUP(1); else SG_PROFILE(); }); });
+  });
+}
+
+/* Outils de formulaire */
+function SG_FIELD(id, label, type, val, hint, attrs){
+  return '<label class="sga-f" for="' + id + '"><span>' + label + "</span>" + (type === "password"
+    ? '<span class="sga-pw"><input id="' + id + '" type="password" autocomplete="' + (attrs || "new-password") + '" value=""><button type="button" class="sga-show" data-show="' + id + '">' + SG_A().show + "</button></span>"
+    : '<input id="' + id + '" type="' + type + '" value="' + SG_ESC(val) + '"' + (attrs ? " " + attrs : "") + ">") + (hint ? '<small class="sga-hint">' + hint + "</small>" : "") + "</label>";
+}
+function SG_CHECK(id, html, on){ return '<label class="sga-c"><input type="checkbox" id="' + id + '"' + (on ? " checked" : "") + "><span>" + html + "</span></label>"; }
+function SG_ERR(el, msg){ var e = el.querySelector(".sga-err"); if (e) { e.textContent = msg || ""; e.hidden = !msg; } return !msg; }
+function SG_WIRE(el){
+  el.querySelectorAll("[data-show]").forEach(function(b){ b.addEventListener("click", function(){ var i = el.querySelector("#" + b.dataset.show); i.type = i.type === "password" ? "text" : "password"; }); });
+  el.querySelectorAll("a[data-legal]").forEach(function(x){ x.href = "#"; x.addEventListener("click", function(e){ e.preventDefault(); var draft = SG_DRAFT_READ(el); SG_LEGAL(x.dataset.legal); var c = document.querySelector("#sglegal .sgl-x"); if (c) c.addEventListener("click", function(){ SG_SIGNUP(SG_STEP, draft); }, {once:true}); }); });
+}
+function SG_DRAFT_READ(el){ var v = function(id){ var i = el.querySelector("#" + id); return i ? (i.type === "checkbox" ? i.checked : i.value) : undefined; };
+  return Object.assign({}, SG_DRAFT, {prenom:v("a-first"), nom:v("a-last"), email:v("a-email"), age:v("a-age"), terms:v("a-terms"), news:v("a-news")}); }
+var SG_STRAVA_BTN = function(){ return '<button type="button" class="sga-strava" data-strava><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M15.4 17.9l-2.1-4.1h-3.1l5.2 10.2 5.2-10.2h-3.1zM10.2 2L3.3 15.4h4.1l2.8-5.4 2.8 5.4h4.1z"/></svg>' + SG_A().strava + '</button><div class="sga-or"><span>' + SG_A().or + "</span></div>"; };
+
+/* Inscription en 3 étapes */
+var SG_DRAFT = {}, SG_STEP = 1;
+function SG_SIGNUP(step, draft){
+  var A = SG_A(); SG_STEP = step; if (draft) SG_DRAFT = draft; if (step === 1 && !draft && !SG_DRAFT._started) SG_DRAFT = {_started:true, sports:[SPORT_KEY], levels:{}, region:"namur", lang:LANG};
+  var d = SG_DRAFT, body;
+  if (step === 1) body = SG_STRAVA_BTN() +
+    '<div class="sga-row">' + SG_FIELD("a-first", A.first, "text", d.prenom, "", 'autocomplete="given-name" required') + SG_FIELD("a-last", A.last, "text", d.nom, A.lastHint, 'autocomplete="family-name"') + "</div>" +
+    SG_FIELD("a-email", A.email, "email", d.email, "", 'autocomplete="email" required') + SG_FIELD("a-pwd", A.pwd, "password", "", A.pwdHint) +
+    SG_CHECK("a-age", A.age, d.age) + SG_CHECK("a-terms", A.terms, d.terms) + SG_CHECK("a-news", A.news, d.news);
+  else if (step === 2) body =
+    '<fieldset class="sga-sports"><legend>' + A.sportsLab + "</legend>" + SG_SPORT_ORDER().map(function(k){ return '<label><input type="checkbox" name="a-sport" value="' + k + '"' + (d.sports.indexOf(k) >= 0 ? " checked" : "") + ">" + SPORT_EMBLEM[k] + "<span>" + SPORTS[k].name[LANG] + "</span></label>"; }).join("") + "</fieldset>" +
+    '<div class="sga-row"><label class="sga-f" for="a-region"><span>' + A.region + '</span><select id="a-region">' + Object.keys(LIEUX).map(function(k){ return '<option value="' + k + '"' + (k === d.region ? " selected" : "") + ">" + LIEUX[k].nom[LANG] + "</option>"; }).join("") + "</select></label>" +
+    '<label class="sga-f" for="a-lang"><span>' + A.lang + '</span><select id="a-lang">' + [["fr","Français"],["nl","Nederlands"],["en","English"],["de","Deutsch"]].map(function(x){ return '<option value="' + x[0] + '"' + (x[0] === d.lang ? " selected" : "") + ">" + x[1] + "</option>"; }).join("") + "</select></label></div>";
+  else body = d.sports.map(function(k){ var lv = d.levels[k] || 2;
+    return '<div class="sga-lv"><span class="sga-lvs">' + SPORT_EMBLEM[k] + SPORTS[k].name[LANG] + '</span><div class="sga-seg" role="radiogroup">' + A.levels.map(function(t, i){ return '<label><input type="radio" name="lv-' + k + '" value="' + (i + 1) + '"' + (lv === i + 1 ? " checked" : "") + "><span>" + t + "</span></label>"; }).join("") + "</div>" + (REF_FIELDS[k] ? '<details class="sga-refd"' + ((d.refs || {})[k] ? " open" : "") + "><summary>" + REF_T().title + " (" + REF_T().opt + ")</summary>" + SG_REF_FORM(k, (d.refs || {})[k], "su") + "</details>" : "") + "</div>"; }).join("");
+  var el = SG_PANEL(A.signup, '<p class="sga-step">' + A.step(step) + " · " + A["s" + step] + "</p>" + body +
+    '<p class="sga-err" role="alert" hidden></p><div class="sga-actions">' + (step > 1 ? '<button type="button" class="btn btn-ghost" data-prev>' + A.back + "</button>" : "") +
+    '<button type="button" class="btn btn-main" data-next>' + (step === 3 ? A.finish : A.next) + "</button></div>" +
+    (step === 1 ? '<p class="sga-swap">' + A.hasAcc + ' <button type="button" class="sga-link" data-swap>' + A.login + "</button></p>" : "") + '<p class="sga-demo">' + A.demo + "</p>");
+  SG_WIRE(el);
+  if (step === 3) SG_REF_WIRE(el, "su", function(k){ var r = el.querySelector('input[name="lv-' + k + '"]:checked'); return r ? +r.value : 2; }, function(){ return !!SG_DRAFT.strava; });
+  var sw = el.querySelector("[data-swap]"); if (sw) sw.addEventListener("click", function(){ SG_LOGIN(); });
+  var st = el.querySelector("[data-strava]"); if (st) st.addEventListener("click", function(){ var dd = SG_DRAFT_READ(el); dd.strava = true; dd.prenom = dd.prenom || SG_ME_DEMO.prenom; dd.age = true; dd.terms = true; SG_SIGNUP(2, dd); });
+  var pv = el.querySelector("[data-prev]"); if (pv) pv.addEventListener("click", function(){ SG_SIGNUP(step - 1); });
+  el.querySelector("[data-next]").addEventListener("click", function(){
+    if (step === 1) {
+      var dd = SG_DRAFT_READ(el), pwd = el.querySelector("#a-pwd").value;
+      if (!SG_ERR(el, !dd.prenom.trim() ? A.errFirst : !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(dd.email) ? A.errEmail : pwd.length < 8 ? A.errPwd : !dd.age ? A.errAge : !dd.terms ? A.errTerms : "")) return;
+      dd.prenom = dd.prenom.trim(); dd.nom = (dd.nom || "").trim(); SG_SIGNUP(2, dd);
+    } else if (step === 2) {
+      var sp = [].slice.call(el.querySelectorAll('input[name="a-sport"]:checked')).map(function(i){ return i.value; });
+      if (!SG_ERR(el, sp.length ? "" : A.errSports)) return;
+      SG_DRAFT.sports = sp; SG_DRAFT.region = el.querySelector("#a-region").value; SG_DRAFT.lang = el.querySelector("#a-lang").value; SG_SIGNUP(3);
+    } else {
+      SG_DRAFT.sports.forEach(function(k){ var r = el.querySelector('input[name="lv-' + k + '"]:checked'); SG_DRAFT.levels[k] = r ? +r.value : 2; });
+      SG_DRAFT.refs = {}; SG_DRAFT.sports.forEach(function(k){ if (REF_FIELDS[k]) { var rr = SG_REF_READ(el, k, "su"); if (rr) SG_DRAFT.refs[k] = rr; } });
+      var acc = {prenom:SG_DRAFT.prenom, nom:SG_DRAFT.nom || "", email:SG_DRAFT.email || "", news:!!SG_DRAFT.news, strava:!!SG_DRAFT.strava, sports:SG_DRAFT.sports, levels:SG_DRAFT.levels,
+        region:SG_DRAFT.region, lang:SG_DRAFT.lang, refs:SG_DRAFT.refs || {}, refVis:0, agenda:0, suggest:true, notifMail:!!SG_DRAFT.news, notifPush:true, notifFav:true, created:new Date().toISOString().slice(0, 10)};
+      SG_STORE(acc); SG_SET_SESSION(true); SG_DRAFT = {};
+      document.getElementById("sglegal").hidden = true;
+      if (acc.lang !== LANG) { LANG = acc.lang; try { localStorage.setItem("dg-lang", LANG); } catch(e) {} }
+      SG_APPLY_ME(); rerender(); toast(SG_A().welcome(acc.prenom));
+    }
+  });
+}
+
+/* Connexion */
+function SG_LOGIN(){
+  var A = SG_A(), saved = SG_LOAD();
+  var el = SG_PANEL(A.login, SG_STRAVA_BTN() + SG_FIELD("l-email", A.email, "email", saved ? saved.email : "", "", 'autocomplete="email"') + SG_FIELD("l-pwd", A.pwd, "password", "", "", "current-password") +
+    '<button type="button" class="sga-link" data-forgot>' + A.forgot + '</button><p class="sga-err" role="alert" hidden></p><div class="sga-actions"><button type="button" class="btn btn-main" data-go-login>' + A.login + "</button></div>" +
+    '<p class="sga-swap">' + A.noAcc + ' <button type="button" class="sga-link" data-swap>' + A.signup + '</button></p><p class="sga-demo">' + A.demo + "</p>");
+  SG_WIRE(el);
+  el.querySelector("[data-swap]").addEventListener("click", function(){ SG_DRAFT = {}; SG_SIGNUP(1); });
+  el.querySelector("[data-forgot]").addEventListener("click", function(){ toast(A.forgotOk); });
+  var ok = function(){ SG_SET_SESSION(true); document.getElementById("sglegal").hidden = true; SG_APPLY_ME(); rerender(); toast(A.hello(SG_LOAD().prenom)); };
+  el.querySelector("[data-strava]").addEventListener("click", function(){ if (saved) ok(); else SG_ERR(el, A.errLogin); });
+  el.querySelector("[data-go-login]").addEventListener("click", function(){
+    var em = el.querySelector("#l-email").value.trim().toLowerCase(), pw = el.querySelector("#l-pwd").value;
+    if (!SG_ERR(el, !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em) ? A.errEmail : pw.length < 8 ? A.errPwd : !saved || saved.email.toLowerCase() !== em ? A.errLogin : "")) return;
+    ok();
+  });
+}
+
+/* Profil */
+function SG_PROFILE(){
+  var A = SG_A(), a = SG_LOAD(); if (!a) return SG_LOGIN();
+  var sec = function(t, h){ return '<section class="sga-sec"><h3>' + t + "</h3>" + h + "</section>"; };
+  var html =
+    '<div class="sga-head"><span class="sga-av big">' + SG_ESC(a.prenom.charAt(0).toUpperCase()) + "</span><div><b>" + SG_ESC(a.prenom) + " " + SG_ESC(a.nom ? a.nom.charAt(0) + "." : "") + "</b><small>" + A.since(fmtDate(a.created, {day:"numeric", month:"long", year:"numeric"})) + "</small></div></div>" +
+    sec(A.pId, '<div class="sga-row">' + SG_FIELD("p-first", A.first, "text", a.prenom, "", 'autocomplete="given-name"') + SG_FIELD("p-last", A.last, "text", a.nom, A.lastHint, 'autocomplete="family-name"') + "</div>" + SG_FIELD("p-email", A.email, "email", a.email, "", 'autocomplete="email"') +
+      '<div class="sga-row"><label class="sga-f" for="p-region"><span>' + A.region + '</span><select id="p-region">' + Object.keys(LIEUX).map(function(k){ return '<option value="' + k + '"' + (k === a.region ? " selected" : "") + ">" + LIEUX[k].nom[LANG] + "</option>"; }).join("") + "</select></label>" +
+      '<label class="sga-f" for="p-lang"><span>' + A.lang + '</span><select id="p-lang">' + [["fr","Français"],["nl","Nederlands"],["en","English"],["de","Deutsch"]].map(function(x){ return '<option value="' + x[0] + '"' + (x[0] === a.lang ? " selected" : "") + ">" + x[1] + "</option>"; }).join("") + "</select></label></div>") +
+    sec(A.pSports, SG_SPORT_ORDER().map(function(k){ var on = a.sports.indexOf(k) >= 0, lv = a.levels[k] || 2;
+      return '<div class="sga-lv"><label class="sga-lvs"><input type="checkbox" name="p-sport" value="' + k + '"' + (on ? " checked" : "") + ">" + SPORT_EMBLEM[k] + SPORTS[k].name[LANG] + '</label><div class="sga-seg">' + A.levels.map(function(t, i){ return '<label><input type="radio" name="plv-' + k + '" value="' + (i + 1) + '"' + (lv === i + 1 ? " checked" : "") + "><span>" + t + "</span></label>"; }).join("") + "</div></div>"; }).join("")) +
+    sec(REF_T().title, '<p class="sga-hint">' + REF_T().lead + "</p>" + a.sports.filter(function(k){ return REF_FIELDS[k]; }).map(function(k){ return '<h4 class="sga-refh">' + SPORT_EMBLEM[k] + SPORTS[k].name[LANG] + "</h4>" + SG_REF_FORM(k, (a.refs || {})[k], "pr"); }).join("") +
+      '<label class="sga-f" for="p-refvis"><span>' + REF_T().vis + '</span><select id="p-refvis">' + REF_T().visOpts.map(function(t, i){ return '<option value="' + i + '"' + (+(a.refVis || 0) === i ? " selected" : "") + ">" + t + "</option>"; }).join("") + "</select></label>") +
+    sec(A.pPriv, '<label class="sga-f" for="p-agenda"><span>' + A.agenda + '</span><select id="p-agenda">' + A.agendaOpts.map(function(t, i){ return '<option value="' + i + '"' + (+a.agenda === i ? " selected" : "") + ">" + t + "</option>"; }).join("") + "</select></label>" + SG_CHECK("p-suggest", A.suggest, a.suggest)) +
+    sec(A.pNotif, SG_CHECK("p-mail", A.notifMail, a.notifMail) + SG_CHECK("p-push", A.notifPush, a.notifPush) + SG_CHECK("p-fav", A.notifFav, a.notifFav)) +
+    sec(A.pLinks, '<button type="button" class="sga-strava' + (a.strava ? " on" : "") + '" data-strava>' + (a.strava ? "✓ " + A.stravaOn : A.stravaOff) + "</button>") +
+    sec(A.pSec, SG_FIELD("p-pwd", A.newPwd, "password", "", A.pwdHint) + '<button type="button" class="btn btn-ghost" data-pwd>' + A.changePwd + "</button>") +
+    sec(A.pData, '<div class="sga-actions left"><button type="button" class="btn btn-ghost" data-export>⤓ ' + A.export + '</button><button type="button" class="btn btn-ghost sga-danger" data-del>' + A.del + '</button></div><div class="sga-confirm" hidden><p>' + A.delAsk + '</p><div class="sga-actions left"><button type="button" class="btn btn-ghost" data-del-no>' + A.cancel + '</button><button type="button" class="btn sga-danger-fill" data-del-yes>' + A.delYes + "</button></div></div>") +
+    '<p class="sga-err" role="alert" hidden></p><div class="sga-actions sticky"><button type="button" class="btn btn-ghost" data-logout>' + A.logout + '</button><button type="button" class="btn btn-main" data-save>' + A.save + "</button></div>" +
+    '<p class="sga-demo">' + A.demo + "</p>";
+  var el = SG_PANEL(A.profile, html); SG_WIRE(el);
+  SG_REF_WIRE(el, "pr", function(k){ var r = el.querySelector('input[name="plv-' + k + '"]:checked'); return r ? +r.value : 2; }, function(){ return !!a.strava; });
+  var close = function(){ document.getElementById("sglegal").hidden = true; };
+  el.querySelector("[data-strava]").addEventListener("click", function(e){ a.strava = !a.strava; e.currentTarget.classList.toggle("on", a.strava); e.currentTarget.textContent = a.strava ? "✓ " + A.stravaOn : A.stravaOff; });
+  el.querySelector("[data-pwd]").addEventListener("click", function(){ var v = el.querySelector("#p-pwd").value; if (!SG_ERR(el, v.length < 8 ? A.errPwd : "")) return; el.querySelector("#p-pwd").value = ""; toast(A.pwdOk); });
+  el.querySelector("[data-export]").addEventListener("click", function(){
+    var blob = new Blob([JSON.stringify(Object.assign({exported:new Date().toISOString(), service:SPORT_BUILD.brand}, SG_LOAD()), null, 2)], {type:"application/json"});
+    var u = URL.createObjectURL(blob), x = document.createElement("a"); x.href = u; x.download = "sportsgroup-mes-donnees.json"; document.body.appendChild(x); x.click(); x.remove(); setTimeout(function(){ URL.revokeObjectURL(u); }, 1000);
+  });
+  el.querySelector("[data-del]").addEventListener("click", function(){ el.querySelector(".sga-confirm").hidden = false; });
+  el.querySelector("[data-del-no]").addEventListener("click", function(){ el.querySelector(".sga-confirm").hidden = true; });
+  el.querySelector("[data-del-yes]").addEventListener("click", function(){ SG_STORE(null); SG_SET_SESSION(false); close(); SG_APPLY_ME(); rerender(); toast(A.delOk); });
+  el.querySelector("[data-logout]").addEventListener("click", function(){ SG_SET_SESSION(false); close(); SG_APPLY_ME(); rerender(); toast(A.bye); });
+  el.querySelector("[data-save]").addEventListener("click", function(){
+    var v = function(id){ return el.querySelector("#" + id); }, sp = [].slice.call(el.querySelectorAll('input[name="p-sport"]:checked')).map(function(i){ return i.value; });
+    var first = v("p-first").value.trim(), email = v("p-email").value.trim();
+    if (!SG_ERR(el, !first ? A.errFirst : !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? A.errEmail : !sp.length ? A.errSports : "")) return;
+    a.prenom = first; a.nom = v("p-last").value.trim(); a.email = email; a.region = v("p-region").value; a.lang = v("p-lang").value;
+    a.sports = sp; sp.forEach(function(k){ var r = el.querySelector('input[name="plv-' + k + '"]:checked'); a.levels[k] = r ? +r.value : 2; });
+    a.refs = a.refs || {}; Object.keys(REF_FIELDS).forEach(function(k){ if (el.querySelector('[data-ref-sport="' + k + '"]')) { var r = SG_REF_READ(el, k, "pr"); if (r) a.refs[k] = r; else delete a.refs[k]; } });
+    a.refVis = +v("p-refvis").value;
+        a.agenda = +v("p-agenda").value; a.suggest = v("p-suggest").checked; a.notifMail = v("p-mail").checked; a.notifPush = v("p-push").checked; a.notifFav = v("p-fav").checked;
+    SG_STORE(a); close();
+    if (a.lang !== LANG) { LANG = a.lang; try { localStorage.setItem("dg-lang", LANG); } catch(e) {} }
+    SG_APPLY_ME(); rerender(); toast(SG_A().saved);
+  });
+}
+SG_APPLY_ME();
+(function(){ var h = (location.hash || "").slice(1); if (h === "inscription" || h === "signup") setTimeout(function(){ SG_SIGNUP(1); }, 0); else if (h === "connexion" || h === "login") setTimeout(SG_LOGIN, 0); })();

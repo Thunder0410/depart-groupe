@@ -1,5 +1,5 @@
 /* ===== Couche sport (injectée par sports/build.py, ne pas modifier dans index.html) =====
-   Un seul code de démo, trois sites : vélo, course à pied, randonnée.
+   Un seul code de démo, un site par sport : vélo, course, natation (triathlon), puis « Autres sports » (rando, muscu, padel).
    - SPORT_BUILD (ajouté par build.py) : mode "pages" (un dossier par sport) ou "single" (un fichier, bascule par rechargement), sport par défaut, nom de marque, liens.
    - Les allures restent stockées sur l'échelle « vélo » de la démo (12 à 38) ; chaque sport les convertit à l'affichage.
    - Les textes de la démo sont adaptés à la volée (lexique par langue) pour que les ajouts de la démo vélo suivent automatiquement. */
@@ -393,6 +393,7 @@ function SPORT_FIX(s){
        .replace(RX_ONE, function(_, a){ return SPORT_SPEED(a); });
   if (SP.unit !== "kmh") t = t.replace(/km\/[hu]/g, SPORT_UNIT());
   var L = SPORT_RX[LANG]; if (L) t = t.replace(L.rx, function(m){ return L.map[m] || m; });
+  if (SP.unit === "level") t = t.replace(/\b(Niveau|Level|Stufe) (niveau|level|Stufe)\s/g, "$1 ");
   return t;
 }
 (function(){
@@ -425,16 +426,28 @@ function SPORT_SHELL(){
   var emb = document.querySelector(".logo .emb"), tg = document.querySelector(".logo .stag");
   if (emb && emb.dataset.s !== SPORT_KEY) { emb.innerHTML = SPORT_EMBLEM[SPORT_KEY]; emb.dataset.s = SPORT_KEY; }
   if (tg) tg.textContent = SP.tag;
+  SG_FOOTER();
   var nav = document.getElementById("sports"); if (!nav) return;
   nav.setAttribute("aria-label", {fr:"Choisir le sport",nl:"Kies je sport",en:"Choose your sport",de:"Sportart wählen"}[LANG]);
-  nav.innerHTML = Object.keys(SPORTS).map(function(k){
-    return '<a href="' + (SPORT_BUILD.mode === "pages" ? SPORT_BUILD.links[k] : "#") + '" data-sport-go="' + k + '" aria-label="' + SPORTS[k].name[LANG] + '" title="' + SPORTS[k].name[LANG] + '"' + (k === SPORT_KEY ? ' aria-current="true"' : "") + ">" + SPORT_EMBLEM[k] + "<span>" + SPORTS[k].name[LANG] + "</span></a>";
-  }).join("");
-  if (SPORT_BUILD.mode !== "pages") nav.querySelectorAll("[data-sport-go]").forEach(function(a){
+  var href = function(k){ return SPORT_BUILD.mode === "pages" ? SPORT_BUILD.links[k] : "#"; };
+  var chip = function(k){ return '<a href="' + href(k) + '" data-sport-go="' + k + '" aria-label="' + SPORTS[k].name[LANG] + '" title="' + SPORTS[k].name[LANG] + '"' + (k === SPORT_KEY ? ' aria-current="true"' : "") + ">" + SPORT_EMBLEM[k] + "<span>" + SPORTS[k].name[LANG] + "</span></a>"; };
+  var main = SPORT_GROUPS.main.filter(function(k){ return SPORTS[k]; }), others = SPORT_GROUPS.others.filter(function(k){ return SPORTS[k]; });
+  var inOthers = others.indexOf(SPORT_KEY) >= 0, oLab = SPORT_GROUPS.label[LANG];
+  nav.innerHTML = main.map(chip).join("") + '<span class="sep" aria-hidden="true"></span>' +
+    '<a class="others" href="' + href(inOthers ? SPORT_KEY : others[0]) + '" data-sport-go="' + (inOthers ? SPORT_KEY : others[0]) + '"' + (inOthers ? ' aria-current="true"' : "") + ' title="' + oLab + '"><span class="dots">' + others.map(function(k){ return SPORT_EMBLEM[k]; }).join("") + '</span><span class="t">' + oLab + "</span></a>";
+  var sub = document.getElementById("subsports");
+  if (inOthers) {
+    if (!sub) { sub = document.createElement("nav"); sub.id = "subsports"; sub.className = "subsports"; sub.setAttribute("data-nofix", ""); nav.after(sub); }
+    sub.setAttribute("aria-label", oLab);
+    sub.innerHTML = '<span class="lab">' + oLab + " :</span>" + others.map(function(k){ return '<a href="' + href(k) + '" data-sport-go="' + k + '"' + (k === SPORT_KEY ? ' aria-current="true"' : "") + ">" + SPORT_EMBLEM[k] + SPORTS[k].name[LANG] + "</a>"; }).join("");
+  } else if (sub) sub.remove();
+  if (SPORT_BUILD.mode !== "pages") document.querySelectorAll("#sports [data-sport-go], #subsports [data-sport-go]").forEach(function(a){
     a.addEventListener("click", function(e){ e.preventDefault(); var k = a.dataset.sportGo; if (k === SPORT_KEY) return;
       try { localStorage.setItem("sg-sport", k); } catch(_) {}
       location.hash = ""; location.reload(); });
   });
 }
+var SPORT_GROUPS = {main:["velo","course","natation"], others:["rando","muscu","padel"],
+  label:{fr:"Autres sports",nl:"Andere sporten",en:"Other sports",de:"Weitere Sportarten"}};
 var _renderSport = render;
 render = function(){ _renderSport.apply(this, arguments); SPORT_SHELL(); };

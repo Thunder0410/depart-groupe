@@ -1,0 +1,43 @@
+{
+  "id": "./",
+  "name": "SportsGroup Hike",
+  "short_name": "SportsGroup Hike",
+  "description": "Trouve des partenaires de randonnée près de chez toi, au bon moment et au bon niveau.",
+  "lang": "fr",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": [
+    "window-controls-overlay",
+    "standalone",
+    "minimal-ui"
+  ],
+  "theme_color": "#24532f",
+  "background_color": "#eef2ec",
+  "categories": [
+    "sports",
+    "health",
+    "social"
+  ],
+  "icons": [
+    {
+      "src": "../assets/icons/rando-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "../assets/icons/rando-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "../assets/icons/rando-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

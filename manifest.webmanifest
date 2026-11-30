@@ -1,0 +1,43 @@
+{
+  "id": "./",
+  "name": "SportsGroup Bike",
+  "short_name": "SportsGroup Bike",
+  "description": "Trouve des partenaires de vélo près de chez toi, au bon moment et au bon niveau.",
+  "lang": "fr",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": [
+    "window-controls-overlay",
+    "standalone",
+    "minimal-ui"
+  ],
+  "theme_color": "#1f4e79",
+  "background_color": "#eef1f4",
+  "categories": [
+    "sports",
+    "health",
+    "social"
+  ],
+  "icons": [
+    {
+      "src": "assets/icons/velo-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icons/velo-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icons/velo-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

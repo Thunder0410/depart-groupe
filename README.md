@@ -28,3 +28,33 @@ Le script ajoute à la démo le logo, les couleurs, la photo d'accueil, le séle
 - Logos : `sports/brand/`. Illustrations provisoires : `sports/art/`. Photos : `assets/` (voir `sports/PROMPTS-COMFYUI.md`).
 - Ajouter un sport : liste `SPORTS` dans `sports/build.py`, puis un bloc dans `sports/layer.js` (textes, lexique, données), ses couleurs dans `sports/layer.css`, un logo dans `sports/brand/` et une illustration dans `sports/art/`.
 - `dist/sportsgroup-multisports.html` : fichier autonome avec tous les sports, pour une démo hors ligne.
+
+## Pages légales et appli installable
+
+- Le pied de page de chaque site ouvre : Qui sommes-nous, Mentions légales, Conditions d'utilisation, Confidentialité, Cookies, Contact, en FR/NL/EN/DE (`sports/legal.js`). Les zones surlignées `[…]` (forme juridique, adresse, numéro BCE, responsable de publication, e-mails, prix, tribunal) restent à compléter avant le lancement public, et les textes sont à faire relire par un juriste.
+- Chaque site est une appli installable (PWA) : `manifest.webmanifest` et `sw.js` dans chaque dossier, icônes dans `assets/icons/`. Sur ordinateur (Chrome, Edge) l'appli s'ouvre dans sa propre fenêtre, barre de titre à la couleur du sport ; sur Android et iPhone elle s'ajoute à l'écran d'accueil avec le logo du sport.
+- Si un pictogramme change dans `sports/brand/`, relancer `node sports/make_icons.js` puis `python3 sports/build.py`.
+
+## Catégories, padel et comptes
+
+- Sélecteur : Vélo, Course à pied, Natation (les sports du triathlon), puis « Autres sports » qui ouvre une seconde ligne Rando, Muscu, Padel. Groupes définis par `SPORT_GROUPS` dans `sports/layer.js`.
+- Padel (`sports/padel.js`, site `padel/`) : on publie une partie à 4 et le site affiche « Cherche 1, 2 ou 3 joueurs », avec le niveau de 1 à 5.
+- Avis après une sortie, critères de confiance, conseils de sécurité, ambiance et modalités propres à chaque sport : `sports/vocab.js`.
+- Sorties virtuelles (venues de la démo) : vélo sur MyWhoosh, Zwift, Rouvy, Wahoo RGT ; course sur tapis connecté (Zwift, Kinomap, iFit) ; masquées pour les autres sports.
+- Compte (`sports/account.js`) : inscription en 3 étapes (compte, sports et région, niveau par sport), connexion, « Continuer avec Strava », profil modifiable (identité, sports et niveaux, visibilité de l'agenda, notifications, Strava, mot de passe, téléchargement des données, suppression du compte). En démo tout reste dans le navigateur et aucun mot de passe n'est enregistré : la vraie version demandera un serveur.
+
+## Références de niveau
+
+`sports/refs.js` : dans le profil (et en option à l'inscription), chaque sport a sa référence. Vélo : FTP et poids (W/kg, le poids n'est jamais montré). Course : 5 km, 10 km, 20 km ou semi. Natation : 100 m et 1 km. Rando : dénivelé et distance sur une journée. Muscu : développé couché, squat, soulevé de terre. Padel : classement (P25 à P1000) et points. Bouton « Importer depuis Strava » pour ce que Strava fournit (FTP, poids, meilleurs temps en course). Sur la fiche d'un groupe, chaque membre affiche une valeur arrondie et le groupe sa fourchette, comparée à la tienne.
+
+## Identités visuelles (phase de test)
+
+Trois directions artistiques s'appliquent aux mêmes sites, avec le même contenu : **Deep Teal** (pétrole et menthe), **Electric Indigo** (indigo et cyan), **Mineral Performance** (vert minéral, ivoire, vert lumineux), plus **Actuelle** pour comparer. Un bouton rond en bas à gauche ouvre le sélecteur (identité et thème Auto / Clair / Sombre) ; le choix est gardé pour tous les sports. Lien direct : ajouter `?da=teal`, `?da=indigo`, `?da=mineral` ou `?da=orig` à l'adresse.
+
+- Styles : `sports/identities.css` (un bloc par identité ; la couleur du sport reste portée par `--brand`). Sélecteur : `sports/identities.js`.
+- Version officielle : dans `sports/build.py`, mettre `DA_SWITCH = False` et `DA_DEFAULT` sur l'identité retenue, puis relancer le script. Le sélecteur disparaît ; on peut ensuite supprimer les blocs des identités non retenues.
+- Sauvegarde de l'état d'avant : commit `2f808df` (branche de la PR 2).
+
+## Licence
+
+Tous droits réservés © 2026 SportsGroup. Aucune réutilisation sans autorisation écrite : voir [LICENSE](LICENSE).

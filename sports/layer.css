@@ -50,3 +50,148 @@ html[data-sport="rando"][data-theme="dark"]{--bg:#0e1510;--surface:#17211a;--lin
 /* Sports en salle : pas de météo */
 html[data-sport="natation"] .wx,html[data-sport="muscu"] .wx,
 html[data-sport="natation"] .chip:has(>.wx:only-child),html[data-sport="muscu"] .chip:has(>.wx:only-child){display:none}
+
+/* Pied de page : à propos, pages légales, autres sports, installation */
+.sgfoot{margin-top:40px;padding:24px 0 8px;border-top:1px solid var(--line);display:grid;gap:18px;color:var(--muted);font-size:13.5px}
+.sgfoot .sgf-brand{display:flex;gap:12px;align-items:flex-start}
+.sgfoot .sgf-brand .emb{width:36px;height:36px;flex:none}
+.sgfoot .emb svg{width:100%;height:100%;display:block}
+.sgfoot .sgf-brand b{color:var(--fg);font-size:15px}
+.sgfoot .sgf-brand p{margin:2px 0 0;max-width:52ch}
+.sgfoot .sgf-links{display:flex;flex-wrap:wrap;gap:6px 18px}
+.sgfoot .sgf-links button{all:unset;cursor:pointer;color:var(--fg);font-weight:600;padding:4px 0}
+.sgfoot .sgf-links button:hover,.sgfoot .sgf-links button:focus-visible{color:var(--brand);text-decoration:underline}
+.sgfoot .sgf-sites{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline}
+.sgfoot .sgf-sites span{font-weight:600}
+.sgfoot .sgf-sites a{color:var(--brand);text-decoration:none}
+.sgfoot .sgf-sites a:hover{text-decoration:underline}
+.sgfoot .sgf-install{justify-self:start}
+.sgfoot .sgf-copy{margin:0;font-size:12.5px}
+@media (min-width:960px){.sgfoot{grid-template-columns:1.2fr 1fr;align-items:start}.sgfoot .sgf-copy,.sgfoot .sgf-sites{grid-column:1/-1}.sgfoot .sgf-install{justify-self:end;grid-row:1;grid-column:2}}
+
+/* Fenêtre des pages légales et de l'installation */
+.sglegal{position:fixed;inset:0;z-index:40;background:color-mix(in srgb,#000 55%,transparent);display:grid;place-items:center;padding:max(16px,env(safe-area-inset-top,0px)) 16px max(16px,env(safe-area-inset-bottom,0px))}
+.sgl-card{background:var(--surface);color:var(--fg);border-radius:18px;width:min(640px,100%);max-height:min(86vh,900px);display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.35);overflow:hidden}
+.sgl-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;background:var(--hero);color:#fff}
+.sgl-head h2{margin:0;font-size:22px}
+.sgl-x{all:unset;cursor:pointer;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:26px;line-height:1;background:rgba(255,255,255,.15)}
+.sgl-x:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.sgl-body{padding:6px 20px 20px;overflow:auto;font-size:14.5px;line-height:1.55}
+.sgl-body h3{margin:18px 0 4px;font-size:16px;color:var(--brand)}
+.sgl-body ul{padding-left:20px;margin:6px 0}
+.sgl-body li{margin:4px 0}
+.sgl-body mark.sg-fill{background:color-mix(in srgb,var(--accent) 45%,transparent);color:inherit;border-radius:4px;padding:0 3px}
+.sgl-upd{color:var(--muted);font-size:12.5px;margin-top:18px}
+.sgl-inst{display:flex;gap:14px;align-items:center;margin-top:14px}
+.sgl-inst .emb{width:64px;height:64px;flex:none}
+.sgl-inst .emb svg{width:100%;height:100%;display:block}
+
+/* Appli installée : fenêtre sans barre de navigateur, en-tête dans la barre de titre */
+@media (display-mode: standalone),(display-mode: window-controls-overlay){
+  .sgf-install{display:none!important}
+}
+@media (display-mode: window-controls-overlay){
+  body{padding-top:env(titlebar-area-height,0px)}
+  body::before{content:"";position:fixed;z-index:30;left:env(titlebar-area-x,0);top:0;width:env(titlebar-area-width,100%);height:env(titlebar-area-height,0px);background:var(--hero);-webkit-app-region:drag;app-region:drag}
+  body::after{content:attr(data-wco-title);position:fixed;z-index:31;top:0;left:calc(env(titlebar-area-x,0px) + 14px);height:env(titlebar-area-height,0px);display:flex;align-items:center;color:#fff;font:700 13px/1 "Barlow Condensed",system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;pointer-events:none}
+}
+
+/* Pas de sorties virtuelles hors vélo et course */
+html[data-sport="rando"] fieldset:has(input[name="where"]),html[data-sport="natation"] fieldset:has(input[name="where"]),
+html[data-sport="muscu"] fieldset:has(input[name="where"]),html[data-sport="padel"] fieldset:has(input[name="where"]){display:none}
+
+/* Padel */
+html[data-sport="padel"]{--bg:#f8eff3;--line:#ecd5df;--brand:#c2185b;--brand-soft:#fbe3ec;--accent:#ffd23f;--accent-ink:#2a2000;--hero:#8e1046}
+@media (prefers-color-scheme: dark){html[data-sport="padel"]:not([data-theme="light"]){--bg:#170e12;--surface:#23171d;--line:#3b2630;--brand:#ff8fbf;--brand-soft:#3d1729;--accent:#ffd23f;--accent-ink:#2a2000;--hero:#6e0c37}}
+html[data-sport="padel"][data-theme="dark"]{--bg:#170e12;--surface:#23171d;--line:#3b2630;--brand:#ff8fbf;--brand-soft:#3d1729;--accent:#ffd23f;--accent-ink:#2a2000;--hero:#6e0c37}
+html[data-sport="padel"] .wx,html[data-sport="padel"] .chip:has(>.wx:only-child){display:none}
+
+/* Catégories : triathlon (vélo, course, natation) puis « Autres sports » */
+.sports .sep{flex:none;width:1px;background:var(--line);margin:4px 2px}
+.sports a.others{padding-right:12px}
+.sports a.others .dots{display:inline-flex;gap:2px;padding-left:6px}
+.sports a.others .dots svg{width:18px;height:18px;margin-left:-6px;border-radius:5px;box-shadow:0 0 0 2px var(--surface)}
+.subsports{display:flex;gap:6px;padding:0 0 10px;overflow-x:auto;scrollbar-width:none}
+.subsports a{display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 3px;border-radius:999px;background:var(--brand-soft);color:var(--fg);text-decoration:none;font-size:13px;font-weight:600;white-space:nowrap;flex:none;border:1px solid transparent}
+.subsports a svg{width:20px;height:20px;display:block}
+.subsports a[aria-current="true"]{border-color:var(--brand);color:var(--brand)}
+.subsports .lab{align-self:center;color:var(--muted);font-size:12.5px;font-weight:600;padding-right:2px}
+@media (max-width:520px){.sports a.others span.t{display:inline}}
+
+/* Compte : boutons d'en-tête, inscription, connexion, profil */
+.sgacct{display:flex;gap:6px;align-items:center}
+.sgacct-top{display:none}
+@media (min-width:960px){.sgacct-top{display:flex}.sgacct-row{display:none}}
+.demorow .sgacct-row{margin-left:auto}
+.sga-btn{border:1px solid var(--line);background:var(--surface);color:var(--fg);font:600 13.5px/1 inherit;font-family:inherit;padding:8px 12px;border-radius:10px;cursor:pointer;white-space:nowrap}
+.sga-btn.sga-pri{background:var(--brand);border-color:var(--brand);color:var(--surface)}
+.sga-btn:focus-visible,.sga-me:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.sga-me{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:999px;padding:3px 12px 3px 3px;font:600 13.5px/1 inherit;font-family:inherit;cursor:pointer}
+.sga-av{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--brand);color:var(--surface);font-weight:800;font-size:14px;flex:none}
+.sga-av.big{width:52px;height:52px;font-size:24px}
+.sga-head{display:flex;gap:14px;align-items:center;margin:14px 0 4px}
+.sga-head b{display:block;font-size:18px}.sga-head small{color:var(--muted)}
+.sga-step{color:var(--muted);font-size:13px;font-weight:600;margin:12px 0 6px;text-transform:uppercase;letter-spacing:.06em}
+.sga-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:480px){.sga-row{grid-template-columns:1fr}}
+.sga-f{display:flex;flex-direction:column;gap:5px;margin:10px 0;font-weight:600;font-size:14px}
+.sga-f input,.sga-f select{font:inherit;font-weight:400;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--fg);width:100%;box-sizing:border-box}
+.sga-f input:focus,.sga-f select:focus{outline:2px solid var(--brand);outline-offset:0;border-color:transparent}
+.sga-hint{font-weight:400;color:var(--muted);font-size:12.5px}
+.sga-pw{display:flex;gap:6px}.sga-pw input{flex:1}
+.sga-show{border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:10px;padding:0 10px;font:inherit;font-size:13px;cursor:pointer}
+.sga-c{display:flex;gap:10px;align-items:flex-start;margin:10px 0;font-size:14px;line-height:1.4}
+.sga-c input{width:18px;height:18px;margin:1px 0 0;accent-color:var(--brand);flex:none}
+.sga-c a{color:var(--brand);text-decoration:underline;cursor:pointer}
+.sga-err{color:#c62828;background:color-mix(in srgb,#c62828 10%,transparent);padding:8px 12px;border-radius:8px;font-size:14px;margin:10px 0 0}
+.sga-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;flex-wrap:wrap}
+.sga-actions.left{justify-content:flex-start;margin-top:4px}
+.sga-actions.sticky{position:sticky;bottom:-20px;background:var(--surface);padding:12px 0;border-top:1px solid var(--line)}
+.sga-actions .btn{width:auto;min-width:120px}
+.sga-swap{text-align:center;font-size:14px;color:var(--muted);margin:16px 0 0}
+.sga-link{all:unset;cursor:pointer;color:var(--brand);font-weight:600;text-decoration:underline;font-size:14px}
+.sga-demo{font-size:12px;color:var(--muted);text-align:center;margin:14px 0 0}
+.sga-strava{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:10px;background:#fc4c02;color:#fff;font:700 15px/1 inherit;font-family:inherit;padding:12px;cursor:pointer;margin-top:14px}
+.sga-strava.on{background:var(--brand-soft);color:var(--brand)}
+.sga-sec .sga-strava{width:auto;padding:10px 16px;margin-top:4px}
+.sga-or{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:13px;margin:12px 0 2px}
+.sga-or::before,.sga-or::after{content:"";flex:1;height:1px;background:var(--line)}
+.sga-sports{border:0;padding:0;margin:8px 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.sga-sports legend{font-weight:600;font-size:14px;margin-bottom:8px}
+.sga-sports label{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:12px;padding:6px 10px 6px 6px;cursor:pointer;font-weight:600;font-size:14px}
+.sga-sports label:has(input:checked){border-color:var(--brand);box-shadow:inset 0 0 0 1px var(--brand);background:var(--brand-soft)}
+.sga-sports input{position:absolute;opacity:0;pointer-events:none}
+.sga-sports svg,.sga-lvs svg{width:28px;height:28px;flex:none}
+.sga-lv{padding:10px 0;border-top:1px solid var(--line)}
+.sga-lv:first-of-type{border-top:0}
+.sga-lvs{display:flex;align-items:center;gap:8px;font-weight:600;margin-bottom:8px}
+.sga-lvs input{width:18px;height:18px;accent-color:var(--brand)}
+.sga-seg{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.sga-seg label{cursor:pointer}
+.sga-seg input{position:absolute;opacity:0;pointer-events:none}
+.sga-seg span{display:block;text-align:center;padding:8px 4px;border:1px solid var(--line);border-radius:8px;font-size:12.5px;font-weight:600}
+.sga-seg input:checked+span{background:var(--brand);border-color:var(--brand);color:var(--surface)}
+.sga-seg input:focus-visible+span{outline:2px solid var(--brand);outline-offset:2px}
+.sga-lv:has(.sga-lvs input:not(:checked)) .sga-seg{opacity:.4;pointer-events:none}
+.sga-sec{border-top:1px solid var(--line);margin-top:16px;padding-top:4px}
+.sga-sec h3{margin:14px 0 4px}
+.sga-danger{color:#c62828!important;border-color:color-mix(in srgb,#c62828 40%,transparent)!important}
+.sga-danger-fill{background:#c62828;color:#fff;border:0}
+.sga-confirm{margin-top:10px;padding:12px;border-radius:10px;background:color-mix(in srgb,#c62828 8%,transparent)}
+.sga-confirm p{margin:0 0 6px;font-weight:600}
+.sglegal .sga-c,.sglegal label.sga-lvs,.sglegal .sga-sports label{flex-direction:row}
+.sglegal .sga-c>span,.sglegal .sga-lvs{font-weight:500}
+.sglegal .sga-seg label{display:block}
+.sga-sports label,.sga-seg label{position:relative}
+
+/* Références de niveau (FTP, chronos, records, classement) */
+.refchip{display:inline-block;margin-top:3px;font-size:12px;font-weight:600;color:var(--brand);background:var(--brand-soft);border-radius:6px;padding:1px 6px}
+.refline{margin-top:-4px}
+.sga-refh{display:flex;align-items:center;gap:8px;margin:14px 0 0;font-size:15px}
+.sga-refh svg{width:24px;height:24px}
+.sga-refs{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:0 10px;align-items:start}
+.sga-refs .sga-f{margin:8px 0}
+.sga-ref-strava{grid-column:1/-1;justify-self:start;border:0;border-radius:10px;background:#fc4c02;color:#fff;font:600 13.5px/1 inherit;font-family:inherit;padding:9px 14px;cursor:pointer;margin:4px 0 6px}
+.sga-ref-nostrava{grid-column:1/-1}
+.sga-refd{margin-top:8px;font-size:14px}
+.sga-refd summary{cursor:pointer;color:var(--brand);font-weight:600}
