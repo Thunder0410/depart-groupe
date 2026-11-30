@@ -60,3 +60,10 @@ Trois directions artistiques, chacune avec sa propre mise en page, sur le même 
 ## Licence
 
 Tous droits réservés © 2026 SportsGroup. Aucune réutilisation sans autorisation écrite : voir [LICENSE](LICENSE).
+
+## Référencement (Google, Bing, aperçus de partage)
+
+- `sports/seo.py` : titres et descriptions par sport dans les 4 langues, adresse canonique, liens de langue (hreflang), aperçus de partage (Open Graph), données structurées (schema.org), texte sans JavaScript. `build.py` l'appelle et écrit aussi `sitemap.xml` et `robots.txt` à la racine.
+- Les pages sont en français par défaut ; `?lang=nl`, `?lang=en`, `?lang=de` ouvrent la même page dans la langue voulue (c'est l'adresse que Google indexe pour chaque langue).
+- Images d'aperçu : `assets/og/<sport>.jpg` (1200 x 630), générées par `node sports/make_og.js` à partir des photos d'accueil. À relancer si une photo ou un logo change.
+- Domaine : constante `SITE` dans `sports/seo.py` (doit correspondre au fichier `CNAME`).

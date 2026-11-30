@@ -18,6 +18,9 @@ tant qu'elles manquent, l'illustration provisoire (sports/art/*.svg) s'affiche.
 """
 import base64, json, pathlib, re, sys
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import seo  # référencement : balises, sitemap.xml, robots.txt
+
 BRAND = "SportsGroup"          # nom de marque commun : à changer ici si Martin en choisit un autre
 SPORTS = ["velo", "course", "natation", "rando", "muscu", "padel"]  # ajouter un sport : ici, dans layer.js (SPORTS, SPORT_TXT, SPORT_LEX, SPORT_DATA), layer.css, brand/ et art/
 TAGS = {"velo": "Bike", "course": "Run", "rando": "Hike", "natation": "Swim", "muscu": "Gym", "padel": "Padel"}
@@ -103,6 +106,8 @@ def build(src, sport, mode, depth):
                  'document.documentElement.setAttribute("data-da",d)})()</script>\n')
     if DA_SWITCH or DA_DEFAULT != "orig":
         head += f'<link rel="stylesheet" href="{DA_FONTS}">\n'
+    if mode == "pages":  # référencement (Google, Bing, aperçus de partage) : voir sports/seo.py
+        head += seo.head(sport, BRAND, TAGS[sport], SPORTS)
     html = patch(html, "</title>", "</title>\n" + head, "en-tête", required=True)
     html = patch(html, '<div class="demorow">', '<nav class="sports" id="sports" data-nofix></nav>\n  <div class="demorow">', "sélecteur")
 
@@ -139,6 +144,16 @@ def build(src, sport, mode, depth):
     html, n = re.subn(r'</style>(\s*<div class="app">)', "</style>\n<style>\n" + css + "</style>\\1", html, count=1)
     if not n:
         sys.exit("ERREUR [styles] ancre </style><div class=\"app\"> introuvable")
+
+    if mode == "pages":
+        html = patch(html, '<div class="app">', seo.noscript(sport, BRAND, TAGS[sport], SPORTS, up) + '<div class="app">', "texte sans JavaScript", required=True)
+        # Langue choisie par l'adresse (?lang=nl…) : utile aux liens de Google dans chaque langue
+        html = patch(html, 'try { const l = localStorage.getItem("dg-lang"); if (l && LANGS[l]) LANG = l; } catch(e) {}',
+                     'try { const l = localStorage.getItem("dg-lang"); if (l && LANGS[l]) LANG = l; } catch(e) {}\n'
+                     'try { const q = new URLSearchParams(location.search).get("lang"); if (q && LANGS[q]) { LANG = q; localStorage.setItem("dg-lang", q); } } catch(e) {}',
+                     "langue par l'adresse", required=True)
+        html = patch(html, "document.documentElement.lang = LANG;",
+                     'document.documentElement.lang = LANG; if (typeof SG_SEO_APPLY === "function") SG_SEO_APPLY();', "titre selon la langue")
 
     # 4. Couche sport, juste avant le premier affichage
     cfg = {"mode": mode, "sport": sport, "brand": BRAND, "links": links}
@@ -199,6 +214,9 @@ def main():
         if mode == "pages":
             (path.parent / "manifest.webmanifest").write_text(manifest(sport, depth))
             (path.parent / "sw.js").write_text(service_worker(sport))
+    (ROOT / "sitemap.xml").write_text(seo.sitemap(SPORTS))
+    (ROOT / "robots.txt").write_text(seo.robots())
+    print("écrit sitemap.xml, robots.txt")
     for w in sorted(set(warnings)):
         print("ATTENTION", w, "(la démo a changé : vérifier sports/build.py)")
 

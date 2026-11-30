@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+# Copies techniques (fichier hors ligne, sources) : pas à indexer
+Disallow: /dist/
+Disallow: /src/
+Disallow: /sports/
+
+Sitemap: https://sportsgroup.be/sitemap.xml
