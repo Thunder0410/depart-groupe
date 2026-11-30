@@ -143,6 +143,11 @@ def build(src, sport, mode, depth):
     # Mode test (sports/live.js) : petits points d'accroche, sans effet sur la démo
     html = patch(html, "const nbMembres = g => g.membres.length + (joined.has(g.id)?1:0);",
                  "const nbMembres = g => (g.nAnon||0) + g.membres.length + (joined.has(g.id)?1:0);", "test : inscrits visiteurs", required=True)
+    # Vélo : allures jusqu'à 45 km/h (les autres sports gardent leur échelle)
+    html = patch(html, 'id="allure" type="range" min="14" max="35"', 'id="allure" type="range" min="14" max="${SG_PACE_MAX}"', "allure max", required=True)
+    html = patch(html, 'id="cible" type="range" min="14" max="36"', 'id="cible" type="range" min="14" max="${Math.max(36,SG_PACE_MAX)}"', "allure cible max", required=True)
+    html = patch(html, 'for(let v=12;v<=38;v++)bins.push', 'for(let v=12;v<=SG_PACE_HI;v++)bins.push', "courbe des allures", required=True)
+    html = patch(html, 'left=8,lo=12,hi=38,', 'left=8,lo=12,hi=SG_PACE_HI,', "graphe des allures", required=True)
     html = patch(html, '<div class="intro-ill" aria-hidden="true">${["DG","1","2","3"][i]}</div>', '<div class="intro-ill" aria-hidden="true">${SG_INTRO_ILL(i)}</div>', "intro : pictogrammes", required=True)
     html = patch(html, '$("#main").innerHTML=`<div class="view">${html}</div>`;', '$("#main").innerHTML=`<div class="view${keepScroll?" still":""}">${html}</div>`;', "rendu sans secousse", required=True)
     html = patch(html, 'const invCands=()=>[...new Set([...favs.keys(),', 'const invCands=()=>SG_INVCANDS?SG_INVCANDS():[...new Set([...favs.keys(),', "test : vrais invités", required=True)

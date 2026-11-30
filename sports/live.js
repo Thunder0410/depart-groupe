@@ -438,7 +438,7 @@ var SG_INVCANDS = null;
     var H = PACE.hist || [], n = PACE.N || 0;
     if (!n) { var D0 = _paceDist(f); D0.n = 0; D0.cdf = function(){ return 0; }; D0.bins = D0.bins.map(function(b){ return [b[0], 0]; }); return D0; }
     var m = H.reduce(function(a, b){ return a + b[0] * b[1]; }, 0) / n, sd = Math.max(1.5, Math.sqrt(H.reduce(function(a, b){ return a + b[1] * Math.pow(b[0] - m, 2); }, 0) / n));
-    var bins = []; for (var v = 12; v <= 38; v++) { var c = H.filter(function(b){ return b[0] === v; })[0]; bins.push([v, c ? c[1] : 0]); }
+    var bins = []; for (var v = 12; v <= SG_PACE_HI; v++) { var c = H.filter(function(b){ return b[0] === v; })[0]; bins.push([v, c ? c[1] : 0]); }
     var cdf = function(x){ return H.filter(function(b){ return b[0] <= x; }).reduce(function(a, b){ return a + b[1]; }, 0) / n; };
     return {m:m, sd:sd, n:n, cdf:cdf, bins:bins};
   };

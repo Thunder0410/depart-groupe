@@ -361,6 +361,8 @@ SPORT_DATA.muscu = {
   };
   Object.keys(IN).forEach(function(l){ if (I18N[l]) I18N[l].intro = IN[l]; });
 })();
+/* Allure maximale proposée (échelle vélo en km/h) : 45 pour le vélo, 35 pour les autres sports */
+var SG_PACE_MAX = SPORT_KEY === "velo" ? 45 : 35, SG_PACE_HI = SG_PACE_MAX + 3;
 /* Illustration de chaque écran de l'intro : l'emblème du sport, puis des pictogrammes (au lieu des chiffres) */
 function SG_INTRO_ILL(i){
   var S = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">';

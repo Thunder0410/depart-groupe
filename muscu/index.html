@@ -2327,10 +2327,10 @@ function createRide(d){const id="g"+(GROUPES.length+1), nm=(leadForm.nom||"").tr
 const erf=x=>{const t=1/(1+.3275911*Math.abs(x)),y=1-((((1.061405429*t-1.453152027)*t+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-x*x);return x<0?-y:y};
 function paceDist(f){const [m0,sd,sh]=PACE.velo[f.velo],[dr,kr]=PACE.reg[f.reg],[dp,kp]=PACE.per[f.per];
   const m=m0+dr+dp, n=Math.round(PACE.N*sh*kr*kp), cdf=v=>.5*(1+erf((v-m)/(sd*Math.SQRT2)));
-  const bins=[];for(let v=12;v<=38;v++)bins.push([v,Math.round(n*(cdf(v+.5)-cdf(v-.5)))]);
+  const bins=[];for(let v=12;v<=SG_PACE_HI;v++)bins.push([v,Math.round(n*(cdf(v+.5)-cdf(v-.5)))]);
   return {m,sd,n,cdf,bins}}
 function paceChart(D,c){
-  const W=360,H=170,top=22,bot=22,left=8,lo=12,hi=38,step=(W-left*2)/(hi-lo+1),bw=step-2;
+  const W=360,H=170,top=22,bot=22,left=8,lo=12,hi=SG_PACE_HI,step=(W-left*2)/(hi-lo+1),bw=step-2;
   const max=Math.max(...D.bins.map(b=>b[1]))*1.12, y=v=>top+(H-top-bot)*(1-v/max), x=v=>left+(v-lo)*step;
   let g=`<line x1="${left}" x2="${W-left}" y1="${y(0)}" y2="${y(0)}" stroke="var(--muted)" stroke-opacity=".5"/>`;
   g+=D.bins.map(([v,k])=>{const near=Math.abs(v-c)<=1, yt=y(k), h=y(0)-yt, rr=Math.min(3,h/2);
@@ -2357,7 +2357,7 @@ function paceBlock(){
     ${paceChart(D,c)}
     <p class="chart-read muted" id="pace-hover" aria-live="polite">${T("paceHintChart")}</p>
     <p style="font-size:14.5px">${T("paceRead")(c,fmtN(near),pct)}</p>
-    <label for="cible"><span class="range-head">${T("myTarget")} <output class="num" id="o-cible">${kmh(c)}</output></span><input id="cible" type="range" min="14" max="36" step="1" value="${c}"><span class="hint">${T("targetHint")}</span></label>
+    <label for="cible"><span class="range-head">${T("myTarget")} <output class="num" id="o-cible">${kmh(c)}</output></span><input id="cible" type="range" min="14" max="${Math.max(36,SG_PACE_MAX)}" step="1" value="${c}"><span class="hint">${T("targetHint")}</span></label>
   </section>`;
 }
 let joined = new Set(["g6"]);
@@ -2494,7 +2494,7 @@ function vPublier(mode){
       <div class="combo"><input id="lieu-q" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="lieu-sug" autocomplete="off" value="${esc(pname(d.place||d.lieu))}" placeholder="${T("placePh")}"><ul id="lieu-sug" role="listbox" hidden></ul></div>
       <input type="hidden" id="lieu" value="${d.lieu}"><span class="hint" id="lieu-hint">${T("radius")}</span></div>
     <label for="duree"><span class="range-head">${T("duration")} <output id="o-duree" class="num"></output></span><input id="duree" type="range" min="1" max="6" step="0.5" value="${d.duree}"></label>
-    <label for="allure"><span class="range-head">${T("pace")} <output id="o-allure" class="num"></output></span><input id="allure" type="range" min="14" max="35" step="1" value="${d.allure}"><span class="hint" id="h-allure"></span></label>
+    <label for="allure"><span class="range-head">${T("pace")} <output id="o-allure" class="num"></output></span><input id="allure" type="range" min="14" max="${SG_PACE_MAX}" step="1" value="${d.allure}"><span class="hint" id="h-allure"></span></label>
     <div class="dayform" role="group" aria-label="${T("pace")}">${T("dayForm").map((t,i)=>{const v=ME.cible+DAYOFF[i];return `<button type="button" data-day="${v}" aria-pressed="${d.allure===v}">${t}<small class="num">${SPORT_KEY==="velo"?v:SPORT_NUM(v)}</small></button>`}).join("")}</div>
     <p class="hint" style="margin-top:-6px">${T("dayHint")(ME.cible)}</p>
     <fieldset style="border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:6px"><legend style="font-weight:600;font-size:14px;margin-bottom:6px">${T("nervLab")}</legend>
@@ -3601,6 +3601,8 @@ SPORT_DATA.muscu = {
   };
   Object.keys(IN).forEach(function(l){ if (I18N[l]) I18N[l].intro = IN[l]; });
 })();
+/* Allure maximale proposée (échelle vélo en km/h) : 45 pour le vélo, 35 pour les autres sports */
+var SG_PACE_MAX = SPORT_KEY === "velo" ? 45 : 35, SG_PACE_HI = SG_PACE_MAX + 3;
 /* Illustration de chaque écran de l'intro : l'emblème du sport, puis des pictogrammes (au lieu des chiffres) */
 function SG_INTRO_ILL(i){
   var S = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">';
@@ -4083,7 +4085,7 @@ var SG_ORG = {
   EMAIL: "contact@sportsgroup.be",
   EMAIL_PRIVACY: "privacy@sportsgroup.be",
   EMAIL_ABUSE: "signalement@sportsgroup.be",
-  EMAIL_PRESTATAIRE: "",          // ex. « Brevo (Sendinblue SAS, Paris, France) »
+  EMAIL_PRESTATAIRE: "",          // ex. « OVHcloud (OVH SAS, Roubaix, France) » si l'envoi passe par la boîte OVH admin@sportsgroup.be ; « Brevo (Sendinblue SAS, Paris, France) » sinon
   PAIEMENT: "",                   // ex. « Mollie B.V. (Amsterdam) » ou « Stripe Payments Europe Ltd (Dublin) »
   PRIX_MOIS: "3,99 €",
   PRIX_AN: "29,99 €",
@@ -5790,7 +5792,7 @@ var SG_INVCANDS = null;
     var H = PACE.hist || [], n = PACE.N || 0;
     if (!n) { var D0 = _paceDist(f); D0.n = 0; D0.cdf = function(){ return 0; }; D0.bins = D0.bins.map(function(b){ return [b[0], 0]; }); return D0; }
     var m = H.reduce(function(a, b){ return a + b[0] * b[1]; }, 0) / n, sd = Math.max(1.5, Math.sqrt(H.reduce(function(a, b){ return a + b[1] * Math.pow(b[0] - m, 2); }, 0) / n));
-    var bins = []; for (var v = 12; v <= 38; v++) { var c = H.filter(function(b){ return b[0] === v; })[0]; bins.push([v, c ? c[1] : 0]); }
+    var bins = []; for (var v = 12; v <= SG_PACE_HI; v++) { var c = H.filter(function(b){ return b[0] === v; })[0]; bins.push([v, c ? c[1] : 0]); }
     var cdf = function(x){ return H.filter(function(b){ return b[0] <= x; }).reduce(function(a, b){ return a + b[1]; }, 0) / n; };
     return {m:m, sd:sd, n:n, cdf:cdf, bins:bins};
   };
