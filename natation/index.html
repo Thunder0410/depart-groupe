@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr" data-sport="natation">
+<html lang="fr" data-sport="natation" data-da="teal">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -15,6 +15,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="SportsGroup Swim">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script>(function(){var d="teal",k=["teal","indigo","mineral","orig"];try{var q=new URLSearchParams(location.search).get("da");if(k.indexOf(q)>=0)localStorage.setItem("sg-da",q);var s=localStorage.getItem("sg-da");if(k.indexOf(s)>=0)d=s;var t=localStorage.getItem("sg-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}document.documentElement.setAttribute("data-da",d)})()</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&family=Space+Grotesk:wght@400..700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Fraunces:opsz,wght,SOFT@9..144,400..700,0..100&family=Instrument+Sans:wght@400..700&display=swap">
 
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -601,6 +603,385 @@ html[data-sport="padel"] .wx,html[data-sport="padel"] .chip:has(>.wx:only-child)
 .sga-ref-nostrava{grid-column:1/-1}
 .sga-refd{margin-top:8px;font-size:14px}
 .sga-refd summary{cursor:pointer;color:var(--brand);font-weight:600}
+
+/* ===== Identités visuelles SportsGroup (phase de test) =====
+   Trois directions artistiques sur le même site, choisies par l'attribut data-da de <html> :
+     teal    = Deep Teal            (bleu pétrole + menthe)
+     indigo  = Electric Indigo      (indigo + cyan)
+     mineral = Mineral Performance  (vert minéral + ivoire + vert lumineux)
+     orig    = identité actuelle (aucune règle ci-dessous ne s'applique)
+   Deux niveaux : la marque (fond, textes, en-tête, bouton principal, accueil) vient de l'identité ;
+   la couleur du sport (--brand, --brand-soft, pictogrammes, étiquette, repères, graphiques) reste celle du sport.
+   Pour la version officielle : garder un seul bloc d'identité et supprimer le sélecteur (section en fin de fichier). */
+
+/* ---------- 1. Jetons de couleur, typographie et formes ---------- */
+html[data-da="teal"]{
+  --bg:#f4f5f0;--surface:#ffffff;--fg:#202b2d;--muted:#5c6a69;--line:#dde1d8;
+  --id:#123b43;--id-2:#1d5763;--id-ink:#f4f5f0;--accent:#72d6b0;--accent-ink:#082a22;--hero:#123b43;
+  --display:"Archivo","Arial",system-ui,sans-serif;--body:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;--r:8px}
+html[data-da="indigo"]{
+  --bg:#f4f6fc;--surface:#ffffff;--fg:#222638;--muted:#5c6180;--line:#dce0ef;
+  --id:#26265b;--id-2:#7779d9;--id-ink:#f4f6fc;--accent:#43d9e8;--accent-ink:#0d1838;--hero:#26265b;
+  --display:"Space Grotesk",system-ui,sans-serif;--body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,monospace;--r:10px}
+html[data-da="mineral"]{
+  --bg:#f3f0e7;--surface:#fbf9f4;--fg:#252b28;--muted:#62695f;--line:#d9ded5;
+  --id:#294a3b;--id-2:#3d6652;--id-ink:#f3f0e7;--accent:#b6d957;--accent-ink:#1b280a;--hero:#294a3b;--paper:#ebe6d8;
+  --display:"Fraunces",Georgia,serif;--body:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--r:4px}
+
+@media (prefers-color-scheme: dark){
+  html[data-da="teal"]:not([data-theme="light"]){--accent:#72d6b0;--accent-ink:#082a22;--bg:#0d1b1e;--surface:#142a2e;--fg:#e6eeeb;--muted:#98aeaa;--line:#24403f;--id:#0a2629;--id-2:#123b43;--hero:#0e3138;color-scheme:dark}
+  html[data-da="indigo"]:not([data-theme="light"]){--accent:#43d9e8;--accent-ink:#0d1838;--bg:#11122a;--surface:#1a1b3b;--fg:#e9eaf8;--muted:#9b9ec8;--line:#2d2f5a;--id:#18183f;--id-2:#7779d9;--hero:#1d1d4c;color-scheme:dark}
+  html[data-da="mineral"]:not([data-theme="light"]){--accent:#b6d957;--accent-ink:#1b280a;--bg:#181d1a;--surface:#202723;--fg:#ece8dd;--muted:#a7ada2;--line:#333c36;--id:#1c3529;--id-2:#294a3b;--hero:#21402f;--paper:#1f2622;color-scheme:dark}
+}
+html[data-da="teal"][data-theme="dark"]{--accent:#72d6b0;--accent-ink:#082a22;--bg:#0d1b1e;--surface:#142a2e;--fg:#e6eeeb;--muted:#98aeaa;--line:#24403f;--id:#0a2629;--id-2:#123b43;--hero:#0e3138;color-scheme:dark}
+html[data-da="indigo"][data-theme="dark"]{--accent:#43d9e8;--accent-ink:#0d1838;--bg:#11122a;--surface:#1a1b3b;--fg:#e9eaf8;--muted:#9b9ec8;--line:#2d2f5a;--id:#18183f;--id-2:#7779d9;--hero:#1d1d4c;color-scheme:dark}
+html[data-da="mineral"][data-theme="dark"]{--accent:#b6d957;--accent-ink:#1b280a;--bg:#181d1a;--surface:#202723;--fg:#ece8dd;--muted:#a7ada2;--line:#333c36;--id:#1c3529;--id-2:#294a3b;--hero:#21402f;--paper:#1f2622;color-scheme:dark}
+
+/* =====================================================================
+   2. DEEP TEAL : bandeau pétrole pleine largeur, typographie large (Archivo étendu),
+      angles nets, filet de la couleur du sport sous l'accueil et sur les cartes.
+   ===================================================================== */
+html[data-da="teal"] h1,html[data-da="teal"] h2,html[data-da="teal"] h3{font-stretch:112%;letter-spacing:-.01em;font-weight:750}
+html[data-da="teal"] h1{font-size:27px;line-height:1.08}
+html[data-da="teal"] h2{font-size:19px}
+html[data-da="teal"] h3{font-size:16.5px}
+html[data-da="teal"] .eyebrow{font-stretch:118%;font-size:11.5px;letter-spacing:.14em;font-weight:700}
+html[data-da="teal"] body{font-size:14.5px}
+
+/* En-tête : bandeau pétrole sur toute la largeur */
+html[data-da="teal"] .top{position:relative;background:var(--id);color:var(--id-ink);box-shadow:0 0 0 100vmax var(--id);clip-path:inset(0 -100vmax);padding-block:14px;margin-bottom:14px}
+html[data-da="teal"] .logo .wm{font-stretch:118%;font-weight:800;font-size:21px;letter-spacing:-.01em;color:var(--id-ink)}
+html[data-da="teal"] .logo .stag{border-radius:3px;color:#fff;font-stretch:120%;letter-spacing:.16em;box-shadow:inset 0 0 0 1px color-mix(in srgb,#fff 35%,transparent)}
+html[data-da="teal"] .logo .emb{border-radius:8px;box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 55%,transparent)}
+html[data-da="teal"] .langs{background:transparent;border-color:color-mix(in srgb,var(--id-ink) 25%,transparent);border-radius:6px}
+html[data-da="teal"] .langs button{color:color-mix(in srgb,var(--id-ink) 70%,transparent);font-stretch:115%;font-size:12.5px;border-radius:4px}
+html[data-da="teal"] .langs button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+html[data-da="teal"] .top .sga-btn{background:transparent;color:var(--id-ink);border-color:color-mix(in srgb,var(--id-ink) 30%,transparent);border-radius:6px}
+html[data-da="teal"] .top .sga-btn.sga-pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+html[data-da="teal"] .top .sga-me{background:transparent;color:var(--id-ink);border-color:color-mix(in srgb,var(--id-ink) 30%,transparent)}
+html[data-da="teal"] .sga-btn{border-radius:6px}
+html[data-da="teal"] .sga-btn.sga-pri{background:var(--id);border-color:var(--id);color:var(--id-ink)}
+
+/* Sélecteur de sport : onglets à angles nets, le sport actif souligné de sa couleur */
+html[data-da="teal"] .sports a{border-radius:6px;font-stretch:105%}
+html[data-da="teal"] .sports a[aria-current="true"]{background:var(--brand-soft);box-shadow:inset 0 -3px 0 var(--brand);border-color:transparent;color:var(--fg)}
+html[data-da="teal"] .subsports a{border-radius:6px}
+
+/* Accueil */
+html[data-da="teal"] .hero{border-radius:10px}
+html[data-da="teal"] .hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:linear-gradient(90deg,var(--brand) 0 70%,var(--accent) 70%)}
+html[data-da="teal"] .hero .eyebrow{color:var(--accent)!important}
+html[data-da="teal"] .hero h1{font-size:30px}
+html[data-da="teal"] .hero-2{border-radius:6px;border-color:color-mix(in srgb,#fff 45%,transparent)}
+
+/* Boutons et formulaires */
+html[data-da="teal"] .btn{border-radius:6px}
+html[data-da="teal"] .btn-main{font-stretch:118%;font-size:15px;letter-spacing:.08em;font-weight:800}
+html[data-da="teal"] .btn-main:hover{filter:brightness(1.05)}
+html[data-da="teal"] .btn-ghost{border-width:1px;color:var(--id)}
+html[data-da="teal"] input,html[data-da="teal"] select,html[data-da="teal"] .seg label,html[data-da="teal"] .slots button,html[data-da="teal"] .dayform button,html[data-da="teal"] .modes a{border-radius:6px;border-width:1px}
+html[data-da="teal"] input:focus,html[data-da="teal"] select:focus{border-color:var(--id);outline:0;box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 45%,transparent)}
+html[data-da="teal"] .seg label:has(input:checked),html[data-da="teal"] .slots button[aria-pressed="true"],html[data-da="teal"] .modes a[aria-current]{background:var(--id);border-color:var(--id);color:var(--id-ink)}
+html[data-da="teal"] .modes a[aria-current] small{color:var(--id-ink)}
+html[data-da="teal"] .seg label:has(input:checked) .nm i{background:var(--id-ink)}
+html[data-da="teal"] .range-head output{font-stretch:115%;color:var(--fg)}
+
+/* Cartes : sobres, filet de la couleur du sport à gauche pour les sorties et groupes */
+html[data-da="teal"] .card{border-radius:8px;box-shadow:0 1px 0 color-mix(in srgb,var(--fg) 6%,transparent)}
+html[data-da="teal"] .card.ride,html[data-da="teal"] .card.match,html[data-da="teal"] .card.rdv{border-left:3px solid var(--brand)}
+html[data-da="teal"] .time{border-radius:4px;background:transparent;border:1px solid var(--line);color:var(--fg)}
+html[data-da="teal"] .time small{color:var(--brand)}
+html[data-da="teal"] .chip{border-radius:4px}
+html[data-da="teal"] .summary{border-radius:6px;background:transparent;border:1px solid var(--line);border-left:3px solid var(--accent)}
+html[data-da="teal"] .score{border-radius:4px;font-stretch:115%}
+html[data-da="teal"] .alert,html[data-da="teal"] .warnbox{border-radius:6px}
+
+/* Statistiques */
+html[data-da="teal"] .tile,html[data-da="teal"] .facts div{border-radius:6px;border-top:3px solid var(--brand)}
+html[data-da="teal"] .tile b,html[data-da="teal"] .facts b,html[data-da="teal"] .rec b,html[data-da="teal"] .price b{font-stretch:112%;font-weight:700;letter-spacing:-.02em}
+html[data-da="teal"] .rec{border-radius:6px}
+html[data-da="teal"] .bar,html[data-da="teal"] .crit-bar,html[data-da="teal"] .decay{border-radius:2px}
+html[data-da="teal"] .bar i,html[data-da="teal"] .crit-bar i{border-radius:2px}
+html[data-da="teal"] .step{border-radius:4px 4px 0 0}
+html[data-da="teal"] .lb-row.me,html[data-da="teal"] .pod.first .step{background:var(--id);color:var(--id-ink)}
+html[data-da="teal"] .plusb{background:var(--id);color:var(--accent);border-radius:3px}
+
+/* Barre d'onglets (mobile) et menu (ordinateur) */
+html[data-da="teal"] nav.tabs a[aria-current="page"]{color:var(--id)}
+html[data-da="teal"] nav.tabs a[aria-current="page"] svg{color:var(--id)}
+html[data-da="teal"] nav.tabs a{position:relative}
+html[data-da="teal"] nav.tabs a[aria-current="page"]::before{content:"";position:absolute;top:0;left:30%;right:30%;height:3px;background:var(--accent);border-radius:0 0 3px 3px}
+html[data-da="teal"] nav.tabs a.pub span.plus{border-radius:6px}
+@media (min-width:960px){
+  html[data-da="teal"] h1{font-size:36px}
+  html[data-da="teal"] .hero h1{font-size:44px}
+  html[data-da="teal"] .top{padding-block:16px;margin-bottom:18px}
+  html[data-da="teal"] .topnav a{color:color-mix(in srgb,var(--id-ink) 72%,transparent);border-radius:6px;font-stretch:108%}
+  html[data-da="teal"] .topnav a:hover{background:color-mix(in srgb,var(--id-ink) 10%,transparent);color:var(--id-ink)}
+  html[data-da="teal"] .topnav a[aria-current="page"]{background:color-mix(in srgb,var(--id-ink) 12%,transparent);color:var(--id-ink);box-shadow:inset 0 -2px 0 var(--accent)}
+  html[data-da="teal"] .topnav a.pub{background:var(--accent);color:var(--accent-ink)}
+  html[data-da="teal"] .hero{border-radius:12px}
+}
+@media (prefers-color-scheme: dark){
+  html[data-da="teal"]:not([data-theme="light"]) .btn-ghost,html[data-da="teal"]:not([data-theme="light"]) nav.tabs a[aria-current="page"]{color:var(--accent)}
+  html[data-da="teal"]:not([data-theme="light"]) .seg label:has(input:checked),html[data-da="teal"]:not([data-theme="light"]) .slots button[aria-pressed="true"],html[data-da="teal"]:not([data-theme="light"]) .modes a[aria-current]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+  html[data-da="teal"]:not([data-theme="light"]) .modes a[aria-current] small{color:var(--accent-ink)}
+  html[data-da="teal"]:not([data-theme="light"]) .seg label:has(input:checked) .nm i{background:var(--accent-ink)}
+  html[data-da="teal"]:not([data-theme="light"]) .sga-btn.sga-pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+  html[data-da="teal"]:not([data-theme="light"]) .lb-row.me,html[data-da="teal"]:not([data-theme="light"]) .pod.first .step{background:var(--accent);color:var(--accent-ink)}
+}
+html[data-da="teal"][data-theme="dark"] .btn-ghost,html[data-da="teal"][data-theme="dark"] nav.tabs a[aria-current="page"]{color:var(--accent)}
+html[data-da="teal"][data-theme="dark"] .seg label:has(input:checked),html[data-da="teal"][data-theme="dark"] .slots button[aria-pressed="true"],html[data-da="teal"][data-theme="dark"] .modes a[aria-current]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+html[data-da="teal"][data-theme="dark"] .modes a[aria-current] small{color:var(--accent-ink)}
+html[data-da="teal"][data-theme="dark"] .seg label:has(input:checked) .nm i{background:var(--accent-ink)}
+html[data-da="teal"][data-theme="dark"] .sga-btn.sga-pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+html[data-da="teal"][data-theme="dark"] .lb-row.me,html[data-da="teal"][data-theme="dark"] .pod.first .step{background:var(--accent);color:var(--accent-ink)}
+
+/* =====================================================================
+   3. ELECTRIC INDIGO : grotesque technique (Space Grotesk) + chiffres en mono,
+      accueil à coin coupé avec trame, barre d'onglets indigo, repères cyan.
+   ===================================================================== */
+html[data-da="indigo"] h1,html[data-da="indigo"] h2,html[data-da="indigo"] h3{font-weight:700;letter-spacing:-.02em}
+html[data-da="indigo"] h1{font-size:29px;line-height:1.06}
+html[data-da="indigo"] h2{font-size:20px}
+html[data-da="indigo"] h3{font-size:17px}
+html[data-da="indigo"] .eyebrow{font-family:var(--mono);font-size:11.5px;font-weight:500;letter-spacing:.08em}
+html[data-da="indigo"] .eyebrow::before{content:"// ";color:var(--id-2)}
+html[data-da="indigo"] .kv b,html[data-da="indigo"] .lb-row b,html[data-da="indigo"] .score,html[data-da="indigo"] .crit-row b{font-family:var(--mono);font-weight:500}
+html[data-da="indigo"] body{font-size:14.5px}
+
+html[data-da="indigo"] .logo .wm{font-weight:700;letter-spacing:-.03em;font-size:23px}
+html[data-da="indigo"] .logo .stag{font-family:var(--mono);font-weight:600;letter-spacing:.1em;border-radius:3px;color:#fff}
+html[data-da="indigo"] .langs{border-radius:8px}
+html[data-da="indigo"] .langs button{font-family:var(--mono);font-weight:500;font-size:12.5px;border-radius:6px}
+html[data-da="indigo"] .langs button[aria-pressed="true"],html[data-da="indigo"] .sga-btn.sga-pri{background:var(--id);border-color:var(--id);color:var(--id-ink)}
+html[data-da="indigo"] .sga-btn{border-radius:8px}
+
+/* Sélecteur de sport : capsules nettes, sport actif = trait de sa couleur + point lumineux */
+html[data-da="indigo"] .sports a{border-radius:8px}
+html[data-da="indigo"] .sports a[aria-current="true"]{border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft);color:var(--fg)}
+html[data-da="indigo"] .subsports a{border-radius:8px}
+
+/* Accueil : coin coupé, trame fine, filet de la couleur du sport */
+html[data-da="indigo"] .hero{border-radius:6px;clip-path:polygon(0 0,calc(100% - 34px) 0,100% 34px,100% 100%,0 100%)}
+html[data-da="indigo"] .hero::after{content:"";position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(color-mix(in srgb,#fff 7%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,#fff 7%,transparent) 1px,transparent 1px);background-size:28px 28px;mask-image:linear-gradient(0deg,#000,transparent 70%);-webkit-mask-image:linear-gradient(0deg,#000,transparent 70%);border-bottom:4px solid var(--brand)}
+html[data-da="indigo"] .hero .eyebrow{color:var(--accent)!important}
+html[data-da="indigo"] .hero .eyebrow::before{color:var(--accent)}
+html[data-da="indigo"] .hero-2{border-radius:8px}
+
+/* Boutons et formulaires */
+html[data-da="indigo"] .btn{border-radius:8px}
+html[data-da="indigo"] .btn-main{text-transform:none;letter-spacing:-.01em;font-size:17px;font-weight:700;box-shadow:0 0 0 0 var(--accent);transition:box-shadow .15s,transform .15s}
+html[data-da="indigo"] .btn-main::after{content:"→";font-family:var(--mono);margin-left:4px}
+html[data-da="indigo"] .btn-main:hover{box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 30%,transparent)}
+html[data-da="indigo"] .btn-main:active{transform:translateY(1px)}
+html[data-da="indigo"] .btn-ghost{color:var(--id);border-color:var(--line)}
+html[data-da="indigo"] input,html[data-da="indigo"] select,html[data-da="indigo"] .seg label,html[data-da="indigo"] .slots button,html[data-da="indigo"] .dayform button,html[data-da="indigo"] .modes a{border-radius:8px}
+html[data-da="indigo"] input:focus,html[data-da="indigo"] select:focus{border-color:var(--id-2);outline:0;box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 35%,transparent)}
+html[data-da="indigo"] .seg label:has(input:checked),html[data-da="indigo"] .slots button[aria-pressed="true"],html[data-da="indigo"] .modes a[aria-current]{background:var(--id);border-color:var(--id);color:var(--id-ink);box-shadow:inset 0 -3px 0 var(--accent)}
+html[data-da="indigo"] .modes a[aria-current] small{color:var(--id-ink)}
+html[data-da="indigo"] .seg label:has(input:checked) .nm i{background:var(--accent)}
+html[data-da="indigo"] .range-head output{font-family:var(--mono);font-weight:600;color:var(--id-2)}
+html[data-da="indigo"] input[type=range]{accent-color:var(--id-2)}
+
+/* Cartes : coin supérieur droit coupé, en-têtes nets */
+html[data-da="indigo"] .card{border-radius:10px}
+html[data-da="indigo"] .card.ride,html[data-da="indigo"] .card.match,html[data-da="indigo"] .card.rdv{position:relative;border-radius:10px 2px 10px 10px}
+html[data-da="indigo"] .card.ride::before,html[data-da="indigo"] .card.match::before,html[data-da="indigo"] .card.rdv::before{content:"";position:absolute;top:-1px;right:-1px;width:22px;height:3px;background:var(--brand);border-radius:0 2px 0 0}
+html[data-da="indigo"] .time{border-radius:6px;background:var(--id);color:var(--id-ink)}
+html[data-da="indigo"] .time b{font-family:var(--mono);font-weight:600;font-size:19px}
+html[data-da="indigo"] .time small{color:var(--accent);font-family:var(--mono);font-weight:500;letter-spacing:.04em}
+html[data-da="indigo"] .chip{border-radius:6px}
+html[data-da="indigo"] .summary{border-radius:8px;background:color-mix(in srgb,var(--id-2) 10%,var(--surface));border:1px solid color-mix(in srgb,var(--id-2) 25%,transparent)}
+html[data-da="indigo"] .score{font-family:var(--mono);font-weight:600;border-radius:6px}
+html[data-da="indigo"] .score.hi{background:var(--id);color:var(--accent)}
+html[data-da="indigo"] .bar{height:4px}
+
+/* Statistiques : valeurs en mono, trait cyan, graphiques plus contrastés */
+html[data-da="indigo"] .tile,html[data-da="indigo"] .facts div{position:relative;border-radius:8px;overflow:hidden}
+html[data-da="indigo"] .tile::before,html[data-da="indigo"] .facts div::before{content:"";position:absolute;left:0;top:0;width:100%;height:2px;background:linear-gradient(90deg,var(--brand) 0 35%,var(--accent) 35% 50%,transparent 50%)}
+html[data-da="indigo"] .tile b,html[data-da="indigo"] .facts b,html[data-da="indigo"] .rec b,html[data-da="indigo"] .price b,html[data-da="indigo"] .live b.big{font-family:var(--mono);font-weight:600;letter-spacing:-.03em}
+html[data-da="indigo"] .tile small,html[data-da="indigo"] .facts small,html[data-da="indigo"] .rec small{font-family:var(--mono);font-weight:400;letter-spacing:.02em}
+html[data-da="indigo"] .rec{border-radius:8px;border:1px solid var(--line)}
+html[data-da="indigo"] .step{border-radius:6px 6px 0 0;font-family:var(--mono)}
+html[data-da="indigo"] .lb-row.me,html[data-da="indigo"] .pod.first .step,html[data-da="indigo"] .pod.first .av,html[data-da="indigo"] .av.me{background:var(--id);color:var(--accent)}
+html[data-da="indigo"] .plusb{background:var(--id);color:var(--accent);font-family:var(--mono);border-radius:3px}
+html[data-da="indigo"] .crit-bar,html[data-da="indigo"] .bar{border-radius:1px}
+html[data-da="indigo"] .crit-bar i,html[data-da="indigo"] .bar i{border-radius:1px}
+html[data-da="indigo"] .dots i.on{background:var(--id-2)}
+
+/* Barre d'onglets indigo (mobile) */
+html[data-da="indigo"] nav.tabs{background:var(--id);border-top:0}
+html[data-da="indigo"] nav.tabs a{color:color-mix(in srgb,var(--id-ink) 62%,transparent);position:relative}
+html[data-da="indigo"] nav.tabs a[aria-current="page"]{color:var(--accent)}
+html[data-da="indigo"] nav.tabs a[aria-current="page"]::before{content:"";position:absolute;top:0;left:34%;right:34%;height:2px;background:var(--accent);box-shadow:0 0 10px var(--accent)}
+html[data-da="indigo"] nav.tabs a.pub span.plus{background:var(--accent);color:var(--accent-ink);border-radius:8px}
+html[data-da="indigo"] .toast{background:var(--id);color:var(--id-ink);border-left:3px solid var(--accent)}
+@media (min-width:960px){
+  html[data-da="indigo"] h1{font-size:38px}
+  html[data-da="indigo"] .hero h1{font-size:48px;letter-spacing:-.035em}
+  html[data-da="indigo"] .topnav a{border-radius:8px;position:relative}
+  html[data-da="indigo"] .topnav a[aria-current="page"]{background:transparent;color:var(--fg)}
+  html[data-da="indigo"] .topnav a[aria-current="page"]::after{content:"";position:absolute;left:14px;right:14px;bottom:2px;height:2px;background:var(--accent)}
+  html[data-da="indigo"] .topnav a.pub{background:var(--id);color:var(--id-ink)}
+  html[data-da="indigo"] .topnav a.pub svg{color:var(--accent)}
+  html[data-da="indigo"] .hero{clip-path:polygon(0 0,calc(100% - 56px) 0,100% 56px,100% 100%,0 100%)}
+}
+@media (prefers-color-scheme: dark){
+  html[data-da="indigo"]:not([data-theme="light"]) .btn-ghost,html[data-da="indigo"]:not([data-theme="light"]) .range-head output{color:var(--accent)}
+  html[data-da="indigo"]:not([data-theme="light"]) .langs button[aria-pressed="true"],html[data-da="indigo"]:not([data-theme="light"]) .sga-btn.sga-pri,html[data-da="indigo"]:not([data-theme="light"]) .topnav a.pub{background:var(--id-2);border-color:var(--id-2);color:#fff}
+  html[data-da="indigo"]:not([data-theme="light"]) .seg label:has(input:checked),html[data-da="indigo"]:not([data-theme="light"]) .slots button[aria-pressed="true"],html[data-da="indigo"]:not([data-theme="light"]) .modes a[aria-current]{background:color-mix(in srgb,var(--id-2) 40%,var(--surface));border-color:var(--id-2)}
+  html[data-da="indigo"]:not([data-theme="light"]) nav.tabs{background:#0c0d22;border-top:1px solid var(--line)}
+  html[data-da="indigo"]:not([data-theme="light"]) .time{background:color-mix(in srgb,var(--id-2) 22%,var(--surface))}
+}
+html[data-da="indigo"][data-theme="dark"] .btn-ghost,html[data-da="indigo"][data-theme="dark"] .range-head output{color:var(--accent)}
+html[data-da="indigo"][data-theme="dark"] .langs button[aria-pressed="true"],html[data-da="indigo"][data-theme="dark"] .sga-btn.sga-pri,html[data-da="indigo"][data-theme="dark"] .topnav a.pub{background:var(--id-2);border-color:var(--id-2);color:#fff}
+html[data-da="indigo"][data-theme="dark"] .seg label:has(input:checked),html[data-da="indigo"][data-theme="dark"] .slots button[aria-pressed="true"],html[data-da="indigo"][data-theme="dark"] .modes a[aria-current]{background:color-mix(in srgb,var(--id-2) 40%,var(--surface));border-color:var(--id-2)}
+html[data-da="indigo"][data-theme="dark"] nav.tabs{background:#0c0d22;border-top:1px solid var(--line)}
+html[data-da="indigo"][data-theme="dark"] .time{background:color-mix(in srgb,var(--id-2) 22%,var(--surface))}
+
+/* =====================================================================
+   4. MINERAL PERFORMANCE : mise en page éditoriale, titres en Fraunces,
+      accueil ivoire coupé net avec la photo, cartes à plat séparées par des filets.
+   ===================================================================== */
+html[data-da="mineral"] h1,html[data-da="mineral"] h2,html[data-da="mineral"] h3{font-weight:560;letter-spacing:-.015em;font-variation-settings:"SOFT" 50,"opsz" 72}
+html[data-da="mineral"] h1{font-size:31px;line-height:1.08}
+html[data-da="mineral"] h2{font-size:22px}
+html[data-da="mineral"] h3{font-size:18px}
+html[data-da="mineral"] .eyebrow{font-family:var(--body);font-size:11.5px;letter-spacing:.16em;font-weight:600}
+html[data-da="mineral"] .view{gap:24px}
+html[data-da="mineral"] body{font-size:15px}
+
+html[data-da="mineral"] .logo .wm{font-weight:600;font-size:25px;letter-spacing:-.02em;font-variation-settings:"SOFT" 100,"opsz" 48}
+html[data-da="mineral"] .logo .stag{font-family:var(--body);font-weight:600;letter-spacing:.14em;border-radius:2px;background:transparent;color:var(--brand);box-shadow:inset 0 0 0 1px var(--brand);font-size:10.5px}
+html[data-da="mineral"] .langs{border-radius:3px;background:transparent}
+html[data-da="mineral"] .langs button{font-family:var(--body);font-weight:600;font-size:12.5px;border-radius:2px}
+html[data-da="mineral"] .langs button[aria-pressed="true"],html[data-da="mineral"] .sga-btn.sga-pri{background:var(--id);border-color:var(--id);color:var(--id-ink)}
+html[data-da="mineral"] .sga-btn{border-radius:3px}
+
+/* Sélecteur de sport : liste éditoriale, sport actif souligné de sa couleur */
+html[data-da="mineral"] .sports{gap:2px;border-bottom:1px solid var(--line);padding-bottom:0;margin-bottom:12px}
+html[data-da="mineral"] .sports a{border:0;background:transparent;border-radius:0;padding:6px 12px 9px 4px;box-shadow:none}
+html[data-da="mineral"] .sports a[aria-current="true"]{box-shadow:inset 0 -3px 0 var(--brand);color:var(--fg)}
+html[data-da="mineral"] .sports a svg{border-radius:6px}
+html[data-da="mineral"] .sports .sep{margin:8px 4px}
+html[data-da="mineral"] .subsports a{border-radius:3px}
+
+/* Accueil : texte sur ivoire, photo franche, filet de la couleur du sport */
+html[data-da="mineral"] .hero{--hero:var(--paper);color:var(--fg);border-radius:4px;box-shadow:inset 0 0 0 1px var(--line)}
+html[data-da="mineral"] .hero h1{color:var(--fg)}
+html[data-da="mineral"] .hero p{color:var(--muted)}
+html[data-da="mineral"] .hero .eyebrow{color:var(--brand)!important}
+html[data-da="mineral"] .hero-link{color:var(--fg)}
+html[data-da="mineral"] .hero-2{color:var(--fg);border-color:var(--fg);border-width:1px}
+html[data-da="mineral"] .hero::after{content:"";position:absolute;left:18px;bottom:0;width:64px;height:4px;background:var(--brand)}
+
+/* Boutons et formulaires */
+html[data-da="mineral"] .btn{border-radius:3px}
+html[data-da="mineral"] .btn-main{font-family:var(--body);text-transform:none;letter-spacing:0;font-size:16.5px;font-weight:600;background:var(--id);color:var(--id-ink);box-shadow:inset 0 -3px 0 var(--accent)}
+html[data-da="mineral"] .btn-main:hover{background:var(--id-2)}
+html[data-da="mineral"] .btn-ghost{color:var(--id);border-width:1px;border-color:var(--fg)}
+html[data-da="mineral"] input,html[data-da="mineral"] select{border-radius:3px;border-width:0 0 1.5px;background:transparent;border-color:color-mix(in srgb,var(--fg) 35%,transparent)}
+html[data-da="mineral"] input[type=checkbox],html[data-da="mineral"] input[type=radio]{border-width:1.5px}
+html[data-da="mineral"] input:focus,html[data-da="mineral"] select:focus{outline:0;border-color:var(--id);box-shadow:0 2px 0 var(--accent)}
+html[data-da="mineral"] .seg label,html[data-da="mineral"] .slots button,html[data-da="mineral"] .dayform button,html[data-da="mineral"] .modes a{border-radius:3px;border-width:1px}
+html[data-da="mineral"] .seg label:has(input:checked),html[data-da="mineral"] .slots button[aria-pressed="true"],html[data-da="mineral"] .modes a[aria-current]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+html[data-da="mineral"] .range-head output{font-family:var(--display);font-weight:500;color:var(--id);font-size:22px}
+html[data-da="mineral"] input[type=range]{accent-color:var(--id)}
+
+/* Cartes à plat : surface ivoire, filets plutôt que bordures */
+html[data-da="mineral"] .card{border-radius:4px;border-color:transparent;box-shadow:0 1px 0 var(--line)}
+html[data-da="mineral"] .card.ride,html[data-da="mineral"] .card.match,html[data-da="mineral"] .card.rdv{border-top:2px solid var(--brand);border-radius:0 0 4px 4px}
+html[data-da="mineral"] .time{background:transparent;border-right:1px solid var(--line);border-radius:0;color:var(--fg);padding-right:8px}
+html[data-da="mineral"] .time b{font-family:var(--display);font-weight:500;font-size:24px}
+html[data-da="mineral"] .time small{color:var(--brand);font-family:var(--body)}
+html[data-da="mineral"] .chip{border-radius:3px;background:transparent}
+html[data-da="mineral"] .chip.velo{background:var(--brand-soft)}
+html[data-da="mineral"] .summary{border-radius:0;background:transparent;border-left:3px solid var(--accent);padding-left:14px;font-style:italic}
+html[data-da="mineral"] .score{font-family:var(--display);font-weight:600;border-radius:2px}
+html[data-da="mineral"] .alert,html[data-da="mineral"] .warnbox{border-radius:3px}
+
+/* Statistiques : grands chiffres en Fraunces, sans boîtes */
+html[data-da="mineral"] .tile,html[data-da="mineral"] .facts div{background:transparent;border:0;border-top:1px solid var(--fg);border-radius:0;padding:10px 2px 4px}
+html[data-da="mineral"] .tile b,html[data-da="mineral"] .facts b,html[data-da="mineral"] .rec b,html[data-da="mineral"] .price b,html[data-da="mineral"] .live b.big,html[data-da="mineral"] .step,html[data-da="mineral"] .chart-read b{font-weight:500;letter-spacing:-.02em;font-variation-settings:"opsz" 96}
+html[data-da="mineral"] .tile b{font-size:30px}
+html[data-da="mineral"] .rec{border-radius:2px;background:transparent;border-left:2px solid var(--brand)}
+html[data-da="mineral"] .step{border-radius:2px 2px 0 0}
+html[data-da="mineral"] .lb-row.me{border-radius:2px}
+html[data-da="mineral"] .plusb{background:var(--accent);color:var(--accent-ink);border-radius:2px;font-family:var(--body)}
+html[data-da="mineral"] .bar{height:4px;border-radius:0}
+html[data-da="mineral"] .bar i,html[data-da="mineral"] .crit-bar i{border-radius:0}
+html[data-da="mineral"] .crit-bar{height:6px;border-radius:0}
+html[data-da="mineral"] .av{font-family:var(--display);font-weight:600}
+html[data-da="mineral"] .dots i.on{background:var(--id)}
+
+/* Barre d'onglets ivoire, onglet actif souligné */
+html[data-da="mineral"] nav.tabs{background:var(--surface)}
+html[data-da="mineral"] nav.tabs a{position:relative}
+html[data-da="mineral"] nav.tabs a[aria-current="page"]{color:var(--id)}
+html[data-da="mineral"] nav.tabs a[aria-current="page"]::after{content:"";position:absolute;bottom:4px;left:38%;right:38%;height:2px;background:var(--accent)}
+html[data-da="mineral"] nav.tabs a.pub span.plus{background:var(--id);color:var(--id-ink);border-radius:3px}
+html[data-da="mineral"] .toast{border-radius:3px;background:var(--id);color:var(--id-ink)}
+@media (min-width:960px){
+  html[data-da="mineral"] h1{font-size:42px}
+  html[data-da="mineral"] .hero{min-height:500px;padding:56px 48px;background-size:auto 100%;background-position:right center}
+  html[data-da="mineral"] .hero::before{background:linear-gradient(90deg,var(--hero) 0 44%,var(--brand) 44% calc(44% + 4px),transparent calc(44% + 4px))}
+    html[data-da="mineral"] .hero>*{max-width:calc(44% - 40px)}
+  html[data-da="mineral"] .hero h1{font-size:50px;line-height:1.02;max-width:calc(44% - 40px)}
+  html[data-da="mineral"] .hero p{max-width:calc(44% - 40px)}
+  html[data-da="mineral"] .hero::after{left:48px}
+  html[data-da="mineral"] .hero-btns{flex-direction:column;align-items:flex-start}
+  html[data-da="mineral"] .topnav{gap:10px}
+  html[data-da="mineral"] .topnav a{border-radius:0;padding:9px 6px;position:relative}
+  html[data-da="mineral"] .topnav a:hover{background:transparent;color:var(--fg)}
+  html[data-da="mineral"] .topnav a[aria-current="page"]{background:transparent;color:var(--fg);box-shadow:inset 0 -2px 0 var(--fg)}
+  html[data-da="mineral"] .topnav a.pub{background:var(--id);color:var(--id-ink);border-radius:3px;padding:9px 14px;box-shadow:inset 0 -3px 0 var(--accent)}
+  html[data-da="mineral"] .cols{gap:40px}
+}
+@media (prefers-color-scheme: dark){
+  html[data-da="mineral"]:not([data-theme="light"]) .btn-main,html[data-da="mineral"]:not([data-theme="light"]) .topnav a.pub,html[data-da="mineral"]:not([data-theme="light"]) nav.tabs a.pub span.plus,html[data-da="mineral"]:not([data-theme="light"]) .langs button[aria-pressed="true"],html[data-da="mineral"]:not([data-theme="light"]) .sga-btn.sga-pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);box-shadow:none}
+  html[data-da="mineral"]:not([data-theme="light"]) .btn-ghost,html[data-da="mineral"]:not([data-theme="light"]) nav.tabs a[aria-current="page"],html[data-da="mineral"]:not([data-theme="light"]) .range-head output{color:var(--accent)}
+  html[data-da="mineral"]:not([data-theme="light"]) .btn-ghost{border-color:var(--muted)}
+}
+html[data-da="mineral"][data-theme="dark"] .btn-main,html[data-da="mineral"][data-theme="dark"] .topnav a.pub,html[data-da="mineral"][data-theme="dark"] nav.tabs a.pub span.plus,html[data-da="mineral"][data-theme="dark"] .langs button[aria-pressed="true"],html[data-da="mineral"][data-theme="dark"] .sga-btn.sga-pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);box-shadow:none}
+html[data-da="mineral"][data-theme="dark"] .btn-ghost,html[data-da="mineral"][data-theme="dark"] nav.tabs a[aria-current="page"],html[data-da="mineral"][data-theme="dark"] .range-head output{color:var(--accent)}
+html[data-da="mineral"][data-theme="dark"] .btn-ghost{border-color:var(--muted)}
+html[data-da="mineral"][data-theme="dark"] input[type=range]{accent-color:var(--accent)}
+@media (prefers-color-scheme: dark){html[data-da="mineral"]:not([data-theme="light"]) input[type=range]{accent-color:var(--accent)}}
+
+/* ---------- Petits écrans : en-tête plus compact (les polices des identités sont plus larges) ---------- */
+@media (max-width:520px){
+  html[data-da="teal"] .logo .wm{font-size:17px;font-stretch:108%}
+  html[data-da="indigo"] .logo .wm{font-size:20px}
+  html[data-da="mineral"] .logo .wm{font-size:21px}
+  html:is([data-da="teal"],[data-da="indigo"],[data-da="mineral"]) .logo{gap:7px}
+  html:is([data-da="teal"],[data-da="indigo"],[data-da="mineral"]) .logo .emb{width:30px;height:30px}
+  html:is([data-da="teal"],[data-da="indigo"],[data-da="mineral"]) .logo .stag{font-size:9.5px;padding:3px 5px 2px}
+  html:is([data-da="teal"],[data-da="indigo"],[data-da="mineral"]) .langs button{min-width:28px;padding:5px 5px}
+}
+@media (min-width:960px){html[data-da="teal"] .topnav a{white-space:nowrap;padding:9px 11px}}
+
+/* ---------- 5. Sélecteur d'identité (outil de test, à supprimer pour la version officielle) ---------- */
+.dasw{position:fixed;z-index:60;left:max(10px,env(safe-area-inset-left,0px));bottom:calc(74px + env(safe-area-inset-bottom,0px));font:500 13px/1.3 system-ui,-apple-system,"Segoe UI",sans-serif;color:#1b1f24}
+@media (min-width:960px){.dasw{bottom:18px;left:18px}}
+.dasw-btn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:999px;padding:7px 12px 7px 7px;background:#1b1f24;color:#fff;font:inherit;font-weight:600;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.28)}
+.dasw-btn:focus-visible,.dasw-panel button:focus-visible{outline:3px solid #4c9ffe;outline-offset:2px}
+.dasw-sw{display:inline-flex;width:22px;height:22px;border-radius:50%;overflow:hidden;flex:none;box-shadow:0 0 0 2px rgba(255,255,255,.85)}
+.dasw-sw i{flex:1}
+.dasw-panel{position:absolute;left:0;bottom:calc(100% + 8px);width:min(300px,calc(100vw - 20px));background:#fff;border-radius:14px;padding:12px;box-shadow:0 14px 40px rgba(0,0,0,.3);display:flex;flex-direction:column;gap:6px}
+.dasw-panel[hidden]{display:none}
+@media (max-width:520px){.dasw-btn{padding:6px}.dasw-btn>span:last-child{display:none}.dasw-btn .dasw-sw{width:26px;height:26px}}
+.dasw-h{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#69707a;margin:2px 4px}
+.dasw-opt{display:flex;align-items:center;gap:10px;border:1px solid #e3e6ea;background:#fff;color:#1b1f24;border-radius:10px;padding:8px 10px;font:inherit;text-align:left;cursor:pointer}
+.dasw-opt b{display:block;font-size:14px}
+.dasw-opt small{color:#69707a;font-size:12px}
+.dasw-opt[aria-pressed="true"]{border-color:#1b1f24;box-shadow:inset 0 0 0 1px #1b1f24;background:#f5f6f7}
+.dasw-opt .dasw-sw{width:30px;height:30px;box-shadow:0 0 0 1px rgba(0,0,0,.12)}
+.dasw-th{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:#f0f2f4;border-radius:10px;padding:3px}
+.dasw-th button{border:0;background:transparent;border-radius:8px;padding:6px 4px;font:inherit;font-weight:600;color:#4a5059;cursor:pointer}
+.dasw-th button[aria-pressed="true"]{background:#fff;color:#1b1f24;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.dasw-note{font-size:11.5px;color:#69707a;margin:4px 4px 0}
 html[data-sport="natation"] .hero{background-image:url("../assets/hero-natation.jpg"),url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB2aWV3Qm94PSIwIDAgMTIwMCA3MjAiIHByZXNlcnZlQXNwZWN0UmF0aW89InhNaWRZTWlkIHNsaWNlIj4KPGRlZnM+CjxsaW5lYXJHcmFkaWVudCBpZD0icyIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzA0Mzk0YSIvPjxzdG9wIG9mZnNldD0iLjUiIHN0b3AtY29sb3I9IiMwYTdhOTIiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMyY2MyZDIiLz48L2xpbmVhckdyYWRpZW50Pgo8cmFkaWFsR3JhZGllbnQgaWQ9ImciIGN4PSIuNzIiIGN5PSIuMzUiIHI9Ii42Ij48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNiZmY2ZmEiIHN0b3Atb3BhY2l0eT0iLjU1Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjYmZmNmZhIiBzdG9wLW9wYWNpdHk9IjAiLz48L3JhZGlhbEdyYWRpZW50Pgo8c3ltYm9sIGlkPSJ3IiB2aWV3Qm94PSIwIDAgMjAwIDYwIiBvdmVyZmxvdz0idmlzaWJsZSI+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZTlmZGZmIiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii41NSI+PHBhdGggZD0iTTAgMjJRMjIgMzAgNDAgMzBNMCAzOFEyMiAzMCA0MCAzMCIgc3Ryb2tlLXdpZHRoPSIzIi8+PHBhdGggZD0iTTggMTRRMjAgMjAgMzAgMjJNOCA0NlEyMCA0MCAzMCAzOCIgc3Ryb2tlLXdpZHRoPSIyIiBvcGFjaXR5PSIuNiIvPjwvZz48ZWxsaXBzZSBjeD0iOTYiIGN5PSIzMCIgcng9IjQ4IiByeT0iMTIiIGZpbGw9IiMwMzI2MzEiIG9wYWNpdHk9Ii43NSIvPjxwYXRoIGQ9Ik0xMjggMjZRMTU2IDggMTg2IDE4IiBzdHJva2U9IiMwMzI2MzEiIHN0cm9rZS13aWR0aD0iOSIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBvcGFjaXR5PSIuNzUiLz48cGF0aCBkPSJNNjAgMzRRNDQgNDYgMzAgNDQiIHN0cm9rZT0iIzAzMjYzMSIgc3Ryb2tlLXdpZHRoPSI3IiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii43Ii8+PGNpcmNsZSBjeD0iMTQ4IiBjeT0iMzAiIHI9IjExIiBmaWxsPSIjNGZkNmUwIi8+PC9zeW1ib2w+CjwvZGVmcz4KPHJlY3Qgd2lkdGg9IjEyMDAiIGhlaWdodD0iNzIwIiBmaWxsPSJ1cmwoI3MpIi8+CjxyZWN0IHdpZHRoPSIxMjAwIiBoZWlnaHQ9IjcyMCIgZmlsbD0idXJsKCNnKSIvPjxwYXRoIGQ9Ik0xMSAyMzMgUTcwIDIxNCAxMTAgMjEyIFExNTIgMjEyIDE5MiAyMTEgUTIxNCAyMDQgMjU0IDIzMCBRMjgwIDI0OSAzMjAgMjI5IFEzNDcgMjI3IDM4NyAyMTkgUTQ2NCAyMzEgNTA0IDIzNyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZGZmY2ZmIiBzdHJva2Utd2lkdGg9IjMuNSIgb3BhY2l0eT0iMC4wOSIvPjxwYXRoIGQ9Ik0yMDUgNjE4IFEyMzQgNTg3IDI3NCA1OTkgUTM0MyA2MDcgMzgzIDYwMiBRNDQxIDYxNSA0ODEgNjEyIFE1MDUgNTc4IDU0NSA1OTYgUTYwNiA2MDMgNjQ2IDYxNCBRNzAxIDYwNCA3NDEgNjE2IiBmaWxsPSJub25lIiBzdHJva2U9IiNkZmZjZmYiIHN0cm9rZS13aWR0aD0iMy4xIiBvcGFjaXR5PSIwLjE2Ii8+PHBhdGggZD0iTTYwNCAxNzYgUTY1NiAyMDggNjk2IDE5NSBRNzMzIDE3NyA3NzMgMjAwIFE4MTggMTY4IDg1OCAxODkgUTkwNyAxNjMgOTQ3IDE1MyBRMTAxMyAyMDIgMTA1MyAxNzkgUTEwOTIgMTkxIDExMzIgMTg2IiBmaWxsPSJub25lIiBzdHJva2U9IiNkZmZjZmYiIHN0cm9rZS13aWR0aD0iMi43IiBvcGFjaXR5PSIwLjEzIi8+PHBhdGggZD0iTTExMjMgNjA1IFExMTcxIDU4NyAxMjExIDYxMyBRMTI3MyA2NDIgMTMxMyA2MTIgUTEzODIgNTg3IDE0MjIgNTk0IFExNDgzIDU3OSAxNTIzIDU4MSBRMTU1MyA1NTkgMTU5MyA1ODYgUTE2NTkgNTcxIDE2OTkgNTg2IiBmaWxsPSJub25lIiBzdHJva2U9IiNkZmZjZmYiIHN0cm9rZS13aWR0aD0iMi4zIiBvcGFjaXR5PSIwLjE4Ii8+PHBhdGggZD0iTTQyOSA1OCBRNDgyIDk2IDUyMiA3NyBRNTk0IDQyIDYzNCA0NyBRNjc1IDEwNSA3MTUgNzcgUTc0NCAyNiA3ODQgNDIgUTgxOCA2MyA4NTggNTcgUTg5NCAyOCA5MzQgMzMiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2RmZmNmZiIgc3Ryb2tlLXdpZHRoPSIyLjIiIG9wYWNpdHk9IjAuMTUiLz48cGF0aCBkPSJNNzY3IDY4NiBRODE4IDcwMyA4NTggNjkyIFE4ODEgNzIzIDkyMSA3MDYgUTk5MyA2OTUgMTAzMyA3MDEgUTEwNzcgNjc0IDExMTcgNjY2IFExMTQxIDY0NyAxMTgxIDY2NSBRMTIxMSA2NTEgMTI1MSA2NzgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2RmZmNmZiIgc3Ryb2tlLXdpZHRoPSIxLjUiIG9wYWNpdHk9IjAuMTAiLz48cGF0aCBkPSJNMzA5IDczIFEzMzEgOTkgMzcxIDkyIFEzOTkgNTIgNDM5IDYxIFE0ODEgNzUgNTIxIDU0IFE2MDEgNzAgNjQxIDcxIFE2NjYgNDQgNzA2IDUzIFE3NDIgNjkgNzgyIDg5IiBmaWxsPSJub25lIiBzdHJva2U9IiNkZmZjZmYiIHN0cm9rZS13aWR0aD0iMS41IiBvcGFjaXR5PSIwLjE5Ii8+PHBhdGggZD0iTTUgMzgwIFE1OCAzNTggOTggMzU3IFExNzcgNDEwIDIxNyAzOTkgUTI1MiAzNTQgMjkyIDM3NCBRMzU5IDM5OSAzOTkgMzgyIFE0MzggMzg1IDQ3OCAzNjYgUTU1NyA0MTYgNTk3IDM5OCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZGZmY2ZmIiBzdHJva2Utd2lkdGg9IjMuMSIgb3BhY2l0eT0iMC4xNyIvPjxwYXRoIGQ9Ik01MjUgMTYzIFE1NjYgMTExIDYwNiAxNDAgUTY0MyAxNjMgNjgzIDE1MSBRNzYwIDE4NyA4MDAgMTYxIFE4NzkgMTc4IDkxOSAxODYgUTk1MyAxMzEgOTkzIDE1MCBRMTAyNSAxOTMgMTA2NSAxNjkiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2RmZmNmZiIgc3Ryb2tlLXdpZHRoPSIzLjIiIG9wYWNpdHk9IjAuMTQiLz48cGF0aCBkPSJNOTIwIDQ3MCBROTQ1IDUwMyA5ODUgNDc4IFExMDUyIDQ4MSAxMDkyIDQ4MyBRMTEyMiA0NzUgMTE2MiA0ODUgUTEyMzAgNDg3IDEyNzAgNDk0IFExMzE0IDUwNiAxMzU0IDQ5MiBRMTM4NSA0MzEgMTQyNSA0NTEiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2RmZmNmZiIgc3Ryb2tlLXdpZHRoPSIzLjMiIG9wYWNpdHk9IjAuMTgiLz48cGF0aCBkPSJNOTU3IDEwNSBRMTAzNiAxMDQgMTA3NiAxMTMgUTExMjkgNTggMTE2OSA4NyBRMTI0NyAxMTQgMTI4NyAxMTMgUTEzNjMgMTI0IDE0MDMgMTAyIFExNDczIDc2IDE1MTMgOTEgUTE1NTAgOTcgMTU5MCA5MiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZGZmY2ZmIiBzdHJva2Utd2lkdGg9IjIuMCIgb3BhY2l0eT0iMC4xMyIvPjxwYXRoIGQ9Ik0xMDc0IDk0IFExMTE1IDk3IDExNTUgOTIgUTEyMzAgMTE1IDEyNzAgOTAgUTEzMjAgOTcgMTM2MCA5NiBRMTM4MSA3MiAxNDIxIDkxIFExNDQxIDkwIDE0ODEgMTA5IFExNTI5IDEwOSAxNTY5IDEwNiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZGZmY2ZmIiBzdHJva2Utd2lkdGg9IjIuMiIgb3BhY2l0eT0iMC4xNCIvPjxwYXRoIGQ9Ik04OTggNDAwIFE5MjQgMzg4IDk2NCA0MDMgUTEwMDEgNDE0IDEwNDEgNDE0IFExMDk1IDQzOCAxMTM1IDQxMyBRMTE4MSA0MDYgMTIyMSA0MDYgUTEyNzIgNDA3IDEzMTIgNDEwIFExMzY0IDQyNSAxNDA0IDM5OSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZGZmY2ZmIiBzdHJva2Utd2lkdGg9IjIuOSIgb3BhY2l0eT0iMC4xOSIvPjxwYXRoIGQ9Ik0xNjMgNjc4IFEyMTcgNzIxIDI1NyA3MDEgUTI4NSA2NTYgMzI1IDY1OSBRMzUwIDY0MCAzOTAgNjY1IFE0NTAgNzE2IDQ5MCA2OTMgUTUxOSA2OTkgNTU5IDY4OSBRNTg4IDcyNiA2MjggNjk4IiBmaWxsPSJub25lIiBzdHJva2U9IiNkZmZjZmYiIHN0cm9rZS13aWR0aD0iMS45IiBvcGFjaXR5PSIwLjE5Ii8+PHBhdGggZD0iTTQ4MiAyODcgUTU2MiAyODMgNjAyIDMwMyBRNjQ3IDI3OCA2ODcgMjg4IFE3MTkgMjkxIDc1OSAyNzggUTc4MCAyODYgODIwIDI4OSBRODQxIDI4NiA4ODEgMjc4IFE5MzIgMjk0IDk3MiAyNjUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2RmZmNmZiIgc3Ryb2tlLXdpZHRoPSIzLjEiIG9wYWNpdHk9IjAuMjAiLz48cGF0aCBkPSJNMTcyIDc1IFExOTQgNzYgMjM0IDg5IFEyNjIgOTYgMzAyIDcyIFEzNzEgNDIgNDExIDYzIFE0ODYgOTEgNTI2IDc5IFE1NTIgNjUgNTkyIDUzIFE2MzcgODAgNjc3IDU0IiBmaWxsPSJub25lIiBzdHJva2U9IiNkZmZjZmYiIHN0cm9rZS13aWR0aD0iMi44IiBvcGFjaXR5PSIwLjE4Ii8+PHBhdGggZD0iTTk5OSA2MCBRMTAyMyA3NiAxMDYzIDc4IFExMTAzIDg5IDExNDMgNjMgUTExNzkgNDMgMTIxOSA0MiBRMTI1MyAyMCAxMjkzIDQxIFExMzE2IDM0IDEzNTYgNDUgUTEzOTUgNjEgMTQzNSA3MyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZGZmY2ZmIiBzdHJva2Utd2lkdGg9IjIuNSIgb3BhY2l0eT0iMC4xMCIvPjxwYXRoIGQ9Ik0tMTc1IDI1MCBRLTE0MCAyNDAgLTEwMCAyMjYgUS00NiAyMzMgLTYgMjM0IFE3MCAyNDkgMTEwIDIzMCBRMTU2IDI3MCAxOTYgMjUwIFEyMzkgMjYxIDI3OSAyNTAgUTM1OCAyNjIgMzk4IDI0MiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZGZmY2ZmIiBzdHJva2Utd2lkdGg9IjIuOSIgb3BhY2l0eT0iMC4xNiIvPjxwYXRoIGQ9Ik0yODcgMjkxIFEzMTAgMjQ3IDM1MCAyNzMgUTQxNCAyNTkgNDU0IDI3OSBRNDc5IDMzMSA1MTkgMzA4IFE1ODAgMjY1IDYyMCAyODAgUTY1NyAyNjkgNjk3IDI4OSBRNzQ0IDMwNyA3ODQgMjgwIiBmaWxsPSJub25lIiBzdHJva2U9IiNkZmZjZmYiIHN0cm9rZS13aWR0aD0iMy40IiBvcGFjaXR5PSIwLjE1Ii8+PHBhdGggZD0iTTExNTIgMTc2IFExMTkxIDEzOSAxMjMxIDE2OSBRMTI3MyAxNzUgMTMxMyAxNzUgUTEzNDUgMTQ3IDEzODUgMTc2IFExNDIxIDE0OSAxNDYxIDE1NSBRMTQ4NCAxNDAgMTUyNCAxNTIgUTE1NTggMTgyIDE1OTggMTgwIiBmaWxsPSJub25lIiBzdHJva2U9IiNkZmZjZmYiIHN0cm9rZS13aWR0aD0iMy4wIiBvcGFjaXR5PSIwLjE2Ii8+PHBhdGggZD0iTTEwMzEgNTE2IFExMDc0IDUzNiAxMTE0IDUwNyBRMTE0MyA1MzUgMTE4MyA1MjcgUTEyMDYgNTU2IDEyNDYgNTMyIFExMzAzIDU0NiAxMzQzIDUyNyBRMTM3MiA1MTcgMTQxMiA1MTcgUTE0ODIgNTUwIDE1MjIgNTMxIiBmaWxsPSJub25lIiBzdHJva2U9IiNkZmZjZmYiIHN0cm9rZS13aWR0aD0iMi43IiBvcGFjaXR5PSIwLjE5Ii8+PHBhdGggZD0iTTc3MSA0OTIgUTgwNCA0NDYgODQ0IDQ2OCBRODg2IDQ5MiA5MjYgNDcyIFE5ODAgNTA2IDEwMjAgNDk4IFExMDgwIDQ2MSAxMTIwIDQ5MSBRMTE4OCA1MDQgMTIyOCA1MDQgUTEyODAgNDc0IDEzMjAgNTAwIiBmaWxsPSJub25lIiBzdHJva2U9IiNkZmZjZmYiIHN0cm9rZS13aWR0aD0iMy4wIiBvcGFjaXR5PSIwLjExIi8+PHBhdGggZD0iTTE3MiA1NCBRMjM2IDUzIDI3NiAzOSBRMzU0IDQ2IDM5NCA1MyBRNDQzIDc5IDQ4MyA2MyBRNTQwIDM1IDU4MCA2MSBRNjA5IDU2IDY0OSA0MSBRNjg3IDI4IDcyNyA1NyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZGZmY2ZmIiBzdHJva2Utd2lkdGg9IjEuNiIgb3BhY2l0eT0iMC4xMSIvPjxwYXRoIGQ9Ik03NjkgNDg0IFE4MzAgNDc0IDg3MCA0NzMgUTkxNyA0NTkgOTU3IDQ4MiBRMTAzMSA0OTcgMTA3MSA0NjkgUTExNDcgNDU3IDExODcgNDYwIFExMjU2IDUwNCAxMjk2IDUwNyBRMTMzMyA0OTYgMTM3MyA0NjkiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2RmZmNmZiIgc3Ryb2tlLXdpZHRoPSIxLjkiIG9wYWNpdHk9IjAuMTUiLz48cGF0aCBkPSJNNTM0IDEwMiBRNjExIDEwMyA2NTEgODQgUTcwMSAxMzQgNzQxIDEyMSBRNzc1IDEyMSA4MTUgMTIyIFE4MzcgNzcgODc3IDc3IFE5MjQgNzEgOTY0IDkyIFExMDA0IDExMyAxMDQ0IDkzIiBmaWxsPSJub25lIiBzdHJva2U9IiNkZmZjZmYiIHN0cm9rZS13aWR0aD0iMS41IiBvcGFjaXR5PSIwLjE3Ii8+PHBhdGggZD0iTS0zMiA2MDQgUTQ0IDYzOSA4NCA2MTUgUTEyMSA1OTEgMTYxIDU5OCBRMjQxIDYwMCAyODEgNjA5IFEzMjcgNTY2IDM2NyA1OTMgUTM5MyA2MDggNDMzIDYyMSBRNTA5IDU3OCA1NDkgNTkyIiBmaWxsPSJub25lIiBzdHJva2U9IiNkZmZjZmYiIHN0cm9rZS13aWR0aD0iMi41IiBvcGFjaXR5PSIwLjEwIi8+PGVsbGlwc2UgY3g9Ii0yMCIgY3k9IjE1MCIgcng9IjExIiByeT0iNyIgZmlsbD0iI2ZmY2MxZiIgb3BhY2l0eT0iLjg1Ii8+PGVsbGlwc2UgY3g9IjYiIGN5PSIxNTAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNmNGY5ZmEiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSIzMiIgY3k9IjE1MCIgcng9IjExIiByeT0iNyIgZmlsbD0iI2U4NDYzYSIgb3BhY2l0eT0iLjg1Ii8+PGVsbGlwc2UgY3g9IjU4IiBjeT0iMTUwIiByeD0iMTEiIHJ5PSI3IiBmaWxsPSIjZjRmOWZhIiBvcGFjaXR5PSIuODUiLz48ZWxsaXBzZSBjeD0iODQiIGN5PSIxNTAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiMyYTZmZDYiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSIxMTAiIGN5PSIxNTAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNmNGY5ZmEiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSIxMzYiIGN5PSIxNTAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNlODQ2M2EiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSIxNjIiIGN5PSIxNTAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNmZmNjMWYiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSIxODgiIGN5PSIxNTAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNmZmNjMWYiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSIyMTQiIGN5PSIxNTAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNmNGY5ZmEiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSIyNDAiIGN5PSIxNTAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNlODQ2M2EiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSIyNjYiIGN5PSIxNTAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNmNGY5ZmEiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSIyOTIiIGN5PSIxNTAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiMyYTZmZDYiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSIzMTgiIGN5PSIxNTAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNmNGY5ZmEiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSIzNDQiIGN5PSIxNTAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNlODQ2M2EiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSIzNzAiIGN5PSIxNTAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNmZmNjMWYiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSIzOTYiIGN5PSIxNTAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNmZmNjMWYiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSI0MjIiIGN5PSIxNTAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNmNGY5ZmEiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSI0NDgiIGN5PSIxNTAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNlODQ2M2EiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSI0NzQiIGN5PSIxNTAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNmNGY5ZmEiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSI1MDAiIGN5PSIxNTAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiMyYTZmZDYiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSI1MjYiIGN5PSIxNTAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNmNGY5ZmEiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSI1NTIiIGN5PSIxNTAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNlODQ2M2EiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSI1NzgiIGN5PSIxNTAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNmZmNjMWYiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSI2MDQiIGN5PSIxNTAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNmZmNjMWYiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSI2MzAiIGN5PSIxNTAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNmNGY5ZmEiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSI2NTYiIGN5PSIxNTAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNlODQ2M2EiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSI2ODIiIGN5PSIxNTAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNmNGY5ZmEiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSI3MDgiIGN5PSIxNTAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiMyYTZmZDYiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSI3MzQiIGN5PSIxNTAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNmNGY5ZmEiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSI3NjAiIGN5PSIxNTAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNlODQ2M2EiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSI3ODYiIGN5PSIxNTAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNmZmNjMWYiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSI4MTIiIGN5PSIxNTAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNmZmNjMWYiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSI4MzgiIGN5PSIxNTAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNmNGY5ZmEiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSI4NjQiIGN5PSIxNTAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNlODQ2M2EiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSI4OTAiIGN5PSIxNTAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNmNGY5ZmEiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSI5MTYiIGN5PSIxNTAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiMyYTZmZDYiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSI5NDIiIGN5PSIxNTAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNmNGY5ZmEiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSI5NjgiIGN5PSIxNTAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNlODQ2M2EiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSI5OTQiIGN5PSIxNTAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNmZmNjMWYiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSIxMDIwIiBjeT0iMTUwIiByeD0iMTEiIHJ5PSI3IiBmaWxsPSIjZmZjYzFmIiBvcGFjaXR5PSIuODUiLz48ZWxsaXBzZSBjeD0iMTA0NiIgY3k9IjE1MCIgcng9IjExIiByeT0iNyIgZmlsbD0iI2Y0ZjlmYSIgb3BhY2l0eT0iLjg1Ii8+PGVsbGlwc2UgY3g9IjEwNzIiIGN5PSIxNTAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNlODQ2M2EiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSIxMDk4IiBjeT0iMTUwIiByeD0iMTEiIHJ5PSI3IiBmaWxsPSIjZjRmOWZhIiBvcGFjaXR5PSIuODUiLz48ZWxsaXBzZSBjeD0iMTEyNCIgY3k9IjE1MCIgcng9IjExIiByeT0iNyIgZmlsbD0iIzJhNmZkNiIgb3BhY2l0eT0iLjg1Ii8+PGVsbGlwc2UgY3g9IjExNTAiIGN5PSIxNTAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNmNGY5ZmEiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSIxMTc2IiBjeT0iMTUwIiByeD0iMTEiIHJ5PSI3IiBmaWxsPSIjZTg0NjNhIiBvcGFjaXR5PSIuODUiLz48ZWxsaXBzZSBjeD0iMTIwMiIgY3k9IjE1MCIgcng9IjExIiByeT0iNyIgZmlsbD0iI2ZmY2MxZiIgb3BhY2l0eT0iLjg1Ii8+PGVsbGlwc2UgY3g9Ii0yMCIgY3k9IjMwMCIgcng9IjExIiByeT0iNyIgZmlsbD0iI2ZmY2MxZiIgb3BhY2l0eT0iLjg1Ii8+PGVsbGlwc2UgY3g9IjYiIGN5PSIzMDAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNmNGY5ZmEiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSIzMiIgY3k9IjMwMCIgcng9IjExIiByeT0iNyIgZmlsbD0iI2U4NDYzYSIgb3BhY2l0eT0iLjg1Ii8+PGVsbGlwc2UgY3g9IjU4IiBjeT0iMzAwIiByeD0iMTEiIHJ5PSI3IiBmaWxsPSIjZjRmOWZhIiBvcGFjaXR5PSIuODUiLz48ZWxsaXBzZSBjeD0iODQiIGN5PSIzMDAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiMyYTZmZDYiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSIxMTAiIGN5PSIzMDAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNmNGY5ZmEiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSIxMzYiIGN5PSIzMDAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNlODQ2M2EiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSIxNjIiIGN5PSIzMDAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNmZmNjMWYiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSIxODgiIGN5PSIzMDAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNmZmNjMWYiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSIyMTQiIGN5PSIzMDAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNmNGY5ZmEiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSIyNDAiIGN5PSIzMDAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNlODQ2M2EiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSIyNjYiIGN5PSIzMDAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNmNGY5ZmEiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSIyOTIiIGN5PSIzMDAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiMyYTZmZDYiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSIzMTgiIGN5PSIzMDAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNmNGY5ZmEiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSIzNDQiIGN5PSIzMDAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNlODQ2M2EiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSIzNzAiIGN5PSIzMDAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNmZmNjMWYiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSIzOTYiIGN5PSIzMDAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNmZmNjMWYiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSI0MjIiIGN5PSIzMDAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNmNGY5ZmEiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSI0NDgiIGN5PSIzMDAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNlODQ2M2EiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSI0NzQiIGN5PSIzMDAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNmNGY5ZmEiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSI1MDAiIGN5PSIzMDAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiMyYTZmZDYiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSI1MjYiIGN5PSIzMDAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNmNGY5ZmEiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSI1NTIiIGN5PSIzMDAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNlODQ2M2EiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSI1NzgiIGN5PSIzMDAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNmZmNjMWYiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSI2MDQiIGN5PSIzMDAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNmZmNjMWYiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSI2MzAiIGN5PSIzMDAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNmNGY5ZmEiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSI2NTYiIGN5PSIzMDAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNlODQ2M2EiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSI2ODIiIGN5PSIzMDAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNmNGY5ZmEiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSI3MDgiIGN5PSIzMDAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiMyYTZmZDYiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSI3MzQiIGN5PSIzMDAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNmNGY5ZmEiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSI3NjAiIGN5PSIzMDAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNlODQ2M2EiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSI3ODYiIGN5PSIzMDAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNmZmNjMWYiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSI4MTIiIGN5PSIzMDAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNmZmNjMWYiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSI4MzgiIGN5PSIzMDAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNmNGY5ZmEiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSI4NjQiIGN5PSIzMDAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNlODQ2M2EiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSI4OTAiIGN5PSIzMDAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNmNGY5ZmEiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSI5MTYiIGN5PSIzMDAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiMyYTZmZDYiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSI5NDIiIGN5PSIzMDAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNmNGY5ZmEiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSI5NjgiIGN5PSIzMDAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNlODQ2M2EiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSI5OTQiIGN5PSIzMDAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNmZmNjMWYiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSIxMDIwIiBjeT0iMzAwIiByeD0iMTEiIHJ5PSI3IiBmaWxsPSIjZmZjYzFmIiBvcGFjaXR5PSIuODUiLz48ZWxsaXBzZSBjeD0iMTA0NiIgY3k9IjMwMCIgcng9IjExIiByeT0iNyIgZmlsbD0iI2Y0ZjlmYSIgb3BhY2l0eT0iLjg1Ii8+PGVsbGlwc2UgY3g9IjEwNzIiIGN5PSIzMDAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNlODQ2M2EiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSIxMDk4IiBjeT0iMzAwIiByeD0iMTEiIHJ5PSI3IiBmaWxsPSIjZjRmOWZhIiBvcGFjaXR5PSIuODUiLz48ZWxsaXBzZSBjeD0iMTEyNCIgY3k9IjMwMCIgcng9IjExIiByeT0iNyIgZmlsbD0iIzJhNmZkNiIgb3BhY2l0eT0iLjg1Ii8+PGVsbGlwc2UgY3g9IjExNTAiIGN5PSIzMDAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNmNGY5ZmEiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSIxMTc2IiBjeT0iMzAwIiByeD0iMTEiIHJ5PSI3IiBmaWxsPSIjZTg0NjNhIiBvcGFjaXR5PSIuODUiLz48ZWxsaXBzZSBjeD0iMTIwMiIgY3k9IjMwMCIgcng9IjExIiByeT0iNyIgZmlsbD0iI2ZmY2MxZiIgb3BhY2l0eT0iLjg1Ii8+PGVsbGlwc2UgY3g9Ii0yMCIgY3k9IjQ1MCIgcng9IjExIiByeT0iNyIgZmlsbD0iI2ZmY2MxZiIgb3BhY2l0eT0iLjg1Ii8+PGVsbGlwc2UgY3g9IjYiIGN5PSI0NTAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNmNGY5ZmEiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSIzMiIgY3k9IjQ1MCIgcng9IjExIiByeT0iNyIgZmlsbD0iI2U4NDYzYSIgb3BhY2l0eT0iLjg1Ii8+PGVsbGlwc2UgY3g9IjU4IiBjeT0iNDUwIiByeD0iMTEiIHJ5PSI3IiBmaWxsPSIjZjRmOWZhIiBvcGFjaXR5PSIuODUiLz48ZWxsaXBzZSBjeD0iODQiIGN5PSI0NTAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiMyYTZmZDYiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSIxMTAiIGN5PSI0NTAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNmNGY5ZmEiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSIxMzYiIGN5PSI0NTAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNlODQ2M2EiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSIxNjIiIGN5PSI0NTAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNmZmNjMWYiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSIxODgiIGN5PSI0NTAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNmZmNjMWYiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSIyMTQiIGN5PSI0NTAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNmNGY5ZmEiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSIyNDAiIGN5PSI0NTAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNlODQ2M2EiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSIyNjYiIGN5PSI0NTAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNmNGY5ZmEiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSIyOTIiIGN5PSI0NTAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiMyYTZmZDYiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSIzMTgiIGN5PSI0NTAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNmNGY5ZmEiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSIzNDQiIGN5PSI0NTAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNlODQ2M2EiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSIzNzAiIGN5PSI0NTAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNmZmNjMWYiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSIzOTYiIGN5PSI0NTAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNmZmNjMWYiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSI0MjIiIGN5PSI0NTAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNmNGY5ZmEiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSI0NDgiIGN5PSI0NTAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNlODQ2M2EiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSI0NzQiIGN5PSI0NTAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNmNGY5ZmEiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSI1MDAiIGN5PSI0NTAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiMyYTZmZDYiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSI1MjYiIGN5PSI0NTAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNmNGY5ZmEiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSI1NTIiIGN5PSI0NTAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNlODQ2M2EiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSI1NzgiIGN5PSI0NTAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNmZmNjMWYiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSI2MDQiIGN5PSI0NTAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNmZmNjMWYiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSI2MzAiIGN5PSI0NTAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNmNGY5ZmEiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSI2NTYiIGN5PSI0NTAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNlODQ2M2EiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSI2ODIiIGN5PSI0NTAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNmNGY5ZmEiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSI3MDgiIGN5PSI0NTAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiMyYTZmZDYiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSI3MzQiIGN5PSI0NTAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNmNGY5ZmEiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSI3NjAiIGN5PSI0NTAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNlODQ2M2EiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSI3ODYiIGN5PSI0NTAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNmZmNjMWYiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSI4MTIiIGN5PSI0NTAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNmZmNjMWYiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSI4MzgiIGN5PSI0NTAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNmNGY5ZmEiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSI4NjQiIGN5PSI0NTAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNlODQ2M2EiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSI4OTAiIGN5PSI0NTAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNmNGY5ZmEiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSI5MTYiIGN5PSI0NTAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiMyYTZmZDYiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSI5NDIiIGN5PSI0NTAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNmNGY5ZmEiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSI5NjgiIGN5PSI0NTAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNlODQ2M2EiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSI5OTQiIGN5PSI0NTAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNmZmNjMWYiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSIxMDIwIiBjeT0iNDUwIiByeD0iMTEiIHJ5PSI3IiBmaWxsPSIjZmZjYzFmIiBvcGFjaXR5PSIuODUiLz48ZWxsaXBzZSBjeD0iMTA0NiIgY3k9IjQ1MCIgcng9IjExIiByeT0iNyIgZmlsbD0iI2Y0ZjlmYSIgb3BhY2l0eT0iLjg1Ii8+PGVsbGlwc2UgY3g9IjEwNzIiIGN5PSI0NTAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNlODQ2M2EiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSIxMDk4IiBjeT0iNDUwIiByeD0iMTEiIHJ5PSI3IiBmaWxsPSIjZjRmOWZhIiBvcGFjaXR5PSIuODUiLz48ZWxsaXBzZSBjeD0iMTEyNCIgY3k9IjQ1MCIgcng9IjExIiByeT0iNyIgZmlsbD0iIzJhNmZkNiIgb3BhY2l0eT0iLjg1Ii8+PGVsbGlwc2UgY3g9IjExNTAiIGN5PSI0NTAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNmNGY5ZmEiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSIxMTc2IiBjeT0iNDUwIiByeD0iMTEiIHJ5PSI3IiBmaWxsPSIjZTg0NjNhIiBvcGFjaXR5PSIuODUiLz48ZWxsaXBzZSBjeD0iMTIwMiIgY3k9IjQ1MCIgcng9IjExIiByeT0iNyIgZmlsbD0iI2ZmY2MxZiIgb3BhY2l0eT0iLjg1Ii8+PGVsbGlwc2UgY3g9Ii0yMCIgY3k9IjYwMCIgcng9IjExIiByeT0iNyIgZmlsbD0iI2ZmY2MxZiIgb3BhY2l0eT0iLjg1Ii8+PGVsbGlwc2UgY3g9IjYiIGN5PSI2MDAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNmNGY5ZmEiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSIzMiIgY3k9IjYwMCIgcng9IjExIiByeT0iNyIgZmlsbD0iI2U4NDYzYSIgb3BhY2l0eT0iLjg1Ii8+PGVsbGlwc2UgY3g9IjU4IiBjeT0iNjAwIiByeD0iMTEiIHJ5PSI3IiBmaWxsPSIjZjRmOWZhIiBvcGFjaXR5PSIuODUiLz48ZWxsaXBzZSBjeD0iODQiIGN5PSI2MDAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiMyYTZmZDYiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSIxMTAiIGN5PSI2MDAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNmNGY5ZmEiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSIxMzYiIGN5PSI2MDAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNlODQ2M2EiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSIxNjIiIGN5PSI2MDAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNmZmNjMWYiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSIxODgiIGN5PSI2MDAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNmZmNjMWYiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSIyMTQiIGN5PSI2MDAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNmNGY5ZmEiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSIyNDAiIGN5PSI2MDAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNlODQ2M2EiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSIyNjYiIGN5PSI2MDAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNmNGY5ZmEiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSIyOTIiIGN5PSI2MDAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiMyYTZmZDYiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSIzMTgiIGN5PSI2MDAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNmNGY5ZmEiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSIzNDQiIGN5PSI2MDAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNlODQ2M2EiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSIzNzAiIGN5PSI2MDAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNmZmNjMWYiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSIzOTYiIGN5PSI2MDAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNmZmNjMWYiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSI0MjIiIGN5PSI2MDAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNmNGY5ZmEiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSI0NDgiIGN5PSI2MDAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNlODQ2M2EiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSI0NzQiIGN5PSI2MDAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNmNGY5ZmEiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSI1MDAiIGN5PSI2MDAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiMyYTZmZDYiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSI1MjYiIGN5PSI2MDAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNmNGY5ZmEiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSI1NTIiIGN5PSI2MDAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNlODQ2M2EiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSI1NzgiIGN5PSI2MDAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNmZmNjMWYiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSI2MDQiIGN5PSI2MDAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNmZmNjMWYiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSI2MzAiIGN5PSI2MDAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNmNGY5ZmEiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSI2NTYiIGN5PSI2MDAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNlODQ2M2EiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSI2ODIiIGN5PSI2MDAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNmNGY5ZmEiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSI3MDgiIGN5PSI2MDAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiMyYTZmZDYiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSI3MzQiIGN5PSI2MDAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNmNGY5ZmEiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSI3NjAiIGN5PSI2MDAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNlODQ2M2EiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSI3ODYiIGN5PSI2MDAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNmZmNjMWYiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSI4MTIiIGN5PSI2MDAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNmZmNjMWYiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSI4MzgiIGN5PSI2MDAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNmNGY5ZmEiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSI4NjQiIGN5PSI2MDAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNlODQ2M2EiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSI4OTAiIGN5PSI2MDAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNmNGY5ZmEiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSI5MTYiIGN5PSI2MDAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiMyYTZmZDYiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSI5NDIiIGN5PSI2MDAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNmNGY5ZmEiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSI5NjgiIGN5PSI2MDAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNlODQ2M2EiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSI5OTQiIGN5PSI2MDAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNmZmNjMWYiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSIxMDIwIiBjeT0iNjAwIiByeD0iMTEiIHJ5PSI3IiBmaWxsPSIjZmZjYzFmIiBvcGFjaXR5PSIuODUiLz48ZWxsaXBzZSBjeD0iMTA0NiIgY3k9IjYwMCIgcng9IjExIiByeT0iNyIgZmlsbD0iI2Y0ZjlmYSIgb3BhY2l0eT0iLjg1Ii8+PGVsbGlwc2UgY3g9IjEwNzIiIGN5PSI2MDAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNlODQ2M2EiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSIxMDk4IiBjeT0iNjAwIiByeD0iMTEiIHJ5PSI3IiBmaWxsPSIjZjRmOWZhIiBvcGFjaXR5PSIuODUiLz48ZWxsaXBzZSBjeD0iMTEyNCIgY3k9IjYwMCIgcng9IjExIiByeT0iNyIgZmlsbD0iIzJhNmZkNiIgb3BhY2l0eT0iLjg1Ii8+PGVsbGlwc2UgY3g9IjExNTAiIGN5PSI2MDAiIHJ4PSIxMSIgcnk9IjciIGZpbGw9IiNmNGY5ZmEiIG9wYWNpdHk9Ii44NSIvPjxlbGxpcHNlIGN4PSIxMTc2IiBjeT0iNjAwIiByeD0iMTEiIHJ5PSI3IiBmaWxsPSIjZTg0NjNhIiBvcGFjaXR5PSIuODUiLz48ZWxsaXBzZSBjeD0iMTIwMiIgY3k9IjYwMCIgcng9IjExIiByeT0iNyIgZmlsbD0iI2ZmY2MxZiIgb3BhY2l0eT0iLjg1Ii8+PHVzZSB4bGluazpocmVmPSIjdyIgaHJlZj0iI3ciIHg9IjY5NSIgeT0iMTg4IiB3aWR0aD0iMjUwIiBoZWlnaHQ9Ijc1Ii8+PHVzZSB4bGluazpocmVmPSIjdyIgaHJlZj0iI3ciIHg9IjUzMCIgeT0iMzQyIiB3aWR0aD0iMjIwIiBoZWlnaHQ9IjY2Ii8+PHVzZSB4bGluazpocmVmPSIjdyIgaHJlZj0iI3ciIHg9Ijc4MCIgeT0iNDg5IiB3aWR0aD0iMjQwIiBoZWlnaHQ9IjcyIi8+PC9zdmc+")}
 </style>
 
@@ -3583,4 +3964,61 @@ render();
 let introSeen=false; try{introSeen=localStorage.getItem("dg-intro")==="1"}catch(e){}
 if(!introSeen) showIntro(0);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#intro").hidden){$("#intro").hidden=true;try{localStorage.setItem("dg-intro","1")}catch(_){}}});
+</script>
+<script>
+/* Sélecteur d'identité visuelle (outil de test). Injecté par sports/build.py quand DA_SWITCH = True.
+   Le choix est gardé dans le navigateur (sg-da) et vaut pour tous les sites des sports.
+   Lien direct vers une identité : ?da=teal, ?da=indigo, ?da=mineral ou ?da=orig. */
+(function(){
+  var IDS = [
+    {k:"teal", n:"Deep Teal", d:"Pétrole et menthe, sportif et équilibré", c:["#123b43","#72d6b0","#f4f5f0"]},
+    {k:"indigo", n:"Electric Indigo", d:"Indigo et cyan, numérique et énergique", c:["#26265b","#43d9e8","#7779d9"]},
+    {k:"mineral", n:"Mineral Performance", d:"Vert minéral et ivoire, naturel et éditorial", c:["#294a3b","#b6d957","#f3f0e7"]},
+    {k:"orig", n:"Actuelle", d:"L'identité d'avant, pour comparer", c:["#1f4e79","#ffcc1f","#eef1f4"]}
+  ];
+  var THEMES = [["auto","Auto"],["light","Clair"],["dark","Sombre"]];
+  var root = document.documentElement;
+  function get(k){ try { return localStorage.getItem(k); } catch(e) { return null; } }
+  function set(k, v){ try { localStorage.setItem(k, v); } catch(e) {} }
+  function byKey(k){ for (var i = 0; i < IDS.length; i++) if (IDS[i].k === k) return IDS[i]; return IDS[0]; }
+  function sw(c){ return '<span class="dasw-sw" aria-hidden="true">' + c.map(function(x){ return '<i style="background:' + x + '"></i>'; }).join("") + "</span>"; }
+
+  function applyTheme(t){ if (t === "light" || t === "dark") root.setAttribute("data-theme", t); else root.removeAttribute("data-theme"); }
+  function applyDa(k){
+    root.setAttribute("data-da", k);
+    var m = document.querySelector('meta[name="theme-color"]');
+    if (m) {
+      if (!m.dataset.sport) m.dataset.sport = m.content;
+      m.content = k === "orig" ? m.dataset.sport : byKey(k).c[0];
+    }
+  }
+  applyTheme(get("sg-theme"));
+  applyDa(root.getAttribute("data-da") || "teal");
+
+  function mount(){
+    var box = document.createElement("div");
+    box.className = "dasw"; box.setAttribute("data-nofix", "");
+    document.body.appendChild(box);
+    var open = false;
+    function draw(){
+      var cur = byKey(root.getAttribute("data-da")), th = get("sg-theme") || "auto";
+      box.innerHTML =
+        '<div class="dasw-panel" id="dasw-panel" role="dialog" aria-label="Identité visuelle"' + (open ? "" : " hidden") + ">" +
+          '<p class="dasw-h">Identité visuelle (test)</p>' +
+          IDS.map(function(o){ return '<button type="button" class="dasw-opt" data-da="' + o.k + '" aria-pressed="' + (o.k === cur.k) + '">' + sw(o.c) + "<span><b>" + o.n + "</b><small>" + o.d + "</small></span></button>"; }).join("") +
+          '<p class="dasw-h">Thème</p><div class="dasw-th" role="group" aria-label="Thème">' +
+          THEMES.map(function(t){ return '<button type="button" data-th="' + t[0] + '" aria-pressed="' + (t[0] === th) + '">' + t[1] + "</button>"; }).join("") + "</div>" +
+          '<p class="dasw-note">Outil de comparaison : il disparaîtra de la version officielle.</p>' +
+        "</div>" +
+        '<button type="button" class="dasw-btn" aria-expanded="' + open + '" aria-controls="dasw-panel">' + sw(cur.c) + "<span>" + cur.n + "</span></button>";
+      box.querySelector(".dasw-btn").onclick = function(){ open = !open; draw(); if (open) box.querySelector('.dasw-opt[aria-pressed="true"]').focus(); };
+      box.querySelectorAll("[data-da]").forEach(function(b){ b.onclick = function(){ set("sg-da", b.dataset.da); applyDa(b.dataset.da); draw(); box.querySelector('[data-da="' + b.dataset.da + '"]').focus(); }; });
+      box.querySelectorAll("[data-th]").forEach(function(b){ b.onclick = function(){ set("sg-theme", b.dataset.th); applyTheme(b.dataset.th); draw(); box.querySelector('[data-th="' + b.dataset.th + '"]').focus(); }; });
+    }
+    draw();
+    document.addEventListener("keydown", function(e){ if (e.key === "Escape" && open) { open = false; draw(); box.querySelector(".dasw-btn").focus(); } });
+    document.addEventListener("click", function(e){ if (open && e.target.isConnected && !box.contains(e.target)) { open = false; draw(); } });
+  }
+  if (document.body) mount(); else document.addEventListener("DOMContentLoaded", mount);
+})();
 </script>

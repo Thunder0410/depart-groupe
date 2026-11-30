@@ -24,6 +24,13 @@ TAGS = {"velo": "Bike", "course": "Run", "rando": "Hike", "natation": "Swim", "m
 # Couleurs de la fenêtre de l'appli installée (barre de titre, écran de lancement) : mêmes valeurs que layer.css
 THEME = {"velo": ("#1f4e79", "#eef1f4"), "course": ("#9e2c15", "#f6f1ef"), "rando": ("#24532f", "#eef2ec"),
          "natation": ("#075264", "#edf4f5"), "muscu": ("#3a2585", "#f1eff7"), "padel": ("#8e1046", "#f8eff3")}
+# Identités visuelles (sports/identities.css) : "teal" (Deep Teal), "indigo" (Electric Indigo), "mineral" (Mineral Performance), "orig" (actuelle).
+# Phase de test : DA_SWITCH = True affiche le sélecteur. Version officielle : DA_SWITCH = False et DA_DEFAULT = l'identité retenue.
+DA_SWITCH = True
+DA_DEFAULT = "teal"
+DA_FONTS = ("https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800"
+            "&family=Space+Grotesk:wght@400..700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600"
+            "&family=Fraunces:opsz,wght,SOFT@9..144,400..700,0..100&family=Instrument+Sans:wght@400..700&display=swap")
 NAMES = {"velo": "vélo", "course": "course à pied", "rando": "randonnée", "natation": "natation", "muscu": "muscu", "padel": "padel"}
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -53,7 +60,7 @@ def build(src, sport, mode, depth):
 
     # 1. Titre et logo
     html = re.sub(r"<title>.*?</title>", f"<title>{BRAND} {TAGS[sport]}</title>", html, count=1)
-    html = re.sub(r'<html lang="fr">', f'<html lang="fr" data-sport="{sport}">', html, count=1)
+    html = re.sub(r'<html lang="fr">', f'<html lang="fr" data-sport="{sport}" data-da="{DA_DEFAULT}">', html, count=1)
     logo = (f'<div class="logo" data-nofix><span class="emb">{emblems[sport]}</span>'
             f'<span class="wm">{BRAND}<span class="stag">{TAGS[sport]}</span></span></div>')
     html, n = re.subn(r'<div class="logo">.*?</div>', logo, html, count=1, flags=re.S)
@@ -72,6 +79,14 @@ def build(src, sport, mode, depth):
                  f'<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">\n')
     else:
         head += f'<link rel="icon" href="{data_uri(HERE / "brand" / f"emblem-{sport}.svg")}">\n'
+    # Identité visuelle : fixée avant le premier affichage (pas de clignotement)
+    if DA_SWITCH:
+        head += ('<script>(function(){var d="' + DA_DEFAULT + '",k=["teal","indigo","mineral","orig"];try{var q=new URLSearchParams(location.search).get("da");'
+                 'if(k.indexOf(q)>=0)localStorage.setItem("sg-da",q);var s=localStorage.getItem("sg-da");if(k.indexOf(s)>=0)d=s;'
+                 'var t=localStorage.getItem("sg-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}'
+                 'document.documentElement.setAttribute("data-da",d)})()</script>\n')
+    if DA_SWITCH or DA_DEFAULT != "orig":
+        head += f'<link rel="stylesheet" href="{DA_FONTS}">\n'
     html = patch(html, "</title>", "</title>\n" + head, "en-tête", required=True)
     html = patch(html, '<div class="demorow">', '<nav class="sports" id="sports" data-nofix></nav>\n  <div class="demorow">', "sélecteur")
 
@@ -86,7 +101,9 @@ def build(src, sport, mode, depth):
     html = patch(html, '${T("youLab")} · ${c}', '${T("youLab")} · ${SPORT_NUM(c)}', "repère courbe")
 
     # 3. Styles : couleurs par sport + photo d'accueil (photo si présente, sinon illustration)
-    css = (HERE / "layer.css").read_text()
+    css = (HERE / "layer.css").read_text() + "\n" + (HERE / "identities.css").read_text()
+    if not DA_SWITCH:  # version officielle : pas de styles du sélecteur
+        css = css.split("/* ---------- 5. Sélecteur d'identité")[0]
     for s in SPORTS if mode == "single" else [sport]:
         layers = []
         if mode == "pages":
@@ -107,6 +124,8 @@ def build(src, sport, mode, depth):
              + "\n" + (HERE / "legal.js").read_text() + "\n" + (HERE / "account.js").read_text() + "\n" + (HERE / "refs.js").read_text())
     html = patch(html, 'window.addEventListener("hashchange",render);',
                  layer + '\nwindow.addEventListener("hashchange",render);', "injection", required=True)
+    if DA_SWITCH:
+        html = html.rstrip() + "\n<script>\n" + (HERE / "identities.js").read_text() + "</script>\n"
     return html
 
 

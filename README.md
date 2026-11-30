@@ -47,6 +47,14 @@ Le script ajoute à la démo le logo, les couleurs, la photo d'accueil, le séle
 
 `sports/refs.js` : dans le profil (et en option à l'inscription), chaque sport a sa référence. Vélo : FTP et poids (W/kg, le poids n'est jamais montré). Course : 5 km, 10 km, 20 km ou semi. Natation : 100 m et 1 km. Rando : dénivelé et distance sur une journée. Muscu : développé couché, squat, soulevé de terre. Padel : classement (P25 à P1000) et points. Bouton « Importer depuis Strava » pour ce que Strava fournit (FTP, poids, meilleurs temps en course). Sur la fiche d'un groupe, chaque membre affiche une valeur arrondie et le groupe sa fourchette, comparée à la tienne.
 
+## Identités visuelles (phase de test)
+
+Trois directions artistiques s'appliquent aux mêmes sites, avec le même contenu : **Deep Teal** (pétrole et menthe), **Electric Indigo** (indigo et cyan), **Mineral Performance** (vert minéral, ivoire, vert lumineux), plus **Actuelle** pour comparer. Un bouton rond en bas à gauche ouvre le sélecteur (identité et thème Auto / Clair / Sombre) ; le choix est gardé pour tous les sports. Lien direct : ajouter `?da=teal`, `?da=indigo`, `?da=mineral` ou `?da=orig` à l'adresse.
+
+- Styles : `sports/identities.css` (un bloc par identité ; la couleur du sport reste portée par `--brand`). Sélecteur : `sports/identities.js`.
+- Version officielle : dans `sports/build.py`, mettre `DA_SWITCH = False` et `DA_DEFAULT` sur l'identité retenue, puis relancer le script. Le sélecteur disparaît ; on peut ensuite supprimer les blocs des identités non retenues.
+- Sauvegarde de l'état d'avant : commit `2f808df` (branche de la PR 2).
+
 ## Licence
 
 Tous droits réservés © 2026 SportsGroup. Aucune réutilisation sans autorisation écrite : voir [LICENSE](LICENSE).
