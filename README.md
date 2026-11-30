@@ -49,11 +49,12 @@ Le script ajoute à la démo le logo, les couleurs, la photo d'accueil, le séle
 
 ## Identités visuelles (phase de test)
 
-Trois directions artistiques s'appliquent aux mêmes sites, avec le même contenu : **Deep Teal** (pétrole et menthe), **Electric Indigo** (indigo et cyan), **Mineral Performance** (vert minéral, ivoire, vert lumineux), plus **Actuelle** pour comparer. Un bouton rond en bas à gauche ouvre le sélecteur (identité et thème Auto / Clair / Sombre) ; le choix est gardé pour tous les sports. Lien direct : ajouter `?da=teal`, `?da=indigo`, `?da=mineral` ou `?da=orig` à l'adresse.
+Trois directions artistiques, chacune avec sa propre mise en page, sur le même contenu : **Deep Teal** (tableau de bord premium, pétrole et menthe, Space Grotesk + Manrope), **Electric Indigo** (éditorial numérique, indigo et cyan, Sora + IBM Plex), **Mineral Performance** (marque éditoriale, vert minéral, ivoire et vert lumineux, Archivo étroit + DM Sans), plus **Actuelle** pour comparer. Le bouton rond (en bas à gauche sur mobile, en bas à droite sur ordinateur) ouvre le sélecteur d'identité et de thème (Auto / Clair / Sombre). Le choix est gardé pour tous les sports. Lien direct : ajouter `?da=teal`, `?da=indigo`, `?da=mineral` ou `?da=orig` à l'adresse.
 
-- Styles : `sports/identities.css` (un bloc par identité ; la couleur du sport reste portée par `--brand`). Sélecteur : `sports/identities.js`.
-- Version officielle : dans `sports/build.py`, mettre `DA_SWITCH = False` et `DA_DEFAULT` sur l'identité retenue, puis relancer le script. Le sélecteur disparaît ; on peut ensuite supprimer les blocs des identités non retenues.
-- Sauvegarde de l'état d'avant : commit `2f808df` (branche de la PR 2).
+- Mise en page (barre latérale sur ordinateur, accueil en tableau de bord avec panneau « Ta saison », rangée des disciplines, en-têtes photo des pages) : `sports/design.js`. Styles : `sports/identities.css` (raccourcis `@X`, `@TL`, `@IN`, `@MN` développés par `build.py`). Sélecteur : `sports/identities.js`.
+- Photos : déposer dans `assets/` `hero-<sport>.jpg` (sportif en action) et, si possible, `groupe-<sport>.jpg` (groupe de pratiquants), en paysage 16:9, environ 1600 px, moins de 400 Ko. Sport = velo, course, natation, rando, muscu, padel. Tant qu'une photo manque, l'illustration provisoire s'affiche à sa place.
+- Version officielle : dans `sports/build.py`, mettre `DA_SWITCH = False` et `DA_DEFAULT` sur l'identité retenue, puis relancer le script. On peut ensuite supprimer les blocs des identités non retenues.
+- Sauvegarde de l'état d'avant les identités : commit `2f808df`.
 
 ## Licence
 
