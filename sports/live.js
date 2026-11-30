@@ -871,7 +871,10 @@ var SG_INVCANDS = null;
       if (!SG_ERR(el, !p ? A.errFirst : !sp.length ? A.errSports : !age ? A.errAge : !terms ? A.errTerms : "")) return;
       var ini = /^\p{Lu}$/u.test(n.charAt(0).toUpperCase()) ? n.charAt(0).toUpperCase() + "." : "";
       var st = Object.assign({refVis:0, agenda:0, suggest:true, notifPush:true, notifFav:true}, (S.priv && S.priv.settings) || {},
-        {onboarded:true, news:news, notifMail:news, consent:{age:true, terms:true, at:c.at || new Date().toISOString(), via:"google"}});
+        {onboarded:true, news:news, notifMail:news});
+      /* Preuve d'acceptation : même format que l'inscription par e-mail (cases cochées par la personne elle-même) */
+      var tv = typeof SG_TERMS_VERSION !== "undefined" ? SG_TERMS_VERSION : "";
+      st.accept = {terms:tv, privacy:tv, adult:true, at:c.at || new Date().toISOString(), via:"google"}; delete st.consent;
       b.disabled = true;
       Promise.all([
         sb.from("profiles").update({prenom:p.slice(0, 40), initiale:ini, sports:sp, region:el.querySelector("#g-region").value, lang:LANG}).eq("id", S.uid).then(chk),

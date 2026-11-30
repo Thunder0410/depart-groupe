@@ -25,7 +25,7 @@ const hideIntro = p => p.evaluate(() => { const i = document.getElementById("int
   let r = await db.query("select p.prenom, p.initiale, p.region, p.photo_path, f.nom, f.settings from profiles p join private_profiles f using(id)");
   const row = r.rows[0] || {};
   ok(row.prenom === "Jeanne" && row.initiale === "D." && row.region === "tournai" && row.nom === "Dupont" && !row.photo_path, "profil complété en base (sans photo Google)");
-  ok(row.settings && row.settings.onboarded && row.settings.consent && row.settings.consent.age && row.settings.consent.via === "google", "consentement 18 ans + conditions enregistré");
+  ok(row.settings && row.settings.onboarded && row.settings.accept && row.settings.accept.adult && row.settings.accept.via === "google", "consentement 18 ans + conditions enregistré");
   ok(await p.evaluate(() => SG_LOGGED() && ME.prenom === "Jeanne" && document.getElementById("sglegal").hidden), "connectée comme Jeanne");
   await p.reload(); await sleep(2500);
   ok(await p.evaluate(() => !document.querySelector("#g-first")), "pas de nouvel écran au rechargement");
