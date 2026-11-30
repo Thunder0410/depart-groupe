@@ -28,6 +28,17 @@ Pas encore réel : connexion Strava (boutons masqués), notifications par e-mail
 5. Copier dans `LIVE` de `sports/build.py` l'adresse du projet (**Project Settings → Data API**, `https://xxxx.supabase.co`) et la clé **publishable** (ou « anon ») de **Project Settings → API Keys**. **Jamais** la clé secret / service_role. Relancer `python3 sports/build.py` et publier.
 6. S'inscrire sur le site, puis relancer dans le SQL Editor la dernière ligne de `schema.sql` (avec son adresse) pour devenir admin.
 
+## Connexion avec Google (facultatif)
+
+Le bouton « Continuer avec Google » apparaît sur l'inscription et la connexion. Il ne marche qu'une fois ces réglages faits :
+
+1. Sur console.cloud.google.com, créer un projet `SportsGroup`.
+2. **Google Auth Platform → Branding** (écran de consentement) : nom de l'application `SportsGroup`, e-mail d'assistance, domaines autorisés `sportsgroup.be` et `pakolkhmykjyonmcgweg.supabase.co`. **Audience** : Externe, puis **Publier l'application** (sinon seuls les testeurs ajoutés à la main peuvent se connecter). Les autorisations de base (e-mail, profil) ne demandent pas de validation par Google.
+3. **Clients → Créer un client** : type « Application Web ». Origines JavaScript autorisées : `https://sportsgroup.be`. URI de redirection autorisés : `https://pakolkhmykjyonmcgweg.supabase.co/auth/v1/callback`. Copier l'ID client et le code secret.
+4. Dans Supabase : **Authentication → Sign In / Providers → Google**, activer, coller l'ID client et le code secret, enregistrer. Ce code secret reste dans Supabase : ne l'envoie à personne, ne le mets pas dans le code.
+
+À l'inscription par Google, les cases « 18 ans et plus » et « conditions » restent obligatoires (avant de partir chez Google, ou sur l'écran « Dernière étape » au retour). Le site ne garde de Google que l'adresse e-mail, le prénom et le nom (la photo Google n'est pas utilisée). Limite actuelle : un parrainage (`?ref=`) n'est pas compté pour une inscription par Google.
+
 ## Coûts
 
 Plan Free : 0 €. Limites utiles : 500 Mo de base, 1 Go de photos, 50 000 utilisateurs actifs par mois. Un projet Free sans aucune visite pendant 7 jours est mis en pause (un clic pour le relancer). Plan Pro à 25 $ par mois quand le site sera lancé publiquement.
