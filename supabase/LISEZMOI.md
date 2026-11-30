@@ -1,0 +1,35 @@
+# Mode « premier test » : vrais comptes et vraies données
+
+Le site garde le même code. Tant que la constante `LIVE` de `sports/build.py` est vide, c'est la démo avec données fictives. Dès qu'elle contient l'adresse et la clé publique du projet Supabase, le site passe en mode test : inscriptions réelles, sorties, messages, listes, dispos et avis enregistrés dans la base, et plus aucune personne fictive.
+
+## Ce qui est réel en mode test
+
+- Inscription (e-mail + mot de passe, confirmation par e-mail), connexion, mot de passe oublié, changement d'e-mail et de mot de passe, déconnexion.
+- Profil : prénom, nom (seule l'initiale est visible), sports, niveaux, région, langue, références de niveau (privées), photo de profil (stockage privé, visibilité choisie).
+- Sorties : publier (avec point de rendez-vous précis), trouver (algorithme de regroupement de la démo sur les vraies sorties), rejoindre, quitter, annuler (chef de file), messages du groupe (rafraîchis toutes les 30 s).
+- Ma semaine : dispos enregistrées, nombre réel de membres dispos à moins de 30 km par créneau, groupe formé dès 3.
+- Favoris et évités (privés). Une sortie où quelqu'un t'évite ne t'est plus proposée, sans dire qui.
+- Avis anonymes après une sortie terminée (14 jours max, seulement entre membres de la sortie) et note de confiance calculée par la base (règles de la fiche, version de test).
+- Défis (rassembleurs du mois, coupe des communes), parrainage (lien personnel `?ref=`), RDV habituels proposés puis validés par l'admin, signalement de profil.
+- Espace admin : vrais chiffres, profils signalés, RDV et clubs à valider. La projection financière reste.
+- Plus : offert à tous pendant la phase de test (GitHub Pages n'autorise pas la vente).
+- Téléchargement de ses données et suppression du compte (tout est effacé).
+
+Pas encore réel : connexion Strava (boutons masqués), notifications par e-mail ou sur le téléphone (la cloche montre seulement ce qui se passe sur le site), alerte « préviens-moi quand un groupe se forme », défis privés.
+
+## Mise en route (une fois)
+
+1. Créer un compte gratuit sur supabase.com, puis un projet : nom `sportsgroup`, région **Central EU (Frankfurt)**, plan **Free**. Garder le mot de passe de la base dans un gestionnaire de mots de passe.
+2. Dans le projet : **SQL Editor → New query**, coller tout le contenu de `supabase/schema.sql`, puis **Run**. Le script peut être relancé sans perte.
+3. **Authentication → URL Configuration** : Site URL `https://sportsgroup.be` ; dans Redirect URLs, ajouter `https://sportsgroup.be/**` et `https://www.sportsgroup.be/**`.
+4. E-mails : le service d'e-mail intégré de Supabase n'envoie qu'aux membres de l'équipe du projet. Pour de vrais testeurs, brancher un SMTP (gratuit chez Brevo, 300 e-mails par jour) dans **Authentication → Emails → SMTP Settings**. En attendant, on peut désactiver « Confirm email » (Authentication → Sign In / Providers → Email), mais « mot de passe oublié » ne marchera pas sans SMTP.
+5. Copier dans `LIVE` de `sports/build.py` l'adresse du projet (**Project Settings → Data API**, `https://xxxx.supabase.co`) et la clé **publishable** (ou « anon ») de **Project Settings → API Keys**. **Jamais** la clé secret / service_role. Relancer `python3 sports/build.py` et publier.
+6. S'inscrire sur le site, puis relancer dans le SQL Editor la dernière ligne de `schema.sql` (avec son adresse) pour devenir admin.
+
+## Coûts
+
+Plan Free : 0 €. Limites utiles : 500 Mo de base, 1 Go de photos, 50 000 utilisateurs actifs par mois. Un projet Free sans aucune visite pendant 7 jours est mis en pause (un clic pour le relancer). Plan Pro à 25 $ par mois quand le site sera lancé publiquement.
+
+## Tester en local
+
+`outils/test-mode-test/` contient un faux serveur Supabase (sur un Postgres local, avec les vraies règles de sécurité de `schema.sql`) et un scénario de bout en bout (Playwright) : visiteur, deux inscriptions, publier, rejoindre, messages, favori, dispo, avis, admin, photo, suppression de compte.

@@ -16,7 +16,7 @@ Sorties (racine du dépôt, servies par GitHub Pages) :
 Photos : déposer assets/hero-velo.jpg, assets/hero-course.jpg, assets/hero-rando.jpg ;
 tant qu'elles manquent, l'illustration provisoire (sports/art/*.svg) s'affiche.
 """
-import base64, json, pathlib, re, sys
+import base64, json, os, pathlib, re, sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import seo  # référencement : balises, sitemap.xml, robots.txt
@@ -34,6 +34,13 @@ DA_DEFAULT = "teal"
 DA_FONTS = ("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400..700&family=Manrope:wght@400..800"
             "&family=Sora:wght@400..800&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600"
             "&family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,700..900&family=DM+Sans:opsz,wght@9..40,400..700&display=swap")
+# Mode « premier test » (sports/live.js) : vrais comptes et vraies données dans Supabase (voir supabase/LISEZMOI.md).
+# Laisser vide = démo avec données fictives. La clé est la clé PUBLIQUE (anon / publishable) : elle peut être publiée,
+# ce sont les règles de la base (supabase/schema.sql) qui protègent les données. Ne jamais mettre ici la clé « service_role » / « secret ».
+LIVE = {"url": "", "key": ""}
+if os.environ.get("SG_LIVE_URL"):  # essais locaux uniquement (outils de test), jamais pour la mise en ligne
+    LIVE = {"url": os.environ["SG_LIVE_URL"], "key": os.environ.get("SG_LIVE_KEY", "test")}
+SUPABASE_JS = "assets/vendor/supabase-2.119.0.js"
 NAMES = {"velo": "vélo", "course": "course à pied", "rando": "randonnée", "natation": "natation", "muscu": "muscu", "padel": "padel"}
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -106,6 +113,8 @@ def build(src, sport, mode, depth):
                  'document.documentElement.setAttribute("data-da",d)})()</script>\n')
     if DA_SWITCH or DA_DEFAULT != "orig":
         head += f'<link rel="stylesheet" href="{DA_FONTS}">\n'
+    if mode == "pages" and LIVE["url"]:
+        head += f'<script src="{up}{SUPABASE_JS}"></script>\n'
     if mode == "pages":  # référencement (Google, Bing, aperçus de partage) : voir sports/seo.py
         head += seo.head(sport, BRAND, TAGS[sport], SPORTS)
     html = patch(html, "</title>", "</title>\n" + head, "en-tête", required=True)
@@ -126,8 +135,25 @@ def build(src, sport, mode, depth):
     html = patch(html, 'const key=h.startsWith("groupe-")?"groupe":(h||"accueil");',
                  'const key=h.startsWith("groupe-")?"groupe":h.startsWith("membre-")?"membre":(h||"accueil");', "colonnes profil membre")
 
+    # Mode test (sports/live.js) : petits points d'accroche, sans effet sur la démo
+    html = patch(html, "const nbMembres = g => g.membres.length + (joined.has(g.id)?1:0);",
+                 "const nbMembres = g => (g.nAnon||0) + g.membres.length + (joined.has(g.id)?1:0);", "test : inscrits visiteurs", required=True)
+    html = patch(html, "const slotCount=(k,i)=>{", 'const slotCount=(k,i)=>{const v=SG_SLOTS(k,i);if(v!=null)return v;', "test : créneaux réels", required=True)
+    html = patch(html, '${n>=6?` · <b style="color:var(--warn)">${T("formedFav")("Sophie L.")}', '${n>=6&&!SG_LIVE_ON?` · <b style="color:var(--warn)">${T("formedFav")("Sophie L.")}', "test : favori fictif")
+    html = patch(html, "start_date=${JOURS.lun30}&end_date=${JOURS.dim6}", "start_date=${JOURS[WEEK[0]]}&end_date=${JOURS[WEEK[WEEK.length-1]]}", "test : météo de la semaine", required=True)
+    html = patch(html, 'const jour = (k,part) => { const d=new Date(JOURS[k]+"T12:00:00");', 'const jour = (k,part) => { const d=new Date((JOURS[k]||k)+"T12:00:00");', "test : dates", required=True)
+    html = patch(html, "const L=LIEUX[g.lieu], n=nbMembres(g)", "const L=SG_LIEU(g), n=nbMembres(g)", "test : lieu fiche", required=True)
+    html = patch(html, "function mapSvg(g){\n  const L=LIEUX[g.lieu];", "function mapSvg(g){\n  const L=SG_LIEU(g);", "test : lieu carte", required=True)
+    html = patch(html, "${esc(LIEUX[g.lieu].rdv)}", "${esc(SG_LIEU(g).rdv)}", "test : lieu liste", required=True)
+    html = patch(html, 'new Date("2026-11-29")-new Date(rd+"T00:00:00")', '(SG_LIVE_ON?new Date():new Date("2026-11-29"))-new Date(rd+"T00:00:00")', "test : âge du signalement")
+    html = patch(html, 'T("rallyTitle")(fmtDate("2026-11-15",{month:"long"}))', 'T("rallyTitle")(fmtDate(SG_LIVE_ON?new Date().toISOString().slice(0,10):"2026-11-15",{month:"long"}))', "test : mois des défis")
+    html = patch(html, 'const REFLINK="sportsgroup.be/i/martin-7k2q"', 'let REFLINK="sportsgroup.be/i/martin-7k2q"', "test : lien de parrainage", required=True)
+    html = patch(html, "const lvlOfScore = (sc,n=12) => sc<60?1", "const lvlOfScore = (sc,n=(SG_LIVE_ON?(TRUST.n||0):12)) => SG_LIVE_ON&&n<3?0:sc<60?1", "test : niveau de confiance réel", required=True)
+    html = patch(html, 'T("ridesAt")(ME.cible,12)', 'T("ridesAt")(ME.cible,SG_LIVE_ON?(TRUST.n||0):12)', "test : mes sorties de groupe")
+    html = patch(html, "esc(RDVS[0].spot)", 'esc((RDVS[0]||{spot:""}).spot)', "test : aucun RDV")
+
     # 3. Styles : couleurs par sport + photo d'accueil (photo si présente, sinon illustration)
-    css = (HERE / "layer.css").read_text() + "\n" + (HERE / "profile.css").read_text() + "\n" + identities_css()
+    css = (HERE / "layer.css").read_text() + "\n" + (HERE / "profile.css").read_text() + "\n" + (HERE / "live.css").read_text() + "\n" + identities_css()
     if not DA_SWITCH:  # version officielle : pas de styles du sélecteur
         css = css.split("/* ---------- 5. Sélecteur d'identité")[0]
     for s in SPORTS if mode == "single" else [sport]:
@@ -162,13 +188,15 @@ def build(src, sport, mode, depth):
 
     # 4. Couche sport, juste avant le premier affichage
     cfg = {"mode": mode, "sport": sport, "brand": BRAND, "links": links}
+    live_cfg = ("var SG_SUPABASE = " + json.dumps(LIVE) + ";\n") if (mode == "pages" and LIVE["url"]) else ""
     layer = ("var SPORT_BUILD = " + json.dumps(cfg, ensure_ascii=False) + ";\n"
              "var SPORT_EMBLEM = " + json.dumps(emblems, ensure_ascii=False) + ";\n"
              + (HERE / "layer.js").read_text().replace(
                  "/* ---------- Application des données et textes ---------- */",
                  (HERE / "padel.js").read_text().replace("SPORT_VOCAB.padel", "var SPORT_VOCAB_PADEL") + "\n" + (HERE / "vocab.js").read_text() + "\n/* ---------- Application des données et textes ---------- */", 1)
              + "\n" + (HERE / "legal.js").read_text() + "\n" + (HERE / "account.js").read_text() + "\n" + (HERE / "refs.js").read_text() + "\n" + (HERE / "finance.js").read_text() + "\n" + (HERE / "design.js").read_text()
-             + "\n" + (HERE / "profile.js").read_text() + "\n" + (HERE / "photo.js").read_text())
+             + "\n" + (HERE / "profile.js").read_text() + "\n" + (HERE / "photo.js").read_text()
+             + "\n" + live_cfg + (HERE / "live.js").read_text())
     html = patch(html, 'window.addEventListener("hashchange",render);',
                  layer + '\nwindow.addEventListener("hashchange",render);', "injection", required=True)
     if DA_SWITCH:

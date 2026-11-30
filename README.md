@@ -74,3 +74,7 @@ Tous droits réservés © 2026 SportsGroup. Aucune réutilisation sans autorisat
 - Les pages sont en français par défaut ; `?lang=nl`, `?lang=en`, `?lang=de` ouvrent la même page dans la langue voulue (c'est l'adresse que Google indexe pour chaque langue).
 - Images d'aperçu : `assets/og/<sport>.jpg` (1200 x 630), générées par `node sports/make_og.js` à partir des photos d'accueil. À relancer si une photo ou un logo change.
 - Domaine : constante `SITE` dans `sports/seo.py` (doit correspondre au fichier `CNAME`).
+
+## Mode « premier test » (vrais comptes)
+
+`sports/live.js` branche le site sur une base Supabase (Europe) : inscriptions réelles, sorties, messages, listes, dispos, avis, photos, admin, et plus aucune donnée fictive. Il s'active quand la constante `LIVE` de `sports/build.py` contient l'adresse et la clé publique du projet ; vide, le site reste la démo. Base et règles de sécurité : `supabase/schema.sql`. Mise en route pas à pas : `supabase/LISEZMOI.md`. Bibliothèque : `assets/vendor/supabase-2.119.0.js` (licence MIT, `assets/vendor/supabase-LICENSE.txt`).
