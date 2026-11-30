@@ -44,7 +44,7 @@
         "</div>" +
         '<button type="button" class="dasw-btn" aria-expanded="' + open + '" aria-controls="dasw-panel">' + sw(cur.c) + "<span>" + cur.n + "</span></button>";
       box.querySelector(".dasw-btn").onclick = function(){ open = !open; draw(); if (open) box.querySelector('.dasw-opt[aria-pressed="true"]').focus(); };
-      box.querySelectorAll("[data-da]").forEach(function(b){ b.onclick = function(){ set("sg-da", b.dataset.da); applyDa(b.dataset.da); draw(); box.querySelector('[data-da="' + b.dataset.da + '"]').focus(); }; });
+      box.querySelectorAll("[data-da]").forEach(function(b){ b.onclick = function(){ set("sg-da", b.dataset.da); applyDa(b.dataset.da); if (typeof rerender === "function") rerender(); draw(); box.querySelector('[data-da="' + b.dataset.da + '"]').focus(); }; });
       box.querySelectorAll("[data-th]").forEach(function(b){ b.onclick = function(){ set("sg-theme", b.dataset.th); applyTheme(b.dataset.th); draw(); box.querySelector('[data-th="' + b.dataset.th + '"]').focus(); }; });
     }
     draw();

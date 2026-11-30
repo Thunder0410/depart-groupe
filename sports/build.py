@@ -28,9 +28,9 @@ THEME = {"velo": ("#1f4e79", "#eef1f4"), "course": ("#9e2c15", "#f6f1ef"), "rand
 # Phase de test : DA_SWITCH = True affiche le sélecteur. Version officielle : DA_SWITCH = False et DA_DEFAULT = l'identité retenue.
 DA_SWITCH = True
 DA_DEFAULT = "teal"
-DA_FONTS = ("https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800"
-            "&family=Space+Grotesk:wght@400..700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600"
-            "&family=Fraunces:opsz,wght,SOFT@9..144,400..700,0..100&family=Instrument+Sans:wght@400..700&display=swap")
+DA_FONTS = ("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400..700&family=Manrope:wght@400..800"
+            "&family=Sora:wght@400..800&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600"
+            "&family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,700..900&family=DM+Sans:opsz,wght@9..40,400..700&display=swap")
 NAMES = {"velo": "vélo", "course": "course à pied", "rando": "randonnée", "natation": "natation", "muscu": "muscu", "padel": "padel"}
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -46,6 +46,22 @@ def patch(html, old, new, label, count=1, required=False):
         warnings.append(msg)
         return html
     return html.replace(old, new) if count == 0 else html.replace(old, new, count)
+
+
+DA_ROOTS = {"X": 'html:is([data-da="teal"],[data-da="indigo"],[data-da="mineral"])',
+            "TL": 'html[data-da="teal"]', "IN": 'html[data-da="indigo"]', "MN": 'html[data-da="mineral"]'}
+
+
+def identities_css():
+    """Développe les raccourcis de sports/identities.css (@X, @TL…, blocs /*@dark*/ … /*@end*/)."""
+    src = (HERE / "identities.css").read_text()
+    def dark(m):
+        body = m.group(1)
+        sys_ = re.sub(r"@(X|TL|IN|MN)D\b", lambda k: DA_ROOTS[k.group(1)] + ':not([data-theme="light"])', body)
+        forced = re.sub(r"@(X|TL|IN|MN)D\b", lambda k: DA_ROOTS[k.group(1)] + '[data-theme="dark"]', body)
+        return "@media (prefers-color-scheme: dark){" + sys_ + "}\n" + forced
+    src = re.sub(r"/\*@dark\*/(.*?)/\*@end\*/", dark, src, flags=re.S)
+    return re.sub(r"@(X|TL|IN|MN)\b", lambda k: DA_ROOTS[k.group(1)], src)
 
 
 def data_uri(path):
@@ -101,7 +117,7 @@ def build(src, sport, mode, depth):
     html = patch(html, '${T("youLab")} · ${c}', '${T("youLab")} · ${SPORT_NUM(c)}', "repère courbe")
 
     # 3. Styles : couleurs par sport + photo d'accueil (photo si présente, sinon illustration)
-    css = (HERE / "layer.css").read_text() + "\n" + (HERE / "identities.css").read_text()
+    css = (HERE / "layer.css").read_text() + "\n" + identities_css()
     if not DA_SWITCH:  # version officielle : pas de styles du sélecteur
         css = css.split("/* ---------- 5. Sélecteur d'identité")[0]
     for s in SPORTS if mode == "single" else [sport]:
@@ -110,6 +126,16 @@ def build(src, sport, mode, depth):
             layers.append(f'url("{up}assets/hero-{s}.jpg")')
         layers.append(f'url("{data_uri(HERE / "art" / f"hero-{s}.svg")}")')
         css += f'html[data-sport="{s}"] .hero{{background-image:{",".join(layers)}}}\n'
+    # Photos de chaque sport pour les mises en page des identités (photo si présente, sinon illustration provisoire)
+    ph = []
+    for s in SPORTS:
+        ph.append(f'--art-{s}:url("{data_uri(HERE / "art" / f"hero-{s}.svg")}")')
+        art = f"var(--art-{s})"
+        hero_l = (f'url("{up}assets/hero-{s}.jpg"),' if mode == "pages" else "") + art
+        grp_l = (f'url("{up}assets/groupe-{s}.jpg"),url("{up}assets/hero-{s}.jpg"),' if mode == "pages" else "") + art
+        ph.append(f"--ph-{s}:{hero_l};--phg-{s}:{grp_l}")
+    css += ":root{" + ";".join(ph) + "}\n"
+    css += "".join(f'html[data-sport="{s}"]{{--ph-hero:var(--ph-{s});--ph-group:var(--phg-{s})}}\n' for s in SPORTS)
     html, n = re.subn(r'</style>(\s*<div class="app">)', "</style>\n<style>\n" + css + "</style>\\1", html, count=1)
     if not n:
         sys.exit("ERREUR [styles] ancre </style><div class=\"app\"> introuvable")
@@ -121,7 +147,7 @@ def build(src, sport, mode, depth):
              + (HERE / "layer.js").read_text().replace(
                  "/* ---------- Application des données et textes ---------- */",
                  (HERE / "padel.js").read_text().replace("SPORT_VOCAB.padel", "var SPORT_VOCAB_PADEL") + "\n" + (HERE / "vocab.js").read_text() + "\n/* ---------- Application des données et textes ---------- */", 1)
-             + "\n" + (HERE / "legal.js").read_text() + "\n" + (HERE / "account.js").read_text() + "\n" + (HERE / "refs.js").read_text())
+             + "\n" + (HERE / "legal.js").read_text() + "\n" + (HERE / "account.js").read_text() + "\n" + (HERE / "refs.js").read_text() + "\n" + (HERE / "design.js").read_text())
     html = patch(html, 'window.addEventListener("hashchange",render);',
                  layer + '\nwindow.addEventListener("hashchange",render);', "injection", required=True)
     if DA_SWITCH:

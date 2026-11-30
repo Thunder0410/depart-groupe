@@ -1,0 +1,156 @@
+/* ===== Mise en page des identités visuelles (injectée par sports/build.py après les autres couches) =====
+   S'applique seulement quand <html data-da> vaut teal, indigo ou mineral (pas pour « orig »).
+   Ne touche ni aux données ni aux fonctions : après chaque affichage, réorganise la présentation
+   (navigation latérale, accueil en tableau de bord, rangée des sports, en-têtes photo) et ajoute des repères
+   construits avec les données existantes (saison, compagnons de route). */
+var SG_DA_ON = function(){ var d = document.documentElement.getAttribute("data-da"); return d === "teal" || d === "indigo" || d === "mineral"; };
+var SG_TXT = {
+  fr:{groups:"Groupes", trust:"Confiance", rdv:"RDV habituels", plus:"Plus", invite:"Parrainer", reviews:"Avis", stats:"Statistiques", week:"Ma semaine",
+      see:"Voir tout", sports:"Disciplines", hours:"heures", goStats:"Voir mes statistiques", community:"Ta communauté", start:"Lancer mon groupe", find:"Trouver mon groupe", menu:"Menu"},
+  nl:{groups:"Groepen", trust:"Vertrouwen", rdv:"Vaste afspraken", plus:"Plus", invite:"Uitnodigen", reviews:"Beoordelingen", stats:"Statistieken", week:"Mijn week",
+      see:"Alles bekijken", sports:"Sporten", hours:"uur", goStats:"Mijn statistieken", community:"Jouw community", start:"Mijn groep starten", find:"Mijn groep vinden", menu:"Menu"},
+  en:{groups:"Groups", trust:"Trust", rdv:"Regular meet-ups", plus:"Plus", invite:"Invite", reviews:"Reviews", stats:"Statistics", week:"My week",
+      see:"See all", sports:"Sports", hours:"hours", goStats:"See my statistics", community:"Your community", start:"Start my group", find:"Find my group", menu:"Menu"},
+  de:{groups:"Gruppen", trust:"Vertrauen", rdv:"Feste Treffs", plus:"Plus", invite:"Einladen", reviews:"Bewertungen", stats:"Statistiken", week:"Meine Woche",
+      see:"Alle ansehen", sports:"Sportarten", hours:"Stunden", goStats:"Meine Statistiken", community:"Deine Community", start:"Meine Gruppe starten", find:"Meine Gruppe finden", menu:"Menü"}
+};
+var SG_IC = {
+  groups:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.4 3-5.5 6-5.5s5.4 2.1 6 5.5"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.6c2.6.2 4.4 2 5 4.9"/></svg>',
+  trust:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.3-7.5 9.5-4.3-1.2-7.5-4.9-7.5-9.5V6z"/><path d="M8.6 12l2.4 2.4 4.4-4.6" stroke-linecap="round"/></svg>',
+  rdv:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',
+  plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg>',
+  invite:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="8" r="3.4"/><path d="M3.5 20c.7-3.6 3.3-5.8 6.5-5.8 1.4 0 2.6.4 3.6 1.1M18 13v6M15 16h6"/></svg>',
+  reviews:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5" stroke-linecap="round"/></svg>',
+  arrow:'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+  dist:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8 16.5c3-1 2-5 5-6.5 1.6-.8 2.6-1.6 3.2-2"/></svg>',
+  time:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/></svg>',
+  climb:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M2.5 20l6.5-10 4 6 3-4 5.5 8z"/></svg>'
+};
+function SG_T(k){ return (SG_TXT[LANG] || SG_TXT.fr)[k]; }
+
+/* Liens supplémentaires du menu (navigation latérale sur ordinateur) */
+function SG_NAV(h){
+  var nav = document.getElementById("topnav"); if (!nav) return;
+  nav.querySelectorAll(".sgx").forEach(function(a){ a.remove(); });
+  if (!SG_DA_ON()) return;
+  var items = [["groupes","groups"],["confiance","trust"],["rdv","rdv"],["plus","plus"],["parrainer","invite"],["avis","reviews"]];
+  var after = nav.querySelector('a[href="#mes-sorties"]') || nav.querySelector('a[href="#defis"]');
+  var frag = document.createDocumentFragment();
+  items.forEach(function(it){
+    var a = document.createElement("a"); a.href = "#" + it[0]; a.className = "sgx";
+    if (h === it[0]) a.setAttribute("aria-current", "page");
+    a.innerHTML = SG_IC[it[1]] + "<span>" + SG_T(it[1]) + "</span>";
+    frag.appendChild(a);
+  });
+  if (after) after.after(frag); else nav.appendChild(frag);
+  /* Dans la barre latérale, « Mes sorties » passe juste après l'accueil pour regrouper l'espace perso */
+  if (h === "groupes") { var p = nav.querySelector('a.pub'); if (p) p.removeAttribute("aria-current"); }
+}
+
+/* Rangée des disciplines avec photo et couleur de chaque sport */
+function SG_SPORTS_ROW(){
+  var all = SPORT_GROUPS.main.concat(SPORT_GROUPS.others).filter(function(k){ return SPORTS[k]; });
+  var href = function(k){ return SPORT_BUILD.mode === "pages" ? SPORT_BUILD.links[k] : "#"; };
+  var el = document.createElement("nav");
+  el.className = "sg-sports"; el.setAttribute("data-nofix", ""); el.setAttribute("aria-label", SG_T("sports"));
+  el.innerHTML = all.map(function(k){
+    return '<a href="' + href(k) + '" data-sport-go="' + k + '" class="sg-sp" style="--sc:var(--c-' + k + ');--sp:var(--ph-' + k + ')"' + (k === SPORT_KEY ? ' aria-current="true"' : "") + '>' +
+      '<span class="sg-sp-ph" aria-hidden="true"></span><span class="sg-sp-ic">' + SPORT_EMBLEM[k] + "</span><b>" + SPORTS[k].name[LANG] + "</b></a>";
+  }).join("");
+  if (SPORT_BUILD.mode !== "pages") el.querySelectorAll("[data-sport-go]").forEach(function(a){
+    a.addEventListener("click", function(e){ e.preventDefault(); var k = a.dataset.sportGo; if (k === SPORT_KEY) return;
+      try { localStorage.setItem("sg-sport", k); } catch(_) {} location.hash = ""; location.reload(); });
+  });
+  return el;
+}
+
+/* Panneau « Ta saison » superposé à la photo d'accueil */
+function SG_STATS(){
+  var S = SAISON, tl = T("tiles"), mx = Math.max.apply(null, S.mois.map(function(m){ return m[1]; }));
+  var el = document.createElement("a");
+  el.className = "sg-stats"; el.href = "#mes-sorties";
+  var row = function(ic, v, lab){ return '<div class="sg-st"><span class="sg-st-ic" aria-hidden="true">' + ic + '</span><div><b class="num">' + v + "</b><small>" + lab + "</small></div></div>"; };
+  var isLevel = SP.unit === "level";
+  el.innerHTML = '<span class="sg-stats-h">' + T("season") + SG_IC.arrow + "</span>" +
+    '<div class="sg-st-grid">' + row(SG_IC.dist, fmtN(S.km), tl[1]) + row(SG_IC.time, fmtN(S.heures), tl[3]) +
+    (isLevel ? row(SG_IC.groups, fmtN(S.croises), tl[5]) : row(SG_IC.climb, fmtN(S.deniv), tl[2])) + "</div>" +
+    '<div class="sg-bars" aria-hidden="true">' + S.mois.map(function(m, i){ return '<i style="height:' + Math.max(8, Math.round(m[1] / mx * 100)) + '%"' + (i === S.mois.length - 1 ? ' class="now"' : "") + "></i>"; }).join("") + "</div>" +
+    '<span class="sg-sr">' + SG_T("goStats") + "</span>";
+  return el;
+}
+
+/* Bloc « compagnons de route » (données de la saison) pour la colonne communauté */
+function SG_BUDDIES(){
+  var P = SAISON.podium, el = document.createElement("section");
+  el.className = "sg-buddies"; el.setAttribute("data-blk", "buddies");
+  el.innerHTML = '<div class="sg-bh"><h2>' + T("podiumTitle") + '</h2><a href="#mes-sorties" class="sg-more">' + SG_T("see") + SG_IC.arrow + "</a></div>" +
+    '<ol class="sg-blist">' + P.slice(0, 4).map(function(p, i){ return '<li><span class="av">' + esc(p[0][0]) + '</span><span class="sg-bn">' + esc(p[0]) + '</span><span class="sg-bc num">' + T("together")(p[1]) + '</span><i style="--w:' + Math.round(p[1] / P[0][1] * 100) + '%"></i></li>'; }).join("") + "</ol>";
+  return el;
+}
+
+function SG_HOME(view){
+  var blocks = [];
+  view.querySelectorAll(":scope > *").forEach(function(el){
+    if (el.matches(".cols")) el.querySelectorAll(":scope > .col-main > *, :scope > .col-side > *").forEach(function(x){ blocks.push(x); });
+    else blocks.push(el);
+  });
+  var pick = function(fn){ for (var i = 0; i < blocks.length; i++) if (blocks[i] && fn(blocks[i])) { var b = blocks[i]; blocks[i] = null; return b; } return null; };
+  var h2 = function(el, key){ var t = el.querySelector("h2"), x = t ? t.textContent.trim() : ""; return !!t && (x === T(key) || x === SPORT_FIX(T(key))); };
+  var hero = pick(function(el){ return el.matches(".hero"); });
+  var wait = pick(function(el){ return el.matches('a.alert[href="#cyclos"]'); });
+  var favs = pick(function(el){ return el.matches("section.stack") && el.querySelector(".alert"); });
+  var friends = pick(function(el){ return el.matches('a.card[href="#cyclos"]'); });
+  var ref = pick(function(el){ return el.matches('a.card[href="#parrainer"]'); });
+  var rdv = pick(function(el){ return el.querySelector('a[href="#rdv"]'); });
+  var how = pick(function(el){ return el.querySelector("[data-intro]"); });
+  var soon = pick(function(el){ return el.matches("section.stack") && h2(el, "soon"); });
+  var clubs = pick(function(el){ return el.matches("section.stack") && h2(el, "clubsTitle"); });
+  var virt = pick(function(el){ return el.matches("section.stack") && el.querySelector(".ride"); });
+  var rest = blocks.filter(Boolean);
+
+  view.innerHTML = "";
+  view.classList.add("sg-home");
+  if (hero) {
+    hero.classList.add("sg-hero");
+    var inner = document.createElement("div"); inner.className = "sg-hero-txt";
+    [].slice.call(hero.children).forEach(function(c){ if (!c.matches(".road")) inner.appendChild(c); });
+    hero.appendChild(inner); hero.appendChild(SG_STATS());
+    view.appendChild(hero);
+  }
+  view.appendChild(SG_SPORTS_ROW());
+  var dash = document.createElement("div"); dash.className = "sg-dash";
+  var a = document.createElement("div"); a.className = "sg-col-a";
+  var b = document.createElement("div"); b.className = "sg-col-b";
+  if (wait) { wait.setAttribute("data-blk", "wait"); a.appendChild(wait); }
+  [[soon, "soon"], [clubs, "clubs"], [virt, "virt"]].forEach(function(x){ if (x[0]) { x[0].setAttribute("data-blk", x[1]); a.appendChild(x[0]); } });
+  rest.forEach(function(x){ a.appendChild(x); });
+  b.appendChild(SG_BUDDIES());
+  [[rdv, "rdv"], [favs, "favs"], [friends, "friends"], [ref, "ref"]].forEach(function(x){ if (x[0]) { x[0].setAttribute("data-blk", x[1]); b.appendChild(x[0]); } });
+  dash.append(a, b); view.appendChild(dash);
+  if (how) { how.setAttribute("data-blk", "how"); how.classList.add("sg-how"); view.appendChild(how); }
+  /* Sous-titres de section : lien « Voir tout » vers la page correspondante */
+  if (soon) { var t = soon.querySelector(".row"); if (t && !t.querySelector(".sg-more")) t.insertAdjacentHTML("beforeend", '<a href="#groupes" class="sg-more">' + SG_T("see") + SG_IC.arrow + "</a>"); }
+}
+
+/* En-tête de page : bandeau photo pour les pages communautaires, sobre pour les pages pratiques */
+var SG_PHOTO_PAGES = {groupes:1, groupe:1, rdv:1, cyclos:1, parrainer:1, defis:1, plus:1, "mes-sorties":1, confiance:1};
+function SG_PAGE(view, key){
+  var head = view.querySelector(":scope > .stack:has(h1), :scope > div:has(> h1)");
+  if (!head) { var h1 = view.querySelector("h1"); head = h1 && h1.closest(".view > *"); }
+  if (!head) return;
+  head.classList.add("sg-head");
+  if (SG_PHOTO_PAGES[key]) head.classList.add("sg-head-ph");
+}
+
+function SG_DESIGN(){
+  var h = (location.hash || "#accueil").slice(1) || "accueil";
+  var key = h.indexOf("groupe-") === 0 ? "groupe" : h;
+  document.documentElement.setAttribute("data-view", key);
+  SG_NAV(h);
+  if (!SG_DA_ON()) return;
+  var view = document.querySelector("#main .view"); if (!view) return;
+  view.setAttribute("data-v", key);
+  if (key === "accueil") SG_HOME(view); else SG_PAGE(view, key);
+}
+var _renderDesign = render;
+render = function(){ _renderDesign.apply(this, arguments); SG_DESIGN(); };
