@@ -5512,7 +5512,7 @@ var SG_INVCANDS = null;
   /* ---------- Connexion à la base ---------- */
   var sb = window.supabase.createClient(CFG.url, CFG.key, {auth:{flowType:"pkce", persistSession:true, autoRefreshToken:true, detectSessionInUrl:true}});
   SG_LV.sb = sb;
-  var S = {uid:null, user:null, prof:null, priv:null, acc:null, accJson:"", people:new Map(), byKey:new Map(), past:[], ready:false, snap:null, busy:0, photoUrl:{}, admin:null, adminRdv:[], adminClubs:[], form:{rdv:"", adr:""}, seen:{}};
+  var S = {uid:null, user:null, prof:null, priv:null, acc:null, accJson:"", people:new Map(), byKey:new Map(), past:[], ready:false, snap:null, busy:0, photoUrl:{}, photoPath:{}, admin:null, adminRdv:[], adminClubs:[], form:{rdv:"", adr:""}, seen:{}};
   SG_LV.S = S;
   /* Invitations : tes favoris et les membres déjà croisés en sortie (jamais les évités) */
   SG_INVCANDS = function(){ var out = Array.from(favs.keys());
@@ -5638,7 +5638,7 @@ var SG_INVCANDS = null;
     out.rides = rides.filter(function(r){ return mineIds.indexOf(r.id) >= 0 || (!hidden.has(r.id) && brussels(r.jour, String(r.heure).slice(0, 5)) > new Date()); });
     out.past = past; out.members = members; out.msgs = msgs; out.rdv = rdv; out.mine = new Set(mineIds);
     S.prof = out.prof; S.priv = out.priv;
-    if (same([out, S.admin, S.adminRdv, S.adminClubs, Array.from(S.people.values()).map(function(p){ return [p.id, p.n, p.lvl, p.photo_path, p.prenom]; })])) return;
+    if (same([out, S.admin, S.adminRdv, S.adminClubs, Array.from(S.people.values()).map(function(p){ return [p.id, p.n, p.lvl, p.photo_path, p.prenom]; })])) { loadPhotos(); return; }
     apply(out);
     loadPhotos();
     if (S.prof.is_admin) loadAdminExtra();
@@ -5828,23 +5828,31 @@ var SG_INVCANDS = null;
     var ph = a.photo, bp = before.photo;
     if (ph && ph.src && ph.src.indexOf("data:") === 0) jobs.push(uploadPhoto(ph));
     else if (ph && bp && +ph.vis !== +bp.vis) jobs.push(sb.from("profiles").update({photo_vis:+ph.vis}).eq("id", S.uid).then(chk));
-    else if (!ph && bp && S.prof && S.prof.photo_path) jobs.push(sb.storage.from("avatars").remove([S.prof.photo_path]).then(function(){ return sb.from("profiles").update({photo_path:null}).eq("id", S.uid).then(chk); }));
+    else if (!ph && bp && S.prof && S.prof.photo_path) jobs.push(sb.storage.from("avatars").remove([S.prof.photo_path]).then(function(){ return sb.from("profiles").update({photo_path:null}).eq("id", S.uid).then(chk); })
+      .then(function(){ S.prof.photo_path = null; delete S.photoUrl[S.uid]; delete S.photoPath[S.uid]; S.sig = null; }));
     if (jobs.length) Promise.all(jobs).then(function(){ return reload(); }, fail);
   };
   function uploadPhoto(ph){
     var bin = atob(ph.src.split(",")[1]), u = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
-    var path = S.uid + "/avatar.jpg";
-    return sb.storage.from("avatars").upload(path, new Blob([u], {type:"image/jpeg"}), {upsert:true, contentType:"image/jpeg", cacheControl:"60"}).then(chk)
+    /* Nom de fichier nouveau à chaque photo : les autres membres voient tout de suite la nouvelle (pas d'ancienne en cache) */
+    var path = S.uid + "/avatar-" + Date.now().toString(36) + ".jpg", old = S.prof && S.prof.photo_path;
+    return sb.storage.from("avatars").upload(path, new Blob([u], {type:"image/jpeg"}), {upsert:true, contentType:"image/jpeg", cacheControl:"3600"}).then(chk)
       .then(function(){ return sb.from("profiles").update({photo_path:path, photo_vis:+ph.vis || 0}).eq("id", S.uid).then(chk); })
-      .then(function(){ S.photoUrl[S.uid] = ph.src; })
+      .then(function(){ if (S.prof) S.prof.photo_path = path; S.photoUrl[S.uid] = ph.src; S.photoPath[S.uid] = path; S.sig = null;
+        if (old && old !== path) sb.storage.from("avatars").remove([old]).catch(function(){}); soft(); })
       .catch(function(e){ toast(LV("photoErr")); throw e; });
   }
   function loadPhotos(){
     var paths = [], who = [];
-    S.people.forEach(function(p){ if (p.photo_path && !S.photoUrl[p.id]) { paths.push(p.photo_path); who.push(p.id); } });
+    /* Les adresses signées valent 1 h : on les renouvelle après 50 min */
+    if (S.photoAt && Date.now() - S.photoAt > 50 * 60e3) { Object.keys(S.photoUrl).forEach(function(k){ if (String(S.photoUrl[k]).indexOf("data:") !== 0) delete S.photoUrl[k]; }); S.photoAt = 0; }
+    S.people.forEach(function(p){
+      if (!p.photo_path) { delete S.photoUrl[p.id]; delete S.photoPath[p.id]; return; }
+      if (!S.photoUrl[p.id] || S.photoPath[p.id] !== p.photo_path) { paths.push(p.photo_path); who.push(p.id); } });
     if (!paths.length) return;
     sb.storage.from("avatars").createSignedUrls(paths, 3600).then(function(res){
-      (res.data || []).forEach(function(x, i){ if (x && x.signedUrl && !x.error) S.photoUrl[who[i]] = x.signedUrl; });
+      S.photoAt = S.photoAt || Date.now();
+      (res.data || []).forEach(function(x, i){ if (x && x.signedUrl && !x.error) { S.photoUrl[who[i]] = x.signedUrl; S.photoPath[who[i]] = paths[i]; } });
       if (S.acc && S.photoUrl[S.uid] && S.acc.photo) { S.acc.photo.src = S.photoUrl[S.uid]; S.accJson = JSON.stringify(S.acc); }
       soft();
     }).catch(function(){});
@@ -6356,7 +6364,7 @@ var SG_INVCANDS = null;
   function setUser(user){
     var id = user ? user.id : null, changed = id !== S.uid || !S.started; S.started = true;
     S.user = user || null; S.uid = id;
-    if (changed) { S.people.clear(); S.byKey.clear(); S.photoUrl = {}; S.admin = null; S.adminRdv = []; S.adminClubs = []; S.ready = false; S.lieuSet = false; reload(); }
+    if (changed) { S.people.clear(); S.byKey.clear(); S.photoUrl = {}; S.photoPath = {}; S.admin = null; S.adminRdv = []; S.adminClubs = []; S.ready = false; S.lieuSet = false; reload(); }
   }
   sb.auth.onAuthStateChange(function(ev, session){
     if (ev === "PASSWORD_RECOVERY") setTimeout(newPasswordPanel, 0);
