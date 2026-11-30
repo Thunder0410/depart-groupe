@@ -597,6 +597,53 @@ html[data-sport="padel"] .wx,html[data-sport="padel"] .chip:has(>.wx:only-child)
 .sga-refd{margin-top:8px;font-size:14px}
 .sga-refd summary{cursor:pointer;color:var(--brand);font-weight:600}
 
+/* ---------- Profil public d'un membre et photo de profil (sports/profile.js, sports/photo.js) ---------- */
+a.mlink{color:inherit;text-decoration:none;border-radius:4px}
+a.mlink:hover{text-decoration:underline;text-underline-offset:3px;color:var(--brand)}
+a.mlink:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+a.mlink-av{text-decoration:none;cursor:pointer;transition:transform .15s,box-shadow .15s}
+a.mlink-av:hover{transform:scale(1.06);box-shadow:0 0 0 2px var(--brand)}
+.mp-head{display:flex;align-items:center;gap:16px}
+.mp-head h1{margin:0;overflow-wrap:anywhere}
+.mp-av{width:76px;height:76px;font-size:32px}
+.mp-av.mp-fav{box-shadow:0 0 0 3px var(--warn)}
+.mp-badges{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.mp-facts{grid-template-columns:repeat(3,1fr)}
+.mp-facts:has(> div:nth-child(2):last-child){grid-template-columns:repeat(2,1fr)}
+.mp-sports{display:flex;flex-wrap:wrap;gap:6px}
+.mp-sp{display:inline-flex;align-items:center;gap:6px}
+.mp-sp svg{width:16px;height:16px}
+.mp-sp.on{border-color:var(--brand);color:var(--brand)}
+.mp-list{display:flex;flex-direction:column;gap:8px;padding-top:12px;border-top:1px solid var(--line)}
+.mp-list p{font-size:13.5px;margin:0}
+.mp-list .btn svg{width:16px;height:16px;vertical-align:-3px}
+.mp-avoiding{display:flex;align-items:center;gap:6px;font-weight:600;color:var(--muted)}
+.mp-avoiding svg{width:16px;height:16px}
+.mp-crit{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:13.5px}
+.mp-crit li{display:flex;justify-content:space-between;gap:8px}
+.mp-crit b.ok{color:var(--ok)}
+.mp-crit b.w{color:var(--warn)}
+.mp-mine{gap:10px}
+.mp-priv{margin-top:4px}
+.mp-report{background:none;border:0;padding:4px 0;color:var(--muted);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer;align-self:flex-start}
+.mp-report:disabled{opacity:.5;cursor:default}
+/* Photo */
+.ph-on{background-size:cover !important;background-position:center !important;color:transparent !important}
+.ph-row{display:flex;flex-wrap:wrap;gap:8px}
+.ph-ov{position:fixed;inset:0;z-index:9999;background:rgba(10,14,20,.6);display:grid;place-items:center;padding:16px}
+.ph-dlg{background:var(--surface,#fff);color:var(--fg);border-radius:18px;padding:18px;width:min(400px,100%);max-height:calc(100vh - 32px);overflow:auto;display:flex;flex-direction:column;gap:12px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.ph-dlg h2{margin:0}
+.ph-view{position:relative;width:100%;max-width:280px;aspect-ratio:1;margin:0 auto;border-radius:12px;overflow:hidden;touch-action:none}
+.ph-view canvas{width:100%;height:100%;display:block;cursor:grab}
+.ph-view canvas:active{cursor:grabbing}
+.ph-mask{position:absolute;inset:0;pointer-events:none;border-radius:50%;box-shadow:0 0 0 400px rgba(0,0,0,.45)}
+.ph-zoom{display:flex;align-items:center;gap:10px;font-size:14px}
+.ph-zoom input{flex:1;accent-color:var(--brand)}
+.ph-consent{align-items:flex-start;color:var(--fg)}
+.ph-consent input{margin-top:3px}
+.ph-err{color:#b3261e;font-size:13.5px;margin:0}
+.ph-dlg .row .btn{white-space:nowrap;font-size:15px;padding-left:10px;padding-right:10px}
+
 /* ===== Identités visuelles SportsGroup (phase de test) =====
    Trois directions artistiques sur le même site, choisies par l'attribut data-da de <html> :
      teal    = Deep Teal            (pétrole, menthe, tableau de bord premium)
@@ -2860,7 +2907,7 @@ const SIDE = {
 function splitCols(h){
   const view=$("#main .view"), kids=[...view.children];
   if(h==="avis"||h==="plus"||h==="parrainer"||(h==="rdv"&&!rdvAccepted)){view.classList.add("narrow");return}
-  const key=h.startsWith("groupe-")?"groupe":(h||"accueil");
+  const key=h.startsWith("groupe-")?"groupe":h.startsWith("membre-")?"membre":(h||"accueil");
   const isSide=SIDE[key]||(()=>false);
   const hIdx=kids.findIndex(el=>el.matches("h1")||el.querySelector("h1"));
   const top=kids.slice(0,hIdx+1), rest=kids.slice(hIdx+1);
@@ -2884,6 +2931,7 @@ function render(){
   else if(h==="semaine"){html=vSemaine();tab="publier"}
   else if(h==="groupes"){html=vGroupes();tab="publier"}
   else if(h.startsWith("groupe-")){html=vGroupe(h.slice(7));tab=""}
+  else if(h.startsWith("membre-")){html=SG_MEMBER_VIEW(h.slice(7));tab=""}
   else if(h==="mes-sorties"){html=vMes();tab="mes-sorties"}
   else if(h==="cyclos"){html=vCyclos();tab="mes-sorties"}
   else if(h==="confiance"){html=vConfiance();tab="mes-sorties"}
@@ -3828,16 +3876,16 @@ fr:{
    "<h3>1. Objet</h3><p>SportsGroup met en relation des personnes qui souhaitent pratiquer un sport ensemble. SportsGroup n'est pas un site de rencontre et n'organise pas les sorties, sauf mention contraire explicite.</p>"+
    "<h3>2. Inscription</h3><p>L'inscription est réservée aux personnes de 16 ans et plus. Tu t'engages à fournir des informations exactes et à garder ton mot de passe confidentiel. Un compte est strictement personnel.</p>"+
    "<h3>3. Pratique sportive et responsabilité</h3><p>Chaque participant pratique sous sa propre responsabilité, respecte le code de la route et les règles des lieux (piscines, salles, sentiers), et s'assure que sa condition physique et son matériel sont adaptés. Une assurance responsabilité civile et accident est vivement conseillée. Les rendez-vous habituels listés n'ont pas d'organisateur. Les clubs vérifiés sont responsables des sorties qu'ils publient.</p>"+
-   "<h3>4. Comportement</h3><p>Respect, ponctualité et bienveillance sont attendus. Sont interdits : le harcèlement, les propos discriminatoires, la sollicitation commerciale ou à caractère amoureux, la publication de données d'autrui. SportsGroup peut suspendre ou supprimer un compte qui ne respecte pas ces règles.</p>"+
+   "<h3>4. Comportement</h3><p>Respect, ponctualité et bienveillance sont attendus. Sont interdits : le harcèlement, les propos discriminatoires, la sollicitation commerciale ou à caractère amoureux, la publication de données d'autrui. La photo de profil doit te représenter (ou être une image dont tu as les droits) et ne montrer aucune autre personne reconnaissable sans son accord ; les photos choquantes, sexuelles, violentes ou publicitaires sont retirées. SportsGroup peut suspendre ou supprimer un compte qui ne respecte pas ces règles.</p>"+
    "<h3>5. Avis de confiance</h3><p>Les avis après une sortie sont anonymes, factuels et ne peuvent être donnés que par les personnes présentes. Ils sont pris en compte par paquets et s'effacent avec le temps, selon les règles décrites sur le site.</p>"+
    "<h3>6. Offre Plus</h3><p>L'abonnement Plus est facturé "+TODO("3,99 €/mois ou 29,99 €/an TVAC")+", résiliable à tout moment pour la fin de la période en cours. Tu disposes d'un droit de rétractation de 14 jours (Code de droit économique, livre VI). La sécurité et les défis publics restent gratuits.</p>"+
    "<h3>7. Droit applicable</h3><p>Ces conditions sont soumises au droit belge. En cas de litige, et à défaut d'accord amiable, les tribunaux de "+TODO("arrondissement judiciaire")+" sont compétents, sans préjudice des droits du consommateur.</p>"],
   privacy:["Politique de confidentialité",
    "<h3>Responsable du traitement</h3><p>SportsGroup, "+TODO("adresse")+", "+TODO("contact@sportsgroup.be")+".</p>"+
-   "<h3>Données traitées</h3><ul><li>Compte : prénom, initiale du nom, e-mail, langue, région, sports pratiqués.</li><li>Pratique : allure ou niveau visé, disponibilités de la semaine, sorties publiées et rejointes, messages de groupe.</li><li>Réseau : favoris et personnes évitées, visibles par toi seul.</li><li>Confiance : avis anonymes reçus après les sorties.</li><li>Strava, si tu le relies : tes activités, visibles par toi seul.</li></ul>"+
-   "<h3>Pourquoi et sur quelle base</h3><ul><li>Te proposer des groupes et faire fonctionner le service (exécution du contrat).</li><li>Assurer la sécurité des sorties, modérer et prévenir les abus (intérêt légitime).</li><li>Relier Strava et t'envoyer des alertes (consentement, retirable à tout moment).</li></ul>"+
+   "<h3>Données traitées</h3><ul><li>Compte : prénom, initiale du nom, e-mail, langue, région, sports pratiqués.</li><li>Pratique : allure ou niveau visé, disponibilités de la semaine, sorties publiées et rejointes, messages de groupe.</li><li>Réseau : favoris et personnes évitées, visibles par toi seul.</li><li>Confiance : avis anonymes reçus après les sorties.</li><li>Strava, si tu le relies : tes activités, visibles par toi seul.</li><li>Photo de profil, si tu en ajoutes une : recadrée et réduite, sans ses données cachées (lieu GPS, appareil, date), visible selon ton choix (tous les membres, ceux avec qui tu as fait une sortie, ou personne). Tu peux la changer ou la supprimer à tout moment.</li></ul>"+
+   "<h3>Pourquoi et sur quelle base</h3><ul><li>Te proposer des groupes et faire fonctionner le service (exécution du contrat).</li><li>Assurer la sécurité des sorties, modérer et prévenir les abus (intérêt légitime).</li><li>Relier Strava, afficher ta photo de profil et t'envoyer des alertes (consentement, retirable à tout moment).</li></ul>"+
    "<h3>Qui voit quoi</h3><p>Ton agenda de disponibilités n'est visible que par tes amis. Tes listes de favoris et d'évités ne sont jamais communiquées à personne. Les avis de confiance ne sont montrés que sous forme de niveau global. Aucune donnée n'est vendue ni utilisée pour de la publicité.</p>"+
-   "<h3>Durées de conservation</h3><p>Compte : tant qu'il est actif, puis suppression après "+TODO("3 ans")+" d'inactivité. Messages de groupe : "+TODO("30 jours")+" après la sortie. Avis de confiance : 90 jours au maximum.</p>"+
+   "<h3>Durées de conservation</h3><p>Compte : tant qu'il est actif, puis suppression après "+TODO("3 ans")+" d'inactivité. Messages de groupe : "+TODO("30 jours")+" après la sortie. Avis de confiance : 90 jours au maximum. Photo de profil : effacée de nos serveurs et de leurs copies "+TODO("30 jours")+" au plus tard après sa suppression ou celle du compte.</p>"+
    "<h3>Hébergement et transferts</h3><p>Le site de démonstration est hébergé par GitHub (États-Unis), sous clauses contractuelles types. La version publique avec comptes sera hébergée dans l'Union européenne.</p>"+
    "<h3>Tes droits</h3><p>Tu peux demander l'accès, la rectification, l'effacement, la limitation, la portabilité de tes données, ou t'opposer à un traitement, en écrivant à "+TODO("privacy@sportsgroup.be")+". Tu peux aussi introduire une plainte auprès de l'Autorité de protection des données, rue de la Presse 35, 1000 Bruxelles (autoriteprotectiondonnees.be).</p>"],
   cookies:["Cookies et stockage local",
@@ -3852,8 +3900,8 @@ nl:{
   pages:{
   about:["Over ons","<p>SportsGroup ontstond in België vanuit een eenvoudige vaststelling: samen motiveer je je beter, maar partners vinden op het juiste moment, op de juiste plek en op het juiste niveau blijft lastig.</p><p>Het principe: je plaatst je plan (dag, uur, plaats, duur, tempo of niveau) en SportsGroup stelt mensen voor die hetzelfde willen, of maakt de groep voor je aan. Fietsen, lopen, wandelen, zwemmen, fitness: één site per sport, één gemeenschap.</p><h3>Onze beloften</h3><ul><li>Geen datingsite: we spreken af om te sporten, meer niet.</li><li>Veiligheid is nooit betalend en publieke uitdagingen blijven gratis.</li><li>Je lijsten met favorieten en vermeden personen blijven privé.</li><li>De site bestaat in het Frans, Nederlands, Engels en Duits.</li></ul><p>SportsGroup is een onafhankelijk project, opgericht door "+TODO("naam of structuur")+".</p>"],
   legal:["Wettelijke vermeldingen","<h3>Uitgever</h3><p>SportsGroup, "+TODO("rechtsvorm")+"<br>Zetel: "+TODO("volledig adres")+"<br>Ondernemingsnummer (KBO): "+TODO("0000.000.000")+"<br>Btw: "+TODO("BE 0000.000.000 of « niet btw-plichtig »")+"<br>E-mail: "+TODO("contact@sportsgroup.be")+"</p><h3>Verantwoordelijke uitgever</h3><p>"+TODO("voor- en achternaam")+"</p><h3>Hosting</h3><p>GitHub, Inc. (GitHub Pages), 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, VS.<br>Domeinnaam geregistreerd bij OVHcloud, 2 rue Kellermann, 59100 Roubaix, Frankrijk.</p><h3>Intellectuele eigendom</h3><p>Teksten, logo's, illustraties, code en concept van SportsGroup zijn beschermd. Elke reproductie of hergebruik zonder voorafgaande schriftelijke toestemming is verboden.</p><h3>Status</h3><p>Dit is een demoversie: de getoonde groepen, leden en statistieken zijn fictief.</p>"],
-  terms:["Gebruiksvoorwaarden","<h3>1. Doel</h3><p>SportsGroup brengt mensen samen die samen willen sporten. SportsGroup is geen datingsite en organiseert de activiteiten niet, tenzij uitdrukkelijk vermeld.</p><h3>2. Inschrijving</h3><p>Vanaf 16 jaar. Je geeft juiste gegevens op en houdt je wachtwoord geheim. Een account is strikt persoonlijk.</p><h3>3. Sporten en aansprakelijkheid</h3><p>Iedereen sport op eigen verantwoordelijkheid, volgt de verkeersregels en de regels van de locatie, en zorgt voor een aangepaste conditie en uitrusting. Een verzekering burgerlijke aansprakelijkheid en ongevallen wordt sterk aangeraden. Vaste afspraken hebben geen organisator. Geverifieerde clubs zijn verantwoordelijk voor hun eigen activiteiten.</p><h3>4. Gedrag</h3><p>Respect, stiptheid en vriendelijkheid worden verwacht. Verboden: intimidatie, discriminerende uitspraken, commerciële of romantische benaderingen, het publiceren van gegevens van anderen. SportsGroup kan een account schorsen of verwijderen.</p><h3>5. Vertrouwensbeoordelingen</h3><p>Beoordelingen na een activiteit zijn anoniem, feitelijk en enkel mogelijk voor wie aanwezig was. Ze tellen per groep en vervallen na verloop van tijd.</p><h3>6. Plus</h3><p>Het Plus-abonnement kost "+TODO("€ 3,99/maand of € 29,99/jaar incl. btw")+" en is op elk moment opzegbaar tegen het einde van de lopende periode. Je hebt een herroepingsrecht van 14 dagen (Wetboek van economisch recht, boek VI). Veiligheid en publieke uitdagingen blijven gratis.</p><h3>7. Toepasselijk recht</h3><p>Belgisch recht. Bij geschil en zonder minnelijke regeling zijn de rechtbanken van "+TODO("gerechtelijk arrondissement")+" bevoegd, onverminderd de rechten van de consument.</p>"],
-  privacy:["Privacybeleid","<h3>Verwerkingsverantwoordelijke</h3><p>SportsGroup, "+TODO("adres")+", "+TODO("contact@sportsgroup.be")+".</p><h3>Verwerkte gegevens</h3><ul><li>Account: voornaam, initiaal, e-mail, taal, regio, sporten.</li><li>Sporten: tempo of niveau, beschikbaarheid van de week, geplaatste en gevolgde activiteiten, groepsberichten.</li><li>Netwerk: favorieten en vermeden personen, enkel zichtbaar voor jou.</li><li>Vertrouwen: anonieme beoordelingen na activiteiten.</li><li>Strava, als je het koppelt: je activiteiten, enkel zichtbaar voor jou.</li></ul><h3>Doeleinden en rechtsgrond</h3><ul><li>Groepen voorstellen en de dienst laten werken (uitvoering van de overeenkomst).</li><li>Veiligheid, moderatie en misbruikpreventie (gerechtvaardigd belang).</li><li>Strava koppelen en meldingen sturen (toestemming, altijd intrekbaar).</li></ul><h3>Wie ziet wat</h3><p>Je beschikbaarheden zijn enkel zichtbaar voor je vrienden. Je lijsten met favorieten en vermeden personen worden met niemand gedeeld. Beoordelingen worden enkel als globaal niveau getoond. Er worden geen gegevens verkocht of voor reclame gebruikt.</p><h3>Bewaartermijnen</h3><p>Account: zolang het actief is, daarna verwijdering na "+TODO("3 jaar")+" inactiviteit. Groepsberichten: "+TODO("30 dagen")+" na de activiteit. Beoordelingen: maximaal 90 dagen.</p><h3>Hosting en doorgifte</h3><p>De demosite wordt gehost door GitHub (VS), onder standaardcontractbepalingen. De publieke versie met accounts wordt in de Europese Unie gehost.</p><h3>Je rechten</h3><p>Inzage, verbetering, wissing, beperking, overdraagbaarheid of bezwaar: schrijf naar "+TODO("privacy@sportsgroup.be")+". Je kunt ook klacht indienen bij de Gegevensbeschermingsautoriteit, Drukpersstraat 35, 1000 Brussel (gegevensbeschermingsautoriteit.be).</p>"],
+  terms:["Gebruiksvoorwaarden","<h3>1. Doel</h3><p>SportsGroup brengt mensen samen die samen willen sporten. SportsGroup is geen datingsite en organiseert de activiteiten niet, tenzij uitdrukkelijk vermeld.</p><h3>2. Inschrijving</h3><p>Vanaf 16 jaar. Je geeft juiste gegevens op en houdt je wachtwoord geheim. Een account is strikt persoonlijk.</p><h3>3. Sporten en aansprakelijkheid</h3><p>Iedereen sport op eigen verantwoordelijkheid, volgt de verkeersregels en de regels van de locatie, en zorgt voor een aangepaste conditie en uitrusting. Een verzekering burgerlijke aansprakelijkheid en ongevallen wordt sterk aangeraden. Vaste afspraken hebben geen organisator. Geverifieerde clubs zijn verantwoordelijk voor hun eigen activiteiten.</p><h3>4. Gedrag</h3><p>Respect, stiptheid en vriendelijkheid worden verwacht. Verboden: intimidatie, discriminerende uitspraken, commerciële of romantische benaderingen, het publiceren van gegevens van anderen. Je profielfoto moet jou tonen (of een beeld waarvan je de rechten hebt) en geen andere herkenbare persoon zonder diens toestemming; schokkende, seksuele, gewelddadige of reclamefoto's worden verwijderd. SportsGroup kan een account schorsen of verwijderen.</p><h3>5. Vertrouwensbeoordelingen</h3><p>Beoordelingen na een activiteit zijn anoniem, feitelijk en enkel mogelijk voor wie aanwezig was. Ze tellen per groep en vervallen na verloop van tijd.</p><h3>6. Plus</h3><p>Het Plus-abonnement kost "+TODO("€ 3,99/maand of € 29,99/jaar incl. btw")+" en is op elk moment opzegbaar tegen het einde van de lopende periode. Je hebt een herroepingsrecht van 14 dagen (Wetboek van economisch recht, boek VI). Veiligheid en publieke uitdagingen blijven gratis.</p><h3>7. Toepasselijk recht</h3><p>Belgisch recht. Bij geschil en zonder minnelijke regeling zijn de rechtbanken van "+TODO("gerechtelijk arrondissement")+" bevoegd, onverminderd de rechten van de consument.</p>"],
+  privacy:["Privacybeleid","<h3>Verwerkingsverantwoordelijke</h3><p>SportsGroup, "+TODO("adres")+", "+TODO("contact@sportsgroup.be")+".</p><h3>Verwerkte gegevens</h3><ul><li>Account: voornaam, initiaal, e-mail, taal, regio, sporten.</li><li>Sporten: tempo of niveau, beschikbaarheid van de week, geplaatste en gevolgde activiteiten, groepsberichten.</li><li>Netwerk: favorieten en vermeden personen, enkel zichtbaar voor jou.</li><li>Vertrouwen: anonieme beoordelingen na activiteiten.</li><li>Strava, als je het koppelt: je activiteiten, enkel zichtbaar voor jou.</li><li>Profielfoto, als je er een toevoegt: bijgesneden en verkleind, zonder verborgen gegevens (gps-locatie, toestel, datum), zichtbaar volgens jouw keuze (alle leden, wie al met je op pad ging, of niemand). Je kunt ze altijd wijzigen of verwijderen.</li></ul><h3>Doeleinden en rechtsgrond</h3><ul><li>Groepen voorstellen en de dienst laten werken (uitvoering van de overeenkomst).</li><li>Veiligheid, moderatie en misbruikpreventie (gerechtvaardigd belang).</li><li>Strava koppelen, je profielfoto tonen en meldingen sturen (toestemming, altijd intrekbaar).</li></ul><h3>Wie ziet wat</h3><p>Je beschikbaarheden zijn enkel zichtbaar voor je vrienden. Je lijsten met favorieten en vermeden personen worden met niemand gedeeld. Beoordelingen worden enkel als globaal niveau getoond. Er worden geen gegevens verkocht of voor reclame gebruikt.</p><h3>Bewaartermijnen</h3><p>Account: zolang het actief is, daarna verwijdering na "+TODO("3 jaar")+" inactiviteit. Groepsberichten: "+TODO("30 dagen")+" na de activiteit. Beoordelingen: maximaal 90 dagen. Profielfoto: uiterlijk "+TODO("30 dagen")+" na verwijdering van de foto of van het account gewist van onze servers en back-ups.</p><h3>Hosting en doorgifte</h3><p>De demosite wordt gehost door GitHub (VS), onder standaardcontractbepalingen. De publieke versie met accounts wordt in de Europese Unie gehost.</p><h3>Je rechten</h3><p>Inzage, verbetering, wissing, beperking, overdraagbaarheid of bezwaar: schrijf naar "+TODO("privacy@sportsgroup.be")+". Je kunt ook klacht indienen bij de Gegevensbeschermingsautoriteit, Drukpersstraat 35, 1000 Brussel (gegevensbeschermingsautoriteit.be).</p>"],
   cookies:["Cookies en lokale opslag","<p>SportsGroup gebruikt <b>geen advertentiecookies of bezoekersstatistieken</b>.</p><p>De site bewaart enkel in je browser enkele noodzakelijke voorkeuren: je taal, de gekozen sport en of je de introductie al zag. Die gegevens verlaten je toestel niet.</p><p>De lettertypes komen van Google Fonts, waardoor je IP-adres naar Google gaat. Voor de publieke lancering hosten we ze zelf.</p><p>Je kunt deze gegevens altijd wissen via de instellingen van je browser.</p>"],
   contact:["Contact","<p>Een vraag, een idee, een club om te laten verifiëren? Schrijf naar "+TODO("contact@sportsgroup.be")+".</p><p>Gevaarlijk gedrag of ongepaste inhoud melden: "+TODO("signalement@sportsgroup.be")+". We antwoorden binnen 48 uur.</p><p>Je rechten over je gegevens: "+TODO("privacy@sportsgroup.be")+".</p>"]
   }},
@@ -3864,8 +3912,8 @@ en:{
   pages:{
   about:["About us","<p>SportsGroup was born in Belgium from a simple observation: we stay more motivated together, but finding partners at the right time, place and level is still hard.</p><p>How it works: you post your plan (day, time, place, length, pace or level) and SportsGroup suggests people who want the same, or creates the group for you. Cycling, running, hiking, swimming, gym: one site per sport, one community.</p><h3>Our commitments</h3><ul><li>Not a dating site: we meet to do sport, that's all.</li><li>Safety is never paid for, and public challenges stay free.</li><li>Your favourites and avoided lists stay private.</li><li>The site is available in French, Dutch, English and German.</li></ul><p>SportsGroup is an independent project founded by "+TODO("name or organisation")+".</p>"],
   legal:["Legal notice","<h3>Publisher</h3><p>SportsGroup, "+TODO("legal form")+"<br>Registered office: "+TODO("full address in Belgium")+"<br>Company number (CBE): "+TODO("0000.000.000")+"<br>VAT: "+TODO("BE 0000.000.000 or « not VAT registered »")+"<br>Email: "+TODO("contact@sportsgroup.be")+"</p><h3>Publication manager</h3><p>"+TODO("first and last name")+"</p><h3>Hosting</h3><p>GitHub, Inc. (GitHub Pages), 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA.<br>Domain registered with OVHcloud, 2 rue Kellermann, 59100 Roubaix, France.</p><h3>Intellectual property</h3><p>SportsGroup's text, logos, illustrations, code and concept are protected. Any reproduction or reuse without prior written permission is prohibited.</p><h3>Status</h3><p>This is a demo version: the groups, members and statistics shown are fictional.</p>"],
-  terms:["Terms of use","<h3>1. Purpose</h3><p>SportsGroup connects people who want to do sport together. SportsGroup is not a dating site and does not organise the outings unless explicitly stated.</p><h3>2. Registration</h3><p>Open to people aged 16 and over. You agree to give accurate information and keep your password private. An account is strictly personal.</p><h3>3. Sport and liability</h3><p>Everyone takes part at their own risk, follows the highway code and venue rules, and makes sure their fitness and equipment are suitable. Liability and accident insurance is strongly recommended. Regular meetups have no organiser. Verified clubs are responsible for the outings they post.</p><h3>4. Conduct</h3><p>Respect, punctuality and kindness are expected. Harassment, discriminatory remarks, commercial or romantic approaches and posting other people's data are forbidden. SportsGroup may suspend or delete an account.</p><h3>5. Trust reviews</h3><p>Reviews after an outing are anonymous, factual and only possible for people who were there. They count in batches and fade over time.</p><h3>6. Plus</h3><p>The Plus subscription costs "+TODO("€3.99/month or €29.99/year incl. VAT")+" and can be cancelled at any time for the end of the current period. You have a 14-day right of withdrawal (Belgian Code of Economic Law, book VI). Safety and public challenges stay free.</p><h3>7. Governing law</h3><p>Belgian law. Failing an amicable settlement, the courts of "+TODO("judicial district")+" have jurisdiction, without prejudice to consumer rights.</p>"],
-  privacy:["Privacy policy","<h3>Controller</h3><p>SportsGroup, "+TODO("address")+", "+TODO("contact@sportsgroup.be")+".</p><h3>Data processed</h3><ul><li>Account: first name, initial, email, language, region, sports.</li><li>Activity: target pace or level, weekly availability, outings posted and joined, group messages.</li><li>Network: favourites and avoided people, visible only to you.</li><li>Trust: anonymous reviews received after outings.</li><li>Strava, if you connect it: your activities, visible only to you.</li></ul><h3>Purposes and legal basis</h3><ul><li>Suggesting groups and running the service (performance of the contract).</li><li>Safety, moderation and abuse prevention (legitimate interest).</li><li>Connecting Strava and sending alerts (consent, which you can withdraw at any time).</li></ul><h3>Who sees what</h3><p>Your availability is only visible to your friends. Your favourites and avoided lists are never shared with anyone. Trust reviews are only shown as an overall level. No data is sold or used for advertising.</p><h3>Retention</h3><p>Account: while active, then deleted after "+TODO("3 years")+" of inactivity. Group messages: "+TODO("30 days")+" after the outing. Trust reviews: 90 days at most.</p><h3>Hosting and transfers</h3><p>The demo site is hosted by GitHub (USA) under standard contractual clauses. The public version with accounts will be hosted in the European Union.</p><h3>Your rights</h3><p>Access, rectification, erasure, restriction, portability or objection: write to "+TODO("privacy@sportsgroup.be")+". You can also complain to the Belgian Data Protection Authority, Rue de la Presse 35, 1000 Brussels (dataprotectionauthority.be).</p>"],
+  terms:["Terms of use","<h3>1. Purpose</h3><p>SportsGroup connects people who want to do sport together. SportsGroup is not a dating site and does not organise the outings unless explicitly stated.</p><h3>2. Registration</h3><p>Open to people aged 16 and over. You agree to give accurate information and keep your password private. An account is strictly personal.</p><h3>3. Sport and liability</h3><p>Everyone takes part at their own risk, follows the highway code and venue rules, and makes sure their fitness and equipment are suitable. Liability and accident insurance is strongly recommended. Regular meetups have no organiser. Verified clubs are responsible for the outings they post.</p><h3>4. Conduct</h3><p>Respect, punctuality and kindness are expected. Harassment, discriminatory remarks, commercial or romantic approaches and posting other people's data are forbidden. Your profile photo must show you (or be an image you have the rights to) and no other recognisable person without their consent; shocking, sexual, violent or advertising photos are removed. SportsGroup may suspend or delete an account.</p><h3>5. Trust reviews</h3><p>Reviews after an outing are anonymous, factual and only possible for people who were there. They count in batches and fade over time.</p><h3>6. Plus</h3><p>The Plus subscription costs "+TODO("€3.99/month or €29.99/year incl. VAT")+" and can be cancelled at any time for the end of the current period. You have a 14-day right of withdrawal (Belgian Code of Economic Law, book VI). Safety and public challenges stay free.</p><h3>7. Governing law</h3><p>Belgian law. Failing an amicable settlement, the courts of "+TODO("judicial district")+" have jurisdiction, without prejudice to consumer rights.</p>"],
+  privacy:["Privacy policy","<h3>Controller</h3><p>SportsGroup, "+TODO("address")+", "+TODO("contact@sportsgroup.be")+".</p><h3>Data processed</h3><ul><li>Account: first name, initial, email, language, region, sports.</li><li>Activity: target pace or level, weekly availability, outings posted and joined, group messages.</li><li>Network: favourites and avoided people, visible only to you.</li><li>Trust: anonymous reviews received after outings.</li><li>Strava, if you connect it: your activities, visible only to you.</li><li>Profile photo, if you add one: cropped and resized, stripped of hidden data (GPS location, device, date), visible as you choose (all members, people you've been out with, or nobody). You can change or delete it at any time.</li></ul><h3>Purposes and legal basis</h3><ul><li>Suggesting groups and running the service (performance of the contract).</li><li>Safety, moderation and abuse prevention (legitimate interest).</li><li>Connecting Strava, showing your profile photo and sending alerts (consent, which you can withdraw at any time).</li></ul><h3>Who sees what</h3><p>Your availability is only visible to your friends. Your favourites and avoided lists are never shared with anyone. Trust reviews are only shown as an overall level. No data is sold or used for advertising.</p><h3>Retention</h3><p>Account: while active, then deleted after "+TODO("3 years")+" of inactivity. Group messages: "+TODO("30 days")+" after the outing. Trust reviews: 90 days at most. Profile photo: erased from our servers and backups within "+TODO("30 days")+" of deleting it or your account.</p><h3>Hosting and transfers</h3><p>The demo site is hosted by GitHub (USA) under standard contractual clauses. The public version with accounts will be hosted in the European Union.</p><h3>Your rights</h3><p>Access, rectification, erasure, restriction, portability or objection: write to "+TODO("privacy@sportsgroup.be")+". You can also complain to the Belgian Data Protection Authority, Rue de la Presse 35, 1000 Brussels (dataprotectionauthority.be).</p>"],
   cookies:["Cookies and local storage","<p>SportsGroup uses <b>no advertising cookies or audience measurement</b>.</p><p>The site only stores a few necessary preferences in your browser: your language, the chosen sport and whether you have seen the introduction. This information never leaves your device.</p><p>Fonts are loaded from Google Fonts, which sends your IP address to Google. They will be self-hosted before the public launch.</p><p>You can clear this data at any time in your browser settings.</p>"],
   contact:["Contact","<p>A question, an idea, a club to verify? Write to "+TODO("contact@sportsgroup.be")+".</p><p>To report dangerous behaviour or inappropriate content: "+TODO("signalement@sportsgroup.be")+". We reply within 48 hours.</p><p>To exercise your data rights: "+TODO("privacy@sportsgroup.be")+".</p>"]
   }},
@@ -3876,8 +3924,8 @@ de:{
   pages:{
   about:["Über uns","<p>SportsGroup entstand in Belgien aus einer einfachen Feststellung: Gemeinsam motiviert man sich besser, aber Partner zur richtigen Zeit, am richtigen Ort und auf dem richtigen Niveau zu finden, bleibt schwierig.</p><p>Das Prinzip: Du veröffentlichst dein Vorhaben (Tag, Uhrzeit, Ort, Dauer, Tempo oder Stufe), und SportsGroup schlägt dir Leute vor, die dasselbe wollen, oder gründet die Gruppe für dich. Radfahren, Laufen, Wandern, Schwimmen, Krafttraining: eine Seite pro Sportart, eine Gemeinschaft.</p><h3>Unsere Versprechen</h3><ul><li>Keine Dating-Seite: Wir treffen uns zum Sport, sonst nichts.</li><li>Sicherheit kostet nie etwas, öffentliche Challenges bleiben kostenlos.</li><li>Deine Favoriten- und Meideliste bleiben privat.</li><li>Die Seite gibt es auf Französisch, Niederländisch, Englisch und Deutsch.</li></ul><p>SportsGroup ist ein unabhängiges Projekt, gegründet von "+TODO("Name oder Organisation")+".</p>"],
   legal:["Impressum","<h3>Herausgeber</h3><p>SportsGroup, "+TODO("Rechtsform")+"<br>Sitz: "+TODO("vollständige Adresse in Belgien")+"<br>Unternehmensnummer (ZDU): "+TODO("0000.000.000")+"<br>MwSt.: "+TODO("BE 0000.000.000 oder « nicht mehrwertsteuerpflichtig »")+"<br>E-Mail: "+TODO("contact@sportsgroup.be")+"</p><h3>Verantwortlich für den Inhalt</h3><p>"+TODO("Vor- und Nachname")+"</p><h3>Hosting</h3><p>GitHub, Inc. (GitHub Pages), 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA.<br>Domain registriert bei OVHcloud, 2 rue Kellermann, 59100 Roubaix, Frankreich.</p><h3>Geistiges Eigentum</h3><p>Texte, Logos, Illustrationen, Code und Konzept von SportsGroup sind geschützt. Jede Vervielfältigung oder Wiederverwendung ohne vorherige schriftliche Genehmigung ist untersagt.</p><h3>Status</h3><p>Dies ist eine Demoversion: Die angezeigten Gruppen, Mitglieder und Statistiken sind fiktiv.</p>"],
-  terms:["Nutzungsbedingungen","<h3>1. Zweck</h3><p>SportsGroup bringt Menschen zusammen, die gemeinsam Sport treiben möchten. SportsGroup ist keine Dating-Seite und organisiert die Aktivitäten nicht, sofern nicht ausdrücklich angegeben.</p><h3>2. Anmeldung</h3><p>Ab 16 Jahren. Du machst korrekte Angaben und hältst dein Passwort geheim. Ein Konto ist streng persönlich.</p><h3>3. Sport und Haftung</h3><p>Jeder nimmt auf eigene Verantwortung teil, beachtet die Straßenverkehrsordnung und die Regeln des Ortes und sorgt für passende Fitness und Ausrüstung. Eine Haftpflicht- und Unfallversicherung wird dringend empfohlen. Regelmäßige Treffpunkte haben keinen Organisator. Verifizierte Vereine sind für ihre Aktivitäten verantwortlich.</p><h3>4. Verhalten</h3><p>Respekt, Pünktlichkeit und Freundlichkeit werden erwartet. Verboten sind Belästigung, diskriminierende Äußerungen, kommerzielle oder romantische Annäherungsversuche und das Veröffentlichen fremder Daten. SportsGroup kann ein Konto sperren oder löschen.</p><h3>5. Vertrauensbewertungen</h3><p>Bewertungen nach einer Aktivität sind anonym, sachlich und nur durch Anwesende möglich. Sie zählen gebündelt und verfallen mit der Zeit.</p><h3>6. Plus</h3><p>Das Plus-Abo kostet "+TODO("3,99 €/Monat oder 29,99 €/Jahr inkl. MwSt.")+" und ist jederzeit zum Ende des laufenden Zeitraums kündbar. Du hast ein 14-tägiges Widerrufsrecht (belgisches Wirtschaftsgesetzbuch, Buch VI). Sicherheit und öffentliche Challenges bleiben kostenlos.</p><h3>7. Anwendbares Recht</h3><p>Belgisches Recht. Ohne gütliche Einigung sind die Gerichte von "+TODO("Gerichtsbezirk")+" zuständig, unbeschadet der Verbraucherrechte.</p>"],
-  privacy:["Datenschutzerklärung","<h3>Verantwortlicher</h3><p>SportsGroup, "+TODO("Adresse")+", "+TODO("contact@sportsgroup.be")+".</p><h3>Verarbeitete Daten</h3><ul><li>Konto: Vorname, Initiale, E-Mail, Sprache, Region, Sportarten.</li><li>Training: Zieltempo oder Stufe, Wochenverfügbarkeit, veröffentlichte und besuchte Aktivitäten, Gruppennachrichten.</li><li>Netzwerk: Favoriten und gemiedene Personen, nur für dich sichtbar.</li><li>Vertrauen: anonyme Bewertungen nach Aktivitäten.</li><li>Strava, wenn du es verbindest: deine Aktivitäten, nur für dich sichtbar.</li></ul><h3>Zwecke und Rechtsgrundlage</h3><ul><li>Gruppen vorschlagen und den Dienst betreiben (Vertragserfüllung).</li><li>Sicherheit, Moderation und Missbrauchsvermeidung (berechtigtes Interesse).</li><li>Strava verbinden und Benachrichtigungen senden (Einwilligung, jederzeit widerrufbar).</li></ul><h3>Wer sieht was</h3><p>Deine Verfügbarkeit sehen nur deine Freunde. Deine Favoriten- und Meideliste wird niemandem mitgeteilt. Bewertungen werden nur als Gesamtstufe angezeigt. Es werden keine Daten verkauft oder für Werbung genutzt.</p><h3>Speicherdauer</h3><p>Konto: solange aktiv, danach Löschung nach "+TODO("3 Jahren")+" Inaktivität. Gruppennachrichten: "+TODO("30 Tage")+" nach der Aktivität. Bewertungen: höchstens 90 Tage.</p><h3>Hosting und Übermittlung</h3><p>Die Demoseite wird von GitHub (USA) auf Grundlage von Standardvertragsklauseln gehostet. Die öffentliche Version mit Konten wird in der Europäischen Union gehostet.</p><h3>Deine Rechte</h3><p>Auskunft, Berichtigung, Löschung, Einschränkung, Übertragbarkeit oder Widerspruch: Schreib an "+TODO("privacy@sportsgroup.be")+". Du kannst dich auch bei der belgischen Datenschutzbehörde beschweren, Rue de la Presse 35, 1000 Brüssel (datenschutzbehorde.be).</p>"],
+  terms:["Nutzungsbedingungen","<h3>1. Zweck</h3><p>SportsGroup bringt Menschen zusammen, die gemeinsam Sport treiben möchten. SportsGroup ist keine Dating-Seite und organisiert die Aktivitäten nicht, sofern nicht ausdrücklich angegeben.</p><h3>2. Anmeldung</h3><p>Ab 16 Jahren. Du machst korrekte Angaben und hältst dein Passwort geheim. Ein Konto ist streng persönlich.</p><h3>3. Sport und Haftung</h3><p>Jeder nimmt auf eigene Verantwortung teil, beachtet die Straßenverkehrsordnung und die Regeln des Ortes und sorgt für passende Fitness und Ausrüstung. Eine Haftpflicht- und Unfallversicherung wird dringend empfohlen. Regelmäßige Treffpunkte haben keinen Organisator. Verifizierte Vereine sind für ihre Aktivitäten verantwortlich.</p><h3>4. Verhalten</h3><p>Respekt, Pünktlichkeit und Freundlichkeit werden erwartet. Verboten sind Belästigung, diskriminierende Äußerungen, kommerzielle oder romantische Annäherungsversuche und das Veröffentlichen fremder Daten. Dein Profilfoto muss dich zeigen (oder ein Bild sein, an dem du die Rechte hast) und keine andere erkennbare Person ohne deren Zustimmung; schockierende, sexuelle, gewalttätige oder werbliche Fotos werden entfernt. SportsGroup kann ein Konto sperren oder löschen.</p><h3>5. Vertrauensbewertungen</h3><p>Bewertungen nach einer Aktivität sind anonym, sachlich und nur durch Anwesende möglich. Sie zählen gebündelt und verfallen mit der Zeit.</p><h3>6. Plus</h3><p>Das Plus-Abo kostet "+TODO("3,99 €/Monat oder 29,99 €/Jahr inkl. MwSt.")+" und ist jederzeit zum Ende des laufenden Zeitraums kündbar. Du hast ein 14-tägiges Widerrufsrecht (belgisches Wirtschaftsgesetzbuch, Buch VI). Sicherheit und öffentliche Challenges bleiben kostenlos.</p><h3>7. Anwendbares Recht</h3><p>Belgisches Recht. Ohne gütliche Einigung sind die Gerichte von "+TODO("Gerichtsbezirk")+" zuständig, unbeschadet der Verbraucherrechte.</p>"],
+  privacy:["Datenschutzerklärung","<h3>Verantwortlicher</h3><p>SportsGroup, "+TODO("Adresse")+", "+TODO("contact@sportsgroup.be")+".</p><h3>Verarbeitete Daten</h3><ul><li>Konto: Vorname, Initiale, E-Mail, Sprache, Region, Sportarten.</li><li>Training: Zieltempo oder Stufe, Wochenverfügbarkeit, veröffentlichte und besuchte Aktivitäten, Gruppennachrichten.</li><li>Netzwerk: Favoriten und gemiedene Personen, nur für dich sichtbar.</li><li>Vertrauen: anonyme Bewertungen nach Aktivitäten.</li><li>Strava, wenn du es verbindest: deine Aktivitäten, nur für dich sichtbar.</li><li>Profilfoto, wenn du eines hinzufügst: zugeschnitten und verkleinert, ohne versteckte Daten (GPS-Ort, Gerät, Datum), sichtbar nach deiner Wahl (alle Mitglieder, wer schon mit dir unterwegs war, oder niemand). Du kannst es jederzeit ändern oder löschen.</li></ul><h3>Zwecke und Rechtsgrundlage</h3><ul><li>Gruppen vorschlagen und den Dienst betreiben (Vertragserfüllung).</li><li>Sicherheit, Moderation und Missbrauchsvermeidung (berechtigtes Interesse).</li><li>Strava verbinden, dein Profilfoto zeigen und Benachrichtigungen senden (Einwilligung, jederzeit widerrufbar).</li></ul><h3>Wer sieht was</h3><p>Deine Verfügbarkeit sehen nur deine Freunde. Deine Favoriten- und Meideliste wird niemandem mitgeteilt. Bewertungen werden nur als Gesamtstufe angezeigt. Es werden keine Daten verkauft oder für Werbung genutzt.</p><h3>Speicherdauer</h3><p>Konto: solange aktiv, danach Löschung nach "+TODO("3 Jahren")+" Inaktivität. Gruppennachrichten: "+TODO("30 Tage")+" nach der Aktivität. Bewertungen: höchstens 90 Tage. Profilfoto: spätestens "+TODO("30 Tage")+" nach dem Löschen des Fotos oder des Kontos von unseren Servern und Sicherungen entfernt.</p><h3>Hosting und Übermittlung</h3><p>Die Demoseite wird von GitHub (USA) auf Grundlage von Standardvertragsklauseln gehostet. Die öffentliche Version mit Konten wird in der Europäischen Union gehostet.</p><h3>Deine Rechte</h3><p>Auskunft, Berichtigung, Löschung, Einschränkung, Übertragbarkeit oder Widerspruch: Schreib an "+TODO("privacy@sportsgroup.be")+". Du kannst dich auch bei der belgischen Datenschutzbehörde beschweren, Rue de la Presse 35, 1000 Brüssel (datenschutzbehorde.be).</p>"],
   cookies:["Cookies und lokaler Speicher","<p>SportsGroup verwendet <b>keine Werbe-Cookies und keine Reichweitenmessung</b>.</p><p>Die Seite speichert nur einige notwendige Einstellungen in deinem Browser: deine Sprache, die gewählte Sportart und ob du die Einführung schon gesehen hast. Diese Daten verlassen dein Gerät nicht.</p><p>Die Schriften werden von Google Fonts geladen, wodurch deine IP-Adresse an Google übermittelt wird. Vor dem öffentlichen Start werden sie selbst gehostet.</p><p>Du kannst diese Daten jederzeit in den Browser-Einstellungen löschen.</p>"],
   contact:["Kontakt","<p>Eine Frage, eine Idee, ein Verein zur Verifizierung? Schreib an "+TODO("contact@sportsgroup.be")+".</p><p>Gefährliches Verhalten oder unangemessene Inhalte melden: "+TODO("signalement@sportsgroup.be")+". Wir antworten innerhalb von 48 Stunden.</p><p>Deine Datenschutzrechte: "+TODO("privacy@sportsgroup.be")+".</p>"]
   }}
@@ -4543,6 +4591,378 @@ function SG_MMENU(){
 }
 var _renderMenu = render;
 render = function(){ _renderMenu.apply(this, arguments); SG_MMENU(); };
+
+/* ---------- Profil public d'un membre (sports/profile.js, injecté par build.py) ----------
+   Partout où un membre apparaît (fiche d'un groupe, mes cyclos, compagnons de route, avis, défis, messages),
+   sa photo et son nom deviennent un lien vers #membre-<nom>. La page profil montre :
+   - ses sports, son allure cible, sa référence de niveau arrondie, son niveau de confiance (jamais le score) ;
+   - les boutons favoris (liste blanche) et évités (liste noire), visibles par toi seul ;
+   - vos sorties en commun et ses prochaines sorties.
+   Jamais montré : le poids, le score exact, les avis un par un, ses propres listes. La personne évitée n'en sait rien.
+   Données fictives : les membres de la démo n'ont qu'un prénom, une initiale, une allure et un nombre de sorties ;
+   le reste (sports, ancienneté, sorties en commun) est tiré du nom de façon stable. */
+var MP_L = {
+fr:{eyebrow:"Profil public", meTitle:"Ton profil public", meLead:"Voici ce que les autres voient quand ils touchent ta photo ou ton nom.",
+  since:"Membre depuis", area:"Départs habituels", sportsT:"Sports", refT:"Référence de niveau", refNote:"valeur arrondie", ambT:"Ambiance préférée",
+  target:"cible", groupRides:"sorties de groupe", together:"ensemble",
+  white:"★ Favoris · liste blanche", black:"Évités · liste noire", avoiding:function(k){ return "Tu évites " + k + "."; }, unavoid:"Ne plus éviter",
+  commonT:"Vos sorties en commun", cRides:"sorties ensemble", cKm:"km ensemble", cHours:"heures ensemble",
+  last:"Dernière sortie ensemble", next:"Prochaine sortie ensemble", none:"Vous n'avez pas encore fait de sortie ensemble.", noneHint:"Rejoins une de ses prochaines sorties pour faire connaissance.",
+  upT:"Ses prochaines sorties", meUpT:"Tes prochaines sorties", upNone:"Aucune sortie prévue pour l'instant.", alsoYou:"✓ toi aussi", upHidden:"Tant que tu l'évites, ces groupes ne te sont plus proposés.",
+  trustTxt:function(k){ return "Niveau donné par les avis anonymes des cyclos qui ont roulé avec " + k.replace(/\.$/, "") + ". Le score exact n'est jamais affiché."; },
+  meTrust:"Les autres voient ton niveau, jamais ton score.", critOk:"RAS", critWork:"en progrès", critNew:"Pas encore assez d'avis pour un détail.", critLocked:"Le détail par critère est réservé à Plus.",
+  priv:function(k){ return "🔒 Jamais affiché : son poids, son score exact, les avis reçus un par un et ses propres listes. " + k + " ne sait pas si tu l'as mis dans tes favoris ou tes évités."; },
+  mePriv:"🔒 Jamais affiché : ton poids, ton score exact, les avis reçus un par un, tes favoris et tes évités.",
+  edit:"Modifier mon profil", notFound:"Ce profil n'est plus disponible.", report:"Signaler ce profil (photo, comportement)", reported:"Merci. L'équipe vérifie sous 24 h, la personne n'est pas prévenue.", see:function(k){ return "Voir le profil de " + k; }},
+nl:{eyebrow:"Openbaar profiel", meTitle:"Je openbaar profiel", meLead:"Dit zien anderen wanneer ze op je foto of je naam tikken.",
+  since:"Lid sinds", area:"Vaste vertrekplaatsen", sportsT:"Sporten", refT:"Niveaureferentie", refNote:"afgeronde waarde", ambT:"Favoriete sfeer",
+  target:"doel", groupRides:"groepsritten", together:"samen",
+  white:"★ Favorieten · witte lijst", black:"Vermeden · zwarte lijst", avoiding:function(k){ return "Je vermijdt " + k + "."; }, unavoid:"Niet meer vermijden",
+  commonT:"Jullie gedeelde ritten", cRides:"ritten samen", cKm:"km samen", cHours:"uur samen",
+  last:"Laatste rit samen", next:"Volgende rit samen", none:"Jullie hebben nog geen rit samen gedaan.", noneHint:"Rij mee met een van zijn of haar volgende ritten om kennis te maken.",
+  upT:"Volgende ritten", meUpT:"Je volgende ritten", upNone:"Nog geen rit gepland.", alsoYou:"✓ jij ook", upHidden:"Zolang je deze persoon vermijdt, worden deze groepen je niet meer voorgesteld.",
+  trustTxt:function(k){ return "Niveau op basis van de anonieme beoordelingen van wie met " + k + " heeft gereden. De exacte score wordt nooit getoond."; },
+  meTrust:"Anderen zien je niveau, nooit je score.", critOk:"OK", critWork:"in opbouw", critNew:"Nog niet genoeg beoordelingen voor details.", critLocked:"Details per criterium zijn voorbehouden aan Plus.",
+  priv:function(k){ return "🔒 Nooit getoond: gewicht, exacte score, afzonderlijke beoordelingen en eigen lijsten. " + k + " weet niet of je hem of haar bij je favorieten of vermeden personen hebt gezet."; },
+  mePriv:"🔒 Nooit getoond: je gewicht, je exacte score, afzonderlijke beoordelingen, je favorieten en vermeden personen.",
+  edit:"Mijn profiel bewerken", notFound:"Dit profiel is niet meer beschikbaar.", report:"Dit profiel melden (foto, gedrag)", reported:"Bedankt. Het team controleert binnen 24 u, de persoon krijgt geen melding.", see:function(k){ return "Profiel van " + k + " bekijken"; }},
+en:{eyebrow:"Public profile", meTitle:"Your public profile", meLead:"This is what others see when they tap your photo or your name.",
+  since:"Member since", area:"Usual starts", sportsT:"Sports", refT:"Level benchmark", refNote:"rounded value", ambT:"Favourite vibe",
+  target:"target", groupRides:"group rides", together:"together",
+  white:"★ Favourites · whitelist", black:"Avoided · blacklist", avoiding:function(k){ return "You're avoiding " + k + "."; }, unavoid:"Stop avoiding",
+  commonT:"Your rides together", cRides:"rides together", cKm:"km together", cHours:"hours together",
+  last:"Last ride together", next:"Next ride together", none:"You haven't ridden together yet.", noneHint:"Join one of their upcoming rides to get to know them.",
+  upT:"Upcoming rides", meUpT:"Your upcoming rides", upNone:"No ride planned yet.", alsoYou:"✓ you too", upHidden:"While you avoid them, these groups are no longer suggested to you.",
+  trustTxt:function(k){ return "Level based on anonymous reviews from riders who rode with " + k.replace(/\.$/, "") + ". The exact score is never shown."; },
+  meTrust:"Others see your level, never your score.", critOk:"All good", critWork:"improving", critNew:"Not enough reviews yet for details.", critLocked:"The per-criterion detail is a Plus feature.",
+  priv:function(k){ return "🔒 Never shown: their weight, exact score, individual reviews and their own lists. " + k + " doesn't know whether you added them to your favourites or avoided list."; },
+  mePriv:"🔒 Never shown: your weight, your exact score, individual reviews, your favourites and avoided list.",
+  edit:"Edit my profile", notFound:"This profile is no longer available.", report:"Report this profile (photo, behaviour)", reported:"Thanks. The team checks within 24 h; the person isn't notified.", see:function(k){ return "See " + k + "'s profile"; }},
+de:{eyebrow:"Öffentliches Profil", meTitle:"Dein öffentliches Profil", meLead:"Das sehen andere, wenn sie auf dein Foto oder deinen Namen tippen.",
+  since:"Mitglied seit", area:"Übliche Startorte", sportsT:"Sportarten", refT:"Leistungsreferenz", refNote:"gerundeter Wert", ambT:"Bevorzugte Stimmung",
+  target:"Ziel", groupRides:"Gruppenfahrten", together:"zusammen",
+  white:"★ Favoriten · weiße Liste", black:"Gemieden · schwarze Liste", avoiding:function(k){ return "Du meidest " + k + "."; }, unavoid:"Nicht mehr meiden",
+  commonT:"Eure gemeinsamen Ausfahrten", cRides:"Ausfahrten zusammen", cKm:"km zusammen", cHours:"Stunden zusammen",
+  last:"Letzte gemeinsame Ausfahrt", next:"Nächste gemeinsame Ausfahrt", none:"Ihr seid noch nicht zusammen gefahren.", noneHint:"Fahr bei einer der nächsten Ausfahrten mit, um euch kennenzulernen.",
+  upT:"Nächste Ausfahrten", meUpT:"Deine nächsten Ausfahrten", upNone:"Noch keine Ausfahrt geplant.", alsoYou:"✓ du auch", upHidden:"Solange du diese Person meidest, werden dir diese Gruppen nicht mehr vorgeschlagen.",
+  trustTxt:function(k){ return "Stufe aus den anonymen Bewertungen derer, die mit " + k + " gefahren sind. Der genaue Wert wird nie angezeigt."; },
+  meTrust:"Andere sehen deine Stufe, nie deinen Wert.", critOk:"OK", critWork:"im Aufbau", critNew:"Noch nicht genug Bewertungen für Details.", critLocked:"Die Details pro Kriterium gibt es mit Plus.",
+  priv:function(k){ return "🔒 Nie angezeigt: Gewicht, genauer Wert, einzelne Bewertungen und eigene Listen. " + k + " weiß nicht, ob du die Person zu deinen Favoriten oder Gemiedenen hinzugefügt hast."; },
+  mePriv:"🔒 Nie angezeigt: dein Gewicht, dein genauer Wert, einzelne Bewertungen, deine Favoriten und Gemiedenen.",
+  edit:"Mein Profil bearbeiten", notFound:"Dieses Profil ist nicht mehr verfügbar.", report:"Dieses Profil melden (Foto, Verhalten)", reported:"Danke. Das Team prüft innerhalb von 24 Std., die Person wird nicht benachrichtigt.", see:function(k){ return "Profil von " + k + " ansehen"; }}
+};
+function MP_T(){ return MP_L[LANG] || MP_L.fr; }
+function MP_SLUG(k){ return String(k).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); }
+function MP_HASH(s){ var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+var MP_NAME_RX = /^[A-ZÀ-ÖØ-Þ][A-Za-zÀ-ÖØ-öø-ÿ'’-]+ [A-ZÀ-ÖØ-Þ]\.$/;
+var MP_SEEN = {};
+function MP_MEKEY(){ return ME.prenom + " " + ME.init; }
+function MP_DEF(n){ try { return eval("typeof " + n) !== "undefined" ? eval(n) : null; } catch(e) { return null; } }
+
+/* Tous les membres connus : membres des groupes (avec leurs groupes), puis listes annexes, puis noms vus à l'écran */
+function MP_FIND(slug){
+  var hit = null;
+  GROUPES.forEach(function(g){ g.membres.forEach(function(m){ if (MP_SLUG(key(m)) !== slug) return;
+    if (!hit) hit = {k:key(m), m:m, groups:[]}; if (hit.groups.indexOf(g) < 0) hit.groups.push(g); }); });
+  if (hit) return hit;
+  var past = MP_DEF("PAST"), sugg = MP_DEF("SUGG"), lists = [MP_DEF("POOL") || [], past ? past.membres : [], sugg ? sugg.map(function(x){ return x[0]; }) : [], MP_DEF("FILLEULS") || []];
+  lists.forEach(function(L){ L.forEach(function(m){ if (!hit && MP_SLUG(key(m)) === slug) hit = {k:key(m), m:m, groups:[]}; }); });
+  if (hit) return hit;
+  var names = Object.keys(MP_SEEN).map(function(s){ return MP_SEEN[s]; })
+    .concat((SAISON.podium || []).map(function(p){ return p[0]; }), (MP_DEF("RALLY") || []).map(function(p){ return p[0]; }));
+  names.forEach(function(k){ if (!hit && MP_SLUG(k) === slug && k !== MP_MEKEY()) { var h = MP_HASH(k), p = k.split(" "); hit = {k:k, m:[p[0], p[1], 22 + h % 9, 6 + h % 70], groups:[]}; } });
+  return hit;
+}
+function MP_ME(){
+  return {k:MP_MEKEY(), m:[ME.prenom, ME.init, ME.cible, SAISON.sorties || 12], groups:GROUPES.filter(function(g){ return joined.has(g.id); }), me:true};
+}
+
+/* Données dérivées */
+function MP_DATE(d, opt){ return new Intl.DateTimeFormat(LANGS[LANG], opt || {day:"numeric", month:"long"}).format(d); }
+function MP_SPORTS(e){
+  if (e.me) { var a = (typeof SG_LOGGED === "function" && SG_LOGGED()) ? SG_LOAD() : null; if (a && a.sports && a.sports.length) return a.sports.filter(function(k){ return SPORTS[k]; }); }
+  var all = SPORT_GROUPS.main.concat(SPORT_GROUPS.others).filter(function(k){ return SPORTS[k] && k !== SPORT_KEY; });
+  var h = MP_HASH(e.k), out = [SPORT_KEY], n = e.me ? 0 : h % 3;
+  for (var i = 0; i < n; i++) { var k = all[(h >>> (4 + i * 5)) % all.length]; if (out.indexOf(k) < 0) out.push(k); }
+  return out;
+}
+function MP_COMMON(e){
+  var k = e.k, h = MP_HASH(k), S = SAISON, pod = (S.podium || []).filter(function(p){ return p[0] === k; })[0];
+  var past = MP_DEF("PAST"), inPast = past && past.membres.some(function(m){ return key(m) === k; });
+  var n = pod ? pod[1] : (h % 5 === 0 ? 0 : h % 4);
+  if (inPast && n < 1) n = 1;
+  var per = function(v){ return S.sorties ? v / S.sorties : 0; };
+  var last = null;
+  if (inPast) last = {nom:past.nom, d:new Date(past.jour + "T12:00:00")};
+  else if (n) { var recs = (S.records || []).filter(function(r){ return r.g; }), nm = recs.length ? recs[h % recs.length].g : (e.groups[0] ? gname(e.groups[0]) : "");
+    last = {nom:nm, d:new Date(2026, 5 + (h >>> 3) % 6, 1 + (h >>> 7) % 27, 12)}; }
+  return {n:n, km:Math.round(n * per(S.km || 0)), hours:Math.round(n * per(S.heures || 0)), last:last,
+          next:e.groups.filter(function(g){ return joined.has(g.id); }).sort(MP_SORT)[0] || null};
+}
+function MP_SORT(a, b){ return (WEEK.indexOf(a.jour) - WEEK.indexOf(b.jour)) || (a.heure < b.heure ? -1 : 1); }
+function MP_SINCE(e){ if (e.me) { var ac = (typeof SG_LOGGED === "function" && SG_LOGGED()) ? SG_LOAD() : null; return MP_DATE(ac && ac.created ? new Date(ac.created) : new Date(2026, 2, 1), {month:"long", year:"numeric"}); }
+  var h = MP_HASH(e.k + "#"), y = e.m[3] > 60 ? 2024 : e.m[3] > 15 ? 2025 : 2026, mo = y === 2026 ? h % 10 : h % 12;
+  return MP_DATE(new Date(y, mo, 1), {month:"long", year:"numeric"}); }
+function MP_AREA(e){ var c = {}; e.groups.forEach(function(g){ if (!isVirt(g)) c[g.lieu] = (c[g.lieu] || 0) + 1; });
+  var ks = Object.keys(c).sort(function(a, b){ return c[b] - c[a]; }); return ks.slice(0, 2).map(lieu).join(", "); }
+function MP_AMB(e){ var gs = e.groups.filter(function(g){ return !isEv(g); }); if (!gs.length || typeof nervOf !== "function") return "";
+  var c = [0, 0, 0, 0, 0]; gs.forEach(function(g){ c[nervOf(g)]++; }); return T("nerv")[c.indexOf(Math.max.apply(null, c))]; }
+function MP_REF(e){
+  if (typeof REF_SHORT !== "function") return "";
+  if (e.me) { var r = REF_ME(); return r ? REF_SHORT(SPORT_KEY, r) : REF_SHORT(SPORT_KEY, REF_EST(SPORT_KEY, ME.cible)); }
+  return REF_SHORT(SPORT_KEY, REF_EST(SPORT_KEY, e.m[2]));
+}
+
+/* Vue #membre-<slug> */
+function SG_MEMBER_VIEW(slug){
+  var M = MP_T(), e = slug === "moi" ? MP_ME() : MP_FIND(slug);
+  if (e && !e.me && e.k === MP_MEKEY()) e = MP_ME();
+  if (!e) return '<button class="back" data-back>' + T("back") + '</button><h1>' + M.notFound + "</h1>";
+  var k = e.k, m = e.m, f = !e.me && favs.has(k), b = !e.me && blocked.has(k);
+  var lvl = e.me ? lvlOfScore(trustScore()) : trustLvl(m), C = e.me ? null : MP_COMMON(e), ref = MP_REF(e), amb = MP_AMB(e), area = MP_AREA(e);
+  var ups = e.groups.slice().sort(MP_SORT);
+  var tags = (f ? ' <span class="tag" style="color:var(--warn)">' + T("favTag") + "</span>" : "") + (b ? ' <span class="tag" style="color:var(--muted)">' + T("avoidedTag") + "</span>" : "") + (e.me ? ' <span class="tag">' + T("you") + "</span>" : "");
+  var kv = function(l, v){ return v ? '<div class="kv"><span class="muted">' + l + "</span><b>" + v + "</b></div>" : ""; };
+  var head = '<button class="back" data-back>' + T("back") + "</button>" +
+    '<div class="mp-head"><span class="av mp-av' + (e.me ? " me" : "") + (f ? " mp-fav" : "") + '" aria-hidden="true">' + esc(m[0][0]) + "</span>" +
+    '<div class="stack" style="gap:4px;min-width:0"><span class="eyebrow">' + (e.me ? M.meTitle : M.eyebrow) + "</span><h1>" + esc(k) + "</h1>" +
+    '<div class="mp-badges">' + tBadge(lvl) + (e.me && plus ? ' <span class="plusb">Plus</span>' : "") + tags + "</div></div></div>";
+  var facts = '<div class="facts num mp-facts"><div><b>' + SPORT_NUM(m[2]) + "</b><small>" + M.target + " · " + SPORT_UNIT() + "</small></div>" +
+    "<div><b>" + m[3] + "</b><small>" + M.groupRides + "</small></div>" +
+    (C ? "<div><b>" + C.n + "</b><small>" + M.together + "</small></div>" : "") + "</div>";
+  var about = '<section class="card stack mp-about">' + (e.me ? '<p class="muted" style="font-size:14px">' + M.meLead + "</p>" : "") +
+    '<div class="mp-sports" aria-label="' + M.sportsT + '">' + MP_SPORTS(e).map(function(s){ return '<span class="chip mp-sp' + (s === SPORT_KEY ? " on" : "") + '">' + (SPORT_EMBLEM[s] || "") + SPORTS[s].name[LANG] + "</span>"; }).join("") + "</div>" +
+    kv(M.refT, ref ? esc(ref) + ' <small class="muted">· ' + M.refNote + "</small>" : "") + kv(M.area, esc(area)) + kv(M.ambT, amb) + kv(M.since, MP_SINCE(e)) + "</section>";
+
+  var lists = "";
+  if (!e.me) {
+    var al = favs.get(k);
+    lists = '<section class="card stack mp-side mp-lists"><div><h2>' + T("listsEyebrow") + '</h2><p class="muted" style="font-size:13.5px">' + T("nobodyNotified") + "</p></div>" +
+      '<div class="mp-list"><b>' + M.white + '</b><p class="muted">' + T("favText") + "</p>" +
+        '<button class="btn ' + (f ? "btn-ghost" : "btn-main") + '" data-fav="' + esc(k) + '" aria-pressed="' + f + '">' + (f ? T("removeFav") : STAR + " " + T("addFav")) + "</button>" +
+        (f ? '<label class="switch" for="mp-alert"><input type="checkbox" id="mp-alert" data-alert="' + esc(k) + '"' + (al ? " checked" : "") + "> " + T("alertMe") + "</label>" : "") + "</div>" +
+      '<div class="mp-list"><b>' + M.black + '</b><p class="muted">' + T("avoidText") + "</p>" +
+        (b ? '<p class="mp-avoiding">' + HIDE + esc(M.avoiding(k.replace(/\.$/, ""))) + '</p><button class="btn btn-ghost" data-block="' + esc(k) + '">' + M.unavoid + "</button>"
+           : pending === k ? '<div class="confirm"><span>' + T("confirmAvoid")(esc(k)) + '</span><div class="row"><button class="btn btn-ghost" style="padding:8px" data-cancel>' + T("cancel") + '</button><button class="btn btn-main" style="padding:8px;font-size:15px" data-confirm="' + esc(k) + '">' + T("avoidBtn") + "</button></div></div>"
+           : '<button class="btn btn-ghost" data-block="' + esc(k) + '">' + HIDE + " " + esc(T("avoid")(k)) + "</button>") + "</div></section>";
+  } else {
+    var ph = typeof PH_GET === "function" ? PH_GET() : null;
+    lists = '<section class="card stack mp-side mp-mine">' + (ph !== null ? "<h2>" + PH_T().title + '</h2><button class="btn btn-main" data-ph-pick>' + (ph ? PH_T().change : PH_T().add) + "</button>" : "") +
+      (typeof SG_PROFILE === "function" ? '<button class="btn btn-ghost" data-mp-edit>' + M.edit + "</button>" : "") + "</section>";
+  }
+
+  var common = "";
+  if (C) {
+    common = '<section class="card stack mp-common"><h2>' + M.commonT + "</h2>" +
+      (C.n ? '<div class="tiles num"><div class="tile"><b>' + C.n + "</b><small>" + M.cRides + "</small></div>" +
+        (SP.unit !== "level" ? '<div class="tile"><b>' + fmtN(C.km) + "</b><small>" + M.cKm + "</small></div>" : "") +
+        '<div class="tile"><b>' + C.hours + "</b><small>" + M.cHours + "</small></div></div>" +
+        (C.last ? kv(M.last, esc(C.last.nom) + ' <small class="muted">· ' + MP_DATE(C.last.d) + "</small>") : "")
+        : '<p>' + M.none + '</p><p class="muted" style="font-size:13.5px">' + M.noneHint + "</p>") +
+      (C.next ? '<a class="kv frow" href="#groupe-' + C.next.id + '"><span class="muted">' + M.next + "</span><b>" + esc(gname(C.next)) + ' <small class="muted num">· ' + jour(C.next.jour) + " " + C.next.heure + "</small></b></a>" : "") +
+      "</section>";
+  }
+  var upcoming = '<section class="card stack mp-up"><h2>' + (e.me ? M.meUpT : M.upT) + "</h2>" + (b && ups.length ? '<p class="hint">' + M.upHidden + "</p>" : "") +
+    (ups.map(function(g){ return '<a class="kv frow" href="#groupe-' + g.id + '"><span><b>' + esc(gname(g)) + '</b><br><small class="muted num">' + jour(g.jour) + " · " + g.heure + " · " + whereOf(g) + " · " + kmh(g.allure) + "</small></span>" +
+      (!e.me && joined.has(g.id) ? '<span class="fw">' + M.alsoYou + "</span>" : "") + "</a>"; }).join("") || '<p class="muted">' + M.upNone + "</p>") + "</section>";
+
+  var crit = T("crit") || [], h = MP_HASH(k), weak = lvl === 1 ? h % crit.length : -1;
+  var trust = '<section class="card stack mp-side mp-trust"><h2>' + T("trustTitle") + "</h2><div>" + tBadge(lvl) + "</div>" +
+    '<p class="muted" style="font-size:13.5px">' + (e.me ? M.meTrust : esc(M.trustTxt(k))) + "</p>" +
+    (e.me ? "" : lvl === 0 ? '<p class="hint">' + M.critNew + "</p>" : plus ?
+      '<ul class="mp-crit">' + crit.map(function(c, i){ return "<li><span>" + c + '</span><b class="' + (i === weak ? "w" : "ok") + '">' + (i === weak ? M.critWork : "✓ " + M.critOk) + "</b></li>"; }).join("") + "</ul>"
+      : '<p class="hint">' + M.critLocked + ' <a href="#plus" style="color:var(--brand)">' + T("seePlus") + " →</a></p>") + "</section>";
+  var priv = '<p class="hint mp-priv">' + (e.me ? M.mePriv : esc(M.priv(k))) + "</p>" + (e.me ? "" : '<button type="button" class="mp-report" data-mp-report>⚑ ' + M.report + "</button>");
+  return head + facts + about + common + upcoming + lists + trust + priv;
+}
+
+/* Photo et nom cliquables partout */
+var MP_NAMES = ".member .who > b:first-child, .rate-row .who > b:first-child, .pod .nm, .sg-bn, .lb:not(.blur) .lb-row > span:nth-child(2), .msg > b";
+function MP_LINK(root){
+  var h = (location.hash || "").slice(1), g = h.indexOf("groupe-") === 0 ? GROUPES.filter(function(x){ return x.id === h.slice(7); })[0] : null, me = MP_MEKEY();
+  root.querySelectorAll(MP_NAMES).forEach(function(el){
+    if (el.closest("a, [data-mp-done]")) return;
+    var t = el.firstChild; if (!t || t.nodeType !== 3) return;
+    var txt = t.nodeValue.trim(), k = null;
+    if (el.matches(".msg > b")) { if (txt === ME.prenom) k = me; else if (g) { var mm = g.membres.filter(function(x){ return x[0] === txt; })[0]; if (mm) k = key(mm); } }
+    else if (txt === me) k = me;
+    else if (MP_NAME_RX.test(txt)) k = txt;
+    if (!k) return;
+    var slug = k === me ? "moi" : MP_SLUG(k); if (slug !== "moi") MP_SEEN[slug] = k;
+    var a = document.createElement("a"); a.className = "mlink"; a.href = "#membre-" + slug; a.dataset.member = slug; a.title = MP_T().see(k);
+    a.textContent = txt; var rest = t.nodeValue.slice(t.nodeValue.indexOf(txt) + txt.length);
+    el.replaceChild(a, t); if (rest) a.after(document.createTextNode(rest));
+    el.setAttribute("data-mp-done", "");
+    var row = el.closest(".member, .rate-top, .pod, li"), av = row && row.querySelector(":scope > .av");
+    if (av && av.tagName !== "A") {
+      var b = document.createElement("a"); b.className = av.className + " mlink-av"; b.href = a.href; b.dataset.member = slug;
+      b.setAttribute("tabindex", "-1"); b.setAttribute("aria-hidden", "true"); b.title = a.title;
+      if (av.getAttribute("style")) b.setAttribute("style", av.getAttribute("style")); b.innerHTML = av.innerHTML; av.replaceWith(b);
+    }
+  });
+}
+document.addEventListener("click", function(ev){
+  var a = ev.target.closest && ev.target.closest("a[data-member]"); if (!a || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.button) return;
+  ev.preventDefault(); history_.push(location.hash || "#accueil"); go("membre-" + a.dataset.member);
+}, true);
+SIDE.membre = function(el){ return el.matches(".mp-side"); };
+var _renderMember = render;
+render = function(){
+  _renderMember.apply(this, arguments);
+  MP_LINK(document);
+  var ed = document.querySelector("[data-mp-edit]"); if (ed) ed.addEventListener("click", function(){ SG_PROFILE(); });
+  var rp = document.querySelector("[data-mp-report]"); if (rp) rp.addEventListener("click", function(){ rp.disabled = true; toast(MP_T().reported); });
+};
+
+/* ---------- Photo de profil (sports/photo.js, injecté par build.py) ----------
+   Ajouter, changer, supprimer sa photo depuis « Mon profil » ou depuis son profil public.
+   Sécurité, dès la démo : formats JPEG, PNG, WebP seulement (type déclaré ET signature du fichier), 8 Mo maximum,
+   200 × 200 px minimum ; recadrage en carré puis réenregistrement en JPEG 320 × 320 : les métadonnées (EXIF, lieu GPS,
+   appareil, date) et tout contenu caché ne passent pas. Consentement à chaque photo, visibilité au choix.
+   Démo : la photo reste dans ce navigateur (compte local). La vraie version : voir docs dans la PR (stockage, modération). */
+var PH_L = {
+fr:{title:"Photo de profil", add:"Ajouter une photo", change:"Changer la photo", remove:"Supprimer la photo", removed:"Photo supprimée.", saved:"Photo enregistrée.",
+  rules:"JPEG, PNG ou WebP, 8 Mo maximum. Elle est recadrée en carré et réduite, et ses données cachées (lieu GPS, appareil, date) sont supprimées avant l'envoi.",
+  check:"Chaque photo est vérifiée avant d'être visible des autres. Tu peux la supprimer à tout moment.",
+  cropT:"Recadre ta photo", zoom:"Zoom", drag:"Fais glisser la photo pour la centrer dans le cercle.", vis:"Qui voit ta photo",
+  visOpts:["Tous les membres","Les membres avec qui j'ai fait une sortie","Personne (initiale seulement)"],
+  consent:"C'est bien moi (ou une image dont j'ai les droits), sans autre personne reconnaissable.", consentErr:"Coche la case pour continuer.", use:"Utiliser cette photo", cancel:"Annuler",
+  errType:"Format non accepté : choisis une photo JPEG, PNG ou WebP.", errSize:"Photo trop lourde (8 Mo maximum).", errSmall:"Photo trop petite (200 × 200 px minimum).", errRead:"Impossible de lire cette photo.",
+  needAcc:"Crée ton compte (ou connecte-toi) pour ajouter une photo.", visNow:function(v){ return "Visible par : " + v; }},
+nl:{title:"Profielfoto", add:"Foto toevoegen", change:"Foto wijzigen", remove:"Foto verwijderen", removed:"Foto verwijderd.", saved:"Foto opgeslagen.",
+  rules:"JPEG, PNG of WebP, maximaal 8 MB. Ze wordt vierkant bijgesneden en verkleind, en verborgen gegevens (gps-locatie, toestel, datum) worden verwijderd vóór het versturen.",
+  check:"Elke foto wordt gecontroleerd voor anderen ze zien. Je kunt ze altijd verwijderen.",
+  cropT:"Snij je foto bij", zoom:"Zoom", drag:"Versleep de foto om ze in de cirkel te centreren.", vis:"Wie ziet je foto",
+  visOpts:["Alle leden","Leden met wie ik al op pad ging","Niemand (enkel initiaal)"],
+  consent:"Dit ben ik (of een beeld waarvan ik de rechten heb), zonder andere herkenbare personen.", consentErr:"Vink het vakje aan om verder te gaan.", use:"Deze foto gebruiken", cancel:"Annuleren",
+  errType:"Formaat niet aanvaard: kies een JPEG-, PNG- of WebP-foto.", errSize:"Foto te groot (maximaal 8 MB).", errSmall:"Foto te klein (minimaal 200 × 200 px).", errRead:"Deze foto kan niet gelezen worden.",
+  needAcc:"Maak een account aan (of log in) om een foto toe te voegen.", visNow:function(v){ return "Zichtbaar voor: " + v; }},
+en:{title:"Profile photo", add:"Add a photo", change:"Change photo", remove:"Delete photo", removed:"Photo deleted.", saved:"Photo saved.",
+  rules:"JPEG, PNG or WebP, 8 MB max. It's cropped square and resized, and its hidden data (GPS location, device, date) is removed before upload.",
+  check:"Every photo is checked before others can see it. You can delete it at any time.",
+  cropT:"Crop your photo", zoom:"Zoom", drag:"Drag the photo to centre it in the circle.", vis:"Who sees your photo",
+  visOpts:["All members","Members I've been out with","Nobody (initial only)"],
+  consent:"This is me (or an image I have the rights to), with no other recognisable person.", consentErr:"Tick the box to continue.", use:"Use this photo", cancel:"Cancel",
+  errType:"Format not accepted: choose a JPEG, PNG or WebP photo.", errSize:"Photo too large (8 MB max).", errSmall:"Photo too small (200 × 200 px min).", errRead:"This photo can't be read.",
+  needAcc:"Create an account (or log in) to add a photo.", visNow:function(v){ return "Visible to: " + v; }},
+de:{title:"Profilfoto", add:"Foto hinzufügen", change:"Foto ändern", remove:"Foto löschen", removed:"Foto gelöscht.", saved:"Foto gespeichert.",
+  rules:"JPEG, PNG oder WebP, höchstens 8 MB. Es wird quadratisch zugeschnitten und verkleinert, versteckte Daten (GPS-Ort, Gerät, Datum) werden vor dem Hochladen entfernt.",
+  check:"Jedes Foto wird geprüft, bevor andere es sehen. Du kannst es jederzeit löschen.",
+  cropT:"Foto zuschneiden", zoom:"Zoom", drag:"Zieh das Foto, um es im Kreis zu zentrieren.", vis:"Wer sieht dein Foto",
+  visOpts:["Alle Mitglieder","Mitglieder, mit denen ich unterwegs war","Niemand (nur Initiale)"],
+  consent:"Das bin ich (oder ein Bild, an dem ich die Rechte habe), ohne andere erkennbare Personen.", consentErr:"Setze das Häkchen, um fortzufahren.", use:"Dieses Foto verwenden", cancel:"Abbrechen",
+  errType:"Format nicht erlaubt: wähle ein JPEG-, PNG- oder WebP-Foto.", errSize:"Foto zu groß (höchstens 8 MB).", errSmall:"Foto zu klein (mindestens 200 × 200 px).", errRead:"Dieses Foto kann nicht gelesen werden.",
+  needAcc:"Erstelle ein Konto (oder melde dich an), um ein Foto hinzuzufügen.", visNow:function(v){ return "Sichtbar für: " + v; }}
+};
+function PH_T(){ return PH_L[LANG] || PH_L.fr; }
+var PH_MAX = 8 * 1024 * 1024, PH_MIN = 200, PH_OUT = 320, PH_TYPES = ["image/jpeg", "image/png", "image/webp"];
+function PH_ACC(){ return (typeof SG_LOGGED === "function" && SG_LOGGED()) ? SG_LOAD() : null; }
+function PH_GET(){ var a = PH_ACC(); return a && a.photo && a.photo.src ? a.photo.src : ""; }
+
+/* Signature du fichier : on ne se fie pas à l'extension ni au type annoncé */
+function PH_MAGIC(b){
+  var u = new Uint8Array(b), s = function(i, n){ return String.fromCharCode.apply(null, u.slice(i, i + n)); };
+  if (u[0] === 0xFF && u[1] === 0xD8 && u[2] === 0xFF) return "image/jpeg";
+  if (u[0] === 0x89 && s(1, 3) === "PNG") return "image/png";
+  if (s(0, 4) === "RIFF" && s(8, 4) === "WEBP") return "image/webp";
+  return "";
+}
+function PH_PICK(){
+  var T_ = PH_T();
+  if (!PH_ACC()) { toast(T_.needAcc); if (typeof SG_SIGNUP === "function") SG_SIGNUP(1); return; }
+  var inp = document.createElement("input"); inp.type = "file"; inp.accept = PH_TYPES.join(","); inp.hidden = true;
+  document.body.appendChild(inp);
+  inp.addEventListener("change", function(){ var f = inp.files && inp.files[0]; inp.remove(); if (f) PH_CHECK(f); });
+  inp.click();
+}
+function PH_CHECK(f){
+  var T_ = PH_T();
+  if (PH_TYPES.indexOf(f.type) < 0) { toast(T_.errType); return; }
+  if (f.size > PH_MAX) { toast(T_.errSize); return; }
+  f.slice(0, 12).arrayBuffer().then(function(b){
+    if (PH_MAGIC(b) !== f.type) { toast(T_.errType); return; }
+    var url = URL.createObjectURL(f), img = new Image();
+    img.onload = function(){ if (img.naturalWidth < PH_MIN || img.naturalHeight < PH_MIN) { URL.revokeObjectURL(url); toast(T_.errSmall); return; } PH_CROP(img, url); };
+    img.onerror = function(){ URL.revokeObjectURL(url); toast(T_.errRead); };
+    img.src = url;
+  }, function(){ toast(T_.errRead); });
+}
+
+/* Recadrage : glisser pour centrer, curseur de zoom ; sortie JPEG 320 × 320 sans métadonnées */
+function PH_CROP(img, url){
+  var T_ = PH_T(), a = PH_ACC(), V = 280, R = 2, st = {z:1, x:0, y:0};
+  var ov = document.createElement("div"); ov.className = "ph-ov"; ov.setAttribute("data-nofix", "");
+  ov.innerHTML = '<div class="ph-dlg" role="dialog" aria-modal="true" aria-labelledby="ph-t"><h2 id="ph-t">' + T_.cropT + "</h2>" +
+    '<div class="ph-view"><canvas width="' + V * R + '" height="' + V * R + '"></canvas><span class="ph-mask" aria-hidden="true"></span></div>' +
+    '<p class="hint">' + T_.drag + "</p>" +
+    '<label class="ph-zoom" for="ph-z"><span>' + T_.zoom + '</span><input id="ph-z" type="range" min="1" max="4" step="0.01" value="1"></label>' +
+    '<label class="sga-f" for="ph-vis"><span>' + T_.vis + '</span><select id="ph-vis">' + T_.visOpts.map(function(t, i){ return '<option value="' + i + '"' + ((a.photo ? +a.photo.vis : 0) === i ? " selected" : "") + ">" + t + "</option>"; }).join("") + "</select></label>" +
+    '<label class="switch ph-consent" for="ph-ok"><input type="checkbox" id="ph-ok"> ' + T_.consent + "</label>" +
+    '<p class="ph-err" role="alert" hidden></p>' +
+    '<div class="row"><button type="button" class="btn btn-ghost" data-ph-cancel style="flex:1">' + T_.cancel + '</button><button type="button" class="btn btn-main" data-ph-use style="flex:1">' + T_.use + "</button></div></div>";
+  document.body.appendChild(ov);
+  var cv = ov.querySelector("canvas"), cx = cv.getContext("2d"), w = img.naturalWidth, h = img.naturalHeight;
+  var geo = function(size){ var s = Math.max(size / w, size / h) * st.z, dw = w * s, dh = h * s, k = size / V;
+    var mx = (dw - size) / 2, my = (dh - size) / 2;
+    st.x = Math.max(-mx / k, Math.min(mx / k, st.x)); st.y = Math.max(-my / k, Math.min(my / k, st.y));
+    return [(size - dw) / 2 + st.x * k, (size - dh) / 2 + st.y * k, dw, dh]; };
+  var draw = function(){ var g = geo(V * R); cx.fillStyle = "#fff"; cx.fillRect(0, 0, V * R, V * R); cx.drawImage(img, g[0], g[1], g[2], g[3]); };
+  draw();
+  var drag = null;
+  cv.addEventListener("pointerdown", function(e){ drag = [e.clientX, e.clientY, st.x, st.y]; cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener("pointermove", function(e){ if (!drag) return; var r = V / cv.getBoundingClientRect().width; st.x = drag[2] + (e.clientX - drag[0]) * r; st.y = drag[3] + (e.clientY - drag[1]) * r; draw(); });
+  cv.addEventListener("pointerup", function(){ drag = null; });
+  var z = ov.querySelector("#ph-z");
+  z.addEventListener("input", function(){ st.z = +z.value; draw(); });
+  cv.addEventListener("wheel", function(e){ e.preventDefault(); st.z = Math.max(1, Math.min(4, st.z - e.deltaY * 0.002)); z.value = st.z; draw(); }, {passive:false});
+  var close = function(){ ov.remove(); URL.revokeObjectURL(url); document.removeEventListener("keydown", esc_); };
+  var esc_ = function(e){ if (e.key === "Escape") close(); };
+  document.addEventListener("keydown", esc_);
+  ov.querySelector("[data-ph-cancel]").addEventListener("click", close);
+  ov.addEventListener("click", function(e){ if (e.target === ov) close(); });
+  ov.querySelector("[data-ph-use]").addEventListener("click", function(){
+    var err = ov.querySelector(".ph-err");
+    if (!ov.querySelector("#ph-ok").checked) { err.textContent = T_.consentErr; err.hidden = false; return; }
+    var out = document.createElement("canvas"); out.width = out.height = PH_OUT;
+    var o = out.getContext("2d"), g = geo(PH_OUT); o.fillStyle = "#fff"; o.fillRect(0, 0, PH_OUT, PH_OUT); o.drawImage(img, g[0], g[1], g[2], g[3]);
+    var acc = PH_ACC(); if (!acc) { close(); return; }
+    acc.photo = {src:out.toDataURL("image/jpeg", 0.86), vis:+ov.querySelector("#ph-vis").value, consent:true, at:new Date().toISOString()};
+    SG_STORE(acc); close(); PH_PANEL_REFRESH(); rerender(); toast(T_.saved);
+  });
+  ov.querySelector("[data-ph-use]").focus();
+}
+function PH_REMOVE(){ var a = PH_ACC(); if (!a) return; delete a.photo; SG_STORE(a); PH_PANEL_REFRESH(); rerender(); toast(PH_T().removed); }
+
+/* Bloc « Photo de profil » dans « Mon profil » */
+function PH_SECTION_HTML(){
+  var T_ = PH_T(), a = PH_ACC(), has = !!(a && a.photo);
+  return "<h3>" + T_.title + '</h3><div class="ph-row"><button type="button" class="btn btn-main" data-ph-pick>' + (has ? T_.change : T_.add) + "</button>" +
+    (has ? '<button type="button" class="btn btn-ghost sga-danger" data-ph-del>' + T_.remove + "</button>" : "") + "</div>" +
+    (has ? '<p class="sga-hint">' + T_.visNow(T_.visOpts[+a.photo.vis || 0]) + "</p>" : "") +
+    '<p class="sga-hint">' + T_.rules + '</p><p class="sga-hint">' + T_.check + "</p>";
+}
+function PH_WIRE(el){
+  el.querySelectorAll("[data-ph-pick]").forEach(function(b){ b.addEventListener("click", PH_PICK); });
+  el.querySelectorAll("[data-ph-del]").forEach(function(b){ b.addEventListener("click", PH_REMOVE); });
+}
+function PH_PANEL_REFRESH(){ var s = document.querySelector("#sglegal .ph-sec"); if (s) { s.innerHTML = PH_SECTION_HTML(); PH_WIRE(s); } PH_DECORATE(); }
+var _phProfile = SG_PROFILE;
+SG_PROFILE = function(){
+  _phProfile.apply(this, arguments);
+  var head = document.querySelector("#sglegal .sga-head"); if (!head || !PH_ACC()) return;
+  var s = document.createElement("section"); s.className = "sga-sec ph-sec"; s.innerHTML = PH_SECTION_HTML(); head.after(s); PH_WIRE(s); PH_DECORATE();
+};
+
+/* Affichage : ta photo remplace ton initiale partout où tu apparais */
+function PH_DECORATE(){
+  var src = PH_GET();
+  document.querySelectorAll('.av.me, .sga-av, a.av[data-member="moi"]').forEach(function(el){
+    if (src) { el.style.backgroundImage = 'url("' + src + '")'; el.classList.add("ph-on"); }
+    else if (el.classList.contains("ph-on")) { el.style.backgroundImage = ""; el.classList.remove("ph-on"); }
+  });
+}
+var _renderPhoto = render;
+render = function(){ _renderPhoto.apply(this, arguments); PH_WIRE(document.getElementById("main")); PH_DECORATE(); };
 
 window.addEventListener("hashchange",render);
 render();
