@@ -233,3 +233,48 @@ function SG_NDRAW(){
 }
 var _renderNotif = render;
 render = function(){ _renderNotif.apply(this, arguments); SG_NOTIF(); };
+
+/* ---------- En-tête mobile épuré : logo, cloche, menu ----------
+   Sous 960 px, la langue, les boutons de compte et le mode démo passent dans un menu qui s'ouvre depuis l'en-tête. */
+var SG_MTXT = {fr:{menu:"Menu", close:"Fermer", lang:"Langue", account:"Compte", demo:"Démo"}, nl:{menu:"Menu", close:"Sluiten", lang:"Taal", account:"Account", demo:"Demo"},
+  en:{menu:"Menu", close:"Close", lang:"Language", account:"Account", demo:"Demo"}, de:{menu:"Menü", close:"Schließen", lang:"Sprache", account:"Konto", demo:"Demo"}};
+var SG_MQ = window.matchMedia("(max-width:959px)");
+var SG_MOPEN = false;
+function SG_MPLACE(){
+  var top = document.querySelector(".top"), langs = document.getElementById("langs"), demo = document.querySelector(".demorow"), sheet = document.getElementById("sgm-sheet");
+  if (!top || !langs || !demo || !sheet) return;
+  var inSheet = SG_MQ.matches && SG_MOPEN;
+  var slotL = sheet.querySelector(".sgm-lang"), slotD = sheet.querySelector(".sgm-demo");
+  if (inSheet) { if (langs.parentNode !== slotL) slotL.appendChild(langs); if (demo.parentNode !== slotD) slotD.appendChild(demo); }
+  else {
+    if (langs.parentNode !== top) top.insertBefore(langs, document.getElementById("sgm-btn"));
+    if (demo.parentNode === slotD) { var main = document.getElementById("main"); main.parentNode.insertBefore(demo, main); }
+  }
+}
+function SG_MMENU(){
+  var top = document.querySelector(".top"); if (!top) return;
+  var L = SG_MTXT[LANG] || SG_MTXT.fr, btn = document.getElementById("sgm-btn"), sheet = document.getElementById("sgm-sheet");
+  if (!btn) {
+    btn = document.createElement("button"); btn.type = "button"; btn.id = "sgm-btn"; btn.className = "sgm-btn"; btn.setAttribute("aria-controls", "sgm-sheet");
+    top.appendChild(btn);
+    sheet = document.createElement("div"); sheet.id = "sgm-sheet"; sheet.className = "sgm-sheet"; sheet.hidden = true; sheet.setAttribute("role", "dialog"); sheet.setAttribute("data-nofix", "");
+    sheet.innerHTML = '<div class="sgm-card"><div class="sgm-h"><b class="sgm-t"></b><button type="button" class="sgm-x"></button></div><p class="sgm-k sgm-k-lang"></p><div class="sgm-lang"></div><p class="sgm-k sgm-k-demo"></p><div class="sgm-demo"></div></div>';
+    document.body.appendChild(sheet);
+    var toggle = function(v){ SG_MOPEN = v; sheet.hidden = !v; btn.setAttribute("aria-expanded", v); document.documentElement.classList.toggle("sgm-open", v); SG_MPLACE(); if (v) sheet.querySelector(".sgm-x").focus(); else btn.focus(); };
+    btn.onclick = function(){ toggle(!SG_MOPEN); };
+    sheet.querySelector(".sgm-x").onclick = function(){ toggle(false); };
+    sheet.addEventListener("click", function(e){ if (e.target === sheet) toggle(false); });
+    document.addEventListener("keydown", function(e){ if (e.key === "Escape" && SG_MOPEN) toggle(false); });
+    SG_MQ.addEventListener("change", function(){ if (!SG_MQ.matches && SG_MOPEN) toggle(false); SG_MPLACE(); });
+    window.addEventListener("hashchange", function(){ if (SG_MOPEN) toggle(false); });
+  }
+  btn.setAttribute("aria-label", L.menu); btn.setAttribute("aria-expanded", SG_MOPEN);
+  btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
+  sheet.setAttribute("aria-label", L.menu);
+  sheet.querySelector(".sgm-t").textContent = L.menu;
+  sheet.querySelector(".sgm-x").setAttribute("aria-label", L.close); sheet.querySelector(".sgm-x").textContent = "×";
+  sheet.querySelector(".sgm-k-lang").textContent = L.lang; sheet.querySelector(".sgm-k-demo").textContent = L.account + " · " + L.demo;
+  SG_MPLACE();
+}
+var _renderMenu = render;
+render = function(){ _renderMenu.apply(this, arguments); SG_MMENU(); };
