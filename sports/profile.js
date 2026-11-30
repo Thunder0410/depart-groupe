@@ -179,7 +179,7 @@ function SG_MEMBER_VIEW(slug){
       '<ul class="mp-crit">' + crit.map(function(c, i){ return "<li><span>" + c + '</span><b class="' + (i === weak ? "w" : "ok") + '">' + (i === weak ? M.critWork : "✓ " + M.critOk) + "</b></li>"; }).join("") + "</ul>"
       : '<p class="hint">' + M.critLocked + ' <a href="#plus" style="color:var(--brand)">' + T("seePlus") + " →</a></p>") + "</section>";
   var priv = '<p class="hint mp-priv">' + (e.me ? M.mePriv : esc(M.priv(k))) + "</p>" + (e.me ? "" : '<button type="button" class="mp-report" data-mp-report>⚑ ' + M.report + "</button>");
-  return head + facts + about + common + upcoming + lists + trust + priv;
+  return head + facts + about + common + upcoming + lists + trust + priv + (e.me && typeof supportBox === "function" ? supportBox() : "");
 }
 
 /* Photo et nom cliquables partout */
