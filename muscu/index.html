@@ -589,6 +589,18 @@ html[data-sport="padel"] .wx,html[data-sport="padel"] .chip:has(>.wx:only-child)
 .sglegal .sga-c>span,.sglegal .sga-lvs{font-weight:500}
 .sglegal .sga-seg label{display:block}
 .sga-sports label,.sga-seg label{position:relative}
+
+/* Références de niveau (FTP, chronos, records, classement) */
+.refchip{display:inline-block;margin-top:3px;font-size:12px;font-weight:600;color:var(--brand);background:var(--brand-soft);border-radius:6px;padding:1px 6px}
+.refline{margin-top:-4px}
+.sga-refh{display:flex;align-items:center;gap:8px;margin:14px 0 0;font-size:15px}
+.sga-refh svg{width:24px;height:24px}
+.sga-refs{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:0 10px;align-items:start}
+.sga-refs .sga-f{margin:8px 0}
+.sga-ref-strava{grid-column:1/-1;justify-self:start;border:0;border-radius:10px;background:#fc4c02;color:#fff;font:600 13.5px/1 inherit;font-family:inherit;padding:9px 14px;cursor:pointer;margin:4px 0 6px}
+.sga-ref-nostrava{grid-column:1/-1}
+.sga-refd{margin-top:8px;font-size:14px}
+.sga-refd summary{cursor:pointer;color:var(--brand);font-weight:600}
 html[data-sport="muscu"] .hero{background-image:url("../assets/hero-muscu.jpg"),url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAwIDcyMCIgcHJlc2VydmVBc3BlY3RSYXRpbz0ieE1pZFlNaWQgc2xpY2UiPgo8ZGVmcz4KPGxpbmVhckdyYWRpZW50IGlkPSJzIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMWExMDQwIi8+PHN0b3Agb2Zmc2V0PSIuNiIgc3RvcC1jb2xvcj0iIzNhMjU4NSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzVhM2ZjMCIvPjwvbGluZWFyR3JhZGllbnQ+CjxyYWRpYWxHcmFkaWVudCBpZD0ibDEiIGN4PSIuNjgiIGN5PSIwIiByPSIuNyI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZmZkNTlhIiBzdG9wLW9wYWNpdHk9Ii43NSIvPjxzdG9wIG9mZnNldD0iLjQ1IiBzdG9wLWNvbG9yPSIjZmY5ZjFjIiBzdG9wLW9wYWNpdHk9Ii4xOCIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2ZmOWYxYyIgc3RvcC1vcGFjaXR5PSIwIi8+PC9yYWRpYWxHcmFkaWVudD4KPGxpbmVhckdyYWRpZW50IGlkPSJiZWFtIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZmZlMmI4IiBzdG9wLW9wYWNpdHk9Ii4zNSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2ZmZTJiOCIgc3RvcC1vcGFjaXR5PSIwIi8+PC9saW5lYXJHcmFkaWVudD4KPC9kZWZzPgo8cmVjdCB3aWR0aD0iMTIwMCIgaGVpZ2h0PSI3MjAiIGZpbGw9InVybCgjcykiLz4KPHBhdGggZD0iTTc2MCAwTDU2MCA2MjBIMTA2MEw5MDAgMFoiIGZpbGw9InVybCgjYmVhbSkiLz4KPHJlY3Qgd2lkdGg9IjEyMDAiIGhlaWdodD0iNzIwIiBmaWxsPSJ1cmwoI2wxKSIvPgo8ZyBvcGFjaXR5PSIuMzUiIGZpbGw9IiMxMjBhMmUiPjxyZWN0IHg9IjQwIiB5PSIyNTAiIHdpZHRoPSI3MCIgaGVpZ2h0PSIzMDAiIHJ4PSI2Ii8+PHJlY3QgeD0iMTM1IiB5PSIyNTAiIHdpZHRoPSI3MCIgaGVpZ2h0PSIzMDAiIHJ4PSI2Ii8+PHJlY3QgeD0iMjMwIiB5PSIyNTAiIHdpZHRoPSI3MCIgaGVpZ2h0PSIzMDAiIHJ4PSI2Ii8+PHJlY3QgeD0iMzI1IiB5PSIyNTAiIHdpZHRoPSI3MCIgaGVpZ2h0PSIzMDAiIHJ4PSI2Ii8+PHJlY3QgeD0iNDIwIiB5PSIyNTAiIHdpZHRoPSI3MCIgaGVpZ2h0PSIzMDAiIHJ4PSI2Ii8+PHJlY3QgeD0iNTE1IiB5PSIyNTAiIHdpZHRoPSI3MCIgaGVpZ2h0PSIzMDAiIHJ4PSI2Ii8+PC9nPgo8cmVjdCB5PSI2MDAiIHdpZHRoPSIxMjAwIiBoZWlnaHQ9IjEyMCIgZmlsbD0iIzEyMGEyZSIvPgo8cGF0aCBkPSJNMCA2MDBIMTIwMCIgc3Ryb2tlPSIjZmY5ZjFjIiBzdHJva2Utb3BhY2l0eT0iLjM1IiBzdHJva2Utd2lkdGg9IjMiLz4KPGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMTIwYTJlIiBzdHJva2Utd2lkdGg9IjE0IiBzdHJva2UtbGluZWNhcD0icm91bmQiPjxwYXRoIGQ9Ik02NDAgNjAwVjIzME0xMDAwIDYwMFYyMzBNNjQwIDI2MEgxMDAwIiAvPjwvZz4KPGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMGQwODIwIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPgogPHBhdGggZD0iTTgyMCAzMzBMODIyIDQyMCIgc3Ryb2tlLXdpZHRoPSIzMCIvPgogPHBhdGggZD0iTTgwOCAzNDBMNzg2IDMwMEw3OTAgMjUwTTgzNiAzNDBMODU4IDMwMEw4NTQgMjUwIiBzdHJva2Utd2lkdGg9IjE0Ii8+CiA8cGF0aCBkPSJNODIwIDQyMEw4MDAgNTAwTDgwNCA1OTVNODIyIDQyMEw4NDYgNTAwTDg0NiA1OTUiIHN0cm9rZS13aWR0aD0iMjAiLz4KIDxwYXRoIGQ9Ik03MDAgMjUwSDk0MCIgc3Ryb2tlLXdpZHRoPSI3Ii8+CjwvZz4KPGNpcmNsZSBjeD0iODIxIiBjeT0iMzA2IiByPSIxNyIgZmlsbD0iIzBkMDgyMCIvPgo8ZyBmaWxsPSIjMGQwODIwIj48cmVjdCB4PSI3MDAiIHk9IjIxNCIgd2lkdGg9IjE2IiBoZWlnaHQ9IjcyIiByeD0iNCIvPjxyZWN0IHg9IjcxOCIgeT0iMjI0IiB3aWR0aD0iMTIiIGhlaWdodD0iNTIiIHJ4PSIzIi8+PHJlY3QgeD0iOTI0IiB5PSIyMTQiIHdpZHRoPSIxNiIgaGVpZ2h0PSI3MiIgcng9IjQiLz48cmVjdCB4PSI5MTAiIHk9IjIyNCIgd2lkdGg9IjEyIiBoZWlnaHQ9IjUyIiByeD0iMyIvPjwvZz4KPGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMGQwODIwIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIG9wYWNpdHk9Ii45MiI+CiA8cGF0aCBkPSJNOTU4IDM4MEw5NTYgNDcwIiBzdHJva2Utd2lkdGg9IjI2Ii8+CiA8cGF0aCBkPSJNOTU0IDM5Mkw5MjAgMzUwTDkwMCAzMjBNOTU0IDM5Mkw5MzAgNDIwIiBzdHJva2Utd2lkdGg9IjEyIi8+CiA8cGF0aCBkPSJNOTU2IDQ3MEw5NDQgNTM1TDk0OCA1OTVNOTU4IDQ3MEw5NzggNTM1TDk4MCA1OTUiIHN0cm9rZS13aWR0aD0iMTgiLz4KPC9nPgo8Y2lyY2xlIGN4PSI5NjIiIGN5PSIzNTYiIHI9IjE1IiBmaWxsPSIjMGQwODIwIiBvcGFjaXR5PSIuOTIiLz4KPC9zdmc+")}
 </style>
 
@@ -1718,9 +1730,9 @@ function vGroupe(id){
     `${isEv(g)?"":`<p class="hint">${T("joinTrust")(T("levels")[lvlOfScore(trustScore())],trustScore())}</p>`}<div class="sticky-cta"><button class="btn btn-main" id="join" ${full?"disabled style='opacity:.6'":""}>${isEv(g)?T("participate"):full?T("joinWait"):T("join")(left)}</button></div>`}
   <section class="card stack">
     <div class="row" style="justify-content:space-between"><h2>${isEv(g)?T("youKnow"):T("theGroup")}</h2><span class="muted num" style="font-size:14px">${isEv(g)?"":T("riders")(n,g.max)}</span></div>
-    ${(()=>{const v=g.membres.map(m=>m[2]).concat(isIn?[ME.cible]:[]);if(!v.length||isEv(g))return "";const a=Math.min(...v),b=Math.max(...v),m=fmtN(v.reduce((x,y)=>x+y,0)/v.length,1);return `<p class="tgt num">◎ ${T("groupTargets")(a,b,m).replace(/km\/h/g,T("kmh"))}</p>`})()}
+    ${(()=>{const v=g.membres.map(m=>m[2]).concat(isIn?[ME.cible]:[]);if(!v.length||isEv(g))return "";const a=Math.min(...v),b=Math.max(...v),m=fmtN(v.reduce((x,y)=>x+y,0)/v.length,1);return `<p class="tgt num">◎ ${T("groupTargets")(a,b,m).replace(/km\/h/g,T("kmh"))}</p>${SG_REF_GROUP(v)}`})()}
     <div class="members">
-      ${g.membres.map((m,i)=>{const k=key(m),f=favs.has(k),b=blocked.has(k);return `<div class="member"><span class="av">${m[0][0]}</span><div class="who"><b>${esc(k)}</b> ${tBadge(trustLvl(m))}${f?` <span class="tag" style="color:var(--warn)">${T("favTag")}</span>`:""}${b?` <span class="tag" style="color:var(--muted)">${T("avoidedTag")}</span>`:""}${i===0?` <span class="tag">${T("starter")}</span>`:""}<br><small class="num">${T("ridesAt")(m[2],m[3]).replace("km/h",T("kmh"))}</small></div>
+      ${g.membres.map((m,i)=>{const k=key(m),f=favs.has(k),b=blocked.has(k);return `<div class="member"><span class="av">${m[0][0]}</span><div class="who"><b>${esc(k)}</b> ${tBadge(trustLvl(m))}${f?` <span class="tag" style="color:var(--warn)">${T("favTag")}</span>`:""}${b?` <span class="tag" style="color:var(--muted)">${T("avoidedTag")}</span>`:""}${i===0?` <span class="tag">${T("starter")}</span>`:""}<br><small class="num">${T("ridesAt")(m[2],m[3]).replace("km/h",T("kmh"))}</small>${SG_REF_MEMBER(m)}</div>
         <div class="mact"><button class="ib ${f?"on-fav":""}" data-fav="${esc(k)}" aria-pressed="${f}" aria-label="${f?T("removeFav"):T("addFav")} : ${esc(k)}" title="${f?T("removeFav"):T("addFav")}">${STAR}</button><button class="ib" data-block="${esc(k)}" aria-label="${esc(T("avoid")(k))}" title="${esc(T("avoid")(k))}">${HIDE}</button></div></div>
         ${pending===k?`<div class="confirm"><span>${T("confirmAvoid")(esc(k))}</span><div class="row"><button class="btn btn-ghost" style="padding:8px" data-cancel>${T("cancel")}</button><button class="btn btn-main" style="padding:8px;font-size:15px" data-confirm="${esc(k)}">${T("avoidBtn")}</button></div></div>`:""}`}).join("")}
       ${isIn?`<div class="member"><span class="av me">M</span><div class="who"><b>${ME.prenom} ${ME.init}</b> ${tBadge(lvlOfScore(trustScore()))} ${plus?'<span class="plusb">Plus</span> ':""}<span class="tag">${T("you")}</span>${g.leaderMe?` <span class="tag">${T("starter")}</span>`:""}<br><small class="num">${(demande.allure!==ME.cible?T("dayTag")(demande.allure,ME.cible):T("ridesAt")(ME.cible,12)).replace(/km\/h/g,T("kmh"))}</small></div></div>`:""}
@@ -3349,12 +3361,13 @@ function SG_SIGNUP(step, draft){
     '<div class="sga-row"><label class="sga-f" for="a-region"><span>' + A.region + '</span><select id="a-region">' + Object.keys(LIEUX).map(function(k){ return '<option value="' + k + '"' + (k === d.region ? " selected" : "") + ">" + LIEUX[k].nom[LANG] + "</option>"; }).join("") + "</select></label>" +
     '<label class="sga-f" for="a-lang"><span>' + A.lang + '</span><select id="a-lang">' + [["fr","Français"],["nl","Nederlands"],["en","English"],["de","Deutsch"]].map(function(x){ return '<option value="' + x[0] + '"' + (x[0] === d.lang ? " selected" : "") + ">" + x[1] + "</option>"; }).join("") + "</select></label></div>";
   else body = d.sports.map(function(k){ var lv = d.levels[k] || 2;
-    return '<div class="sga-lv"><span class="sga-lvs">' + SPORT_EMBLEM[k] + SPORTS[k].name[LANG] + '</span><div class="sga-seg" role="radiogroup">' + A.levels.map(function(t, i){ return '<label><input type="radio" name="lv-' + k + '" value="' + (i + 1) + '"' + (lv === i + 1 ? " checked" : "") + "><span>" + t + "</span></label>"; }).join("") + "</div></div>"; }).join("");
+    return '<div class="sga-lv"><span class="sga-lvs">' + SPORT_EMBLEM[k] + SPORTS[k].name[LANG] + '</span><div class="sga-seg" role="radiogroup">' + A.levels.map(function(t, i){ return '<label><input type="radio" name="lv-' + k + '" value="' + (i + 1) + '"' + (lv === i + 1 ? " checked" : "") + "><span>" + t + "</span></label>"; }).join("") + "</div>" + (REF_FIELDS[k] ? '<details class="sga-refd"' + ((d.refs || {})[k] ? " open" : "") + "><summary>" + REF_T().title + " (" + REF_T().opt + ")</summary>" + SG_REF_FORM(k, (d.refs || {})[k], "su") + "</details>" : "") + "</div>"; }).join("");
   var el = SG_PANEL(A.signup, '<p class="sga-step">' + A.step(step) + " · " + A["s" + step] + "</p>" + body +
     '<p class="sga-err" role="alert" hidden></p><div class="sga-actions">' + (step > 1 ? '<button type="button" class="btn btn-ghost" data-prev>' + A.back + "</button>" : "") +
     '<button type="button" class="btn btn-main" data-next>' + (step === 3 ? A.finish : A.next) + "</button></div>" +
     (step === 1 ? '<p class="sga-swap">' + A.hasAcc + ' <button type="button" class="sga-link" data-swap>' + A.login + "</button></p>" : "") + '<p class="sga-demo">' + A.demo + "</p>");
   SG_WIRE(el);
+  if (step === 3) SG_REF_WIRE(el, "su", function(k){ var r = el.querySelector('input[name="lv-' + k + '"]:checked'); return r ? +r.value : 2; }, function(){ return !!SG_DRAFT.strava; });
   var sw = el.querySelector("[data-swap]"); if (sw) sw.addEventListener("click", function(){ SG_LOGIN(); });
   var st = el.querySelector("[data-strava]"); if (st) st.addEventListener("click", function(){ var dd = SG_DRAFT_READ(el); dd.strava = true; dd.prenom = dd.prenom || SG_ME_DEMO.prenom; dd.age = true; dd.terms = true; SG_SIGNUP(2, dd); });
   var pv = el.querySelector("[data-prev]"); if (pv) pv.addEventListener("click", function(){ SG_SIGNUP(step - 1); });
@@ -3369,8 +3382,9 @@ function SG_SIGNUP(step, draft){
       SG_DRAFT.sports = sp; SG_DRAFT.region = el.querySelector("#a-region").value; SG_DRAFT.lang = el.querySelector("#a-lang").value; SG_SIGNUP(3);
     } else {
       SG_DRAFT.sports.forEach(function(k){ var r = el.querySelector('input[name="lv-' + k + '"]:checked'); SG_DRAFT.levels[k] = r ? +r.value : 2; });
+      SG_DRAFT.refs = {}; SG_DRAFT.sports.forEach(function(k){ if (REF_FIELDS[k]) { var rr = SG_REF_READ(el, k, "su"); if (rr) SG_DRAFT.refs[k] = rr; } });
       var acc = {prenom:SG_DRAFT.prenom, nom:SG_DRAFT.nom || "", email:SG_DRAFT.email || "", news:!!SG_DRAFT.news, strava:!!SG_DRAFT.strava, sports:SG_DRAFT.sports, levels:SG_DRAFT.levels,
-        region:SG_DRAFT.region, lang:SG_DRAFT.lang, agenda:0, suggest:true, notifMail:!!SG_DRAFT.news, notifPush:true, notifFav:true, created:new Date().toISOString().slice(0, 10)};
+        region:SG_DRAFT.region, lang:SG_DRAFT.lang, refs:SG_DRAFT.refs || {}, refVis:0, agenda:0, suggest:true, notifMail:!!SG_DRAFT.news, notifPush:true, notifFav:true, created:new Date().toISOString().slice(0, 10)};
       SG_STORE(acc); SG_SET_SESSION(true); SG_DRAFT = {};
       document.getElementById("sglegal").hidden = true;
       if (acc.lang !== LANG) { LANG = acc.lang; try { localStorage.setItem("dg-lang", LANG); } catch(e) {} }
@@ -3408,6 +3422,8 @@ function SG_PROFILE(){
       '<label class="sga-f" for="p-lang"><span>' + A.lang + '</span><select id="p-lang">' + [["fr","Français"],["nl","Nederlands"],["en","English"],["de","Deutsch"]].map(function(x){ return '<option value="' + x[0] + '"' + (x[0] === a.lang ? " selected" : "") + ">" + x[1] + "</option>"; }).join("") + "</select></label></div>") +
     sec(A.pSports, SG_SPORT_ORDER().map(function(k){ var on = a.sports.indexOf(k) >= 0, lv = a.levels[k] || 2;
       return '<div class="sga-lv"><label class="sga-lvs"><input type="checkbox" name="p-sport" value="' + k + '"' + (on ? " checked" : "") + ">" + SPORT_EMBLEM[k] + SPORTS[k].name[LANG] + '</label><div class="sga-seg">' + A.levels.map(function(t, i){ return '<label><input type="radio" name="plv-' + k + '" value="' + (i + 1) + '"' + (lv === i + 1 ? " checked" : "") + "><span>" + t + "</span></label>"; }).join("") + "</div></div>"; }).join("")) +
+    sec(REF_T().title, '<p class="sga-hint">' + REF_T().lead + "</p>" + a.sports.filter(function(k){ return REF_FIELDS[k]; }).map(function(k){ return '<h4 class="sga-refh">' + SPORT_EMBLEM[k] + SPORTS[k].name[LANG] + "</h4>" + SG_REF_FORM(k, (a.refs || {})[k], "pr"); }).join("") +
+      '<label class="sga-f" for="p-refvis"><span>' + REF_T().vis + '</span><select id="p-refvis">' + REF_T().visOpts.map(function(t, i){ return '<option value="' + i + '"' + (+(a.refVis || 0) === i ? " selected" : "") + ">" + t + "</option>"; }).join("") + "</select></label>") +
     sec(A.pPriv, '<label class="sga-f" for="p-agenda"><span>' + A.agenda + '</span><select id="p-agenda">' + A.agendaOpts.map(function(t, i){ return '<option value="' + i + '"' + (+a.agenda === i ? " selected" : "") + ">" + t + "</option>"; }).join("") + "</select></label>" + SG_CHECK("p-suggest", A.suggest, a.suggest)) +
     sec(A.pNotif, SG_CHECK("p-mail", A.notifMail, a.notifMail) + SG_CHECK("p-push", A.notifPush, a.notifPush) + SG_CHECK("p-fav", A.notifFav, a.notifFav)) +
     sec(A.pLinks, '<button type="button" class="sga-strava' + (a.strava ? " on" : "") + '" data-strava>' + (a.strava ? "✓ " + A.stravaOn : A.stravaOff) + "</button>") +
@@ -3416,6 +3432,7 @@ function SG_PROFILE(){
     '<p class="sga-err" role="alert" hidden></p><div class="sga-actions sticky"><button type="button" class="btn btn-ghost" data-logout>' + A.logout + '</button><button type="button" class="btn btn-main" data-save>' + A.save + "</button></div>" +
     '<p class="sga-demo">' + A.demo + "</p>";
   var el = SG_PANEL(A.profile, html); SG_WIRE(el);
+  SG_REF_WIRE(el, "pr", function(k){ var r = el.querySelector('input[name="plv-' + k + '"]:checked'); return r ? +r.value : 2; }, function(){ return !!a.strava; });
   var close = function(){ document.getElementById("sglegal").hidden = true; };
   el.querySelector("[data-strava]").addEventListener("click", function(e){ a.strava = !a.strava; e.currentTarget.classList.toggle("on", a.strava); e.currentTarget.textContent = a.strava ? "✓ " + A.stravaOn : A.stravaOff; });
   el.querySelector("[data-pwd]").addEventListener("click", function(){ var v = el.querySelector("#p-pwd").value; if (!SG_ERR(el, v.length < 8 ? A.errPwd : "")) return; el.querySelector("#p-pwd").value = ""; toast(A.pwdOk); });
@@ -3433,7 +3450,9 @@ function SG_PROFILE(){
     if (!SG_ERR(el, !first ? A.errFirst : !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? A.errEmail : !sp.length ? A.errSports : "")) return;
     a.prenom = first; a.nom = v("p-last").value.trim(); a.email = email; a.region = v("p-region").value; a.lang = v("p-lang").value;
     a.sports = sp; sp.forEach(function(k){ var r = el.querySelector('input[name="plv-' + k + '"]:checked'); a.levels[k] = r ? +r.value : 2; });
-    a.agenda = +v("p-agenda").value; a.suggest = v("p-suggest").checked; a.notifMail = v("p-mail").checked; a.notifPush = v("p-push").checked; a.notifFav = v("p-fav").checked;
+    a.refs = a.refs || {}; Object.keys(REF_FIELDS).forEach(function(k){ if (el.querySelector('[data-ref-sport="' + k + '"]')) { var r = SG_REF_READ(el, k, "pr"); if (r) a.refs[k] = r; else delete a.refs[k]; } });
+    a.refVis = +v("p-refvis").value;
+        a.agenda = +v("p-agenda").value; a.suggest = v("p-suggest").checked; a.notifMail = v("p-mail").checked; a.notifPush = v("p-push").checked; a.notifFav = v("p-fav").checked;
     SG_STORE(a); close();
     if (a.lang !== LANG) { LANG = a.lang; try { localStorage.setItem("dg-lang", LANG); } catch(e) {} }
     SG_APPLY_ME(); rerender(); toast(SG_A().saved);
@@ -3441,6 +3460,107 @@ function SG_PROFILE(){
 }
 SG_APPLY_ME();
 (function(){ var h = (location.hash || "").slice(1); if (h === "inscription" || h === "signup") setTimeout(function(){ SG_SIGNUP(1); }, 0); else if (h === "connexion" || h === "login") setTimeout(SG_LOGIN, 0); })();
+
+/* ---------- Références de niveau par sport : FTP, chronos, records, classement ----------
+   Saisies à la main ou préremplies depuis Strava quand Strava les fournit (FTP et poids, meilleurs temps en course).
+   Les autres ne voient qu'une valeur arrondie, jamais la valeur exacte ni le poids, et seulement si la personne l'accepte. */
+var REF_L = {
+fr:{title:"Mes références", lead:"Elles aident à te proposer les bons partenaires et à jauger un groupe avant de le rejoindre.", vis:"Montrer aux autres", visOpts:["Une valeur arrondie","Rien"],
+  strava:"Importer depuis Strava", stravaOk:"Valeurs importées depuis Strava : vérifie-les puis enregistre.", stravaNo:"Strava ne fournit pas cette donnée : saisis-la toi-même.", stravaNeed:"Relie d'abord Strava dans « Applis reliées ».",
+  opt:"facultatif", ref:"Réf.", group:"Références du groupe", you:"toi", est:"estimation"},
+nl:{title:"Mijn referenties", lead:"Ze helpen om je de juiste partners voor te stellen en een groep in te schatten voor je aansluit.", vis:"Tonen aan anderen", visOpts:["Een afgeronde waarde","Niets"],
+  strava:"Importeren uit Strava", stravaOk:"Waarden geïmporteerd uit Strava: controleer ze en sla op.", stravaNo:"Strava levert dit gegeven niet: vul het zelf in.", stravaNeed:"Koppel eerst Strava bij « Gekoppelde apps ».",
+  opt:"optioneel", ref:"Ref.", group:"Referenties van de groep", you:"jij", est:"schatting"},
+en:{title:"My benchmarks", lead:"They help us suggest the right partners and let you size up a group before joining.", vis:"Show to others", visOpts:["A rounded value","Nothing"],
+  strava:"Import from Strava", stravaOk:"Values imported from Strava: check them, then save.", stravaNo:"Strava doesn't provide this: enter it yourself.", stravaNeed:"Connect Strava first under « Connected apps ».",
+  opt:"optional", ref:"Ref.", group:"Group benchmarks", you:"you", est:"estimate"},
+de:{title:"Meine Referenzwerte", lead:"Sie helfen, dir passende Partner vorzuschlagen und eine Gruppe vor dem Beitritt einzuschätzen.", vis:"Anderen zeigen", visOpts:["Einen gerundeten Wert","Nichts"],
+  strava:"Aus Strava importieren", stravaOk:"Werte aus Strava importiert: prüfe sie und speichere.", stravaNo:"Strava liefert diesen Wert nicht: gib ihn selbst ein.", stravaNeed:"Verbinde zuerst Strava unter « Verbundene Apps ».",
+  opt:"optional", ref:"Ref.", group:"Referenzwerte der Gruppe", you:"du", est:"Schätzung"}
+};
+/* Champs par sport. t: "num" ou "time" (mm:ss ou h:mm:ss). pub: false = jamais montré (poids). strava: importable. */
+var REF_FIELDS = {
+  velo:[{id:"ftp",t:"num",u:"W",strava:true,l:{fr:"FTP",nl:"FTP",en:"FTP",de:"FTP"},h:{fr:"Puissance tenue environ 1 h.",nl:"Vermogen dat je ongeveer 1 u volhoudt.",en:"Power you can hold for about 1 h.",de:"Leistung, die du etwa 1 Std. hältst."}},
+        {id:"kg",t:"num",u:"kg",strava:true,pub:false,l:{fr:"Poids",nl:"Gewicht",en:"Weight",de:"Gewicht"},h:{fr:"Pour calculer tes W/kg. Jamais montré.",nl:"Om je W/kg te berekenen. Nooit getoond.",en:"To work out your W/kg. Never shown.",de:"Für deine W/kg. Wird nie gezeigt."}}],
+  course:[{id:"t5",t:"time",strava:true,l:{fr:"5 km",nl:"5 km",en:"5 km",de:"5 km"}},{id:"t10",t:"time",strava:true,l:{fr:"10 km",nl:"10 km",en:"10 km",de:"10 km"}},{id:"t20",t:"time",strava:true,l:{fr:"20 km ou semi",nl:"20 km of halve",en:"20 km or half",de:"20 km oder Halbmarathon"}}],
+  natation:[{id:"t100",t:"time",l:{fr:"100 m",nl:"100 m",en:"100 m",de:"100 m"}},{id:"t1k",t:"time",l:{fr:"1 km",nl:"1 km",en:"1 km",de:"1 km"}}],
+  rando:[{id:"dplus",t:"num",u:"m D+",l:{fr:"Dénivelé sur une journée",nl:"Hoogtemeters op één dag",en:"Climbing in one day",de:"Höhenmeter an einem Tag"}},{id:"km",t:"num",u:"km",l:{fr:"Distance sur une journée",nl:"Afstand op één dag",en:"Distance in one day",de:"Strecke an einem Tag"}}],
+  muscu:[{id:"bench",t:"num",u:"kg",l:{fr:"Développé couché (1 rép. max)",nl:"Bankdrukken (1RM)",en:"Bench press (1RM)",de:"Bankdrücken (1RM)"}},{id:"squat",t:"num",u:"kg",l:{fr:"Squat (1 rép. max)",nl:"Squat (1RM)",en:"Squat (1RM)",de:"Kniebeuge (1RM)"}},{id:"dead",t:"num",u:"kg",l:{fr:"Soulevé de terre (1 rép. max)",nl:"Deadlift (1RM)",en:"Deadlift (1RM)",de:"Kreuzheben (1RM)"}}],
+  padel:[{id:"cls",t:"text",l:{fr:"Classement",nl:"Klassement",en:"Ranking",de:"Rangliste"},h:{fr:"Catégorie de tournoi (P25 à P1000) ou ton niveau de club.",nl:"Toernooicategorie (P25 tot P1000) of je clubniveau.",en:"Tournament category (P25 to P1000) or your club level.",de:"Turnierkategorie (P25 bis P1000) oder dein Clubniveau."}},{id:"pts",t:"num",u:"pts",l:{fr:"Points de classement",nl:"Klassementspunten",en:"Ranking points",de:"Ranglistenpunkte"}}]
+};
+function REF_T(){ return REF_L[LANG] || REF_L.fr; }
+function REF_FMT_TIME(s){ s = Math.round(s); var h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(x).padStart(2, "0"); }
+function REF_PARSE_TIME(t){ if (!t) return null; var p = String(t).trim().split(":").map(Number); if (p.some(isNaN)) return null; return p.reduce(function(a, b){ return a * 60 + b; }, 0); }
+function REF_DEC(v, d){ return (LANG === "en" ? v.toFixed(d) : v.toFixed(d).replace(".", ",")); }
+/* Estimation à partir de l'allure interne (échelle vélo 12 à 38) : sert aux membres fictifs de la démo et au préremplissage Strava */
+function REF_EST(k, v){
+  v = +v;
+  if (k === "velo") return {ftp:Math.round((1.2 + (v - 18) * 0.19) * 72 / 5) * 5, kg:72};
+  if (k === "course") { var p = 3600 / (v * 0.42); return {t5:REF_FMT_TIME(p * 5 * 0.93), t10:REF_FMT_TIME(p * 10 * 0.97), t20:REF_FMT_TIME(p * 21.1 * 1.01)}; }
+  if (k === "natation") { var q = 360 / (v * 0.111); return {t100:REF_FMT_TIME(q * 0.85), t1k:REF_FMT_TIME(q * 10.4)}; }
+  if (k === "rando") return {dplus:Math.round((300 + (v - 18) * 90) / 50) * 50, km:Math.round(12 + (v - 18) * 1.5)};
+  if (k === "muscu") return {bench:Math.round((40 + (v - 18) * 5.5) / 2.5) * 2.5, squat:Math.round((55 + (v - 18) * 7) / 5) * 5, dead:Math.round((70 + (v - 18) * 8) / 5) * 5};
+  if (k === "padel") { var lv = SPORT_LEVEL(v); return {cls:["P25","P50","P100","P200","P300"][lv - 1], pts:[20,60,150,320,600][lv - 1]}; }
+  return {};
+}
+/* Valeur courte montrée aux autres */
+function REF_SHORT(k, r){
+  if (!r) return "";
+  if (k === "velo") { var f = +r.ftp, kg = +r.kg; if (!f) return ""; return kg ? "≈ " + REF_DEC(Math.round(f / kg * 10) / 10, 1) + " W/kg" : "FTP ≈ " + Math.round(f / 10) * 10 + " W"; }
+  if (k === "course") { var x = r.t10 ? ["10 km", r.t10] : r.t5 ? ["5 km", r.t5] : r.t20 ? ["20 km", r.t20] : null; if (!x) return ""; var s = REF_PARSE_TIME(x[1]); return s ? x[0] + " ≈ " + REF_FMT_TIME(Math.round(s / 30) * 30) : ""; }
+  if (k === "natation") { var y = r.t100 ? ["100 m", r.t100, 5] : r.t1k ? ["1 km", r.t1k, 30] : null; if (!y) return ""; var t = REF_PARSE_TIME(y[1]); return t ? y[0] + " ≈ " + REF_FMT_TIME(Math.round(t / y[2]) * y[2]) : ""; }
+  if (k === "rando") return r.dplus ? "≈ " + Math.round(r.dplus / 100) * 100 + " m D+" : r.km ? "≈ " + r.km + " km" : "";
+  if (k === "muscu") return r.bench ? {fr:"Dév. couché",nl:"Bankdrukken",en:"Bench",de:"Bankdrücken"}[LANG] + " ≈ " + Math.round(r.bench / 5) * 5 + " kg" : r.squat ? "Squat ≈ " + Math.round(r.squat / 5) * 5 + " kg" : "";
+  if (k === "padel") return r.cls ? String(r.cls).toUpperCase() : r.pts ? r.pts + " pts" : "";
+  return "";
+}
+/* Valeur numérique comparable (plus grand = plus fort) pour les fourchettes du groupe */
+function REF_SCORE(k, r){
+  if (!r) return null;
+  if (k === "velo") return r.ftp && r.kg ? r.ftp / r.kg : null;
+  if (k === "course") { var s = REF_PARSE_TIME(r.t10) || (REF_PARSE_TIME(r.t5) && REF_PARSE_TIME(r.t5) * 2.08); return s ? -s : null; }
+  if (k === "natation") { var t = REF_PARSE_TIME(r.t100); return t ? -t : null; }
+  if (k === "rando") return r.dplus ? +r.dplus : null;
+  if (k === "muscu") return r.bench ? +r.bench : null;
+  if (k === "padel") return r.pts ? +r.pts : null;
+  return null;
+}
+function REF_ME(){ var a = (typeof SG_LOGGED === "function" && SG_LOGGED()) ? SG_LOAD() : null; return a && a.refs && a.refs[SPORT_KEY] && a.refVis !== 1 ? a.refs[SPORT_KEY] : null; }
+/* Fiche du groupe : référence de chaque membre et fourchette du groupe */
+function SG_REF_MEMBER(m){ var s = REF_SHORT(SPORT_KEY, REF_EST(SPORT_KEY, m[2])); return s ? ' <span class="refchip" title="' + REF_T().est + '">' + REF_T().ref + " " + s + "</span>" : ""; }
+function SG_REF_GROUP(vals){
+  if (!vals || !vals.length) return "";
+  var rs = vals.map(function(v){ return REF_EST(SPORT_KEY, v); }), sc = rs.map(function(r){ return REF_SCORE(SPORT_KEY, r); });
+  var lo = rs[sc.indexOf(Math.min.apply(null, sc))], hi = rs[sc.indexOf(Math.max.apply(null, sc))];
+  var a = REF_SHORT(SPORT_KEY, lo), b = REF_SHORT(SPORT_KEY, hi); if (!a) return "";
+  var me = REF_ME(), mine = me ? REF_SHORT(SPORT_KEY, me) : "";
+  return '<p class="tgt refline">◎ ' + REF_T().group + " : " + (a === b ? a : a + " → " + b) + (mine ? " · " + REF_T().you + " " + mine : "") + "</p>";
+}
+/* Formulaire (profil et inscription) */
+function SG_REF_FORM(k, vals, pre){
+  vals = vals || {};
+  return '<div class="sga-refs" data-ref-sport="' + k + '">' + REF_FIELDS[k].map(function(f){
+    var id = pre + "-" + k + "-" + f.id, ph = {t5:"22:30", t10:"47:00", t20:"1:45:00", t100:"1:45", t1k:"19:30"}[f.id] || "";
+    return '<label class="sga-f sga-ref" for="' + id + '"><span>' + f.l[LANG] + (f.u ? " (" + f.u + ")" : "") + ' <small class="sga-hint">' + REF_T().opt + "</small></span>" +
+      '<input id="' + id + '" data-ref="' + f.id + '" ' + (f.t === "num" ? 'type="number" inputmode="decimal" min="0"' : f.t === "time" ? 'type="text" inputmode="numeric" pattern="[0-9:]*" placeholder="' + ph + '"' : 'type="text" placeholder="P100"') + ' value="' + SG_ESC(vals[f.id] == null ? "" : vals[f.id]) + '">' +
+      (f.h ? '<small class="sga-hint">' + f.h[LANG] + "</small>" : "") + "</label>";
+  }).join("") + (REF_FIELDS[k].some(function(f){ return f.strava; }) ? '<button type="button" class="sga-ref-strava" data-ref-strava="' + k + '">' + REF_T().strava + "</button>" : '<small class="sga-hint sga-ref-nostrava">' + REF_T().stravaNo + "</small>") + "</div>";
+}
+function SG_REF_READ(el, k, pre){
+  var out = {}, any = false;
+  REF_FIELDS[k].forEach(function(f){ var i = el.querySelector("#" + pre + "-" + k + "-" + f.id); if (!i) return; var v = i.value.trim(); if (!v) return;
+    if (f.t === "num") { v = parseFloat(v.replace(",", ".")); if (isNaN(v)) return; } out[f.id] = v; any = true; });
+  return any ? out : null;
+}
+function SG_REF_WIRE(el, pre, getLevel, hasStrava){
+  el.querySelectorAll("[data-ref-strava]").forEach(function(b){ b.addEventListener("click", function(){
+    var k = b.dataset.refStrava;
+    if (!hasStrava()) { toast(REF_T().stravaNeed); return; }
+    var lv = getLevel(k), est = REF_EST(k, [17, 21, 25, 29][(lv || 2) - 1] + 1);
+    REF_FIELDS[k].forEach(function(f){ if (!f.strava) return; var i = el.querySelector("#" + pre + "-" + k + "-" + f.id); if (i && !i.value) i.value = est[f.id]; });
+    toast(REF_T().stravaOk);
+  }); });
+}
 
 window.addEventListener("hashchange",render);
 render();

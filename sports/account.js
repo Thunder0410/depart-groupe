@@ -109,12 +109,13 @@ function SG_SIGNUP(step, draft){
     '<div class="sga-row"><label class="sga-f" for="a-region"><span>' + A.region + '</span><select id="a-region">' + Object.keys(LIEUX).map(function(k){ return '<option value="' + k + '"' + (k === d.region ? " selected" : "") + ">" + LIEUX[k].nom[LANG] + "</option>"; }).join("") + "</select></label>" +
     '<label class="sga-f" for="a-lang"><span>' + A.lang + '</span><select id="a-lang">' + [["fr","Français"],["nl","Nederlands"],["en","English"],["de","Deutsch"]].map(function(x){ return '<option value="' + x[0] + '"' + (x[0] === d.lang ? " selected" : "") + ">" + x[1] + "</option>"; }).join("") + "</select></label></div>";
   else body = d.sports.map(function(k){ var lv = d.levels[k] || 2;
-    return '<div class="sga-lv"><span class="sga-lvs">' + SPORT_EMBLEM[k] + SPORTS[k].name[LANG] + '</span><div class="sga-seg" role="radiogroup">' + A.levels.map(function(t, i){ return '<label><input type="radio" name="lv-' + k + '" value="' + (i + 1) + '"' + (lv === i + 1 ? " checked" : "") + "><span>" + t + "</span></label>"; }).join("") + "</div></div>"; }).join("");
+    return '<div class="sga-lv"><span class="sga-lvs">' + SPORT_EMBLEM[k] + SPORTS[k].name[LANG] + '</span><div class="sga-seg" role="radiogroup">' + A.levels.map(function(t, i){ return '<label><input type="radio" name="lv-' + k + '" value="' + (i + 1) + '"' + (lv === i + 1 ? " checked" : "") + "><span>" + t + "</span></label>"; }).join("") + "</div>" + (REF_FIELDS[k] ? '<details class="sga-refd"' + ((d.refs || {})[k] ? " open" : "") + "><summary>" + REF_T().title + " (" + REF_T().opt + ")</summary>" + SG_REF_FORM(k, (d.refs || {})[k], "su") + "</details>" : "") + "</div>"; }).join("");
   var el = SG_PANEL(A.signup, '<p class="sga-step">' + A.step(step) + " · " + A["s" + step] + "</p>" + body +
     '<p class="sga-err" role="alert" hidden></p><div class="sga-actions">' + (step > 1 ? '<button type="button" class="btn btn-ghost" data-prev>' + A.back + "</button>" : "") +
     '<button type="button" class="btn btn-main" data-next>' + (step === 3 ? A.finish : A.next) + "</button></div>" +
     (step === 1 ? '<p class="sga-swap">' + A.hasAcc + ' <button type="button" class="sga-link" data-swap>' + A.login + "</button></p>" : "") + '<p class="sga-demo">' + A.demo + "</p>");
   SG_WIRE(el);
+  if (step === 3) SG_REF_WIRE(el, "su", function(k){ var r = el.querySelector('input[name="lv-' + k + '"]:checked'); return r ? +r.value : 2; }, function(){ return !!SG_DRAFT.strava; });
   var sw = el.querySelector("[data-swap]"); if (sw) sw.addEventListener("click", function(){ SG_LOGIN(); });
   var st = el.querySelector("[data-strava]"); if (st) st.addEventListener("click", function(){ var dd = SG_DRAFT_READ(el); dd.strava = true; dd.prenom = dd.prenom || SG_ME_DEMO.prenom; dd.age = true; dd.terms = true; SG_SIGNUP(2, dd); });
   var pv = el.querySelector("[data-prev]"); if (pv) pv.addEventListener("click", function(){ SG_SIGNUP(step - 1); });
@@ -129,8 +130,9 @@ function SG_SIGNUP(step, draft){
       SG_DRAFT.sports = sp; SG_DRAFT.region = el.querySelector("#a-region").value; SG_DRAFT.lang = el.querySelector("#a-lang").value; SG_SIGNUP(3);
     } else {
       SG_DRAFT.sports.forEach(function(k){ var r = el.querySelector('input[name="lv-' + k + '"]:checked'); SG_DRAFT.levels[k] = r ? +r.value : 2; });
+      SG_DRAFT.refs = {}; SG_DRAFT.sports.forEach(function(k){ if (REF_FIELDS[k]) { var rr = SG_REF_READ(el, k, "su"); if (rr) SG_DRAFT.refs[k] = rr; } });
       var acc = {prenom:SG_DRAFT.prenom, nom:SG_DRAFT.nom || "", email:SG_DRAFT.email || "", news:!!SG_DRAFT.news, strava:!!SG_DRAFT.strava, sports:SG_DRAFT.sports, levels:SG_DRAFT.levels,
-        region:SG_DRAFT.region, lang:SG_DRAFT.lang, agenda:0, suggest:true, notifMail:!!SG_DRAFT.news, notifPush:true, notifFav:true, created:new Date().toISOString().slice(0, 10)};
+        region:SG_DRAFT.region, lang:SG_DRAFT.lang, refs:SG_DRAFT.refs || {}, refVis:0, agenda:0, suggest:true, notifMail:!!SG_DRAFT.news, notifPush:true, notifFav:true, created:new Date().toISOString().slice(0, 10)};
       SG_STORE(acc); SG_SET_SESSION(true); SG_DRAFT = {};
       document.getElementById("sglegal").hidden = true;
       if (acc.lang !== LANG) { LANG = acc.lang; try { localStorage.setItem("dg-lang", LANG); } catch(e) {} }
@@ -168,6 +170,8 @@ function SG_PROFILE(){
       '<label class="sga-f" for="p-lang"><span>' + A.lang + '</span><select id="p-lang">' + [["fr","Français"],["nl","Nederlands"],["en","English"],["de","Deutsch"]].map(function(x){ return '<option value="' + x[0] + '"' + (x[0] === a.lang ? " selected" : "") + ">" + x[1] + "</option>"; }).join("") + "</select></label></div>") +
     sec(A.pSports, SG_SPORT_ORDER().map(function(k){ var on = a.sports.indexOf(k) >= 0, lv = a.levels[k] || 2;
       return '<div class="sga-lv"><label class="sga-lvs"><input type="checkbox" name="p-sport" value="' + k + '"' + (on ? " checked" : "") + ">" + SPORT_EMBLEM[k] + SPORTS[k].name[LANG] + '</label><div class="sga-seg">' + A.levels.map(function(t, i){ return '<label><input type="radio" name="plv-' + k + '" value="' + (i + 1) + '"' + (lv === i + 1 ? " checked" : "") + "><span>" + t + "</span></label>"; }).join("") + "</div></div>"; }).join("")) +
+    sec(REF_T().title, '<p class="sga-hint">' + REF_T().lead + "</p>" + a.sports.filter(function(k){ return REF_FIELDS[k]; }).map(function(k){ return '<h4 class="sga-refh">' + SPORT_EMBLEM[k] + SPORTS[k].name[LANG] + "</h4>" + SG_REF_FORM(k, (a.refs || {})[k], "pr"); }).join("") +
+      '<label class="sga-f" for="p-refvis"><span>' + REF_T().vis + '</span><select id="p-refvis">' + REF_T().visOpts.map(function(t, i){ return '<option value="' + i + '"' + (+(a.refVis || 0) === i ? " selected" : "") + ">" + t + "</option>"; }).join("") + "</select></label>") +
     sec(A.pPriv, '<label class="sga-f" for="p-agenda"><span>' + A.agenda + '</span><select id="p-agenda">' + A.agendaOpts.map(function(t, i){ return '<option value="' + i + '"' + (+a.agenda === i ? " selected" : "") + ">" + t + "</option>"; }).join("") + "</select></label>" + SG_CHECK("p-suggest", A.suggest, a.suggest)) +
     sec(A.pNotif, SG_CHECK("p-mail", A.notifMail, a.notifMail) + SG_CHECK("p-push", A.notifPush, a.notifPush) + SG_CHECK("p-fav", A.notifFav, a.notifFav)) +
     sec(A.pLinks, '<button type="button" class="sga-strava' + (a.strava ? " on" : "") + '" data-strava>' + (a.strava ? "✓ " + A.stravaOn : A.stravaOff) + "</button>") +
@@ -176,6 +180,7 @@ function SG_PROFILE(){
     '<p class="sga-err" role="alert" hidden></p><div class="sga-actions sticky"><button type="button" class="btn btn-ghost" data-logout>' + A.logout + '</button><button type="button" class="btn btn-main" data-save>' + A.save + "</button></div>" +
     '<p class="sga-demo">' + A.demo + "</p>";
   var el = SG_PANEL(A.profile, html); SG_WIRE(el);
+  SG_REF_WIRE(el, "pr", function(k){ var r = el.querySelector('input[name="plv-' + k + '"]:checked'); return r ? +r.value : 2; }, function(){ return !!a.strava; });
   var close = function(){ document.getElementById("sglegal").hidden = true; };
   el.querySelector("[data-strava]").addEventListener("click", function(e){ a.strava = !a.strava; e.currentTarget.classList.toggle("on", a.strava); e.currentTarget.textContent = a.strava ? "✓ " + A.stravaOn : A.stravaOff; });
   el.querySelector("[data-pwd]").addEventListener("click", function(){ var v = el.querySelector("#p-pwd").value; if (!SG_ERR(el, v.length < 8 ? A.errPwd : "")) return; el.querySelector("#p-pwd").value = ""; toast(A.pwdOk); });
@@ -193,7 +198,9 @@ function SG_PROFILE(){
     if (!SG_ERR(el, !first ? A.errFirst : !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? A.errEmail : !sp.length ? A.errSports : "")) return;
     a.prenom = first; a.nom = v("p-last").value.trim(); a.email = email; a.region = v("p-region").value; a.lang = v("p-lang").value;
     a.sports = sp; sp.forEach(function(k){ var r = el.querySelector('input[name="plv-' + k + '"]:checked'); a.levels[k] = r ? +r.value : 2; });
-    a.agenda = +v("p-agenda").value; a.suggest = v("p-suggest").checked; a.notifMail = v("p-mail").checked; a.notifPush = v("p-push").checked; a.notifFav = v("p-fav").checked;
+    a.refs = a.refs || {}; Object.keys(REF_FIELDS).forEach(function(k){ if (el.querySelector('[data-ref-sport="' + k + '"]')) { var r = SG_REF_READ(el, k, "pr"); if (r) a.refs[k] = r; else delete a.refs[k]; } });
+    a.refVis = +v("p-refvis").value;
+        a.agenda = +v("p-agenda").value; a.suggest = v("p-suggest").checked; a.notifMail = v("p-mail").checked; a.notifPush = v("p-push").checked; a.notifFav = v("p-fav").checked;
     SG_STORE(a); close();
     if (a.lang !== LANG) { LANG = a.lang; try { localStorage.setItem("dg-lang", LANG); } catch(e) {} }
     SG_APPLY_ME(); rerender(); toast(SG_A().saved);

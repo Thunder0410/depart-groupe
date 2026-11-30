@@ -81,6 +81,8 @@ def build(src, sport, mode, depth):
     html = patch(html, ">${v}</text>`:\"\"}", ">${SPORT_NUM(v)}</text>`:\"\"}", "graduations courbe")
     html = patch(html, "fmtN(S.allure,1)", '(SPORT_KEY==="velo"?fmtN(S.allure,1):SPORT_NUM(S.allure))', "moyenne saison")
     html = patch(html, '<small class="num">${v}</small></button>', '<small class="num">${SPORT_KEY==="velo"?v:SPORT_NUM(v)}</small></button>', "allure du jour")
+    html = patch(html, '<br><small class="num">${T("ridesAt")(m[2],m[3]).replace("km/h",T("kmh"))}</small>', '<br><small class="num">${T("ridesAt")(m[2],m[3]).replace("km/h",T("kmh"))}</small>${SG_REF_MEMBER(m)}', "référence membre")
+    html = patch(html, '${T("groupTargets")(a,b,m).replace(/km\\/h/g,T("kmh"))}</p>`', '${T("groupTargets")(a,b,m).replace(/km\\/h/g,T("kmh"))}</p>${SG_REF_GROUP(v)}`', "références groupe")
     html = patch(html, '${T("youLab")} · ${c}', '${T("youLab")} · ${SPORT_NUM(c)}', "repère courbe")
 
     # 3. Styles : couleurs par sport + photo d'accueil (photo si présente, sinon illustration)
@@ -102,7 +104,7 @@ def build(src, sport, mode, depth):
              + (HERE / "layer.js").read_text().replace(
                  "/* ---------- Application des données et textes ---------- */",
                  (HERE / "padel.js").read_text().replace("SPORT_VOCAB.padel", "var SPORT_VOCAB_PADEL") + "\n" + (HERE / "vocab.js").read_text() + "\n/* ---------- Application des données et textes ---------- */", 1)
-             + "\n" + (HERE / "legal.js").read_text() + "\n" + (HERE / "account.js").read_text())
+             + "\n" + (HERE / "legal.js").read_text() + "\n" + (HERE / "account.js").read_text() + "\n" + (HERE / "refs.js").read_text())
     html = patch(html, 'window.addEventListener("hashchange",render);',
                  layer + '\nwindow.addEventListener("hashchange",render);', "injection", required=True)
     return html

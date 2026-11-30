@@ -43,6 +43,10 @@ Le script ajoute à la démo le logo, les couleurs, la photo d'accueil, le séle
 - Sorties virtuelles (venues de la démo) : vélo sur MyWhoosh, Zwift, Rouvy, Wahoo RGT ; course sur tapis connecté (Zwift, Kinomap, iFit) ; masquées pour les autres sports.
 - Compte (`sports/account.js`) : inscription en 3 étapes (compte, sports et région, niveau par sport), connexion, « Continuer avec Strava », profil modifiable (identité, sports et niveaux, visibilité de l'agenda, notifications, Strava, mot de passe, téléchargement des données, suppression du compte). En démo tout reste dans le navigateur et aucun mot de passe n'est enregistré : la vraie version demandera un serveur.
 
+## Références de niveau
+
+`sports/refs.js` : dans le profil (et en option à l'inscription), chaque sport a sa référence. Vélo : FTP et poids (W/kg, le poids n'est jamais montré). Course : 5 km, 10 km, 20 km ou semi. Natation : 100 m et 1 km. Rando : dénivelé et distance sur une journée. Muscu : développé couché, squat, soulevé de terre. Padel : classement (P25 à P1000) et points. Bouton « Importer depuis Strava » pour ce que Strava fournit (FTP, poids, meilleurs temps en course). Sur la fiche d'un groupe, chaque membre affiche une valeur arrondie et le groupe sa fourchette, comparée à la tienne.
+
 ## Licence
 
 Tous droits réservés © 2026 SportsGroup. Aucune réutilisation sans autorisation écrite : voir [LICENSE](LICENSE).
