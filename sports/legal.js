@@ -14,7 +14,7 @@ var SG_ORG = {
   EMAIL: "contact@sportsgroup.be",
   EMAIL_PRIVACY: "privacy@sportsgroup.be",
   EMAIL_ABUSE: "signalement@sportsgroup.be",
-  EMAIL_PRESTATAIRE: "",          // ex. « Brevo (Sendinblue SAS, Paris, France) »
+  EMAIL_PRESTATAIRE: "",          // ex. « OVHcloud (OVH SAS, Roubaix, France) » si l'envoi passe par la boîte OVH admin@sportsgroup.be ; « Brevo (Sendinblue SAS, Paris, France) » sinon
   PAIEMENT: "",                   // ex. « Mollie B.V. (Amsterdam) » ou « Stripe Payments Europe Ltd (Dublin) »
   PRIX_MOIS: "3,99 €",
   PRIX_AN: "29,99 €",

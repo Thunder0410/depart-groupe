@@ -25,6 +25,7 @@ async function signup(p, prenom, nom, email) {
   await p.selectOption("#a-region", "tournai");
   await p.click("#sglegal [data-next]"); await sleep(200);
   await p.click("#sglegal [data-next]"); await sleep(2500);
+  await sleep(800); global.INTRO = await p.evaluate(() => !document.getElementById("intro").hidden); await p.evaluate(() => { document.getElementById("intro").hidden = true; });
 }
 (async () => {
   const browser = await chromium.launch();
@@ -42,6 +43,7 @@ async function signup(p, prenom, nom, email) {
   const a = await newPage(browser, "A");
   await signup(a, "Martin", "Martens", "martin@test.be");
   ok(await a.evaluate(() => SG_LOGGED() && ME.prenom === "Martin" && ME.init === "M."), "A inscrit et connecté");
+  ok(global.INTRO, "présentation du site affichée juste après l'inscription");
   let r = await db.query("select p.prenom, p.initiale, p.region, f.nom from profiles p join private_profiles f using(id)");
   ok(r.rows.length === 1 && r.rows[0].nom === "Martens" && r.rows[0].region === "tournai", "profil A en base (nom privé séparé)");
   // 3. Publier
@@ -106,6 +108,14 @@ async function signup(p, prenom, nom, email) {
   r = await db.query("select photo_path from profiles where prenom='Martin'"); ok(okPhoto && r.rows[0].photo_path, "photo envoyée dans le stockage privé");
   await b.reload(); await sleep(3000); await b.evaluate(() => { const i = document.getElementById("intro"); if (i) i.hidden = true; });
   ok(await b.evaluate(() => Object.keys(SG_LV.S.photoUrl).length >= 1), "B reçoit l'adresse signée de la photo de A");
+  // A change de photo : nouveau fichier, affiché tout de suite chez A, nouvelle adresse chez B
+  const oldPath = (await db.query("select photo_path from profiles where prenom='Martin'")).rows[0].photo_path;
+  const shown = await a.evaluate(async () => { const c = document.createElement("canvas"); c.width = c.height = 320; const g = c.getContext("2d"); g.fillStyle = "#f00"; g.fillRect(0, 0, 320, 320);
+    const src = c.toDataURL("image/jpeg", .8), acc = SG_LOAD(); acc.photo = { src, vis: 0, consent: true }; SG_STORE(acc); await new Promise(r => setTimeout(r, 2500)); return SG_LV.S.photoUrl[SG_LV.S.uid] === src; });
+  const newPath = (await db.query("select photo_path from profiles where prenom='Martin'")).rows[0].photo_path;
+  ok(shown && newPath && newPath !== oldPath, "nouvelle photo enregistrée sous un nouveau nom et affichée tout de suite");
+  await b.reload(); await sleep(3000); await b.evaluate(() => { const i = document.getElementById("intro"); if (i) i.hidden = true; });
+  ok(await b.evaluate(p => Object.values(SG_LV.S.photoPath).includes(p), newPath), "B reçoit la nouvelle photo de A");
   // 10. Paramètres et suppression de compte
   await b.evaluate(() => SG_PROFILE()); await sleep(300);
   await b.click("#sglegal [data-del]"); await b.click("#sglegal [data-del-yes]"); await sleep(2500);
@@ -118,7 +128,7 @@ async function signup(p, prenom, nom, email) {
   ok((await a.evaluate(() => document.querySelector("#sglegal .sga-err").textContent)).includes("incorrect"), "mauvais mot de passe refusé");
   await a.fill("#l-pwd", "motdepasse123"); await a.click("#sglegal [data-go-login]"); await sleep(2500);
   ok(await a.evaluate(() => SG_LOGGED() && role === "admin"), "A reconnecté (admin)");
-  await a.screenshot({ path: "/tmp/claude-0/-home-claude/c79981ad-4a46-56dd-8f71-e177142f42dc/scratchpad/harness/a-final.png" });
+  await a.screenshot({ path: "a-final.png" });
   console.log("ERREURS JS :", errors.length ? "\n" + errors.join("\n") : "aucune");
   await browser.close(); await db.end();
 })().catch(e => { console.error(e); process.exit(1); });

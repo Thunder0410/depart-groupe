@@ -12,7 +12,16 @@ const hideIntro = p => p.evaluate(() => { const i = document.getElementById("int
   p.on("pageerror", e => errors.push("pageerror: " + e.message));
   p.on("console", m => { if (m.type() === "error" && !/favicon|hero-|groupe-|og\/|Failed to load resource|open-meteo/.test(m.text())) errors.push("console: " + m.text()); });
   await p.goto(BASE); await sleep(1200); await hideIntro(p);
+  // Échec de l'e-mail de confirmation : message clair, réponses gardées
   await p.evaluate(() => SG_SIGNUP(1)); await sleep(200);
+  await p.fill("#a-first", "Lou"); await p.fill("#a-email", "lou.mailfail@test.be"); await p.fill("#a-pwd", "motdepasse123"); await p.check("#a-age"); await p.check("#a-terms");
+  for (let i = 0; i < 3; i++) { await p.click("#sglegal [data-next]"); await sleep(400); }
+  await sleep(800);
+  const em = await p.textContent("#sglegal .sga-err");
+  ok(/e-mail de confirmation n'est pas parti/.test(em) && !/Error sending/.test(em), "échec d'envoi de l'e-mail : message clair en français");
+  ok(await p.evaluate(() => SG_STEP === 3 && SG_DRAFT.prenom === "Lou" && SG_DRAFT.email === "lou.mailfail@test.be"), "réponses de l'inscription gardées");
+  await p.click("#sglegal .sgl-x"); await sleep(200);
+  await p.evaluate(() => { SG_DRAFT = {}; SG_SIGNUP(1); }); await sleep(200);
   ok(await p.isVisible("#sglegal [data-google]") && !(await p.$("#sglegal [data-strava]")), "bouton Google à l'inscription (Strava masqué)");
   await p.click("#sglegal [data-google]"); await sleep(300);
   ok(/18|âge|ans/i.test(await p.textContent("#sglegal .sga-err")) && p.url() === BASE, "Google refusé sans la case 18 ans");

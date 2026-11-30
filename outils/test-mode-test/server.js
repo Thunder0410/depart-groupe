@@ -71,6 +71,8 @@ async function rest(req, res, u) {
 const jsonish = v => v !== null && typeof v === "object" && !Array.isArray(v) ? JSON.stringify(v) : Array.isArray(v) && v.some(x => x && typeof x === "object") ? JSON.stringify(v) : v;
 async function auth(req, res, u) {
   const p = u.pathname.replace(/.*\/auth\/v1/, ""), d = req.method === "GET" ? {} : JSON.parse((await body(req)).toString() || "{}");
+  if (p === "/settings") return send(res, 200, { external: { email: true, google: process.env.NO_GOOGLE !== "1" } });
+  if (p === "/signup" && /mailfail/.test(d.email || "")) return send(res, 500, { code: 500, error_code: "unexpected_failure", msg: "Error sending confirmation email" });
   if (p === "/signup") {
     if (users.has(d.email)) { const x = users.get(d.email); return send(res, 200, Object.assign(userObj(x), { identities: [] })); }
     if ((d.password || "").length < 6) return send(res, 422, { code: 422, error_code: "weak_password", msg: "Password should be at least 6 characters." });
