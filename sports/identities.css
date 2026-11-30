@@ -631,3 +631,42 @@ html[data-sport="velo"]{--sport:var(--c-velo)}html[data-sport="course"]{--sport:
 .dasw-th button{border:0;background:transparent;border-radius:8px;padding:6px 4px;font:inherit;font-weight:600;color:#4a5059;cursor:pointer}
 .dasw-th button[aria-pressed="true"]{background:#fff;color:#1b1f24;box-shadow:0 1px 3px rgba(0,0,0,.15)}
 .dasw-note{font-size:11.5px;color:#69707a;margin:4px 4px 0}
+
+/* ---------- Bandeaux fixes mobiles : options + sport en haut, 5 boutons en bas (toutes les identités) ---------- */
+.sgb-sport{display:none}
+:root{--c-velo:#2a6bb0;--c-course:#d0402a;--c-natation:#0f8ea6;--c-rando:#3a8a50;--c-muscu:#6d4fd6;--c-padel:#d12a6c}
+@media (max-width:959px){
+  .top{position:sticky;top:0;z-index:15}
+  html[data-da="orig"] .top{background:color-mix(in srgb,var(--surface) 97%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);margin:0 -16px 10px;padding:10px 16px;border-bottom:1px solid var(--line)}
+  .top .logo{overflow:hidden}
+  .top .logo .wm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  @MN .top .logo .wm{font-size:15px}
+  #sgm-btn{order:-1}
+  .top .logo{order:0;min-width:0;flex:0 1 auto}
+  .sgb-sport{order:1;display:inline-flex;align-items:center;gap:4px;flex:none;height:32px;padding:0 8px 0 11px;border-radius:999px;border:1px solid color-mix(in srgb,var(--sc) 40%,transparent);background:color-mix(in srgb,var(--sc) 14%,transparent);color:var(--fg);font:700 13.5px/1 var(--body);cursor:pointer}
+  .sgb-sport::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--sc);margin-right:2px}
+  .sgb-sport svg{width:15px;height:15px;opacity:.7}
+  .sgb-sport:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+  .top .sgn{order:2;margin-left:auto}
+  .top .logo .stag{display:none}
+  /* le choix du sport passe dans le bandeau : on retire les rangées de sports du contenu */
+  .sg-sports,#sports,#subsports{display:none!important}
+  .sgm-sheet{justify-content:flex-start}
+  .sgm-sports{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .sgm-sports a{display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:12px;border:1px solid var(--line);color:var(--fg);text-decoration:none;font-weight:600;font-size:14px}
+  .sgm-sports a svg{width:26px;height:26px;flex:none}
+  .sgm-sports a[aria-current]{border-color:var(--sc);background:color-mix(in srgb,var(--sc) 14%,transparent)}
+  .sgm-sports a:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+  /* Bandeau du bas collé au bord de l'écran */
+  nav.tabs{left:0!important;right:0!important;bottom:0!important;border-radius:18px 18px 0 0!important;border-width:1px 0 0!important;padding-bottom:env(safe-area-inset-bottom,0px)!important;z-index:20}
+  nav.tabs div.sgb-five{grid-template-columns:repeat(5,1fr);max-width:520px}
+  nav.tabs div.sgb-five a{font-size:11px;line-height:1.1;padding:8px 2px 9px;text-align:center;min-width:0;overflow-wrap:anywhere}
+  nav.tabs div.sgb-five a.pub span.plus{width:46px;height:30px}
+  .app{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))!important}
+  .dasw{bottom:calc(78px + env(safe-area-inset-bottom,0px))!important}
+  .toast{bottom:calc(88px + env(safe-area-inset-bottom,0px))!important}
+  #main section,#main .card{scroll-margin-top:80px}
+}
+@media (max-width:379px){
+  .top .logo .wm{display:none}
+}

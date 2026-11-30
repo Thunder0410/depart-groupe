@@ -292,3 +292,64 @@ function SG_MMENU(){
 }
 var _renderMenu = render;
 render = function(){ _renderMenu.apply(this, arguments); SG_MMENU(); };
+
+/* ---------- Bandeaux fixes sur mobile (sous 960 px) ----------
+   Haut : menu d'options à gauche, logo et sport choisi au centre (un appui ouvre le menu sur la liste des sports), cloche à droite.
+   Bas : 5 boutons de navigation (Accueil, Mes sorties, publier au centre, Défis, Records). Seul le milieu défile. */
+var SG_BTXT = {fr:{sport:"Sport", rec:"Records", change:"Changer de sport"}, nl:{sport:"Sport", rec:"Records", change:"Sport wijzigen"},
+  en:{sport:"Sport", rec:"Records", change:"Change sport"}, de:{sport:"Sport", rec:"Rekorde", change:"Sportart wechseln"}};
+var SG_REC = false;
+function SG_SHORT(k){ var n = SPORTS[k].name[LANG]; return n.length > 9 ? n.split(" ")[0] : n; }
+function SG_BANDS(){
+  var B = SG_BTXT[LANG] || SG_BTXT.fr, top = document.querySelector(".top"), logo = top && top.querySelector(".logo");
+  if (!top || !logo) return;
+  /* Puce du sport choisi, juste après le logo */
+  var chip = document.getElementById("sgb-sport");
+  if (!chip) {
+    chip = document.createElement("button"); chip.type = "button"; chip.id = "sgb-sport"; chip.className = "sgb-sport"; chip.setAttribute("data-nofix", "");
+    logo.after(chip);
+    chip.onclick = function(){ var b = document.getElementById("sgm-btn"); if (b && !SG_MOPEN) b.click(); var s = document.querySelector(".sgm-sports [aria-current]"); if (s) s.focus(); };
+  }
+  chip.style.setProperty("--sc", "var(--c-" + SPORT_KEY + ")");
+  chip.setAttribute("aria-label", B.change + " (" + SPORTS[SPORT_KEY].name[LANG] + ")");
+  chip.innerHTML = "<span>" + SG_SHORT(SPORT_KEY) + '</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+  /* Liste des sports dans le menu d'options */
+  var sheet = document.getElementById("sgm-sheet");
+  if (sheet) {
+    var card = sheet.querySelector(".sgm-card"), box = card.querySelector(".sgm-sports");
+    if (!box) {
+      card.querySelector(".sgm-h").insertAdjacentHTML("afterend", '<p class="sgm-k sgm-k-sport"></p><div class="sgm-sports"></div>');
+      box = card.querySelector(".sgm-sports");
+    }
+    card.querySelector(".sgm-k-sport").textContent = B.sport;
+    var href = function(k){ return SPORT_BUILD.mode === "pages" ? SPORT_BUILD.links[k] : "#"; };
+    box.innerHTML = Object.keys(SPORTS).map(function(k){
+      return '<a href="' + href(k) + '" data-sport-go="' + k + '" style="--sc:var(--c-' + k + ')"' + (k === SPORT_KEY ? ' aria-current="true"' : "") + ">" + SPORT_EMBLEM[k] + "<span>" + SPORTS[k].name[LANG] + "</span></a>";
+    }).join("");
+    if (SPORT_BUILD.mode !== "pages") box.querySelectorAll("[data-sport-go]").forEach(function(a){
+      a.addEventListener("click", function(e){ e.preventDefault(); var k = a.dataset.sportGo; if (k === SPORT_KEY) return;
+        try { localStorage.setItem("sg-sport", k); } catch(_) {} location.hash = ""; location.reload(); });
+    });
+  }
+  /* Barre du bas : 5 boutons */
+  var bar = document.querySelector("#tabs div");
+  if (bar && !bar.querySelector(".sgb-rec")) {
+    var links = [].slice.call(bar.children); /* accueil, publier, défis, mes sorties */
+    if (links.length === 4) {
+      var rec = document.createElement("a"); rec.href = "#mes-sorties"; rec.className = "sgb-rec";
+      rec.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="6"/><path d="m9 14.5-1.5 7L12 19l4.5 2.5-1.5-7"/><path d="m12 6.3.9 1.8 2 .3-1.4 1.4.3 2-1.8-.9-1.8.9.3-2-1.4-1.4 2-.3z"/></svg>' + B.rec;
+      rec.addEventListener("click", function(){ SG_REC = true; if (location.hash === "#mes-sorties") SG_GOREC(); });
+      bar.append(links[0], links[3], links[1], links[2], rec);
+      bar.classList.add("sgb-five");
+    }
+  }
+  if (SG_REC && location.hash === "#mes-sorties") SG_GOREC();
+}
+function SG_GOREC(){
+  SG_REC = false;
+  var r = document.querySelector(".records"); if (!r) return;
+  var sec = r.closest("section") || r;
+  setTimeout(function(){ sec.scrollIntoView({behavior: "smooth", block: "start"}); }, 30);
+}
+var _renderBands = render;
+render = function(){ _renderBands.apply(this, arguments); SG_BANDS(); };
