@@ -47,7 +47,7 @@ async function rest(req, res, u) {
     const names = Object.keys(args), list = names.map((n, i) => `${ident(n)} => $${i + 1}`).join(",");
     const v = names.map(n => args[n]);
     const r = await asUser(uid, c => meta.proretset ? c.query(`select * from public.${ident(fn)}(${list})`, v) : c.query(`select public.${ident(fn)}(${list}) as r`, v));
-    return meta.proretset ? (r.fields.length === 1 && meta.t !== "record" ? send(res, 200, r.rows.map(x => Object.values(x)[0])) : send(res, 200, r.rows)) : send(res, 200, r.rows[0].r === null && meta.t === "void" ? "" : r.rows[0].r);
+    return meta.proretset ? (r.fields.length === 1 && meta.t !== "record" ? send(res, 200, r.rows.map(x => Object.values(x)[0])) : send(res, 200, r.rows)) : send(res, 200, r.rows[0].r === null && meta.t === "void" ? "" : typeof r.rows[0].r === "string" ? JSON.stringify(r.rows[0].r) : r.rows[0].r);
   }
   const sel = u.searchParams.get("select"), prefer = req.headers.prefer || "", ret = /return=representation/.test(prefer);
   if (req.method === "GET") { const r = await asUser(uid, c => c.query(`select ${cols(sel)} from public.${ident(table)}${where(P, vals)}${order(u.searchParams.get("order"))}`, vals)); return reply(r.rows); }

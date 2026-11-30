@@ -32,7 +32,7 @@ var SG_INVCANDS = null;
   /* ---------- Textes propres au mode test ---------- */
   var LVT = {
   fr:{noRank:"Pas encore de classement : il se remplit avec les sorties terminées.", paceFew:"Il faut encore quelques membres pour dessiner la courbe des allures.", banner:"Phase de test · comptes réels", note:"Phase de test : ton compte est réel et tes données sont hébergées en Europe (Supabase, Irlande). Tu peux les télécharger ou tout supprimer depuis ton profil.",
-    mailErr:"Le compte n'a pas pu être créé : l'e-mail de confirmation n'est pas parti. Ce n'est pas de ta faute, réessaie dans quelques minutes (tes réponses sont gardées).", badEmail:"Cette adresse e-mail n'est pas acceptée. Vérifie-la.", closed:"Les inscriptions sont fermées pour le moment.", linkBad:"Ce lien n'est plus valable. Demande-en un nouveau.", samePwd:"Choisis un mot de passe différent de l'ancien.", authErr:"Une erreur est survenue. Réessaie dans un instant.", google:"Continuer avec Google", gTitle:"Dernière étape", gIntro:"Bienvenue ! Vérifie ton prénom et ton nom : seuls ton prénom et l'initiale de ton nom seront visibles. Tes autres informations Google ne sont pas utilisées.", gCancel:"Inscription annulée : rien n'a été gardé à part ton adresse e-mail de connexion. Tu peux supprimer le compte depuis ton profil.", gErr:"La connexion avec Google n'a pas abouti. Réessaie ou utilise ton e-mail.", needAcc:"Crée ton compte (gratuit) ou connecte-toi pour faire ça.", checkMail:function(e){ return "Presque fini : on vient d'envoyer un lien à " + e + ". Clique dessus pour activer ton compte, puis connecte-toi."; },
+    refBy:function(n){ return n + " t'invite à rejoindre " + SPORT_BUILD.brand + ". Inscris-toi pour rouler ensemble."; }, mailErr:"Le compte n'a pas pu être créé : l'e-mail de confirmation n'est pas parti. Ce n'est pas de ta faute, réessaie dans quelques minutes (tes réponses sont gardées).", badEmail:"Cette adresse e-mail n'est pas acceptée. Vérifie-la.", closed:"Les inscriptions sont fermées pour le moment.", linkBad:"Ce lien n'est plus valable. Demande-en un nouveau.", samePwd:"Choisis un mot de passe différent de l'ancien.", authErr:"Une erreur est survenue. Réessaie dans un instant.", google:"Continuer avec Google", gTitle:"Dernière étape", gIntro:"Bienvenue ! Vérifie ton prénom et ton nom : seuls ton prénom et l'initiale de ton nom seront visibles. Tes autres informations Google ne sont pas utilisées.", gCancel:"Inscription annulée : rien n'a été gardé à part ton adresse e-mail de connexion. Tu peux supprimer le compte depuis ton profil.", gErr:"La connexion avec Google n'a pas abouti. Réessaie ou utilise ton e-mail.", needAcc:"Crée ton compte (gratuit) ou connecte-toi pour faire ça.", checkMail:function(e){ return "Presque fini : on vient d'envoyer un lien à " + e + ". Clique dessus pour activer ton compte, puis connecte-toi."; },
     confirmed:"Adresse confirmée. Tu peux te connecter.", errLogin:"E-mail ou mot de passe incorrect.", notConfirmed:"Ton adresse n'est pas encore confirmée : clique sur le lien reçu par e-mail.",
     taken:"Un compte existe déjà avec cette adresse. Connecte-toi.", weak:"Mot de passe trop faible : mélange lettres, chiffres et au moins 8 caractères.", rate:"Trop d'essais. Réessaie dans quelques minutes.",
     netErr:"Connexion au serveur impossible. Réessaie dans un instant.", saveErr:"Pas enregistré : ", full:"Ce groupe est complet.", gone:"Cette sortie n'est plus disponible.",
@@ -47,7 +47,7 @@ var SG_INVCANDS = null;
       reports:"Profils signalés", flags:"Membres signalés après une sortie (90 j)", rdv:"RDV habituels à valider", clubs:"Clubs à vérifier", none:"Rien à traiter.", done:"Traité", dismiss:"Classer", publish:"Publier", refuse:"Refuser", verify:"Vérifier",
       signups:"Inscriptions par semaine", wd:"Sorties par jour", places:"Lieux les plus actifs", sports:"Sorties par sport", by:"signalé par", times:function(n){ return n + " personne" + (n > 1 ? "s" : ""); }}},
   nl:{noRank:"Nog geen klassement: het vult zich met de afgelopen ritten.", paceFew:"Nog een paar leden nodig om de tempocurve te tekenen.", banner:"Testfase · echte accounts", note:"Testfase: je account is echt en je gegevens worden in Europa bewaard (Supabase, Ierland). Je kunt ze downloaden of alles wissen via je profiel.",
-    mailErr:"Het account kon niet worden aangemaakt: de bevestigingsmail is niet vertrokken. Het ligt niet aan jou, probeer het over enkele minuten opnieuw (je antwoorden zijn bewaard).", badEmail:"Dit e-mailadres wordt niet aanvaard. Controleer het.", closed:"Inschrijven is momenteel niet mogelijk.", linkBad:"Deze link is niet meer geldig. Vraag een nieuwe aan.", samePwd:"Kies een ander wachtwoord dan het vorige.", authErr:"Er ging iets mis. Probeer het zo meteen opnieuw.", google:"Doorgaan met Google", gTitle:"Laatste stap", gIntro:"Welkom! Controleer je voornaam en naam: alleen je voornaam en de initiaal van je naam zijn zichtbaar. Je andere Google-gegevens worden niet gebruikt.", gCancel:"Inschrijving geannuleerd.", gErr:"Inloggen met Google is niet gelukt. Probeer opnieuw of gebruik je e-mail.", needAcc:"Maak een (gratis) account aan of log in om dit te doen.", checkMail:function(e){ return "Bijna klaar: we stuurden een link naar " + e + ". Klik erop om je account te activeren en log dan in."; },
+    refBy:function(n){ return n + " nodigt je uit op " + SPORT_BUILD.brand + ". Schrijf je in om samen te rijden."; }, mailErr:"Het account kon niet worden aangemaakt: de bevestigingsmail is niet vertrokken. Het ligt niet aan jou, probeer het over enkele minuten opnieuw (je antwoorden zijn bewaard).", badEmail:"Dit e-mailadres wordt niet aanvaard. Controleer het.", closed:"Inschrijven is momenteel niet mogelijk.", linkBad:"Deze link is niet meer geldig. Vraag een nieuwe aan.", samePwd:"Kies een ander wachtwoord dan het vorige.", authErr:"Er ging iets mis. Probeer het zo meteen opnieuw.", google:"Doorgaan met Google", gTitle:"Laatste stap", gIntro:"Welkom! Controleer je voornaam en naam: alleen je voornaam en de initiaal van je naam zijn zichtbaar. Je andere Google-gegevens worden niet gebruikt.", gCancel:"Inschrijving geannuleerd.", gErr:"Inloggen met Google is niet gelukt. Probeer opnieuw of gebruik je e-mail.", needAcc:"Maak een (gratis) account aan of log in om dit te doen.", checkMail:function(e){ return "Bijna klaar: we stuurden een link naar " + e + ". Klik erop om je account te activeren en log dan in."; },
     confirmed:"Adres bevestigd. Je kunt inloggen.", errLogin:"Verkeerd e-mailadres of wachtwoord.", notConfirmed:"Je adres is nog niet bevestigd: klik op de link in je e-mail.",
     taken:"Er bestaat al een account met dit adres. Log in.", weak:"Wachtwoord te zwak: minstens 8 tekens met letters en cijfers.", rate:"Te veel pogingen. Probeer het over enkele minuten opnieuw.",
     netErr:"Geen verbinding met de server. Probeer het zo meteen opnieuw.", saveErr:"Niet opgeslagen: ", full:"Deze groep is volzet.", gone:"Deze rit is niet meer beschikbaar.",
@@ -60,7 +60,7 @@ var SG_INVCANDS = null;
     critSoon:"Details per criterium van andere leden volgen zodra er genoeg beoordelingen zijn.", photoErr:"De foto kon niet verstuurd worden.", loginFirst:"Log in om de leden en berichten van de groep te zien.",
     adm:null},
   en:{noRank:"No ranking yet: it fills up as rides are completed.", paceFew:"A few more members are needed to draw the pace curve.", banner:"Test phase · real accounts", note:"Test phase: your account is real and your data is stored in Europe (Supabase, Ireland). You can download it or delete everything from your profile.",
-    mailErr:"Your account could not be created: the confirmation email was not sent. It's not your fault, try again in a few minutes (your answers are kept).", badEmail:"This email address is not accepted. Please check it.", closed:"Sign-ups are closed for now.", linkBad:"This link is no longer valid. Ask for a new one.", samePwd:"Choose a password different from the old one.", authErr:"Something went wrong. Try again in a moment.", google:"Continue with Google", gTitle:"Last step", gIntro:"Welcome! Check your first and last name: only your first name and the initial of your last name will be visible. Your other Google information is not used.", gCancel:"Sign-up cancelled.", gErr:"Signing in with Google failed. Try again or use your email.", needAcc:"Create a (free) account or log in to do this.", checkMail:function(e){ return "Almost done: we've sent a link to " + e + ". Click it to activate your account, then log in."; },
+    refBy:function(n){ return n + " invites you to join " + SPORT_BUILD.brand + ". Sign up to ride together."; }, mailErr:"Your account could not be created: the confirmation email was not sent. It's not your fault, try again in a few minutes (your answers are kept).", badEmail:"This email address is not accepted. Please check it.", closed:"Sign-ups are closed for now.", linkBad:"This link is no longer valid. Ask for a new one.", samePwd:"Choose a password different from the old one.", authErr:"Something went wrong. Try again in a moment.", google:"Continue with Google", gTitle:"Last step", gIntro:"Welcome! Check your first and last name: only your first name and the initial of your last name will be visible. Your other Google information is not used.", gCancel:"Sign-up cancelled.", gErr:"Signing in with Google failed. Try again or use your email.", needAcc:"Create a (free) account or log in to do this.", checkMail:function(e){ return "Almost done: we've sent a link to " + e + ". Click it to activate your account, then log in."; },
     confirmed:"Email confirmed. You can log in.", errLogin:"Wrong email or password.", notConfirmed:"Your email isn't confirmed yet: click the link we sent you.",
     taken:"An account already exists with this email. Log in.", weak:"Password too weak: at least 8 characters with letters and numbers.", rate:"Too many attempts. Try again in a few minutes.",
     netErr:"Can't reach the server. Try again in a moment.", saveErr:"Not saved: ", full:"This group is full.", gone:"This ride is no longer available.",
@@ -73,7 +73,7 @@ var SG_INVCANDS = null;
     critSoon:"Other members' per-criterion details will come once there are enough reviews.", photoErr:"The photo couldn't be uploaded.", loginFirst:"Log in to see the group's members and messages.",
     adm:null},
   de:{noRank:"Noch keine Wertung: Sie füllt sich mit den beendeten Ausfahrten.", paceFew:"Es braucht noch ein paar Mitglieder, um die Tempokurve zu zeichnen.", banner:"Testphase · echte Konten", note:"Testphase: Dein Konto ist echt und deine Daten liegen in Europa (Supabase, Irland). Du kannst sie in deinem Profil herunterladen oder alles löschen.",
-    mailErr:"Das Konto konnte nicht erstellt werden: Die Bestätigungs-E-Mail wurde nicht verschickt. Es liegt nicht an dir, versuche es in ein paar Minuten erneut (deine Angaben bleiben erhalten).", badEmail:"Diese E-Mail-Adresse wird nicht akzeptiert. Bitte prüfe sie.", closed:"Anmeldungen sind derzeit geschlossen.", linkBad:"Dieser Link ist nicht mehr gültig. Fordere einen neuen an.", samePwd:"Wähle ein anderes Passwort als das alte.", authErr:"Etwas ist schiefgelaufen. Versuche es gleich noch einmal.", google:"Weiter mit Google", gTitle:"Letzter Schritt", gIntro:"Willkommen! Prüfe Vor- und Nachnamen: Sichtbar sind nur dein Vorname und der Anfangsbuchstabe deines Nachnamens. Deine anderen Google-Daten werden nicht verwendet.", gCancel:"Anmeldung abgebrochen.", gErr:"Die Anmeldung mit Google hat nicht geklappt. Versuche es erneut oder nutze deine E-Mail.", needAcc:"Erstelle ein (kostenloses) Konto oder melde dich an, um das zu tun.", checkMail:function(e){ return "Fast fertig: Wir haben einen Link an " + e + " geschickt. Klicke darauf, um dein Konto zu aktivieren, und melde dich dann an."; },
+    refBy:function(n){ return n + " lädt dich zu " + SPORT_BUILD.brand + " ein. Melde dich an, um gemeinsam zu fahren."; }, mailErr:"Das Konto konnte nicht erstellt werden: Die Bestätigungs-E-Mail wurde nicht verschickt. Es liegt nicht an dir, versuche es in ein paar Minuten erneut (deine Angaben bleiben erhalten).", badEmail:"Diese E-Mail-Adresse wird nicht akzeptiert. Bitte prüfe sie.", closed:"Anmeldungen sind derzeit geschlossen.", linkBad:"Dieser Link ist nicht mehr gültig. Fordere einen neuen an.", samePwd:"Wähle ein anderes Passwort als das alte.", authErr:"Etwas ist schiefgelaufen. Versuche es gleich noch einmal.", google:"Weiter mit Google", gTitle:"Letzter Schritt", gIntro:"Willkommen! Prüfe Vor- und Nachnamen: Sichtbar sind nur dein Vorname und der Anfangsbuchstabe deines Nachnamens. Deine anderen Google-Daten werden nicht verwendet.", gCancel:"Anmeldung abgebrochen.", gErr:"Die Anmeldung mit Google hat nicht geklappt. Versuche es erneut oder nutze deine E-Mail.", needAcc:"Erstelle ein (kostenloses) Konto oder melde dich an, um das zu tun.", checkMail:function(e){ return "Fast fertig: Wir haben einen Link an " + e + " geschickt. Klicke darauf, um dein Konto zu aktivieren, und melde dich dann an."; },
     confirmed:"Adresse bestätigt. Du kannst dich anmelden.", errLogin:"Falsche E-Mail oder falsches Passwort.", notConfirmed:"Deine Adresse ist noch nicht bestätigt: Klicke auf den Link in der E-Mail.",
     taken:"Mit dieser Adresse gibt es schon ein Konto. Melde dich an.", weak:"Passwort zu schwach: mindestens 8 Zeichen mit Buchstaben und Ziffern.", rate:"Zu viele Versuche. Versuche es in ein paar Minuten erneut.",
     netErr:"Keine Verbindung zum Server. Versuche es gleich noch einmal.", saveErr:"Nicht gespeichert: ", full:"Diese Gruppe ist voll.", gone:"Diese Ausfahrt ist nicht mehr verfügbar.",
@@ -165,7 +165,22 @@ var SG_INVCANDS = null;
     S.past.concat(GROUPES.filter(function(g){ return joined.has(g.id); })).forEach(function(g){ g.membres.forEach(function(m){ var k = m[0] + " " + m[1]; if (out.indexOf(k) < 0) out.push(k); }); });
     return out.filter(function(k){ return !blocked.has(k) && idOfKey(k) && idOfKey(k) !== S.uid; }); };
   try { S.seen = JSON.parse(localStorage.getItem("sg-live-seen") || "{}"); } catch(e) {}
-  (function(){ try { var r = new URLSearchParams(location.search).get("ref"); if (r && /^[a-z0-9]{6,12}$/i.test(r)) sessionStorage.setItem("sg-ref", r); } catch(e) {} })();
+  /* Parrainage : le code ?ref= est gardé 30 jours sur l'appareil (même si la personne visite d'abord le site ou revient plus tard),
+     l'adresse est nettoyée, et l'inscription s'ouvre directement avec « X t'invite… ». */
+  function refGet(){ try { var o = JSON.parse(localStorage.getItem("sg-ref") || "null"); if (o && o.c && Date.now() - o.t < 30 * 864e5) return o.c; } catch(e) {} return ""; }
+  function refClear(){ try { localStorage.removeItem("sg-ref"); sessionStorage.removeItem("sg-ref"); } catch(e) {} }
+  S.refOpen = false;
+  (function(){ try { var u = new URL(location.href), r = u.searchParams.get("ref");
+    if (r && /^[a-z0-9]{6,12}$/i.test(r)) { localStorage.setItem("sg-ref", JSON.stringify({c:r, t:Date.now()})); S.refOpen = true;
+      localStorage.setItem("dg-intro", "1"); /* l'intro viendra juste après l'inscription */
+      u.searchParams.delete("ref"); history.replaceState(null, "", u.pathname + u.search + u.hash); }
+  } catch(e) {} })();
+  S.refName = "";
+  if (refGet()) sb.rpc("sg_ref_name", {p_code:refGet()}).then(function(res){ S.refName = (res && res.data) || ""; var el = document.getElementById("sglegal"); if (el && !el.hidden) refBanner(el); });
+  function refBanner(el){
+    if (!S.refName || S.uid || !el || !el.querySelector("#a-first") || el.querySelector(".sg-refby")) return;
+    var p = document.createElement("p"); p.className = "sga-ok sg-refby"; p.textContent = LV("refBy")(S.refName);
+    var st = el.querySelector(".sga-step"); if (st) st.parentNode.insertBefore(p, st); }
 
   function isUuid(x){ return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(x)); }
   function chk(res){ if (res && res.error) throw res.error; return res ? res.data : null; }
@@ -229,6 +244,7 @@ var SG_INVCANDS = null;
       var cm = {}; cnt.forEach(function(c){ cm[c.ride_id] = c.n; });
       var ao = {rides:rides, past:[], members:{}, rdv:rdv, anonCounts:cm, rcounts:chk(res[2]) || []};
       if (!same(ao)) apply(ao);
+      if (S.refOpen) { S.refOpen = false; setTimeout(function(){ var it = document.getElementById("intro"); if (it) it.hidden = true; if (!S.uid) SG_SIGNUP(1); }, 300); }
       return;
     }
     var uid = S.uid;
@@ -895,6 +911,7 @@ var SG_INVCANDS = null;
         sb.from("private_profiles").update({nom:n.slice(0, 60), settings:st}).eq("id", S.uid).then(chk)
       ]).then(function(){
         done = true; mo.disconnect(); S.onb = false; S.lieuSet = false; try { sessionStorage.removeItem("sg-google"); } catch(e) {}
+        if (refGet()) sb.rpc("sg_set_referrer", {p_code:refGet()}).then(refClear, function(){});
         el.hidden = true; toast(A.welcome(p)); S.people.clear(); S.byKey.clear(); reload();
       }, function(e){ b.disabled = false; SG_ERR(el, errText(e)); });
     });
@@ -906,7 +923,7 @@ var SG_INVCANDS = null;
     .then(function(j){ S.google = !!(j && j.external && j.external.google); }).catch(function(){});
   var PWD = "";
   var _signup = SG_SIGNUP;
-  SG_SIGNUP = function(){ _signup.apply(this, arguments); panelFix(document.getElementById("sglegal")); };
+  SG_SIGNUP = function(){ _signup.apply(this, arguments); var el = document.getElementById("sglegal"); panelFix(el); refBanner(el); };
   document.addEventListener("click", function(ev){
     var nx = ev.target && ev.target.closest && ev.target.closest("#sglegal [data-next]"); if (!nx) return;
     var el = document.getElementById("sglegal");
@@ -917,7 +934,7 @@ var SG_INVCANDS = null;
     D.sports.forEach(function(k){ var r = el.querySelector('input[name="lv-' + k + '"]:checked'); D.levels[k] = r ? +r.value : 2; });
     D.refs = {}; D.sports.forEach(function(k){ if (REF_FIELDS[k]) { var rr = SG_REF_READ(el, k, "su"); if (rr) D.refs[k] = rr; } });
     if (!PWD || PWD.length < 8) { SG_SIGNUP(1, D); return; }
-    var ref = ""; try { ref = sessionStorage.getItem("sg-ref") || ""; } catch(e) {}
+    var ref = refGet();
     nx.disabled = true;
     sb.auth.signUp({email:D.email.trim(), password:PWD, options:{emailRedirectTo:siteUrl(), data:{prenom:D.prenom, nom:D.nom || "", sports:D.sports, levels:D.levels, region:D.region, lang:D.lang, ref:ref,
       settings:{refs:D.refs, refVis:0, agenda:0, suggest:true, notifMail:!!D.news, notifPush:true, notifFav:true, news:!!D.news,
@@ -925,7 +942,7 @@ var SG_INVCANDS = null;
       accept:{terms:SG_TERMS_VERSION, privacy:SG_TERMS_VERSION, adult:true, at:new Date().toISOString()}}}}}).then(function(res){
       nx.disabled = false;
       if (res.error) { SG_ERR(el, authErr(res.error)); return; }
-      PWD = "";
+      PWD = ""; refClear();
       if (D.lang && D.lang !== LANG) { LANG = D.lang; try { localStorage.setItem("dg-lang", LANG); } catch(e) {} }
       var email = D.email; SG_DRAFT = {};
       if (res.data && res.data.session) { el.hidden = true; toast(A.welcome(D.prenom)); }

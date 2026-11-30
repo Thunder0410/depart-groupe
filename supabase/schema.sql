@@ -98,7 +98,9 @@ create trigger sg_protect_profile before update on public.profiles
 create or replace function public.sg_protect_private() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
-  new.id := old.id; new.referred_by := old.referred_by;   -- le parrain est fixé à l'inscription
+  new.id := old.id;
+  -- Le parrain est fixé à l'inscription ; seule exception : sg_set_referrer (inscription par Google), une fois, si aucun parrain
+  if not (old.referred_by is null and current_setting('sg.set_ref', true) = '1') then new.referred_by := old.referred_by; end if;
   update public.profiles
      set initiale = case when upper(left(trim(new.nom), 1)) ~ '^[[:upper:]]$' then upper(left(trim(new.nom), 1)) || '.' else '' end
    where id = new.id;
@@ -722,6 +724,29 @@ grant execute on function public.sg_ride_visible(uuid) to anon, authenticated;
 grant execute on function public.sg_is_leader(uuid) to authenticated;
 revoke all on function public.sg_met(uuid, uuid), public.sg_is_member(uuid), public.sg_is_leader(uuid) from public, anon;
 grant execute on function public.sg_met(uuid, uuid), public.sg_is_member(uuid), public.sg_is_leader(uuid) to authenticated;
+
+-- ---------- Parrainage : prénom du parrain sur la page d'inscription, et parrain d'une inscription par Google ----------
+create or replace function public.sg_ref_name(p_code text) returns text
+language sql stable security definer set search_path = public as $$
+  select prenom || case when coalesce(initiale, '') <> '' then ' ' || initiale else '' end
+    from public.profiles where ref_code = p_code and p_code ~ '^[A-Za-z0-9]{6,12}$' limit 1 $$;
+create or replace function public.sg_set_referrer(p_code text) returns boolean
+language plpgsql security definer set search_path = public as $$
+declare v uuid; n int;
+begin
+  if auth.uid() is null then return false; end if;
+  select id into v from public.profiles where ref_code = p_code and id <> auth.uid();
+  if v is null then return false; end if;
+  if not exists (select 1 from public.profiles where id = auth.uid() and created_at > now() - interval '1 day') then return false; end if;
+  perform set_config('sg.set_ref', '1', true);
+  update public.private_profiles set referred_by = v where id = auth.uid() and referred_by is null;
+  get diagnostics n = row_count;
+  perform set_config('sg.set_ref', '', true);
+  return n > 0;
+end $$;
+revoke all on function public.sg_ref_name(text), public.sg_set_referrer(text) from public;
+grant execute on function public.sg_ref_name(text) to anon, authenticated;
+grant execute on function public.sg_set_referrer(text) to authenticated;
 
 -- ---------- Photos de profil (stockage privé) ----------------------------------------
 -- Le site recadre et réenregistre la photo en JPEG 320 px (ce qui retire le GPS et l'appareil) avant l'envoi.

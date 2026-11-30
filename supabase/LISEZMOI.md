@@ -37,7 +37,7 @@ Le bouton « Continuer avec Google » apparaît sur l'inscription et la connexio
 3. **Clients → Créer un client** : type « Application Web ». Origines JavaScript autorisées : `https://sportsgroup.be`. URI de redirection autorisés : `https://pakolkhmykjyonmcgweg.supabase.co/auth/v1/callback`. Copier l'ID client et le code secret.
 4. Dans Supabase : **Authentication → Sign In / Providers → Google**, activer, coller l'ID client et le code secret, enregistrer. Ce code secret reste dans Supabase : ne l'envoie à personne, ne le mets pas dans le code.
 
-À l'inscription par Google, les cases « 18 ans et plus » et « conditions » restent obligatoires (avant de partir chez Google, ou sur l'écran « Dernière étape » au retour). Le site ne garde de Google que l'adresse e-mail, le prénom et le nom (la photo Google n'est pas utilisée). Limite actuelle : un parrainage (`?ref=`) n'est pas compté pour une inscription par Google.
+À l'inscription par Google, les cases « 18 ans et plus » et « conditions » restent obligatoires (avant de partir chez Google, ou sur l'écran « Dernière étape » au retour). Le site ne garde de Google que l'adresse e-mail, le prénom et le nom (la photo Google n'est pas utilisée). Un parrainage (`?ref=`) est aussi relié pour une inscription par Google.
 
 ## Coûts
 
