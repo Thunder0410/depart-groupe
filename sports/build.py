@@ -167,7 +167,7 @@ def build(src, sport, mode, depth):
              + (HERE / "layer.js").read_text().replace(
                  "/* ---------- Application des données et textes ---------- */",
                  (HERE / "padel.js").read_text().replace("SPORT_VOCAB.padel", "var SPORT_VOCAB_PADEL") + "\n" + (HERE / "vocab.js").read_text() + "\n/* ---------- Application des données et textes ---------- */", 1)
-             + "\n" + (HERE / "legal.js").read_text() + "\n" + (HERE / "account.js").read_text() + "\n" + (HERE / "refs.js").read_text() + "\n" + (HERE / "design.js").read_text()
+             + "\n" + (HERE / "legal.js").read_text() + "\n" + (HERE / "account.js").read_text() + "\n" + (HERE / "refs.js").read_text() + "\n" + (HERE / "finance.js").read_text() + "\n" + (HERE / "design.js").read_text()
              + "\n" + (HERE / "profile.js").read_text() + "\n" + (HERE / "photo.js").read_text())
     html = patch(html, 'window.addEventListener("hashchange",render);',
                  layer + '\nwindow.addEventListener("hashchange",render);', "injection", required=True)
