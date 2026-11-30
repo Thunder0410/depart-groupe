@@ -57,6 +57,13 @@ Trois directions artistiques, chacune avec sa propre mise en page, sur le même 
 - Version officielle : dans `sports/build.py`, mettre `DA_SWITCH = False` et `DA_DEFAULT` sur l'identité retenue, puis relancer le script. On peut ensuite supprimer les blocs des identités non retenues.
 - Sauvegarde de l'état d'avant les identités : commit `2f808df`.
 
+## Profil public et photo de profil
+
+- Partout où un membre apparaît (fiche d'un groupe, Mes cyclos, compagnons de route, suggestions, avis, défis, messages du groupe), sa photo et son nom ouvrent son profil public (`#membre-<prénom-initiale>`, `#membre-moi` pour soi) : sports, allure cible, référence de niveau arrondie, départs habituels, ambiance préférée, ancienneté, niveau de confiance (jamais le score ; détail par critère avec Plus), vos sorties en commun, ses prochaines sorties, boutons favoris (liste blanche) et évités (liste noire), lien « Signaler ce profil ». Code : `sports/profile.js`, styles `sports/profile.css`.
+- Jamais montré : poids, score exact, avis un par un, les listes de l'autre. Personne n'est prévenu quand on l'ajoute ou le retire d'une liste.
+- Photo de profil (`sports/photo.js`) : ajouter, changer, supprimer depuis « Mon profil » ou son profil public. JPEG, PNG ou WebP (type et signature du fichier vérifiés), 8 Mo max, 200 px min ; recadrage en cercle puis réenregistrement en JPEG 320 × 320 px, ce qui supprime les métadonnées (lieu GPS, appareil, date). Consentement à chaque photo et visibilité au choix (tous, membres déjà croisés, personne). En démo la photo reste dans le navigateur.
+- Vraie version : stockage d'images (bucket type S3 / R2 ou stockage Supabase), contrôle côté serveur (taille, type, réencodage), modération automatique avant publication (détection de nudité/violence), effacement sous 30 jours après suppression. Coût estimé : quelques euros par mois jusqu'à environ 10 000 membres (≈ 30 Ko par photo).
+
 ## Licence
 
 Tous droits réservés © 2026 SportsGroup. Aucune réutilisation sans autorisation écrite : voir [LICENSE](LICENSE).
