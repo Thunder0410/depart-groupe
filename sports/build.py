@@ -143,6 +143,7 @@ def build(src, sport, mode, depth):
     # Mode test (sports/live.js) : petits points d'accroche, sans effet sur la démo
     html = patch(html, "const nbMembres = g => g.membres.length + (joined.has(g.id)?1:0);",
                  "const nbMembres = g => (g.nAnon||0) + g.membres.length + (joined.has(g.id)?1:0);", "test : inscrits visiteurs", required=True)
+    html = patch(html, 'g.addEventListener("click",()=>{TRUST.guide=true;TRUST.score+=3;toast(T("tGuide"));rerender()})', 'g.addEventListener("click",()=>SG_GUIDE(()=>{TRUST.guide=true;TRUST.score+=3;toast(T("tGuide"));rerender()}))', "guide du peloton", required=True)
     # Vélo : allures jusqu'à 45 km/h (les autres sports gardent leur échelle)
     html = patch(html, 'id="allure" type="range" min="14" max="35"', 'id="allure" type="range" min="14" max="${SG_PACE_MAX}"', "allure max", required=True)
     html = patch(html, 'id="cible" type="range" min="14" max="36"', 'id="cible" type="range" min="14" max="${Math.max(36,SG_PACE_MAX)}"', "allure cible max", required=True)
