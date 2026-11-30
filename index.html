@@ -1462,6 +1462,7 @@ fr:{
   lockedCrit:"Le détail par critère est réservé à Plus. Ce qui t'a fait baisser et le plan pour remonter restent gratuits.", seePlus:"Découvrir Plus",
   exclLab:"Critère qui ne compte pas dans ton score", exclNone:"Aucun, tous les critères comptent", exclNote:"Les groupes voient que ton score porte sur 6 critères sur 7.",
   plusCardSub:"Détail de ton score, stats avancées, défis privés · 3,99 €/mois",
+  supT:"Soutiens-nous, prends un abonnement", supText:"Le site est un petit projet indépendant. Avec Plus, à partir de 2,50 € par mois, tu l'aides à vivre et tu profites d'outils en plus. L'essentiel reste gratuit pour tout le monde.", supBtn:"Prendre un abonnement Plus",
   defisEyebrow:"Saison d'hiver 2026-2027", defisIntro:"Ici, on ne gagne pas en roulant plus vite que les autres, mais en roulant avec les autres.",
   guardTitle:"Gardiens des RDV", guardText:"Le cyclo le plus souvent présent à un RDV habituel ces 90 derniers jours en devient le gardien, jusqu'à ce qu'un autre fasse mieux.",
   keeper:n=>`Gardien : ${n}`, youKeeper:"Tu es le gardien", presences:n=>`${n} présences`, toTake:n=>`Encore ${n} présences pour prendre la couronne`, youHave:n=>`Toi : ${n}`,
@@ -1640,6 +1641,7 @@ nl:{
   lockedCrit:"Het detail per criterium is voor Plus. Waarom je score daalde en het plan om te stijgen blijven gratis.", seePlus:"Ontdek Plus",
   exclLab:"Criterium dat niet meetelt in je score", exclNone:"Geen, alle criteria tellen", exclNote:"Groepen zien dat je score op 6 van de 7 criteria gebaseerd is.",
   plusCardSub:"Score per criterium, extra statistieken, privé-uitdagingen · € 3,99/maand",
+  supT:"Steun ons, neem een abonnement", supText:"De site is een klein, onafhankelijk project. Met Plus, vanaf € 2,50 per maand, help je hem leven en krijg je extra functies. Het belangrijkste blijft gratis voor iedereen.", supBtn:"Neem een Plus-abonnement",
   defisEyebrow:"Winterseizoen 2026-2027", defisIntro:"Hier win je niet door sneller te rijden dan de anderen, maar door samen met hen te rijden.",
   guardTitle:"Hoeders van de afspraken", guardText:"De fietser die de laatste 90 dagen het vaakst op een vaste afspraak was, wordt er de hoeder van, tot iemand anders het beter doet.",
   keeper:n=>`Hoeder: ${n}`, youKeeper:"Jij bent de hoeder", presences:n=>`${n} keer aanwezig`, toTake:n=>`Nog ${n} keer aanwezig om de kroon te pakken`, youHave:n=>`Jij: ${n}`,
@@ -1818,6 +1820,7 @@ en:{
   lockedCrit:"The per-criterion breakdown is a Plus feature. What lowered your score and the plan to climb back stay free.", seePlus:"Discover Plus",
   exclLab:"Criterion left out of your score", exclNone:"None, all criteria count", exclNote:"Groups can see your score is based on 6 of 7 criteria.",
   plusCardSub:"Per-criterion score, advanced stats, private challenges · €3.99/month",
+  supT:"Support us, take a subscription", supText:"This site is a small independent project. With Plus, from €2.50 a month, you help keep it going and get extra tools. The essentials stay free for everyone.", supBtn:"Get a Plus subscription",
   defisEyebrow:"Winter season 2026–27", defisIntro:"Here you don't win by riding faster than others, but by riding with them.",
   guardTitle:"Meetup keepers", guardText:"The rider who turned up most often at a regular meetup over the last 90 days becomes its keeper, until someone does better.",
   keeper:n=>`Keeper: ${n}`, youKeeper:"You're the keeper", presences:n=>`${n} visits`, toTake:n=>`${n} more visits to take the crown`, youHave:n=>`You: ${n}`,
@@ -1996,6 +1999,7 @@ de:{
   lockedCrit:"Die Aufschlüsselung pro Kriterium gibt es mit Plus. Was deinen Wert gesenkt hat und der Plan zum Aufsteigen bleiben kostenlos.", seePlus:"Plus entdecken",
   exclLab:"Kriterium, das nicht in deinen Wert einfließt", exclNone:"Keins, alle Kriterien zählen", exclNote:"Gruppen sehen, dass dein Wert auf 6 von 7 Kriterien beruht.",
   plusCardSub:"Wert pro Kriterium, erweiterte Statistiken, private Challenges · 3,99 €/Monat",
+  supT:"Unterstütze uns, nimm ein Abo", supText:"Die Seite ist ein kleines, unabhängiges Projekt. Mit Plus, ab 2,50 € im Monat, hilfst du ihr weiterzuleben und bekommst zusätzliche Funktionen. Das Wichtigste bleibt für alle kostenlos.", supBtn:"Plus-Abo abschließen",
   defisEyebrow:"Wintersaison 2026/27", defisIntro:"Hier gewinnst du nicht, indem du schneller fährst als die anderen, sondern indem du mit ihnen fährst.",
   guardTitle:"Hüter der Treffs", guardText:"Wer in den letzten 90 Tagen am häufigsten bei einem festen Treff war, wird sein Hüter, bis jemand anderes besser ist.",
   keeper:n=>`Hüter: ${n}`, youKeeper:"Du bist der Hüter", presences:n=>`${n}-mal dabei`, toTake:n=>`Noch ${n}-mal dabei sein, um die Krone zu holen`, youHave:n=>`Du: ${n}`,
@@ -2646,6 +2650,7 @@ function vMes(){
     <section class="card stack" style="gap:6px"><h3>${T("bikesTitle")}</h3>${S.velos.map(([v,n])=>`<div class="kv"><span>${T("bikes")[v]}</span><b>${n}</b></div>`).join("")}</section>
   </div>`:`<section class="card locked"><h2>${T("recordsTitle")}</h2><div class="records blur" aria-hidden="true">${["112 km","1 650 m","29,1 km/h","5"].map(v=>`<div class="rec"><small>—</small><b>${v}</b></div>`).join("")}</div><p style="font-size:14px">${T("lockedStats")}</p><a class="btn btn-ghost" href="#plus"><span class="plusb">Plus</span> ${T("seePlus")}</a></section>`}
   ${role==="admin"?`<a class="card ride" href="#admin" style="text-decoration:none;grid-template-columns:44px 1fr"><span class="av" style="width:44px;height:44px;background:var(--fg);color:var(--bg);font-size:12px">ADM</span><div class="meta"><h3>${T("adminTitle")}</h3><p class="muted" style="font-size:14px">${T("adminCardSub")}</p></div></a>`:""}
+  ${supportBox()}
   <button class="back" data-intro>${T("replay")}</button>`;
 }
 
@@ -2704,6 +2709,12 @@ function vPlus(){
     <table class="ptable"><thead><tr><th></th><th>${T("freeCol")}</th><th>Plus</th></tr></thead>
     <tbody>${P.map(([a,f,pl_])=>`<tr><td>${a}</td><td class="${f==="—"?"n":"y"}">${f}</td><td class="y">${pl_}</td></tr>`).join("")}</tbody></table>
   </section>`;
+}
+
+/* Encart « Soutiens-nous » : masqué pour les abonnés Plus. Utilisé aussi par le profil (sports/account.js, sports/profile.js). */
+function supportBox(){
+  if(plus) return "";
+  return `<section class="card stack support-box"><div class="row" style="gap:8px;align-items:center"><span class="plusb">Plus</span><h3 style="margin:0">${T("supT")}</h3></div><p class="muted" style="font-size:14px">${T("supText")}</p><a class="btn btn-main" href="#plus" onclick="var l=document.getElementById('sglegal');if(l)l.hidden=true">${T("supBtn")}</a></section>`;
 }
 
 const CROWN='<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M3 18h18l-1.5-10-4.5 4-3-6-3 6-4.5-4z"/></svg>';
@@ -4198,6 +4209,7 @@ function SG_PROFILE(){
     sec(A.pLinks, '<button type="button" class="sga-strava' + (a.strava ? " on" : "") + '" data-strava>' + (a.strava ? "✓ " + A.stravaOn : A.stravaOff) + "</button>") +
     sec(A.pSec, SG_FIELD("p-pwd", A.newPwd, "password", "", A.pwdHint) + '<button type="button" class="btn btn-ghost" data-pwd>' + A.changePwd + "</button>") +
     sec(A.pData, '<div class="sga-actions left"><button type="button" class="btn btn-ghost" data-export>⤓ ' + A.export + '</button><button type="button" class="btn btn-ghost sga-danger" data-del>' + A.del + '</button></div><div class="sga-confirm" hidden><p>' + A.delAsk + '</p><div class="sga-actions left"><button type="button" class="btn btn-ghost" data-del-no>' + A.cancel + '</button><button type="button" class="btn sga-danger-fill" data-del-yes>' + A.delYes + "</button></div></div>") +
+    (typeof supportBox === "function" ? supportBox() : "") +
     '<p class="sga-err" role="alert" hidden></p><div class="sga-actions sticky"><button type="button" class="btn btn-ghost" data-logout>' + A.logout + '</button><button type="button" class="btn btn-main" data-save>' + A.save + "</button></div>" +
     '<p class="sga-demo">' + A.demo + "</p>";
   var el = SG_PANEL(A.profile, html); SG_WIRE(el);
@@ -4898,7 +4910,7 @@ function SG_MEMBER_VIEW(slug){
       '<ul class="mp-crit">' + crit.map(function(c, i){ return "<li><span>" + c + '</span><b class="' + (i === weak ? "w" : "ok") + '">' + (i === weak ? M.critWork : "✓ " + M.critOk) + "</b></li>"; }).join("") + "</ul>"
       : '<p class="hint">' + M.critLocked + ' <a href="#plus" style="color:var(--brand)">' + T("seePlus") + " →</a></p>") + "</section>";
   var priv = '<p class="hint mp-priv">' + (e.me ? M.mePriv : esc(M.priv(k))) + "</p>" + (e.me ? "" : '<button type="button" class="mp-report" data-mp-report>⚑ ' + M.report + "</button>");
-  return head + facts + about + common + upcoming + lists + trust + priv;
+  return head + facts + about + common + upcoming + lists + trust + priv + (e.me && typeof supportBox === "function" ? supportBox() : "");
 }
 
 /* Photo et nom cliquables partout */

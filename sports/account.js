@@ -177,6 +177,7 @@ function SG_PROFILE(){
     sec(A.pLinks, '<button type="button" class="sga-strava' + (a.strava ? " on" : "") + '" data-strava>' + (a.strava ? "✓ " + A.stravaOn : A.stravaOff) + "</button>") +
     sec(A.pSec, SG_FIELD("p-pwd", A.newPwd, "password", "", A.pwdHint) + '<button type="button" class="btn btn-ghost" data-pwd>' + A.changePwd + "</button>") +
     sec(A.pData, '<div class="sga-actions left"><button type="button" class="btn btn-ghost" data-export>⤓ ' + A.export + '</button><button type="button" class="btn btn-ghost sga-danger" data-del>' + A.del + '</button></div><div class="sga-confirm" hidden><p>' + A.delAsk + '</p><div class="sga-actions left"><button type="button" class="btn btn-ghost" data-del-no>' + A.cancel + '</button><button type="button" class="btn sga-danger-fill" data-del-yes>' + A.delYes + "</button></div></div>") +
+    (typeof supportBox === "function" ? supportBox() : "") +
     '<p class="sga-err" role="alert" hidden></p><div class="sga-actions sticky"><button type="button" class="btn btn-ghost" data-logout>' + A.logout + '</button><button type="button" class="btn btn-main" data-save>' + A.save + "</button></div>" +
     '<p class="sga-demo">' + A.demo + "</p>";
   var el = SG_PANEL(A.profile, html); SG_WIRE(el);
