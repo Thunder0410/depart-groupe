@@ -1,7 +1,8 @@
-Copyright (c) 2026 SportsGroup. Tous droits réservés. All rights reserved.
+Copyright (c) 2026 [nom de l'exploitant, voir les mentions légales du site], exploitant de SportsGroup.
+Tous droits réservés. All rights reserved.
 
 FR — Ce dépôt (code, textes, logos, illustrations, concept et données de démonstration) est
-la propriété exclusive de SportsGroup. Il est rendu visible publiquement pour héberger le site,
+la propriété exclusive de l'exploitant de SportsGroup (« SportsGroup »). Il est rendu visible publiquement pour héberger le site,
 mais aucune licence n'est accordée : toute copie, modification, redistribution, réutilisation
 ou exploitation commerciale, en tout ou en partie, est interdite sans autorisation écrite
 préalable de SportsGroup.
@@ -21,4 +22,8 @@ ausschließliches Eigentum von SportsGroup. Es wird keine Lizenz erteilt: Kopier
 Weitergeben oder Wiederverwenden, ganz oder teilweise, ist ohne vorherige schriftliche
 Genehmigung von SportsGroup untersagt.
 
-Contact : via sportsgroup.be
+Exceptions — composants de tiers, qui restent sous leur propre licence :
+- assets/vendor/supabase-*.js : licence MIT (voir assets/vendor/supabase-LICENSE.txt) ;
+- assets/fonts/ : polices sous SIL Open Font License 1.1 (voir assets/fonts/LICENCES.txt).
+
+Contact : contact@sportsgroup.be

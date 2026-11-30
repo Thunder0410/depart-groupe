@@ -820,7 +820,9 @@ var SG_INVCANDS = null;
     var ref = ""; try { ref = sessionStorage.getItem("sg-ref") || ""; } catch(e) {}
     nx.disabled = true;
     sb.auth.signUp({email:D.email.trim(), password:PWD, options:{emailRedirectTo:siteUrl(), data:{prenom:D.prenom, nom:D.nom || "", sports:D.sports, levels:D.levels, region:D.region, lang:D.lang, ref:ref,
-      settings:{refs:D.refs, refVis:0, agenda:0, suggest:true, notifMail:!!D.news, notifPush:true, notifFav:true, news:!!D.news}}}}).then(function(res){
+      settings:{refs:D.refs, refVis:0, agenda:0, suggest:true, notifMail:!!D.news, notifPush:true, notifFav:true, news:!!D.news,
+      /* preuve de l'acceptation (version des conditions, date, majorité déclarée) */
+      accept:{terms:SG_TERMS_VERSION, privacy:SG_TERMS_VERSION, adult:true, at:new Date().toISOString()}}}}}).then(function(res){
       nx.disabled = false;
       if (res.error) { SG_ERR(el, authErr(res.error)); return; }
       PWD = "";
@@ -884,8 +886,11 @@ var SG_INVCANDS = null;
         sb.from("rides").select("*").eq("leader", u), sb.from("ride_members").select("*").eq("user_id", u),
         sb.from("messages").select("*").eq("user_id", u), sb.from("dispos").select("*").eq("user_id", u),
         sb.from("lists").select("*").eq("owner", u), sb.from("reviews").select("*").eq("author", u),
-        sb.from("reports").select("*").eq("reporter", u), sb.from("rdv_spots").select("*").eq("author", u)]);
-      var names = ["profil", "donnees_privees", "sorties_lancees", "inscriptions", "messages", "disponibilites", "listes", "avis_donnes", "signalements", "rdv_proposes"], data = {};
+        sb.from("reports").select("*").eq("reporter", u), sb.from("rdv_spots").select("*").eq("author", u),
+        sb.from("rdv_responses").select("*").eq("user_id", u), sb.from("ride_maybe").select("*").eq("user_id", u),
+        sb.from("ride_invites").select("*").eq("user_id", u), sb.rpc("sg_my_trust")]);
+      var names = ["profil", "donnees_privees", "sorties_lancees", "inscriptions", "messages", "disponibilites", "listes", "avis_donnes", "signalements", "rdv_proposes",
+        "reponses_rdv", "peut_etre", "invitations_recues", "note_de_confiance"], data = {};
       all.forEach(function(r, i){ data[names[i]] = chk(r); });
       var blob = new Blob([JSON.stringify(Object.assign({exported:new Date().toISOString(), service:SPORT_BUILD.brand, email:S.user && S.user.email}, data), null, 2)], {type:"application/json"});
       var url = URL.createObjectURL(blob), x = document.createElement("a"); x.href = url; x.download = "sportsgroup-mes-donnees.json"; document.body.appendChild(x); x.click(); x.remove(); setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
