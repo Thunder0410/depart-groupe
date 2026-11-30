@@ -3002,6 +3002,22 @@ Object.keys(SPORT_VOCAB).forEach(function(s){
     I18N[l].diffPace = function(a, b){ return String(orig(a, b)).replace(/\(([^\d(]*?)(\d+(?:[.,]\d+)?)\)/, function(_, w, n){ return "(" + w + n + " km/h)"; }); };
   });
 })();
+/* Bouton de création : « Lancer mon groupe » plutôt que « Publier ma sortie » (demande de Martin, 2026-11-30) */
+(function(){
+  var padel = SPORT_KEY === "padel";
+  var L = padel ? {
+    fr:{publish:"Proposer ma partie", leadBtn:"Proposer la partie", noneFitsLead:"Proposer ma partie et l'organiser"},
+    nl:{publish:"Mijn match voorstellen", leadBtn:"Match voorstellen", noneFitsLead:"Mijn match voorstellen en organiseren"},
+    en:{publish:"Propose my match", leadBtn:"Propose the match", noneFitsLead:"Propose my match and organise it"},
+    de:{publish:"Mein Spiel vorschlagen", leadBtn:"Spiel vorschlagen", noneFitsLead:"Mein Spiel vorschlagen und organisieren"}
+  } : {
+    fr:{publish:"Lancer mon groupe", leadBtn:"Lancer le groupe", noneFitsLead:"Lancer mon groupe et devenir chef de file"},
+    nl:{publish:"Mijn groep starten", leadBtn:"Groep starten", noneFitsLead:"Mijn groep starten en de leiding nemen"},
+    en:{publish:"Start my group", leadBtn:"Start the group", noneFitsLead:"Start my group and lead it"},
+    de:{publish:"Meine Gruppe starten", leadBtn:"Gruppe starten", noneFitsLead:"Meine Gruppe starten und leiten"}
+  };
+  Object.keys(L).forEach(function(l){ if (I18N[l]) Object.assign(I18N[l], L[l]); });
+})();
 
 /* ---------- Application des données et textes ---------- */
 SP = SPORTS[SPORT_KEY];
