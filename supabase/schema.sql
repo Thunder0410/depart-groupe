@@ -137,6 +137,8 @@ create table if not exists public.rides (
   created_at  timestamptz not null default now()
 );
 create index if not exists rides_sport_jour on public.rides (sport, jour);
+-- 0 = tout public, 1 = sur invitation (visible seulement du chef de file, des invités et des inscrits)
+alter table public.rides add column if not exists vis smallint not null default 0 check (vis in (0,1));
 
 create or replace function public.sg_ride_end(r public.rides) returns timestamptz
 language sql immutable as $$ select ((r.jour + r.heure) at time zone 'Europe/Brussels') + r.duree * interval '1 hour' $$;
@@ -189,6 +191,9 @@ begin
   select * into r from public.rides where id = new.ride_id for update;
   if r.id is null or r.cancelled then raise exception 'Sortie indisponible' using errcode = 'check_violation'; end if;
   if r.leader = new.user_id then return new; end if;
+  if r.vis = 1 and not exists (select 1 from public.ride_invites i where i.ride_id = new.ride_id and i.user_id = new.user_id) then
+    raise exception 'Sortie sur invitation' using errcode = 'check_violation';
+  end if;
   if (r.jour + r.heure) at time zone 'Europe/Brussels' < now() then raise exception 'Sortie déjà partie' using errcode = 'check_violation'; end if;
   select count(*) into n from public.ride_members where ride_id = new.ride_id;
   if n >= r.max then raise exception 'Groupe complet' using errcode = 'check_violation'; end if;
@@ -208,6 +213,67 @@ language sql stable security definer set search_path = public as $$
   select exists (select 1 from public.ride_members x join public.ride_members y on y.ride_id = x.ride_id
                   where x.user_id = a and y.user_id = b)
 $$;
+
+-- ---------- Invitations, « peut-être », « je ne viens plus » -------------------------
+create table if not exists public.ride_invites (
+  ride_id    uuid not null references public.rides on delete cascade,
+  user_id    uuid not null references public.profiles on delete cascade,
+  declined   boolean not null default false,             -- l'invité a dit qu'il ne vient pas (ou plus)
+  created_at timestamptz not null default now(),
+  primary key (ride_id, user_id)
+);
+create index if not exists ride_invites_user on public.ride_invites (user_id);
+
+create table if not exists public.ride_maybe (
+  ride_id    uuid not null references public.rides on delete cascade,
+  user_id    uuid not null references public.profiles on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (ride_id, user_id)
+);
+
+-- Une sortie est visible si elle est tout public, ou si on en est le chef de file, invité, inscrit, ou admin
+create or replace function public.sg_ride_visible(p_ride uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.rides r where r.id = p_ride and (r.vis = 0 or r.leader = auth.uid()))
+      or exists (select 1 from public.ride_invites i where i.ride_id = p_ride and i.user_id = auth.uid())
+      or exists (select 1 from public.ride_members m where m.ride_id = p_ride and m.user_id = auth.uid())
+      or public.is_admin() $$;
+create or replace function public.sg_is_leader(p_ride uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.rides r where r.id = p_ride and r.leader = auth.uid()) $$;
+
+-- « Peut-être » : même contrôles qu'une inscription, sans prendre de place
+create or replace function public.sg_check_maybe() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare r public.rides;
+begin
+  select * into r from public.rides where id = new.ride_id;
+  if r.id is null or r.cancelled or (r.jour + r.heure) at time zone 'Europe/Brussels' < now() then
+    raise exception 'Sortie indisponible' using errcode = 'check_violation'; end if;
+  if r.vis = 1 and r.leader <> new.user_id and not exists (select 1 from public.ride_invites i where i.ride_id = new.ride_id and i.user_id = new.user_id) then
+    raise exception 'Sortie sur invitation' using errcode = 'check_violation'; end if;
+  update public.ride_invites set declined = false where ride_id = new.ride_id and user_id = new.user_id;
+  return new;
+end $$;
+drop trigger if exists sg_check_maybe on public.ride_maybe;
+create trigger sg_check_maybe before insert on public.ride_maybe
+  for each row execute function public.sg_check_maybe();
+
+-- S'inscrire retire le « peut-être » ; quitter marque l'invité comme « ne vient plus »
+create or replace function public.sg_member_moves() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if tg_op = 'INSERT' then
+    delete from public.ride_maybe where ride_id = new.ride_id and user_id = new.user_id;
+    update public.ride_invites set declined = false where ride_id = new.ride_id and user_id = new.user_id;
+    return new;
+  end if;
+  update public.ride_invites set declined = true where ride_id = old.ride_id and user_id = old.user_id;
+  return old;
+end $$;
+drop trigger if exists sg_member_moves on public.ride_members;
+create trigger sg_member_moves after insert or delete on public.ride_members
+  for each row execute function public.sg_member_moves();
 
 -- ---------- Messages du groupe ------------------------------------------------------
 create table if not exists public.messages (
@@ -311,6 +377,31 @@ drop trigger if exists sg_check_rdv on public.rdv_spots;
 create trigger sg_check_rdv before insert or update on public.rdv_spots
   for each row execute function public.sg_check_rdv();
 
+-- Réponses aux RDV habituels pour une date précise : participe / peut-être / ne vient pas, et groupe A ou B
+create table if not exists public.rdv_responses (
+  rdv_id     uuid not null references public.rdv_spots on delete cascade,
+  user_id    uuid not null references public.profiles on delete cascade default auth.uid(),
+  jour       date not null,
+  resp       text not null check (resp in ('yes','maybe','no')),
+  split      smallint check (split in (0,1)),
+  created_at timestamptz not null default now(),
+  primary key (rdv_id, user_id, jour)
+);
+create or replace function public.sg_check_rdv_resp() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  new.user_id := auth.uid();
+  if new.jour < public.sg_today() or new.jour > public.sg_today() + 7 then
+    raise exception 'Date hors de la période autorisée' using errcode = 'check_violation'; end if;
+  if not exists (select 1 from public.rdv_spots s where s.id = new.rdv_id and s.approved) then
+    raise exception 'RDV indisponible' using errcode = 'check_violation'; end if;
+  if new.resp <> 'yes' then new.split := null; end if;
+  return new;
+end $$;
+drop trigger if exists sg_check_rdv_resp on public.rdv_responses;
+create trigger sg_check_rdv_resp before insert or update on public.rdv_responses
+  for each row execute function public.sg_check_rdv_resp();
+
 -- ---------- Sécurité par ligne (RLS) --------------------------------------------------
 alter table public.profiles         enable row level security;
 alter table public.private_profiles enable row level security;
@@ -322,10 +413,13 @@ alter table public.lists            enable row level security;
 alter table public.reviews          enable row level security;
 alter table public.reports          enable row level security;
 alter table public.rdv_spots        enable row level security;
+alter table public.ride_invites     enable row level security;
+alter table public.ride_maybe       enable row level security;
+alter table public.rdv_responses    enable row level security;
 
 do $$ declare p record; begin
   for p in select policyname, tablename from pg_policies where schemaname = 'public'
-           and tablename in ('profiles','private_profiles','rides','ride_members','messages','dispos','lists','reviews','reports','rdv_spots')
+           and tablename in ('profiles','private_profiles','rides','ride_members','messages','dispos','lists','reviews','reports','rdv_spots','ride_invites','ride_maybe','rdv_responses')
   loop execute format('drop policy %I on public.%I', p.policyname, p.tablename); end loop;
 end $$;
 
@@ -335,15 +429,26 @@ create policy "profil modifiable par soi" on public.profiles for update to authe
 create policy "données privées : soi" on public.private_profiles for select to authenticated using (id = auth.uid());
 create policy "données privées : modifier" on public.private_profiles for update to authenticated using (id = auth.uid()) with check (id = auth.uid());
 
-create policy "sorties visibles" on public.rides for select to anon, authenticated using (true);
+create policy "sorties visibles" on public.rides for select to anon, authenticated using (vis = 0 or leader = auth.uid() or public.sg_ride_visible(id));
 create policy "publier une sortie" on public.rides for insert to authenticated with check (leader = auth.uid());
 create policy "modifier sa sortie" on public.rides for update to authenticated using (leader = auth.uid() or public.is_admin());
 create policy "supprimer sa sortie" on public.rides for delete to authenticated using (leader = auth.uid() or public.is_admin());
 
-create policy "membres visibles" on public.ride_members for select to authenticated using (true);
+create policy "membres visibles" on public.ride_members for select to authenticated using (public.sg_ride_visible(ride_id));
 create policy "rejoindre" on public.ride_members for insert to authenticated with check (user_id = auth.uid());
 create policy "quitter" on public.ride_members for delete to authenticated
   using (user_id = auth.uid() and not exists (select 1 from public.rides r where r.id = ride_id and r.leader = auth.uid()));
+
+create policy "invitations : chef de file et invité" on public.ride_invites for select to authenticated using (user_id = auth.uid() or public.sg_is_leader(ride_id) or public.is_admin());
+create policy "inviter" on public.ride_invites for insert to authenticated with check (public.sg_is_leader(ride_id));
+create policy "retirer une invitation" on public.ride_invites for delete to authenticated using (public.sg_is_leader(ride_id));
+create policy "invité : répondre" on public.ride_invites for update to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+
+create policy "peut-être visibles" on public.ride_maybe for select to authenticated using (public.sg_ride_visible(ride_id));
+create policy "dire peut-être" on public.ride_maybe for insert to authenticated with check (user_id = auth.uid());
+create policy "retirer son peut-être" on public.ride_maybe for delete to authenticated using (user_id = auth.uid());
+
+create policy "mes réponses aux rdv" on public.rdv_responses for all to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
 
 create policy "lire les messages de ses groupes" on public.messages for select to authenticated using (public.sg_is_member(ride_id) or public.is_admin());
 create policy "écrire dans ses groupes" on public.messages for insert to authenticated with check (user_id = auth.uid() and public.sg_is_member(ride_id));
@@ -369,6 +474,7 @@ grant select on public.rides, public.rdv_spots to anon;
 grant select, update on public.profiles, public.private_profiles to authenticated;
 grant select, insert, update, delete on public.rides, public.ride_members, public.messages, public.dispos, public.lists, public.rdv_spots to authenticated;
 grant select, insert on public.reviews to authenticated;
+grant select, insert, update, delete on public.ride_invites, public.ride_maybe, public.rdv_responses to authenticated;
 grant select, insert, update on public.reports to authenticated;
 
 -- ---------- Note de confiance (règles de la fiche, version de test) ------------------
@@ -558,6 +664,21 @@ grant execute on function public.sg_my_trust(), public.sg_member_stats(uuid[]), 
   public.sg_slot_counts(text, double precision, double precision, date, date), public.sg_pace_hist(text),
   public.sg_challenges(text), public.sg_my_referrals(), public.sg_admin_stats(), public.sg_delete_me() to authenticated;
 grant execute on function public.sg_ride_counts(uuid[]) to anon, authenticated;
+
+-- Jauge des RDV habituels : réponses des autres membres pour les 8 prochains jours (chiffres seulement)
+create or replace function public.sg_rdv_counts(p_sport text)
+returns table (rdv_id uuid, jour date, yes int, maybe int, a int, b int)
+language sql stable security definer set search_path = public as $$
+  select r.rdv_id, r.jour, count(*) filter (where resp = 'yes')::int, count(*) filter (where resp = 'maybe')::int,
+         count(*) filter (where resp = 'yes' and split = 0)::int, count(*) filter (where resp = 'yes' and split = 1)::int
+  from public.rdv_responses r join public.rdv_spots s on s.id = r.rdv_id
+  where s.sport = p_sport and s.approved and r.jour between public.sg_today() and public.sg_today() + 7
+    and r.user_id is distinct from auth.uid()
+  group by r.rdv_id, r.jour $$;
+revoke all on function public.sg_rdv_counts(text) from public;
+grant execute on function public.sg_rdv_counts(text) to anon, authenticated;
+grant execute on function public.sg_ride_visible(uuid) to anon, authenticated;
+grant execute on function public.sg_is_leader(uuid) to authenticated;
 
 -- ---------- Photos de profil (stockage privé) ----------------------------------------
 -- Le site recadre et réenregistre la photo en JPEG 320 px (ce qui retire le GPS et l'appareil) avant l'envoi.

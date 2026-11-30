@@ -18,6 +18,10 @@ function SG_LIEU(g){
 }
 /* Ma semaine : nombre réel de membres dispos sur un créneau (null = valeur de la démo) */
 function SG_SLOTS(k, i){ return SG_LIVE_ON ? (SG_LV.slots[k + "|" + i] || 0) : null; }
+/* Groupes : nombre de « peut-être » et statut des invités (valeurs de la démo hors mode test) */
+function SG_MAYBE(g){ return SG_LIVE_ON ? (g.nMaybe || 0) : (g.membres.length > 4 ? 2 : 0); }
+function SG_INVST(g, i){ return g.invSt ? g.invSt[i] : Math.min(i, 3); }
+var SG_INVCANDS = null;
 
 (function(){
   var CFG = typeof SG_SUPABASE !== "undefined" ? SG_SUPABASE : null;
@@ -111,10 +115,15 @@ function SG_SLOTS(k, i){ return SG_LIVE_ON ? (SG_LV.slots[k + "|" + i] || 0) : n
    ["sintniklaas","Saint-Nicolas","Sint-Niklaas","Sint-Niklaas","Sint-Niklaas",51.1650,4.1430],["turnhout","Turnhout","Turnhout","Turnhout","Turnhout",51.3220,4.9440],["hasselt","Hasselt","Hasselt","Hasselt","Hasselt",50.9300,5.3378],
    ["genk","Genk","Genk","Genk","Genk",50.9650,5.5000],["tongeren","Tongres","Tongeren","Tongeren","Tongern",50.7800,5.4640]
   ].forEach(function(c){ if (!LIEUX[c[0]]) LIEUX[c[0]] = {nom:{fr:c[1], nl:c[2], en:c[3], de:c[4]}, rdv:c[1], adr:c[1], lat:c[5], lng:c[6], extra:true}; });
+  /* Les villes ajoutées sont aussi proposées pendant la frappe du lieu de départ */
+  Object.keys(LIEUX).forEach(function(k){ if (!PBK[k]) { var p = {k:k, lieu:k}; PLACES.push(p); PBK[k] = p; } });
 
   /* ---------- Dates : la semaine qui commence aujourd'hui (heure de Bruxelles) ---------- */
   function isoToday(){ return new Intl.DateTimeFormat("en-CA", {timeZone:"Europe/Brussels", year:"numeric", month:"2-digit", day:"2-digit"}).format(new Date()); }
   function addIso(iso, d){ var x = new Date(iso + "T12:00:00Z"); x.setUTCDate(x.getUTCDate() + d); return x.toISOString().slice(0, 10); }
+  /* Prochaine date d'un RDV habituel (wd : 0 = dimanche) ; le jour même jusqu'à l'heure du départ */
+  function rdvNext(r){ var t = TODAY || isoToday(), d = new Date(t + "T12:00:00Z").getUTCDay(), add = (r.wd - d + 7) % 7;
+    if (add === 0 && brussels(t, r.h) < new Date()) add = 7; return addIso(t, add); }
   function brussels(iso, hm){ /* instant UTC d'une heure locale de Bruxelles */
     var guess = new Date(iso + "T" + hm + ":00Z"), off = (new Date(guess.toLocaleString("en-US", {timeZone:"Europe/Brussels"})) - new Date(guess.toLocaleString("en-US", {timeZone:"UTC"})));
     return new Date(guess.getTime() - off); }
@@ -151,6 +160,10 @@ function SG_SLOTS(k, i){ return SG_LIVE_ON ? (SG_LV.slots[k + "|" + i] || 0) : n
   SG_LV.sb = sb;
   var S = {uid:null, user:null, prof:null, priv:null, acc:null, accJson:"", people:new Map(), byKey:new Map(), past:[], ready:false, snap:null, busy:0, photoUrl:{}, admin:null, adminRdv:[], adminClubs:[], form:{rdv:"", adr:""}, seen:{}};
   SG_LV.S = S;
+  /* Invitations : tes favoris et les membres déjà croisés en sortie (jamais les évités) */
+  SG_INVCANDS = function(){ var out = Array.from(favs.keys());
+    S.past.concat(GROUPES.filter(function(g){ return joined.has(g.id); })).forEach(function(g){ g.membres.forEach(function(m){ var k = m[0] + " " + m[1]; if (out.indexOf(k) < 0) out.push(k); }); });
+    return out.filter(function(k){ return !blocked.has(k) && idOfKey(k) && idOfKey(k) !== S.uid; }); };
   try { S.seen = JSON.parse(localStorage.getItem("sg-live-seen") || "{}"); } catch(e) {}
   (function(){ try { var r = new URLSearchParams(location.search).get("ref"); if (r && /^[a-z0-9]{6,12}$/i.test(r)) sessionStorage.setItem("sg-ref", r); } catch(e) {} })();
 
@@ -179,7 +192,7 @@ function SG_SLOTS(k, i){ return SG_LIVE_ON ? (SG_LV.slots[k + "|" + i] || 0) : n
   function idOfKey(k){ return S.byKey.get(k) || null; }
 
   /* ---------- Sorties : ligne de la base → objet de la démo ---------- */
-  var RIDE_COLS = "id,sport,leader,nom,lieu,rdv,adr,lat,lng,jour,heure,duree,allure,max,velo,nerv,deniv,meteo,virtuel,org,mods,fav_first,slot,cancelled,created_at";
+  var RIDE_COLS = "id,sport,leader,vis,nom,lieu,rdv,adr,lat,lng,jour,heure,duree,allure,max,velo,nerv,deniv,meteo,virtuel,org,mods,fav_first,slot,cancelled,created_at";
   function toG(r, members){
     var leader = S.people.get(r.leader), me = S.uid;
     var others = members.filter(function(id){ return id !== me; });
@@ -189,6 +202,7 @@ function SG_SLOTS(k, i){ return SG_LIVE_ON ? (SG_LV.slots[k + "|" + i] || 0) : n
       leaderMe:!!me && r.leader === me, leader:r.leader, slot:r.slot, rdv:r.rdv || "", adr:r.adr || "", lat:r.lat, lng:r.lng,
       membres:others.map(function(id){ return personArr(id, r.sport); }).filter(Boolean), msgs:[], live:true};
     if (r.slot == null) g.mods = (r.mods || []).slice();
+    g.vis = r.vis || 0;
     var lp = leader ? leader.prenom : "";
     g.nom = r.nom ? r.nom : r.slot != null ? function(){ return T("formedName")(jour(g.jour), T("slots")[g.slot].toLowerCase()); } : function(){ return lp ? T("newGroupName")(lp, lieu(g.lieu)) : lieu(g.lieu); };
     return g;
@@ -206,11 +220,11 @@ function SG_SLOTS(k, i){ return SG_LIVE_ON ? (SG_LV.slots[k + "|" + i] || 0) : n
     var rdvQ = sb.from("rdv_spots").select("*").eq("sport", sport).order("created_at");
     var out = {};
     if (!S.uid) {
-      var res = await Promise.all([ridesQ, rdvQ]);
+      var res = await Promise.all([ridesQ, rdvQ, sb.rpc("sg_rdv_counts", {p_sport:sport})]);
       var rides = chk(res[0]) || [], rdv = chk(res[1]) || [];
       var cnt = rides.length ? chk(await sb.rpc("sg_ride_counts", {p_ids:rides.map(function(r){ return r.id; })})) || [] : [];
       var cm = {}; cnt.forEach(function(c){ cm[c.ride_id] = c.n; });
-      apply({rides:rides, past:[], members:{}, rdv:rdv, anonCounts:cm});
+      apply({rides:rides, past:[], members:{}, rdv:rdv, anonCounts:cm, rcounts:chk(res[2]) || []});
       return;
     }
     var uid = S.uid;
@@ -222,12 +236,14 @@ function SG_SLOTS(k, i){ return SG_LIVE_ON ? (SG_LV.slots[k + "|" + i] || 0) : n
       sb.from("lists").select("target,kind,alert").eq("owner", uid),
       sb.from("dispos").select("jour,slot,meteo").eq("user_id", uid).eq("sport", sport).gte("jour", TODAY),
       sb.from("reviews").select("ride_id").eq("author", uid),
-      sb.rpc("sg_my_trust"), sb.rpc("sg_pace_hist", {p_sport:sport}), sb.rpc("sg_challenges", {p_sport:sport}), sb.rpc("sg_my_referrals")
+      sb.rpc("sg_my_trust"), sb.rpc("sg_pace_hist", {p_sport:sport}), sb.rpc("sg_challenges", {p_sport:sport}), sb.rpc("sg_my_referrals"),
+      sb.from("rdv_responses").select("rdv_id,jour,resp,split").eq("user_id", uid).gte("jour", TODAY), sb.rpc("sg_rdv_counts", {p_sport:sport})
     ]);
     var rides = chk(first[0]) || [], rdv = chk(first[1]) || [], mineIds = (chk(first[2]) || []).map(function(x){ return x.ride_id; });
     out.prof = chk(first[3]); out.priv = chk(first[4]); out.lists = chk(first[5]) || []; out.dispos = chk(first[6]) || [];
     out.reviewed = new Set((chk(first[7]) || []).map(function(x){ return x.ride_id; }));
     out.trust = chk(first[8]); out.pace = chk(first[9]) || []; out.chal = chk(first[10]) || {}; out.refs = chk(first[11]) || [];
+    out.rresp = chk(first[12]) || []; out.rcounts = chk(first[13]) || [];
     if (!out.prof) { /* compte sans profil (profil effacé) : on repart de zéro */ await sb.auth.signOut(); return; }
     var upIds = rides.map(function(r){ return r.id; });
     var since = addIso(TODAY, -365);
@@ -235,14 +251,19 @@ function SG_SLOTS(k, i){ return SG_LIVE_ON ? (SG_LV.slots[k + "|" + i] || 0) : n
     var past = pastIds.length ? chk(await sb.from("rides").select(RIDE_COLS).in("id", pastIds).gte("jour", since).lte("jour", end).eq("cancelled", false).order("jour", {ascending:false})) || [] : [];
     past = past.filter(function(r){ return r.jour <= TODAY; });
     var allIds = upIds.concat(past.map(function(r){ return r.id; }));
+    var leadIds = rides.filter(function(r){ return r.leader === uid && r.vis === 1; }).map(function(r){ return r.id; });
     var second = await Promise.all([
       allIds.length ? sb.from("ride_members").select("ride_id,user_id,created_at").in("ride_id", allIds) : {data:[]},
       upIds.length ? sb.rpc("sg_hidden_rides", {p_ids:upIds}) : {data:[]},
-      rides.filter(function(r){ return mineIds.indexOf(r.id) >= 0; }).length ? sb.from("messages").select("id,ride_id,user_id,body,created_at").in("ride_id", rides.filter(function(r){ return mineIds.indexOf(r.id) >= 0; }).map(function(r){ return r.id; })).order("created_at") : {data:[]}
+      rides.filter(function(r){ return mineIds.indexOf(r.id) >= 0; }).length ? sb.from("messages").select("id,ride_id,user_id,body,created_at").in("ride_id", rides.filter(function(r){ return mineIds.indexOf(r.id) >= 0; }).map(function(r){ return r.id; })).order("created_at") : {data:[]},
+      upIds.length ? sb.from("ride_maybe").select("ride_id,user_id").in("ride_id", upIds) : {data:[]},
+      leadIds.length ? sb.from("ride_invites").select("ride_id,user_id,declined").in("ride_id", leadIds) : {data:[]}
     ]);
     var mem = chk(second[0]) || [], hidden = new Set(chk(second[1]) || []), msgs = chk(second[2]) || [];
+    out.maybe = chk(second[3]) || []; out.invites = chk(second[4]) || [];
     var members = {}; mem.forEach(function(m){ (members[m.ride_id] = members[m.ride_id] || []).push(m); });
     var pids = new Set([uid]); mem.forEach(function(m){ pids.add(m.user_id); }); out.lists.forEach(function(l){ pids.add(l.target); }); msgs.forEach(function(m){ pids.add(m.user_id); });
+    out.invites.forEach(function(i){ pids.add(i.user_id); });
     rides.forEach(function(r){ pids.add(r.leader); });
     var ids = Array.from(pids);
     var third = await Promise.all([
@@ -291,6 +312,18 @@ function SG_SLOTS(k, i){ return SG_LIVE_ON ? (SG_LV.slots[k + "|" + i] || 0) : n
       if (uid && ms.indexOf(uid) >= 0) joined.add(r.id);
       GROUPES.push(g);
     });
+    // Peut-être (les autres ; le mien est dans gMaybe) et invités (vus seulement par le chef de file)
+    gMaybe.clear();
+    (o.maybe || []).forEach(function(m){ var g = GROUPES.find(function(x){ return x.id === m.ride_id; }); if (!g) return;
+      if (m.user_id === uid) gMaybe.add(g.id); else g.nMaybe = (g.nMaybe || 0) + 1; });
+    GROUPES.forEach(function(g){
+      if (!g.leaderMe || g.vis !== 1) return;
+      var inv = (o.invites || []).filter(function(i){ return i.ride_id === g.id && keyOf(i.user_id); });
+      var mem = (o.members[g.id] || []).map(function(m){ return m.user_id; }), mb = (o.maybe || []).filter(function(m){ return m.ride_id === g.id; }).map(function(m){ return m.user_id; });
+      var st = function(i){ return mem.indexOf(i.user_id) >= 0 ? 0 : mb.indexOf(i.user_id) >= 0 ? 1 : i.declined ? 2 : 3; };
+      inv.sort(function(a, b){ return st(a) - st(b); });
+      g.invite = inv.map(function(i){ return keyOf(i.user_id); }); g.invSt = inv.map(st);
+    });
     // Messages
     (o.msgs || []).forEach(function(m){ var g = GROUPES.find(function(x){ return x.id === m.ride_id; }); if (!g) return;
       g.msgs.push([m.user_id === uid ? ME.prenom : msgName(m.user_id), m.body, m.created_at, m.user_id]); });
@@ -335,6 +368,14 @@ function SG_SLOTS(k, i){ return SG_LIVE_ON ? (SG_LV.slots[k + "|" + i] || 0) : n
       var x = {id:r.id, ville:r.ville, spot:r.spot, wd:r.wd, h:String(r.h).slice(0, 5), saison:r.saison, allure:r.allure ? +r.allure : 0, rep:1,
         last:Math.max(1, Math.round((Date.now() - new Date(r.created_at)) / 864e5)), going:0, lat:r.lat, lng:r.lng, pending:!r.approved};
       if (r.approved) RDVS.push(x); else if (r.author === uid) rdvMine.push(x);
+    });
+    // Réponses aux RDV pour leur prochaine date : les miennes (rdvResp, rdvSplit) et celles des autres (jauge)
+    rdvResp.clear(); rdvSplit.clear();
+    RDVS.forEach(function(x){
+      var j = rdvNext(x), c = (o.rcounts || []).filter(function(k){ return k.rdv_id === x.id && k.jour === j; })[0];
+      x.jour = j; x.going = c ? c.yes : 0; x.maybe = c ? c.maybe : 0; x.splitN = c ? [c.a, c.b] : [0, 0];
+      var mine = (o.rresp || []).filter(function(k){ return k.rdv_id === x.id && k.jour === j; })[0];
+      if (mine) { rdvResp.set(x.id, mine.resp); if (mine.split != null) rdvSplit.set(x.id, mine.split); }
     });
     // Suggestions : membres croisés le plus souvent, pas encore dans tes listes
     SUGG.length = 0;
@@ -443,19 +484,23 @@ function SG_SLOTS(k, i){ return SG_LIVE_ON ? (SG_LV.slots[k + "|" + i] || 0) : n
 
   /* ---------- Différences avant/après chaque geste → base ---------- */
   function snap(){ return {favs:new Map(favs), blocked:new Set(blocked), dispos:new Set(dispos), meteo:new Set(dispoMeteo), joined:new Set(joined), cible:ME.cible, guide:TRUST.guide,
-    chat:JSON.stringify(myChat), rated:rated, rdvN:rdvMine.length, gids:new Set(GROUPES.map(function(g){ return g.id; }))}; }
+    chat:JSON.stringify(myChat), rated:rated, rdvN:rdvMine.length, gids:new Set(GROUPES.map(function(g){ return g.id; })),
+    maybe:new Set(gMaybe), rresp:JSON.stringify(Array.from(rdvResp)), rsplit:JSON.stringify(Array.from(rdvSplit))}; }
   function restore(s){ favs.clear(); s.favs.forEach(function(v, k){ favs.set(k, v); }); blocked.clear(); s.blocked.forEach(function(k){ blocked.add(k); });
     dispos.clear(); s.dispos.forEach(function(k){ dispos.add(k); }); dispoMeteo.clear(); s.meteo.forEach(function(k){ dispoMeteo.add(k); });
     joined.clear(); s.joined.forEach(function(k){ joined.add(k); }); ME.cible = s.cible; TRUST.guide = s.guide;
     Object.keys(myChat).forEach(function(k){ delete myChat[k]; }); rated = s.rated; rdvMine.length = Math.min(rdvMine.length, s.rdvN);
-    for (var i = GROUPES.length - 1; i >= 0; i--) if (!s.gids.has(GROUPES[i].id)) GROUPES.splice(i, 1); }
+    for (var i = GROUPES.length - 1; i >= 0; i--) if (!s.gids.has(GROUPES[i].id)) GROUPES.splice(i, 1);
+    gMaybe.clear(); s.maybe.forEach(function(k){ gMaybe.add(k); });
+    rdvResp.clear(); JSON.parse(s.rresp).forEach(function(e){ rdvResp.set(e[0], e[1]); });
+    rdvSplit.clear(); JSON.parse(s.rsplit).forEach(function(e){ rdvSplit.set(e[0], e[1]); }); }
   function listRows(f, b){ var out = {}; f.forEach(function(al, k){ var id = idOfKey(k); if (id) out[id] = {target:id, kind:"fav", alert:!!al}; });
     b.forEach(function(k){ var id = idOfKey(k); if (id) out[id] = {target:id, kind:"block", alert:false}; }); return out; }
   function sync(){
     if (!S.ready || !S.snap) return;
     var o = S.snap, n = snap(), jobs = [], after = [];
-    var changed = JSON.stringify([Array.from(o.favs), Array.from(o.blocked), Array.from(o.dispos), Array.from(o.meteo), Array.from(o.joined), o.cible, o.guide, o.chat, o.rated, o.rdvN, Array.from(o.gids)])
-               !== JSON.stringify([Array.from(n.favs), Array.from(n.blocked), Array.from(n.dispos), Array.from(n.meteo), Array.from(n.joined), n.cible, n.guide, n.chat, n.rated, n.rdvN, Array.from(n.gids)]);
+    var changed = JSON.stringify([Array.from(o.favs), Array.from(o.blocked), Array.from(o.dispos), Array.from(o.meteo), Array.from(o.joined), o.cible, o.guide, o.chat, o.rated, o.rdvN, Array.from(o.gids), Array.from(o.maybe), o.rresp, o.rsplit])
+               !== JSON.stringify([Array.from(n.favs), Array.from(n.blocked), Array.from(n.dispos), Array.from(n.meteo), Array.from(n.joined), n.cible, n.guide, n.chat, n.rated, n.rdvN, Array.from(n.gids), Array.from(n.maybe), n.rresp, n.rsplit]);
     if (!changed) return;
     if (!S.uid) { restore(o); toast(LV("needAcc")); setTimeout(function(){ SG_SIGNUP(1); }, 0); return; }
     S.snap = n;
@@ -463,18 +508,34 @@ function SG_SLOTS(k, i){ return SG_LIVE_ON ? (SG_LV.slots[k + "|" + i] || 0) : n
     GROUPES.filter(function(g){ return !o.gids.has(g.id) && !isUuid(g.id); }).forEach(function(g){
       if (!g.live) { var rowP = {sport:SPORT_KEY, leader:S.uid, nom:typeof g.nom === "string" ? g.nom.slice(0, 80) : "", lieu:g.lieu, rdv:(S.form.rdv || "").slice(0, 120), adr:(S.form.adr || "").slice(0, 160),
         jour:g.jour, heure:g.heure, duree:g.duree, allure:g.allure, max:Math.max(2, Math.min(50, g.max)), velo:g.velo || "route", nerv:g.nerv == null ? 2 : g.nerv, deniv:g.deniv || 0, meteo:!!g.meteo,
-        virtuel:g.virtuel || null, org:g.org || null, mods:g.mods || [], fav_first:g.favFirst !== false, slot:g.slot == null ? null : g.slot};
-        if (isVirt(g)) { rowP.rdv = ""; rowP.adr = ""; }
+        virtuel:g.virtuel || null, org:g.org || null, mods:g.mods || [], fav_first:g.favFirst !== false, slot:g.slot == null ? null : g.slot, vis:g.invite && g.invite.length ? 1 : 0};
+        // Lieu précis choisi dans les suggestions : ses coordonnées (carte, itinéraire) et son nom si l'adresse est vide
+        var pl = g.slot == null && demande.place ? geo(demande.place) : null;
+        if (pl && pl.lat != null) { rowP.lat = pl.lat; rowP.lng = pl.lng; if (!rowP.adr) rowP.adr = pname(demande.place).slice(0, 160); }
+        var invIds = (g.invite || []).map(idOfKey).filter(Boolean);
+        if (isVirt(g)) { rowP.rdv = ""; rowP.adr = ""; rowP.lat = null; rowP.lng = null; }
         jobs.push(sb.from("rides").insert(rowP).select("id").single().then(chk).then(function(r){
           var old = g.id; g.id = r.id; g.live = true; joined.delete(old); joined.add(r.id);
           Object.keys(formed).forEach(function(k){ if (formed[k] === old) formed[k] = r.id; });
           if (location.hash === "#groupe-" + old) history.replaceState(null, "", "#groupe-" + r.id);
-          S.form.rdv = ""; S.form.adr = "";
+          S.form.rdv = ""; S.form.adr = ""; demande.place = null;
+          if (invIds.length) return sb.from("ride_invites").insert(invIds.map(function(u){ return {ride_id:r.id, user_id:u}; })).then(chk);
         })); }
     });
     // Rejoindre / quitter
     n.joined.forEach(function(id){ if (!o.joined.has(id) && isUuid(id)) jobs.push(sb.from("ride_members").insert({ride_id:id, user_id:S.uid}).then(chk)); });
     o.joined.forEach(function(id){ if (!n.joined.has(id) && isUuid(id)) jobs.push(sb.from("ride_members").delete().eq("ride_id", id).eq("user_id", S.uid).then(chk)); });
+    // Peut-être
+    n.maybe.forEach(function(id){ if (!o.maybe.has(id) && !n.joined.has(id) && isUuid(id)) jobs.push(sb.from("ride_maybe").insert({ride_id:id, user_id:S.uid}).then(chk)); });
+    o.maybe.forEach(function(id){ if (!n.maybe.has(id) && !(n.joined.has(id) && !o.joined.has(id)) && isUuid(id)) jobs.push(sb.from("ride_maybe").delete().eq("ride_id", id).eq("user_id", S.uid).then(chk)); });
+    // Réponses aux RDV habituels (pour leur prochaine date)
+    if (n.rresp !== o.rresp || n.rsplit !== o.rsplit) RDVS.forEach(function(x){
+      var a = rdvResp.get(x.id), b = JSON.parse(o.rresp).filter(function(e){ return e[0] === x.id; })[0], sp = rdvSplit.has(x.id) ? rdvSplit.get(x.id) : null,
+          spo = JSON.parse(o.rsplit).filter(function(e){ return e[0] === x.id; })[0];
+      if (a === (b && b[1]) && sp === (spo ? spo[1] : null)) return;
+      if (!a) jobs.push(sb.from("rdv_responses").delete().eq("user_id", S.uid).eq("rdv_id", x.id).eq("jour", x.jour).then(chk));
+      else jobs.push(sb.from("rdv_responses").upsert({rdv_id:x.id, user_id:S.uid, jour:x.jour, resp:a, split:a === "yes" ? sp : null}, {onConflict:"rdv_id,user_id,jour"}).then(chk));
+    });
     // Favoris et évités
     var lo = listRows(o.favs, o.blocked), ln = listRows(n.favs, n.blocked), up = [], del = [];
     Object.keys(ln).forEach(function(id){ if (JSON.stringify(ln[id]) !== JSON.stringify(lo[id])) up.push(Object.assign({owner:S.uid}, ln[id])); });
@@ -573,7 +634,7 @@ function SG_SLOTS(k, i){ return SG_LIVE_ON ? (SG_LV.slots[k + "|" + i] || 0) : n
     if (!g) return h;
     if (g.rdv && !isVirt(g)) h = h.replace(/query=[-\d.]+,[-\d.]+/, "query=" + encodeURIComponent(g.rdv + ", " + (g.adr || lieu(g.lieu))));
     if (!S.uid) h = h.replace('<div class="members">', '<p class="hint">' + LV("loginFirst") + '</p><div class="members">');
-    if (joined.has(id) && isUuid(id)) {
+    if (joined.has(id) && isUuid(id) && (g.leaderMe || h.indexOf('id="leave"') < 0)) {
       var btn = g.leaderMe ? '<button type="button" class="btn btn-ghost sgl-act" data-lv-cancel>' + LV("cancelRide") + "</button>" : '<button type="button" class="btn btn-ghost sgl-act" data-lv-leave>' + LV("leave") + "</button>";
       var at = h.indexOf('<section class="card stack">'); if (at >= 0) h = h.slice(0, at) + '<div class="lv-acts">' + btn + "</div>" + h.slice(at);
     }

@@ -138,6 +138,10 @@ def build(src, sport, mode, depth):
     # Mode test (sports/live.js) : petits points d'accroche, sans effet sur la démo
     html = patch(html, "const nbMembres = g => g.membres.length + (joined.has(g.id)?1:0);",
                  "const nbMembres = g => (g.nAnon||0) + g.membres.length + (joined.has(g.id)?1:0);", "test : inscrits visiteurs", required=True)
+    html = patch(html, 'const invCands=()=>[...new Set([...favs.keys(),', 'const invCands=()=>SG_INVCANDS?SG_INVCANDS():[...new Set([...favs.keys(),', "test : vrais invités", required=True)
+    html = patch(html, '<b class="inv i${Math.min(i,3)}">${T("invSt")[Math.min(i,3)]}</b>', '<b class="inv i${SG_INVST(g,i)}">${T("invSt")[SG_INVST(g,i)]}</b>', "test : statut des invités", required=True)
+    html = patch(html, '(gMaybe.has(g.id)||g.membres.length>4?" · "+T("maybeCount")((g.membres.length>4?2:0)+', '(gMaybe.has(g.id)||SG_MAYBE(g)?" · "+T("maybeCount")(SG_MAYBE(g)+', "test : vrais peut-être", required=True)
+    html = patch(html, 'cnt=Math.floor((n-1)/2)+(x===0?(n-1)%2:0)+(sp===x?1:0)', 'cnt=(r.splitN?r.splitN[x]:Math.floor((n-1)/2)+(x===0?(n-1)%2:0))+(sp===x?1:0)', "test : vrais groupes A/B", required=True)
     html = patch(html, "const slotCount=(k,i)=>{", 'const slotCount=(k,i)=>{const v=SG_SLOTS(k,i);if(v!=null)return v;', "test : créneaux réels", required=True)
     html = patch(html, '${n>=6?` · <b style="color:var(--warn)">${T("formedFav")("Sophie L.")}', '${n>=6&&!SG_LIVE_ON?` · <b style="color:var(--warn)">${T("formedFav")("Sophie L.")}', "test : favori fictif")
     html = patch(html, "start_date=${JOURS.lun30}&end_date=${JOURS.dim6}", "start_date=${JOURS[WEEK[0]]}&end_date=${JOURS[WEEK[WEEK.length-1]]}", "test : météo de la semaine", required=True)

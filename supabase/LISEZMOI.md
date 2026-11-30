@@ -7,6 +7,8 @@ Le site garde le même code. Tant que la constante `LIVE` de `sports/build.py` e
 - Inscription (e-mail + mot de passe, confirmation par e-mail), connexion, mot de passe oublié, changement d'e-mail et de mot de passe, déconnexion.
 - Profil : prénom, nom (seule l'initiale est visible), sports, niveaux, région, langue, références de niveau (privées), photo de profil (stockage privé, visibilité choisie).
 - Sorties : publier (avec point de rendez-vous précis), trouver (algorithme de regroupement de la démo sur les vraies sorties), rejoindre, quitter, annuler (chef de file), messages du groupe (rafraîchis toutes les 30 s).
+- Réponses « je participe / peut-être / je ne viens plus » : le « peut-être » ne prend pas de place et le chef de file voit le compte. Sorties « Tout public » ou « Sur invitation » : une sortie sur invitation n'est visible que du chef de file, des invités et des inscrits (la base refuse les autres), et le chef de file voit la réponse de chaque invité. Lieu de départ choisi dans les suggestions, enregistré avec ses coordonnées.
+- RDV habituels : réponses pour la prochaine date (participe, peut-être, ne vient pas), vraie jauge et vrais groupes A/B.
 - Ma semaine : dispos enregistrées, nombre réel de membres dispos à moins de 30 km par créneau, groupe formé dès 3.
 - Favoris et évités (privés). Une sortie où quelqu'un t'évite ne t'est plus proposée, sans dire qui.
 - Avis anonymes après une sortie terminée (14 jours max, seulement entre membres de la sortie) et note de confiance calculée par la base (règles de la fiche, version de test).
@@ -20,7 +22,7 @@ Pas encore réel : connexion Strava (boutons masqués), notifications par e-mail
 ## Mise en route (une fois)
 
 1. Créer un compte gratuit sur supabase.com, puis un projet : nom `sportsgroup`, région **Central EU (Frankfurt)**, plan **Free**. Garder le mot de passe de la base dans un gestionnaire de mots de passe.
-2. Dans le projet : **SQL Editor → New query**, coller tout le contenu de `supabase/schema.sql`, puis **Run**. Le script peut être relancé sans perte.
+2. Dans le projet : **SQL Editor → New query**, coller tout le contenu de `supabase/schema.sql`, puis **Run**. Le script peut être relancé sans perte (à refaire après chaque mise à jour de `schema.sql`).
 3. **Authentication → URL Configuration** : Site URL `https://sportsgroup.be` ; dans Redirect URLs, ajouter `https://sportsgroup.be/**` et `https://www.sportsgroup.be/**`.
 4. E-mails : le service d'e-mail intégré de Supabase n'envoie qu'aux membres de l'équipe du projet. Pour de vrais testeurs, brancher un SMTP (gratuit chez Brevo, 300 e-mails par jour) dans **Authentication → Emails → SMTP Settings**. En attendant, on peut désactiver « Confirm email » (Authentication → Sign In / Providers → Email), mais « mot de passe oublié » ne marchera pas sans SMTP.
 5. Copier dans `LIVE` de `sports/build.py` l'adresse du projet (**Project Settings → Data API**, `https://xxxx.supabase.co`) et la clé **publishable** (ou « anon ») de **Project Settings → API Keys**. **Jamais** la clé secret / service_role. Relancer `python3 sports/build.py` et publier.
