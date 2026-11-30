@@ -154,3 +154,82 @@ function SG_DESIGN(){
 }
 var _renderDesign = render;
 render = function(){ _renderDesign.apply(this, arguments); SG_DESIGN(); };
+
+/* ---------- Notifications : personnes suivies, places, RDV, avis ----------
+   États du bouton : « aucune » (cloche simple), « nouvelles » (pastille avec le nombre), « ouvert » (panneau),
+   « à jour » (tout est lu), « en pause » (cloche barrée). Démo : tout reste dans le navigateur. */
+var SG_NTXT = {
+  fr:{title:"Notifications", empty:"Tu es à jour. On te prévient dès qu'une personne suivie bloque un créneau.", all:"Tout marquer comme lu",
+      pause:"Mettre en pause", paused:"Notifications en pause", resume:"Réactiver", pausedHint:"Tu ne reçois plus d'alertes. Les nouveautés t'attendent ici.",
+      slot:function(n,g,w){return "<b>"+n+"</b> a bloqué un créneau : "+g+", "+w}, week:function(n){return "<b>"+n+"</b> a coché ses dispos de la semaine"},
+      full:function(g,n){return "<b>"+g+"</b> : plus que "+n+(n>1?" places":" place")}, rdv:function(v,w){return "RDV habituel à <b>"+v+"</b>, "+w},
+      rate:function(g){return "Comment s'est passée <b>"+g+"</b> ? Donne ton avis"}, ago:["à l'instant","il y a 12 min","il y a 2 h","hier","il y a 2 jours"], unread:"non lues", bell:"Notifications"},
+  nl:{title:"Meldingen", empty:"Je bent helemaal mee. We laten het weten zodra iemand die je volgt een tijdslot vastlegt.", all:"Alles als gelezen markeren",
+      pause:"Pauzeren", paused:"Meldingen gepauzeerd", resume:"Weer aanzetten", pausedHint:"Je krijgt geen meldingen meer. Nieuwtjes wachten hier op je.",
+      slot:function(n,g,w){return "<b>"+n+"</b> heeft een tijdslot vastgelegd: "+g+", "+w}, week:function(n){return "<b>"+n+"</b> heeft zijn beschikbaarheid voor de week aangeduid"},
+      full:function(g,n){return "<b>"+g+"</b>: nog "+n+(n>1?" plaatsen":" plaats")}, rdv:function(v,w){return "Vaste afspraak in <b>"+v+"</b>, "+w},
+      rate:function(g){return "Hoe was <b>"+g+"</b>? Geef je mening"}, ago:["zonet","12 min geleden","2 u geleden","gisteren","2 dagen geleden"], unread:"ongelezen", bell:"Meldingen"},
+  en:{title:"Notifications", empty:"You're all caught up. We'll tell you as soon as someone you follow books a slot.", all:"Mark all as read",
+      pause:"Pause", paused:"Notifications paused", resume:"Turn back on", pausedHint:"You won't get alerts. New items wait for you here.",
+      slot:function(n,g,w){return "<b>"+n+"</b> booked a slot: "+g+", "+w}, week:function(n){return "<b>"+n+"</b> ticked their availability for the week"},
+      full:function(g,n){return "<b>"+g+"</b>: only "+n+(n>1?" places":" place")+" left"}, rdv:function(v,w){return "Regular meet-up in <b>"+v+"</b>, "+w},
+      rate:function(g){return "How was <b>"+g+"</b>? Leave a review"}, ago:["just now","12 min ago","2 h ago","yesterday","2 days ago"], unread:"unread", bell:"Notifications"},
+  de:{title:"Benachrichtigungen", empty:"Du bist auf dem neuesten Stand. Wir melden uns, sobald jemand, dem du folgst, einen Termin festlegt.", all:"Alle als gelesen markieren",
+      pause:"Pausieren", paused:"Benachrichtigungen pausiert", resume:"Wieder einschalten", pausedHint:"Du bekommst keine Hinweise mehr. Neues wartet hier auf dich.",
+      slot:function(n,g,w){return "<b>"+n+"</b> hat einen Termin festgelegt: "+g+", "+w}, week:function(n){return "<b>"+n+"</b> hat die Verfügbarkeit für die Woche eingetragen"},
+      full:function(g,n){return "<b>"+g+"</b>: nur noch "+n+(n>1?" Plätze":" Platz")}, rdv:function(v,w){return "Fester Treff in <b>"+v+"</b>, "+w},
+      rate:function(g){return "Wie war <b>"+g+"</b>? Gib eine Bewertung ab"}, ago:["gerade eben","vor 12 Min.","vor 2 Std.","gestern","vor 2 Tagen"], unread:"ungelesen", bell:"Benachrichtigungen"}
+};
+var SG_NST = {open:false, read:{}, paused:false};
+try { var _n = JSON.parse(localStorage.getItem("sg-notif") || "{}"); SG_NST.read = _n.read || {}; SG_NST.paused = !!_n.paused; } catch(e) {}
+function SG_NSAVE(){ try { localStorage.setItem("sg-notif", JSON.stringify({read:SG_NST.read, paused:SG_NST.paused})); } catch(e) {} }
+function SG_NITEMS(){
+  var L = SG_NTXT[LANG] || SG_NTXT.fr, out = [], i = 0;
+  var libres = GROUPES.filter(function(g){ return !joined.has(g.id) && !hasBlocked(g); });
+  libres.forEach(function(g){ favsIn(g).forEach(function(k){ if (out.length < 2) out.push({id:"s-" + g.id + "-" + k, ic:"slot", html:L.slot(esc(k), esc(gname(g)), jour(g.jour) + " " + g.heure), go:"groupe-" + g.id}); }); });
+  var fk = Array.from(favs.keys());
+  if (fk.length) out.push({id:"w-" + fk[fk.length - 1], ic:"week", html:L.week(esc(fk[fk.length - 1])), go:"cyclos"});
+  var tight = libres.filter(function(g){ var r = g.max - nbMembres(g); return r > 0 && r <= 2; })[0];
+  if (tight) out.push({id:"f-" + tight.id, ic:"full", html:L.full(esc(gname(tight)), tight.max - nbMembres(tight)), go:"groupe-" + tight.id});
+  if (RDVS[0]) out.push({id:"r-" + RDVS[0].id, ic:"rdv", html:L.rdv(esc(RDVS[0].ville), wdName(RDVS[0].wd) + " " + RDVS[0].h), go:"rdv"});
+  if (!rated) out.push({id:"a-" + PAST.id, ic:"rate", html:L.rate(esc(PAST.nom)), go:"avis"});
+  out.forEach(function(it){ it.ago = L.ago[Math.min(i++, L.ago.length - 1)]; });
+  return out;
+}
+var SG_NIC = {slot:SG_IC.groups, week:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8.5 15l2 2 4-4"/></svg>',
+  full:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>', rdv:SG_IC.rdv, rate:SG_IC.reviews};
+var SG_BELL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>';
+var SG_BELL_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.6 4.3A6 6 0 0 1 18 9c0 3 .6 4.9 1.3 6M17 16.5H3.5S6 15 6 9c0-.6.1-1.2.3-1.8"/><path d="M10 20a2 2 0 0 0 4 0M3 3l18 18"/></svg>';
+function SG_NOTIF(){
+  var top = document.querySelector(".top"); if (!top) return;
+  var box = document.getElementById("sgnotif");
+  if (!box) {
+    box = document.createElement("div"); box.id = "sgnotif"; box.className = "sgn";
+    var langs = top.querySelector(".langs"); top.insertBefore(box, langs || null);
+    document.addEventListener("click", function(e){ if (SG_NST.open && e.target.isConnected && !box.contains(e.target)) { SG_NST.open = false; SG_NDRAW(); } });
+    document.addEventListener("keydown", function(e){ if (e.key === "Escape" && SG_NST.open) { SG_NST.open = false; SG_NDRAW(); box.querySelector(".sgn-btn").focus(); } });
+  }
+  SG_NDRAW();
+}
+function SG_NDRAW(){
+  var box = document.getElementById("sgnotif"); if (!box) return;
+  var L = SG_NTXT[LANG] || SG_NTXT.fr, items = SG_NITEMS();
+  var unread = items.filter(function(it){ return !SG_NST.read[it.id]; }).length;
+  var state = SG_NST.paused ? "paused" : SG_NST.open ? "open" : unread ? "new" : items.length ? "read" : "none";
+  box.setAttribute("data-state", state);
+  box.innerHTML = '<button type="button" class="sgn-btn" aria-haspopup="true" aria-expanded="' + SG_NST.open + '" aria-label="' + L.bell + (unread && !SG_NST.paused ? " · " + unread + " " + L.unread : SG_NST.paused ? " · " + L.paused : "") + '">' +
+      (SG_NST.paused ? SG_BELL_OFF : SG_BELL) + (unread && !SG_NST.paused ? '<span class="sgn-n num">' + unread + "</span>" : "") + '<span class="sgn-lab">' + L.bell + "</span></button>" +
+    (SG_NST.open ? '<div class="sgn-panel" role="dialog" aria-label="' + L.title + '"><div class="sgn-h"><b>' + L.title + "</b>" +
+      (unread ? '<button type="button" class="sgn-all">' + L.all + "</button>" : "") + "</div>" +
+      (SG_NST.paused ? '<p class="sgn-paused">' + SG_BELL_OFF + "<span><b>" + L.paused + "</b><br>" + L.pausedHint + "</span></p>" : "") +
+      (unread || items.length ? '<ul class="sgn-list">' + items.map(function(it){ return '<li><button type="button" data-ngo="' + it.go + '" data-nid="' + it.id + '" class="' + (SG_NST.read[it.id] ? "" : "unread") + '"><span class="sgn-ic">' + SG_NIC[it.ic] + "</span><span class=\"sgn-t\">" + it.html + "<small>" + it.ago + "</small></span></button></li>"; }).join("") + "</ul>" : "") +
+      (!unread && !SG_NST.paused ? '<p class="sgn-empty">✓ ' + L.empty + "</p>" : "") +
+      '<div class="sgn-f"><button type="button" class="sgn-pause">' + (SG_NST.paused ? L.resume : L.pause) + "</button></div></div>" : "");
+  var btn = box.querySelector(".sgn-btn");
+  btn.onclick = function(){ SG_NST.open = !SG_NST.open; SG_NDRAW(); if (SG_NST.open) { var f = box.querySelector(".sgn-panel button"); if (f) f.focus(); } };
+  var all = box.querySelector(".sgn-all"); if (all) all.onclick = function(){ items.forEach(function(it){ SG_NST.read[it.id] = 1; }); SG_NSAVE(); SG_NDRAW(); box.querySelector(".sgn-pause").focus(); };
+  var pz = box.querySelector(".sgn-pause"); if (pz) pz.onclick = function(){ SG_NST.paused = !SG_NST.paused; SG_NSAVE(); SG_NDRAW(); box.querySelector(".sgn-pause").focus(); };
+  box.querySelectorAll("[data-ngo]").forEach(function(b){ b.onclick = function(){ SG_NST.read[b.dataset.nid] = 1; SG_NST.open = false; SG_NSAVE(); go(b.dataset.ngo); }; });
+}
+var _renderNotif = render;
+render = function(){ _renderNotif.apply(this, arguments); SG_NOTIF(); };

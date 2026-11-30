@@ -1,5 +1,7 @@
 # Photos
 
+Les `hero-<sport>.jpg` actuels sont des visuels d'ambiance calculés par `sports/make_visuals.py` (paysages et lieux de pratique, sans personnes). Une vraie photo déposée sous le même nom les remplace.
+
 Dépose ici les photos (générées avec ComfyUI, voir `sports/PROMPTS-COMFYUI.md`, ou libres de droits) :
 
 - `hero-<sport>.jpg` : grande photo d'accueil, un sportif en action (cycliste en ascension, coureur, nageur en piscine, randonneur, sportif en plein effort, partie de padel à quatre).
