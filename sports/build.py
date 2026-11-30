@@ -120,9 +120,14 @@ def build(src, sport, mode, depth):
     html = patch(html, '<br><small class="num">${T("ridesAt")(m[2],m[3]).replace("km/h",T("kmh"))}</small>', '<br><small class="num">${T("ridesAt")(m[2],m[3]).replace("km/h",T("kmh"))}</small>${SG_REF_MEMBER(m)}', "référence membre")
     html = patch(html, '${T("groupTargets")(a,b,m).replace(/km\\/h/g,T("kmh"))}</p>`', '${T("groupTargets")(a,b,m).replace(/km\\/h/g,T("kmh"))}</p>${SG_REF_GROUP(v)}`', "références groupe")
     html = patch(html, '${T("youLab")} · ${c}', '${T("youLab")} · ${SPORT_NUM(c)}', "repère courbe")
+    # Profil public d'un membre (sports/profile.js) : route #membre-<nom> et mise en page sur ordinateur
+    html = patch(html, 'else if(h==="mes-sorties"){html=vMes();tab="mes-sorties"}',
+                 'else if(h.startsWith("membre-")){html=SG_MEMBER_VIEW(h.slice(7));tab=""}\n  else if(h==="mes-sorties"){html=vMes();tab="mes-sorties"}', "route profil membre", required=True)
+    html = patch(html, 'const key=h.startsWith("groupe-")?"groupe":(h||"accueil");',
+                 'const key=h.startsWith("groupe-")?"groupe":h.startsWith("membre-")?"membre":(h||"accueil");', "colonnes profil membre")
 
     # 3. Styles : couleurs par sport + photo d'accueil (photo si présente, sinon illustration)
-    css = (HERE / "layer.css").read_text() + "\n" + identities_css()
+    css = (HERE / "layer.css").read_text() + "\n" + (HERE / "profile.css").read_text() + "\n" + identities_css()
     if not DA_SWITCH:  # version officielle : pas de styles du sélecteur
         css = css.split("/* ---------- 5. Sélecteur d'identité")[0]
     for s in SPORTS if mode == "single" else [sport]:
@@ -162,7 +167,8 @@ def build(src, sport, mode, depth):
              + (HERE / "layer.js").read_text().replace(
                  "/* ---------- Application des données et textes ---------- */",
                  (HERE / "padel.js").read_text().replace("SPORT_VOCAB.padel", "var SPORT_VOCAB_PADEL") + "\n" + (HERE / "vocab.js").read_text() + "\n/* ---------- Application des données et textes ---------- */", 1)
-             + "\n" + (HERE / "legal.js").read_text() + "\n" + (HERE / "account.js").read_text() + "\n" + (HERE / "refs.js").read_text() + "\n" + (HERE / "finance.js").read_text() + "\n" + (HERE / "design.js").read_text())
+             + "\n" + (HERE / "legal.js").read_text() + "\n" + (HERE / "account.js").read_text() + "\n" + (HERE / "refs.js").read_text() + "\n" + (HERE / "finance.js").read_text() + "\n" + (HERE / "design.js").read_text()
+             + "\n" + (HERE / "profile.js").read_text() + "\n" + (HERE / "photo.js").read_text())
     html = patch(html, 'window.addEventListener("hashchange",render);',
                  layer + '\nwindow.addEventListener("hashchange",render);', "injection", required=True)
     if DA_SWITCH:
