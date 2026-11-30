@@ -4347,7 +4347,7 @@ function SG_REF_WIRE(el, pre, getLevel, hasStrava){
    Chiffres ARRONDIS (choix de Martin, 30/11/2026) : le dépôt est public, le détail reste dans le plan privé.
    Données générées par projection-2035.py (dossier analyses du projet, hors dépôt) : python3 projection-2035.py --json
    Ligne : [année, membres inscrits fin d'année, abonnés Plus (moyenne), recettes k€, coûts k€, résultat k€]. */
-var FIN_DATA = {"prudent":[[2027,1000,0,0.1,9.6,-9.6],[2028,3000,30,1.0,7.9,-6.9],[2029,6000,90,3.3,9.3,-6.0],[2030,10000,200,6.8,8.0,-1.2],[2031,14000,300,9.9,10,-0.2],[2032,18000,400,13,14,-1.2],[2033,22000,500,16,17,-0.4],[2034,26000,600,20,23,-3.4],[2035,30000,700,23,25,-2.4]],"central":[[2027,2500,10,0.3,9.6,-9.3],[2028,8000,130,4.1,9.9,-5.7],[2029,18000,390,14,19,-5.7],[2030,32000,880,29,28,1.0],[2031,50000,1600,53,42,11],[2032,68000,2400,76,61,15],[2033,85000,3100,97,73,24],[2034,100000,3700,117,71,47],[2035,115000,4300,136,93,43]],"optimiste":[[2027,4000,30,0.8,9.6,-8.8],[2028,15000,280,9.1,13,-3.8],[2029,35000,1000,34,33,0.8],[2030,65000,2200,74,67,7.5],[2031,100000,4100,133,83,50],[2032,140000,6000,192,105,88],[2033,180000,8000,256,149,107],[2034,215000,9900,314,146,169],[2035,250000,11600,369,149,220]]};
+var FIN_DATA = {"prudent":[[2027,1000,0,0.1,5.3,-5.3],[2028,3000,30,1.1,5.2,-4.1],[2029,6000,90,3.8,7.4,-3.6],[2030,10000,200,7.8,9.0,-1.2],[2031,14000,300,12,9.5,2.0],[2032,18000,400,15,14,1.1],[2033,22000,500,19,16,2.8],[2034,26000,600,23,23,-0.1],[2035,30000,700,26,24,2.0]],"central":[[2027,2500,10,0.4,5.3,-4.9],[2028,8000,130,4.9,7.2,-2.3],[2029,18000,390,16,17,-1.5],[2030,32000,880,29,29,0],[2031,50000,1600,53,41,12],[2032,68000,2400,76,61,15],[2033,85000,3100,97,73,25],[2034,100000,3700,117,71,47],[2035,115000,4300,136,93,43]],"optimiste":[[2027,4000,30,1.0,5.3,-4.3],[2028,15000,280,11,10,0.5],[2029,35000,1000,34,31,2.7],[2030,65000,2200,74,68,6.4],[2031,100000,4100,133,82,51],[2032,140000,6000,192,105,88],[2033,180000,8000,256,148,108],[2034,215000,9900,314,145,169],[2035,250000,11600,369,148,221]]};
 var FIN_SC = "central";
 var FIN_L = {
 fr:{title:"Projection financière 2027-2035", sub:"Estimation, pas une promesse : montants arrondis en k€ (milliers d'euros), hors TVA, prix constants, avant impôt.",
@@ -4356,10 +4356,10 @@ fr:{title:"Projection financière 2027-2035", sub:"Estimation, pas une promesse 
   hypT:"Hypothèses", hyp:["Lancement en 2027 sur une région test, puis toute la Belgique, puis le Nord de la France et le sud des Pays-Bas à partir de 2031 (4 langues).",
    "Membres inscrits en 2035 : 30 000 (prudent), 115 000 (central), 250 000 (optimiste), tous sports confondus.",
    "Plus activé à l'automne 2027. Part d'abonnés : 2,5 %, 4 % ou 5 % des inscrits, parrainage compris (+24 % d'abonnés selon la simulation).",
-   "Recette nette d'environ 27 € par abonné et par an : TVA de 21 % déduite, frais de paiement et mois offerts aux parrains compris.",
+   "Recette nette d'environ 27 € par abonné et par an : TVA de 21 % déduite, frais de paiement et mois offerts aux parrains compris. Environ 32 € tant que la franchise de TVA s'applique (chiffre d'affaires sous 25 000 €).",
    "Autres recettes dès 2028-2029 : événements de clubs mis en avant (30 €) et partenaires locaux.",
    "Coûts techniques faibles (site, base de données en UE, photos, e-mails, météo, cartes, Strava) : 1 à 7 k€ par an.",
-   "Lancement 2027 : juriste et analyse RGPD, audit de sécurité, relecture NL et DE, assurance, comptable.",
+   "Lancement 2027 (environ 5 k€) : dossiers préparés par l'équipe, puis relecture du juriste et de l'analyse RGPD, audit de sécurité de 2 jours, relecture NL et DE, assurance, comptable. Société (SRL) en 2030.",
    "Personnes payées seulement quand le volume l'exige : modération, maintenance, puis community manager. Martin n'est pas rémunéré dans ce tableau."]},
 nl:{title:"Financiële projectie 2027-2035", sub:"Een schatting, geen belofte: afgeronde bedragen in k€ (duizend euro), excl. btw, constante prijzen, vóór belastingen.",
   sc:{prudent:"Voorzichtig",central:"Centraal",optimiste:"Optimistisch"}, cols:["Jaar","Leden","Plus-abonnees","Inkomsten","Kosten","Resultaat"],
@@ -4367,10 +4367,10 @@ nl:{title:"Financiële projectie 2027-2035", sub:"Een schatting, geen belofte: a
   hypT:"Aannames", hyp:["Start in 2027 in één testregio, dan heel België, vanaf 2031 ook Noord-Frankrijk en het zuiden van Nederland (4 talen).",
    "Ingeschreven leden in 2035: 30 000 (voorzichtig), 115 000 (centraal), 250 000 (optimistisch), alle sporten samen.",
    "Plus actief vanaf het najaar van 2027. Aandeel abonnees: 2,5 %, 4 % of 5 % van de leden, inclusief peterschap (+24 % abonnees volgens de simulatie).",
-   "Netto-inkomsten van ongeveer € 27 per abonnee per jaar: 21 % btw afgetrokken, betaalkosten en gratis maanden voor peters inbegrepen.",
+   "Netto-inkomsten van ongeveer € 27 per abonnee per jaar: 21 % btw afgetrokken, betaalkosten en gratis maanden voor peters inbegrepen. Ongeveer € 32 zolang de btw-vrijstellingsregeling geldt (omzet onder € 25 000).",
    "Andere inkomsten vanaf 2028-2029: uitgelichte clubevenementen (€ 30) en lokale partners.",
    "Lage technische kosten (site, database in de EU, foto's, e-mails, weer, kaarten, Strava): 1 tot 7 k€ per jaar.",
-   "Start 2027: jurist en AVG-analyse, beveiligingsaudit, nalezing NL en DE, verzekering, boekhouder.",
+   "Start 2027 (ongeveer 5 k€): dossiers door het team voorbereid, daarna nalezing door een jurist en van de AVG-analyse, beveiligingsaudit van 2 dagen, nalezing NL en DE, verzekering, boekhouder. Vennootschap (BV) in 2030.",
    "Betaalde mensen pas wanneer het volume het vraagt: moderatie, onderhoud, daarna een community manager. Martin wordt in deze tabel niet vergoed."]},
 en:{title:"Financial projection 2027-2035", sub:"An estimate, not a promise: amounts rounded in k€ (thousands of euros), excl. VAT, constant prices, before tax.",
   sc:{prudent:"Cautious",central:"Central",optimiste:"Optimistic"}, cols:["Year","Members","Plus subscribers","Revenue","Costs","Result"],
@@ -4378,10 +4378,10 @@ en:{title:"Financial projection 2027-2035", sub:"An estimate, not a promise: amo
   hypT:"Assumptions", hyp:["Launch in 2027 in one test region, then all of Belgium, then northern France and the southern Netherlands from 2031 (4 languages).",
    "Registered members in 2035: 30,000 (cautious), 115,000 (central), 250,000 (optimistic), all sports combined.",
    "Plus switched on in autumn 2027. Share of subscribers: 2.5%, 4% or 5% of members, referrals included (+24% subscribers in the simulation).",
-   "Net revenue of about €27 per subscriber per year: 21% VAT removed, payment fees and free months for referrers included.",
+   "Net revenue of about €27 per subscriber per year: 21% VAT removed, payment fees and free months for referrers included. About €32 while the VAT exemption for small businesses applies (turnover under €25,000).",
    "Other revenue from 2028-2029: featured club events (€30) and local partners.",
    "Low technical costs (site, EU database, photos, e-mails, weather, maps, Strava): €1k to €7k a year.",
-   "2027 launch: lawyer and GDPR assessment, security audit, native NL and DE review, insurance, accountant.",
+   "2027 launch (about €5k): files prepared by the team, then review by a lawyer of the terms and GDPR assessment, 2-day security audit, native NL and DE review, insurance, accountant. Company (SRL) in 2030.",
    "Paid staff only when volume requires it: moderation, maintenance, then a community manager. Martin is not paid in this table."]},
 de:{title:"Finanzprognose 2027-2035", sub:"Eine Schätzung, kein Versprechen: gerundete Beträge in T€ (Tausend Euro), ohne MwSt., konstante Preise, vor Steuern.",
   sc:{prudent:"Vorsichtig",central:"Mittel",optimiste:"Optimistisch"}, cols:["Jahr","Mitglieder","Plus-Abos","Einnahmen","Kosten","Ergebnis"],
@@ -4389,10 +4389,10 @@ de:{title:"Finanzprognose 2027-2035", sub:"Eine Schätzung, kein Versprechen: ge
   hypT:"Annahmen", hyp:["Start 2027 in einer Testregion, dann ganz Belgien, ab 2031 auch Nordfrankreich und der Süden der Niederlande (4 Sprachen).",
    "Registrierte Mitglieder 2035: 30 000 (vorsichtig), 115 000 (mittel), 250 000 (optimistisch), alle Sportarten zusammen.",
    "Plus ab Herbst 2027. Anteil der Abonnenten: 2,5 %, 4 % oder 5 % der Mitglieder, Empfehlungen eingerechnet (+24 % Abos laut Simulation).",
-   "Nettoeinnahmen von etwa 27 € pro Abo und Jahr: 21 % MwSt. abgezogen, Zahlungsgebühren und Gratismonate für Werber eingerechnet.",
+   "Nettoeinnahmen von etwa 27 € pro Abo und Jahr: 21 % MwSt. abgezogen, Zahlungsgebühren und Gratismonate für Werber eingerechnet. Etwa 32 €, solange die Kleinunternehmerregelung gilt (Umsatz unter 25 000 €).",
    "Weitere Einnahmen ab 2028-2029: hervorgehobene Vereinsevents (30 €) und lokale Partner.",
    "Niedrige Technikkosten (Website, Datenbank in der EU, Fotos, E-Mails, Wetter, Karten, Strava): 1 bis 7 T€ pro Jahr.",
-   "Start 2027: Jurist und DSGVO-Prüfung, Sicherheitsaudit, muttersprachliche Prüfung NL und DE, Versicherung, Buchhalter.",
+   "Start 2027 (etwa 5 T€): vom Team vorbereitete Unterlagen, dann Prüfung durch einen Juristen und der DSGVO-Folgenabschätzung, 2-tägiges Sicherheitsaudit, muttersprachliche Prüfung NL und DE, Versicherung, Buchhalter. Gesellschaft (GmbH) ab 2030.",
    "Bezahlte Mitarbeit erst, wenn das Volumen es verlangt: Moderation, Wartung, dann Community-Manager. Martin wird in dieser Tabelle nicht bezahlt."]}
 };
 function FIN_U(){ return LANG === "de" ? "T€" : "k€"; }
@@ -4401,7 +4401,7 @@ function FIN_K(v){ return FIN_N(v) + " " + FIN_U(); }
 function FIN_C(v){ return FIN_N(v) + '<span class="fin-u"> ' + FIN_U() + "</span>"; }
 function FIN_HTML(){
   var L = FIN_L[LANG] || FIN_L.fr, rows = FIN_DATA[FIN_SC], cum = 0, low = 0, be = null;
-  rows.forEach(function(r){ cum += r[5]; if (cum < low) low = cum; if (be === null && r[5] > 0) be = r[0]; });
+  rows.forEach(function(r){ cum += r[5]; if (cum < low) low = cum; if (be === null && r[5] >= 0) be = r[0]; });
   var tb = rows.map(function(r){
     return "<tr><th scope=\"row\">" + r[0] + "</th><td><span class=\"fin-u\">" + fmtN(r[1]) + "</span><span class=\"fin-u2\">" + fmtN(r[1] / 1000, r[1] < 10000 && r[1] % 1000 ? 1 : 0) + "\u00a0k</span></td><td>" + fmtN(r[2]) + "</td><td>" + FIN_C(r[3]) + "</td><td>" + FIN_C(r[4]) +
       "</td><td class=\"" + (r[5] < 0 ? "neg" : "pos") + "\"><b>" + FIN_C(r[5]) + "</b></td></tr>"; }).join("");
