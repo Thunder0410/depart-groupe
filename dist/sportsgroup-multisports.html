@@ -3773,7 +3773,8 @@ function SPORT_FIX(s){
 
 /* ---------- Logo, titre et sélecteur de sport ---------- */
 function SPORT_SHELL(){
-  document.title = SPORT_BUILD.brand + " " + SP.tag + " · " + SP.name[LANG];
+  if (typeof SG_SEO_APPLY === "function") SG_SEO_APPLY(); /* titre de référencement (sports/seo.py) */
+  else document.title = SPORT_BUILD.brand + " " + SP.tag + " · " + SP.name[LANG];
   var emb = document.querySelector(".logo .emb"), tg = document.querySelector(".logo .stag");
   if (emb && emb.dataset.s !== SPORT_KEY) { emb.innerHTML = SPORT_EMBLEM[SPORT_KEY]; emb.dataset.s = SPORT_KEY; }
   if (tg) tg.textContent = SP.tag;
