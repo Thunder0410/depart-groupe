@@ -1426,11 +1426,11 @@ fr:{
   profEffect:v=>`Effet sur tes propositions : les sorties un peu plus rythmées passent en premier, et celles sous ${v} km/h (le bas de ta fourchette) sont masquées. Si tu choisis « plus calme » comme vitesse du jour, on les réaffiche.`,
   profMasked:(n,v)=>`${n} ${pl(n,"sortie trop calme masquée","sorties trop calmes masquées")} pour ton profil (sous ${v} km/h).`, profFit:"Rythme adapté à ton profil", profSlow:"Un peu calme pour ton profil",
   sortNote:"Triés du plus adapté au moins adapté.",
-  refBtn:"Parrainer un cyclo →", refTitle:"Parraine un cyclo", refIntro:"Fais découvrir les sorties en groupe à un ami. Tu l'accompagnes sur ses premières sorties, et tu gagnes +3 points de confiance quand il a fait 3 sorties sans signalement. Sans limite de filleuls.",
-  refLink:"Ton lien d'invitation", copy:"Copier", share:"Partager", tCopied:"Lien copié", refMsg:"Viens rouler avec moi ! On trouve des groupes près de chez soi, à son allure :",
-  refHowT:"Comment ça marche", refHow:["Envoie ton lien à un ami qui roule seul.","Il s'inscrit, et sa première sortie t'est proposée pour rouler avec lui.","Après ses 3 sorties sans signalement, tu gagnes +3 de confiance."],
-  refMine:"Tes filleuls", refProg:n=>`${n}/3 sorties sans signalement`, refRules:"Un filleul compte après 3 sorties sans signalement : ça évite les faux comptes. Aucune récompense en argent.",
-  refNudge:"Parraine un ami : +3 de confiance", refNudgeSub:"Tu l'accompagnes sur ses premières sorties.", refInvite:"👋 Invite un ami à cette sortie", refDone:"✓ Compté",
+  refBtn:"Parrainer un cyclo →", refTitle:"Parraine un cyclo", refIntro:"Fais découvrir les sorties en groupe à un ami. Tu l'accompagnes sur ses premières sorties. Quand il a fait 3 sorties sans signalement, tu gagnes 1 mois de Plus offert et +3 points de confiance. Ton ami, lui, profite de 5 semaines d'essai de Plus au lieu de 4. Sans limite de filleuls.",
+  refLink:"Ton lien d'invitation", copy:"Copier", share:"Partager", tCopied:"Lien copié", refMsg:"Viens rouler avec moi ! On trouve des groupes près de chez soi, à son allure. Avec mon lien, tu as 5 semaines d'essai de Plus au lieu de 4 :",
+  refHowT:"Comment ça marche", refHow:["Envoie ton lien à un ami qui roule seul.","Il s'inscrit, et sa première sortie t'est proposée pour rouler avec lui.","Après ses 3 sorties sans signalement, tu gagnes 1 mois de Plus offert et +3 de confiance. Ton ami a 1 semaine d'essai de Plus en plus."],
+  refMine:"Tes filleuls", refProg:n=>`${n}/3 sorties sans signalement`, refRules:"Un filleul compte après 3 sorties sans signalement : ça évite les faux comptes. Les mois offerts s'ajoutent les uns aux autres, jusqu'à 6 mois par an. Si tu es déjà abonné, ton prochain mois n'est pas facturé. Aucune récompense en argent.", refPlusDone:"+1 mois Plus", plusRef:"Parraine un ami : 1 mois de Plus offert par filleul →",
+  refNudge:"Parraine un ami : 1 mois de Plus offert", refNudgeSub:"Tu l'accompagnes sur ses premières sorties.", refInvite:"👋 Invite un ami à cette sortie", refDone:"✓ Compté",
   nervLab:"Ambiance du peloton", nerv:["Cool, relax","Régulier","Soutenu","Nerveux","C'est la guerre"],
   nervDesc:["On papote, allure stable, personne ne pousse.","Allure annoncée tenue, quelques relances en côte.","Relais appuyés, ça accélère dans les bosses.","Ça relance souvent, sprints aux panneaux.","Attaque contre attaque à partir de la seconde moitié. Pour ceux qui aiment souffrir."],
   nervSame:l=>`Ambiance : ${l}`, nervDiff:(a,b)=>`Ambiance : ${a} (toi ${b})`, nervFind:"Les groupes à cette ambiance passent en premier.", nervLead:"Annonce l'ambiance honnêtement : les avis après la sortie le diront.",
@@ -1604,11 +1604,11 @@ nl:{
   profEffect:v=>`Effect op je voorstellen: iets pittigere ritten komen eerst, en ritten onder ${v} km/u (de onderkant van je bereik) worden verborgen. Kies je „rustiger” als snelheid van vandaag, dan tonen we ze weer.`,
   profMasked:(n,v)=>`${n} ${pl(n,"te rustige rit","te rustige ritten")} verborgen voor je profiel (onder ${v} km/u).`, profFit:"Tempo past bij je profiel", profSlow:"Wat rustig voor je profiel",
   sortNote:"Gesorteerd van best naar minst passend.",
-  refBtn:"Peter worden →", refTitle:"Word peter van een fietser", refIntro:"Laat een vriend groepsritten ontdekken. Je begeleidt hem op zijn eerste ritten en krijgt +3 vertrouwenspunten wanneer hij 3 ritten zonder melding heeft gereden. Onbeperkt aantal petekinderen.",
-  refLink:"Je uitnodigingslink", copy:"Kopiëren", share:"Delen", tCopied:"Link gekopieerd", refMsg:"Kom met me fietsen! Je vindt groepen in je buurt, aan je eigen tempo:",
-  refHowT:"Hoe werkt het", refHow:["Stuur je link naar een vriend die alleen rijdt.","Hij schrijft zich in, en zijn eerste rit wordt jou voorgesteld om samen te rijden.","Na zijn 3 ritten zonder melding krijg je +3 vertrouwen."],
-  refMine:"Je petekinderen", refProg:n=>`${n}/3 ritten zonder melding`, refRules:"Een petekind telt na 3 ritten zonder melding: zo vermijden we valse accounts. Geen geldbeloning.",
-  refNudge:"Word peter van een vriend: +3 vertrouwen", refNudgeSub:"Je begeleidt hem op zijn eerste ritten.", refInvite:"👋 Nodig een vriend uit voor deze rit", refDone:"✓ Geteld",
+  refBtn:"Peter worden →", refTitle:"Word peter van een fietser", refIntro:"Laat een vriend groepsritten ontdekken. Je begeleidt hem op zijn eerste ritten. Wanneer hij 3 ritten zonder melding achter de rug heeft, krijg je 1 maand Plus cadeau en +3 vertrouwenspunten. Je vriend kan Plus 5 weken gratis proberen in plaats van 4. Onbeperkt aantal petekinderen.",
+  refLink:"Je uitnodigingslink", copy:"Kopiëren", share:"Delen", tCopied:"Link gekopieerd", refMsg:"Kom met me fietsen! Je vindt groepen in je buurt, aan je eigen tempo. Met mijn link probeer je Plus 5 weken gratis in plaats van 4:",
+  refHowT:"Hoe werkt het", refHow:["Stuur je link naar een vriend die alleen rijdt.","Hij schrijft zich in, en zijn eerste rit wordt jou voorgesteld om samen te rijden.","Na zijn 3 ritten zonder melding krijg je 1 maand Plus cadeau en +3 vertrouwen. Je vriend krijgt 1 week extra om Plus te proberen."],
+  refMine:"Je petekinderen", refProg:n=>`${n}/3 ritten zonder melding`, refRules:"Een petekind telt na 3 ritten zonder melding: zo vermijden we valse accounts. Gratis maanden tellen op, tot 6 maanden per jaar. Heb je al Plus, dan wordt je volgende maand niet aangerekend. Geen geldbeloning.", refPlusDone:"+1 maand Plus", plusRef:"Word peter van een vriend: 1 maand Plus cadeau per petekind →",
+  refNudge:"Word peter van een vriend: 1 maand Plus cadeau", refNudgeSub:"Je begeleidt hem op zijn eerste ritten.", refInvite:"👋 Nodig een vriend uit voor deze rit", refDone:"✓ Geteld",
   nervLab:"Sfeer in het peloton", nerv:["Cool, relax","Regelmatig","Stevig","Nerveus","Oorlog in het peloton"],
   nervDesc:["We babbelen, stabiel tempo, niemand duwt.","Aangekondigd tempo gehouden, enkele versnellingen op de hellingen.","Stevige aflossingen, het versnelt op de heuvels.","Vaak versnellingen, sprints aan de bordjes.","Aanval na aanval vanaf de tweede helft. Voor wie graag afziet."],
   nervSame:l=>`Sfeer: ${l}`, nervDiff:(a,b)=>`Sfeer: ${a} (jij ${b})`, nervFind:"Groepen met deze sfeer komen eerst.", nervLead:"Kondig de sfeer eerlijk aan: de beoordelingen na de rit zullen het zeggen.",
@@ -1782,11 +1782,11 @@ en:{
   profEffect:v=>`Effect on your suggestions: slightly punchier rides come first, and rides under ${v} km/h (the bottom of your range) are hidden. If you pick “easier” as today's speed, we show them again.`,
   profMasked:(n,v)=>`${n} ${pl(n,"ride","rides")} too easy for your profile hidden (under ${v} km/h).`, profFit:"Rhythm suits your profile", profSlow:"A bit easy for your profile",
   sortNote:"Sorted from best to least suited.",
-  refBtn:"Sponsor a rider →", refTitle:"Sponsor a rider", refIntro:"Introduce a friend to group rides. You ride with them on their first outings, and you earn +3 trust points once they've done 3 rides with no flag. No limit on how many.",
-  refLink:"Your invite link", copy:"Copy", share:"Share", tCopied:"Link copied", refMsg:"Come ride with me! You find groups near you, at your own pace:",
-  refHowT:"How it works", refHow:["Send your link to a friend who rides alone.","They sign up, and their first ride is suggested to you so you can ride together.","After their 3 rides with no flag, you earn +3 trust."],
-  refMine:"Your riders", refProg:n=>`${n}/3 rides with no flag`, refRules:"A rider counts after 3 rides with no flag: this stops fake accounts. No cash rewards.",
-  refNudge:"Sponsor a friend: +3 trust", refNudgeSub:"You ride with them on their first outings.", refInvite:"👋 Invite a friend to this ride", refDone:"✓ Counted",
+  refBtn:"Sponsor a rider →", refTitle:"Sponsor a rider", refIntro:"Introduce a friend to group rides. You ride with them on their first outings. Once they've done 3 rides with no flag, you get 1 free month of Plus and +3 trust points. Your friend gets a 5-week Plus trial instead of 4. No limit on how many.",
+  refLink:"Your invite link", copy:"Copy", share:"Share", tCopied:"Link copied", refMsg:"Come ride with me! You find groups near you, at your own pace. With my link you get a 5-week Plus trial instead of 4:",
+  refHowT:"How it works", refHow:["Send your link to a friend who rides alone.","They sign up, and their first ride is suggested to you so you can ride together.","After their 3 rides with no flag, you get 1 free month of Plus and +3 trust. Your friend gets 1 extra week of Plus trial."],
+  refMine:"Your riders", refProg:n=>`${n}/3 rides with no flag`, refRules:"A rider counts after 3 rides with no flag: this stops fake accounts. Free months add up, to a maximum of 6 per year. If you already have Plus, your next month isn't charged. No cash rewards.", refPlusDone:"+1 month of Plus", plusRef:"Sponsor a friend: 1 free month of Plus per rider →",
+  refNudge:"Sponsor a friend: 1 free month of Plus", refNudgeSub:"You ride with them on their first outings.", refInvite:"👋 Invite a friend to this ride", refDone:"✓ Counted",
   nervLab:"Bunch mood", nerv:["Chilled","Steady","Brisk","Edgy","It's war"],
   nervDesc:["We chat, steady pace, nobody pushes.","Announced pace held, a few surges on climbs.","Strong turns, it speeds up on the hills.","Frequent surges, sprints for town signs.","Attack after attack from the second half. For those who love to suffer."],
   nervSame:l=>`Mood: ${l}`, nervDiff:(a,b)=>`Mood: ${a} (you ${b})`, nervFind:"Groups with this mood come first.", nervLead:"Be honest about the mood: the reviews after the ride will tell.",
@@ -1960,11 +1960,11 @@ de:{
   profEffect:v=>`Wirkung auf deine Vorschläge: etwas zügigere Ausfahrten kommen zuerst, und solche unter ${v} km/h (das untere Ende deines Bereichs) werden ausgeblendet. Wählst du „ruhiger“ als Tempo heute, zeigen wir sie wieder.`,
   profMasked:(n,v)=>`${n} ${pl(n,"zu ruhige Ausfahrt","zu ruhige Ausfahrten")} für dein Profil ausgeblendet (unter ${v} km/h).`, profFit:"Rhythmus passt zu deinem Profil", profSlow:"Etwas ruhig für dein Profil",
   sortNote:"Sortiert von am besten bis am wenigsten passend.",
-  refBtn:"Pate werden →", refTitle:"Werde Pate eines Fahrers", refIntro:"Zeig einem Freund Gruppenausfahrten. Du begleitest ihn bei seinen ersten Ausfahrten und bekommst +3 Vertrauenspunkte, sobald er 3 Ausfahrten ohne Meldung gefahren ist. Ohne Begrenzung.",
-  refLink:"Dein Einladungslink", copy:"Kopieren", share:"Teilen", tCopied:"Link kopiert", refMsg:"Fahr mit mir! Man findet Gruppen in der Nähe, im eigenen Tempo:",
-  refHowT:"So funktioniert's", refHow:["Schick deinen Link an einen Freund, der allein fährt.","Er meldet sich an, und seine erste Ausfahrt wird dir vorgeschlagen, damit ihr zusammen fahrt.","Nach seinen 3 Ausfahrten ohne Meldung bekommst du +3 Vertrauen."],
-  refMine:"Deine Patenkinder", refProg:n=>`${n}/3 Ausfahrten ohne Meldung`, refRules:"Ein Patenkind zählt nach 3 Ausfahrten ohne Meldung: So vermeiden wir Fake-Konten. Keine Geldprämie.",
-  refNudge:"Werde Pate eines Freundes: +3 Vertrauen", refNudgeSub:"Du begleitest ihn bei seinen ersten Ausfahrten.", refInvite:"👋 Lade einen Freund zu dieser Ausfahrt ein", refDone:"✓ Gezählt",
+  refBtn:"Pate werden →", refTitle:"Werde Pate eines Fahrers", refIntro:"Zeig einem Freund Gruppenausfahrten. Du begleitest ihn bei seinen ersten Ausfahrten. Sobald er 3 Ausfahrten ohne Meldung gefahren ist, bekommst du 1 Monat Plus geschenkt und +3 Vertrauenspunkte. Dein Freund testet Plus 5 Wochen statt 4. Ohne Begrenzung.",
+  refLink:"Dein Einladungslink", copy:"Kopieren", share:"Teilen", tCopied:"Link kopiert", refMsg:"Fahr mit mir! Man findet Gruppen in der Nähe, im eigenen Tempo. Mit meinem Link testest du Plus 5 Wochen statt 4:",
+  refHowT:"So funktioniert's", refHow:["Schick deinen Link an einen Freund, der allein fährt.","Er meldet sich an, und seine erste Ausfahrt wird dir vorgeschlagen, damit ihr zusammen fahrt.","Nach seinen 3 Ausfahrten ohne Meldung bekommst du 1 Monat Plus geschenkt und +3 Vertrauen. Dein Freund bekommt 1 Woche Plus-Test dazu."],
+  refMine:"Deine Patenkinder", refProg:n=>`${n}/3 Ausfahrten ohne Meldung`, refRules:"Ein Patenkind zählt nach 3 Ausfahrten ohne Meldung: So vermeiden wir Fake-Konten. Geschenkte Monate summieren sich, bis zu 6 Monate pro Jahr. Hast du schon Plus, wird dein nächster Monat nicht berechnet. Keine Geldprämie.", refPlusDone:"+1 Monat Plus", plusRef:"Werde Pate eines Freundes: 1 Monat Plus geschenkt pro Patenkind →",
+  refNudge:"Werde Pate eines Freundes: 1 Monat Plus geschenkt", refNudgeSub:"Du begleitest ihn bei seinen ersten Ausfahrten.", refInvite:"👋 Lade einen Freund zu dieser Ausfahrt ein", refDone:"✓ Gezählt",
   nervLab:"Stimmung im Feld", nerv:["Locker, entspannt","Gleichmäßig","Zügig","Nervös","Krieg im Feld"],
   nervDesc:["Wir plaudern, stabiles Tempo, keiner drückt.","Angekündigtes Tempo gehalten, ein paar Antritte am Berg.","Kräftige Führungen, an den Hügeln wird's schneller.","Häufige Antritte, Sprints zu den Ortsschildern.","Angriff auf Angriff ab der zweiten Hälfte. Für alle, die gern leiden."],
   nervSame:l=>`Stimmung: ${l}`, nervDiff:(a,b)=>`Stimmung: ${a} (du ${b})`, nervFind:"Gruppen mit dieser Stimmung kommen zuerst.", nervLead:"Gib die Stimmung ehrlich an: Die Bewertungen nach der Ausfahrt zeigen es.",
@@ -2618,6 +2618,7 @@ function vPlus(){
     <div class="price"><b class="num">${T("priceMonth")}</b><span class="muted">${T("perMonth")}</span></div>
     <p class="muted" style="font-size:14px">${T("priceYear")}</p>
     ${plus?`<div class="joined">✓ ${T("plusActive")}</div><button class="btn btn-ghost" id="plus-off">${T("cancelPlus")}</button>`:`<button class="btn btn-main" id="plus-on">${T("trialBtn")}</button>`}
+    <a href="#parrainer" style="color:var(--brand);font-size:14px">${T("plusRef")}</a>
   </section>
   <section class="card" style="overflow-x:auto">
     <table class="ptable"><thead><tr><th></th><th>${T("freeCol")}</th><th>Plus</th></tr></thead>
@@ -2720,7 +2721,7 @@ function vParrainer(){
   </section>
   <section class="card stack"><h2>${T("refHowT")}</h2><ol class="rules">${T("refHow").map(x=>`<li>${x}</li>`).join("")}</ol><p class="muted" style="font-size:13.5px">${T("refRules")}</p></section>
   <section class="card stack"><h2>${T("refMine")}</h2>
-    ${FILLEULS.map(([p,i,n])=>`<div class="member"><span class="av">${p[0]}</span><div class="who"><b>${p} ${i}</b><br><small class="num">${n>=3?T("refDone")+" · +3":T("refProg")(n)}</small><div class="fill"><span class="bar"><i style="width:${Math.min(1,n/3)*100}%"></i></span></div></div></div>`).join("")}
+    ${FILLEULS.map(([p,i,n])=>`<div class="member"><span class="av">${p[0]}</span><div class="who"><b>${p} ${i}</b><br><small class="num">${n>=3?T("refDone")+" · "+T("refPlusDone")+" · +3":T("refProg")(n)}</small><div class="fill"><span class="bar"><i style="width:${Math.min(1,n/3)*100}%"></i></span></div></div></div>`).join("")}
   </section>`;
 }
 
