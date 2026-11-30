@@ -138,6 +138,8 @@ def build(src, sport, mode, depth):
     # Mode test (sports/live.js) : petits points d'accroche, sans effet sur la démo
     html = patch(html, "const nbMembres = g => g.membres.length + (joined.has(g.id)?1:0);",
                  "const nbMembres = g => (g.nAnon||0) + g.membres.length + (joined.has(g.id)?1:0);", "test : inscrits visiteurs", required=True)
+    html = patch(html, '<div class="intro-ill" aria-hidden="true">${["DG","1","2","3"][i]}</div>', '<div class="intro-ill" aria-hidden="true">${SG_INTRO_ILL(i)}</div>', "intro : pictogrammes", required=True)
+    html = patch(html, '$("#main").innerHTML=`<div class="view">${html}</div>`;', '$("#main").innerHTML=`<div class="view${keepScroll?" still":""}">${html}</div>`;', "rendu sans secousse", required=True)
     html = patch(html, 'const invCands=()=>[...new Set([...favs.keys(),', 'const invCands=()=>SG_INVCANDS?SG_INVCANDS():[...new Set([...favs.keys(),', "test : vrais invités", required=True)
     html = patch(html, '<b class="inv i${Math.min(i,3)}">${T("invSt")[Math.min(i,3)]}</b>', '<b class="inv i${SG_INVST(g,i)}">${T("invSt")[SG_INVST(g,i)]}</b>', "test : statut des invités", required=True)
     html = patch(html, '(gMaybe.has(g.id)||g.membres.length>4?" · "+T("maybeCount")((g.membres.length>4?2:0)+', '(gMaybe.has(g.id)||SG_MAYBE(g)?" · "+T("maybeCount")(SG_MAYBE(g)+', "test : vrais peut-être", required=True)
