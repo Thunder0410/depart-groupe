@@ -17,6 +17,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <script>(function(){var d="teal",k=["teal","indigo","mineral","orig"];try{var q=new URLSearchParams(location.search).get("da");if(k.indexOf(q)>=0)localStorage.setItem("sg-da",q);var s=localStorage.getItem("sg-da");if(k.indexOf(s)>=0)d=s;var t=localStorage.getItem("sg-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}document.documentElement.setAttribute("data-da",d)})()</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400..700&family=Manrope:wght@400..800&family=Sora:wght@400..800&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,700..900&family=DM+Sans:opsz,wght@9..40,400..700&display=swap">
+<script src="assets/vendor/supabase-2.119.0.js"></script>
 <meta name="description" content="Trouve un groupe pour rouler près de chez toi, au bon moment et à ton niveau. Publie ton intention de sortie : SportsGroup réunit les sportifs compatibles. Pas un site de rencontre.">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <link rel="canonical" href="https://sportsgroup.be/">
@@ -5188,6 +5189,7 @@ function PH_DECORATE(){
 var _renderPhoto = render;
 render = function(){ _renderPhoto.apply(this, arguments); PH_WIRE(document.getElementById("main")); PH_DECORATE(); };
 
+var SG_SUPABASE = {"url": "https://pakolkhmykjyonmcgweg.supabase.co", "key": "sb_publishable_dl5qyqyNsdx3W3XFC7QQeQ_dsCK0FnC"};
 /* ---------- Mode « premier test » : vrais comptes et vraies données (sports/live.js, injecté par build.py) ----------
    Actif seulement si build.py a reçu l'adresse et la clé publique du projet Supabase (constante LIVE dans build.py)
    et que la bibliothèque assets/vendor/supabase-*.js est chargée. Sinon la démo reste telle quelle.

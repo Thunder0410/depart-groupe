@@ -37,7 +37,7 @@ DA_FONTS = ("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400..70
 # Mode « premier test » (sports/live.js) : vrais comptes et vraies données dans Supabase (voir supabase/LISEZMOI.md).
 # Laisser vide = démo avec données fictives. La clé est la clé PUBLIQUE (anon / publishable) : elle peut être publiée,
 # ce sont les règles de la base (supabase/schema.sql) qui protègent les données. Ne jamais mettre ici la clé « service_role » / « secret ».
-LIVE = {"url": "", "key": ""}
+LIVE = {"url": "https://pakolkhmykjyonmcgweg.supabase.co", "key": "sb_publishable_dl5qyqyNsdx3W3XFC7QQeQ_dsCK0FnC"}
 if os.environ.get("SG_LIVE_URL"):  # essais locaux uniquement (outils de test), jamais pour la mise en ligne
     LIVE = {"url": os.environ["SG_LIVE_URL"], "key": os.environ.get("SG_LIVE_KEY", "test")}
 SUPABASE_JS = "assets/vendor/supabase-2.119.0.js"
