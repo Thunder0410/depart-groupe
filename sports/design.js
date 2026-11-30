@@ -117,6 +117,7 @@ function SG_HOME(view){
     hero.appendChild(inner); hero.appendChild(SG_STATS());
     view.appendChild(hero);
   }
+  view.appendChild(SG_DOCK());
   view.appendChild(SG_SPORTS_ROW());
   var dash = document.createElement("div"); dash.className = "sg-dash";
   var a = document.createElement("div"); a.className = "sg-col-a";
@@ -130,6 +131,19 @@ function SG_HOME(view){
   if (how) { how.setAttribute("data-blk", "how"); how.classList.add("sg-how"); view.appendChild(how); }
   /* Sous-titres de section : lien « Voir tout » vers la page correspondante */
   if (soon) { var t = soon.querySelector(".row"); if (t && !t.querySelector(".sg-more")) t.insertAdjacentHTML("beforeend", '<a href="#groupes" class="sg-more">' + SG_T("see") + SG_IC.arrow + "</a>"); }
+}
+
+/* Accès direct au cœur du service : trouver un groupe, lancer le sien, organiser sa semaine */
+function SG_DOCK(){
+  var el = document.createElement("nav"); el.className = "sg-dock"; el.setAttribute("aria-label", SG_T("menu"));
+  var ic = {
+    trouver:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>',
+    publier:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+    semaine:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>'};
+  el.innerHTML = [["trouver", T("find"), T("modeFindSub"), "pri"], ["publier", T("publish"), T("modeLeadSub"), "sec"], ["semaine", T("weekTitle"), T("weekModeSub"), "ter"]].map(function(m){
+    return '<a href="#' + m[0] + '" class="sg-dk sg-dk-' + m[3] + '"><span class="sg-dk-ic" aria-hidden="true">' + ic[m[0]] + '</span><span class="sg-dk-t"><b>' + m[1] + "</b><small>" + m[2] + "</small></span>" + SG_IC.arrow + "</a>";
+  }).join("");
+  return el;
 }
 
 /* En-tête de page : bandeau photo pour les pages communautaires, sobre pour les pages pratiques */
