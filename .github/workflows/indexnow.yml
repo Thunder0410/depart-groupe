@@ -1,0 +1,25 @@
+# Prévient Bing (et les autres moteurs IndexNow : Yandex, Seznam, Naver) dès que le site change.
+# Google n'utilise pas IndexNow : pour lui, c'est le sitemap envoyé dans Search Console.
+# La clé est le fichier 5f2b9f8b274a1100c165b5ef7dd0d300.txt à la racine du site (ne pas le supprimer).
+name: IndexNow
+on:
+  push:
+    branches: [main]
+    paths: ["sitemap.xml", "index.html", "*/index.html"]
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Attendre la publication GitHub Pages
+        run: sleep 120
+      - name: Envoyer les adresses du sitemap
+        run: |
+          KEY=5f2b9f8b274a1100c165b5ef7dd0d300
+          URLS=$(grep -o '<loc>[^<]*</loc>' sitemap.xml | sed -e 's/<loc>//' -e 's/<\/loc>//' -e 's/&amp;/\&/g' | python3 -c 'import json,sys;print(json.dumps([l.strip() for l in sys.stdin if l.strip()]))')
+          BODY=$(printf '{"host":"sportsgroup.be","key":"%s","keyLocation":"https://sportsgroup.be/%s.txt","urlList":%s}' "$KEY" "$KEY" "$URLS")
+          echo "$BODY"
+          code=$(curl -s -o /tmp/r.txt -w '%{http_code}' -X POST https://api.indexnow.org/indexnow -H 'Content-Type: application/json; charset=utf-8' -d "$BODY")
+          echo "Réponse IndexNow : $code"; cat /tmp/r.txt
+          case "$code" in 200|202) ;; *) exit 1;; esac
