@@ -524,3 +524,65 @@ var SPORT_GROUPS = {main:["velo","course","natation"], others:["rando","muscu","
   label:{fr:"Autres sports",nl:"Andere sporten",en:"Other sports",de:"Weitere Sportarten"}};
 var _renderSport = render;
 render = function(){ _renderSport.apply(this, arguments); SPORT_SHELL(); };
+
+/* ---------- Ajouter une sortie à son agenda (Google Agenda, ou fichier .ics pour Apple, Outlook…) ----------
+   Sur la fiche d'une sortie rejointe, et « Toutes mes sorties » dans Mes sorties. Rien n'est envoyé à un service :
+   le lien Google s'ouvre chez Google seulement si la personne clique, le fichier .ics est créé dans le navigateur. */
+var SG_CAL_T = {
+  fr:{add:"Ajouter à mon agenda", google:"Google Agenda", ics:"Apple, Outlook… (.ics)", all:"Toutes mes sorties dans mon agenda (.ics)", more:"Fiche de la sortie"},
+  nl:{add:"Toevoegen aan mijn agenda", google:"Google Agenda", ics:"Apple, Outlook… (.ics)", all:"Al mijn ritten in mijn agenda (.ics)", more:"Fiche van de rit"},
+  en:{add:"Add to my calendar", google:"Google Calendar", ics:"Apple, Outlook… (.ics)", all:"All my rides in my calendar (.ics)", more:"Ride page"},
+  de:{add:"Zu meinem Kalender hinzufügen", google:"Google Kalender", ics:"Apple, Outlook… (.ics)", all:"Alle meine Ausfahrten in meinen Kalender (.ics)", more:"Seite der Ausfahrt"}
+};
+function SG_CAL_EV(g){
+  var iso = /^\d{4}-\d{2}-\d{2}$/.test(g.jour) ? g.jour : JOURS[g.jour]; if (!iso) return null;
+  var hm = String(g.heure || "09:00").slice(0, 5), guess = new Date(iso + "T" + hm + ":00Z");
+  var off = new Date(guess.toLocaleString("en-US", {timeZone:"Europe/Brussels"})) - new Date(guess.toLocaleString("en-US", {timeZone:"UTC"}));
+  var start = new Date(guess.getTime() - off), end = new Date(start.getTime() + (+g.duree || 2) * 3600e3);
+  var L = typeof SG_LIEU === "function" ? SG_LIEU(g) : LIEUX[g.lieu] || {}, virt = typeof isVirt === "function" && isVirt(g);
+  var where = virt ? (g.virtuel && g.virtuel.app) || "" : [L.rdv, L.adr].filter(Boolean).join(", ");
+  var url = location.origin + location.pathname + "#groupe-" + g.id;
+  var nm = typeof gname === "function" ? gname(g) : String(g.nom || "");
+  return {id:g.id, title:SPORT_FIX(nm) + " · " + SPORT_BUILD.brand, start:start, end:end, where:SPORT_FIX(where), url:url,
+    desc:(SG_CAL_T[LANG] || SG_CAL_T.fr).more + " : " + url};
+}
+function SG_CAL_STAMP(d){ return d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, ""); }
+function SG_CAL_GOOGLE(e){
+  return "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent(e.title) + "&dates=" + SG_CAL_STAMP(e.start) + "/" + SG_CAL_STAMP(e.end) +
+    "&details=" + encodeURIComponent(e.desc) + "&location=" + encodeURIComponent(e.where);
+}
+function SG_CAL_ICS(list){
+  var esc = function(t){ return String(t).replace(/\\/g, "\\\\").replace(/\n/g, "\\n").replace(/([,;])/g, "\\$1"); };
+  var fold = function(l){ var out = []; while (l.length > 74) { out.push(l.slice(0, 74)); l = " " + l.slice(74); } out.push(l); return out.join("\r\n"); };
+  var lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//" + SPORT_BUILD.brand + "//FR", "CALSCALE:GREGORIAN", "METHOD:PUBLISH"];
+  list.forEach(function(e){ lines.push("BEGIN:VEVENT", "UID:" + e.id + "@" + (location.hostname || "sportsgroup.be"), "DTSTAMP:" + SG_CAL_STAMP(new Date()),
+    "DTSTART:" + SG_CAL_STAMP(e.start), "DTEND:" + SG_CAL_STAMP(e.end), "SUMMARY:" + esc(e.title), "LOCATION:" + esc(e.where), "DESCRIPTION:" + esc(e.desc), "URL:" + e.url, "END:VEVENT"); });
+  lines.push("END:VCALENDAR");
+  var blob = new Blob([lines.map(fold).join("\r\n") + "\r\n"], {type:"text/calendar;charset=utf-8"}), a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = (list.length === 1 ? "sortie" : "mes-sorties") + ".ics"; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
+}
+var _vGroupeCal = vGroupe;
+vGroupe = function(id){
+  var h = _vGroupeCal.apply(this, arguments), g = GROUPES.find(function(x){ return x.id === id; });
+  if (!g || !joined.has(id)) return h;
+  var e = SG_CAL_EV(g); if (!e) return h;
+  var C = SG_CAL_T[LANG] || SG_CAL_T.fr;
+  var box = '<div class="sg-cal"><span class="muted">📅 ' + C.add + '</span><div class="sg-cal-b"><a class="btn btn-ghost" target="_blank" rel="noopener" href="' + SG_CAL_GOOGLE(e) + '">' + C.google + '</a><button type="button" class="btn btn-ghost" data-cal-ics="' + id + '">' + C.ics + "</button></div></div>";
+  var at = h.indexOf('<a class="reflnk"'); if (at < 0) at = h.indexOf('<section class="card stack">');
+  return at < 0 ? h + box : h.slice(0, at) + box + h.slice(at);
+};
+var _vMesCal = vMes;
+vMes = function(){
+  var h = _vMesCal.apply(this, arguments);
+  var mine = GROUPES.filter(function(g){ return joined.has(g.id); });
+  if (!mine.length) return h;
+  var C = SG_CAL_T[LANG] || SG_CAL_T.fr, btn = '<button type="button" class="btn btn-ghost sg-cal-all" data-cal-all>📅 ' + C.all + "</button>";
+  var i = h.indexOf("</h1>"); i = i < 0 ? -1 : h.indexOf("</div>", i);
+  return i < 0 ? h + btn : h.slice(0, i + 6) + btn + h.slice(i + 6);
+};
+document.addEventListener("click", function(ev){
+  var b = ev.target.closest && ev.target.closest("[data-cal-ics], [data-cal-all]"); if (!b) return;
+  var list = b.hasAttribute("data-cal-all") ? GROUPES.filter(function(g){ return joined.has(g.id); }) : GROUPES.filter(function(g){ return g.id === b.dataset.calIcs; });
+  list = list.map(SG_CAL_EV).filter(Boolean); if (list.length) SG_CAL_ICS(list);
+});
