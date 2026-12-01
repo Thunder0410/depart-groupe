@@ -713,13 +713,14 @@ var SG_INVCANDS = null;
 
   /* ---------- Profil public : vraies données ---------- */
   MP_FIND = function(slug){
+    if (slug === "moi") return S.uid ? MP_ME() : null;
     var hit = null;
     S.people.forEach(function(p){ if (!hit && p.id !== S.uid && MP_SLUG(p.key) === slug) hit = p; });
     if (!hit) return null;
     return {k:hit.key, m:personArr(hit.id), groups:GROUPES.filter(function(g){ return g.leader === hit.id || g.membres.some(function(m){ return m[4] === hit.id; }); }), id:hit.id};
   };
   var _mpMe = MP_ME;
-  MP_ME = function(){ var e = _mpMe.apply(this, arguments); e.m[3] = S.past.length; return e; };
+  MP_ME = function(){ var e = _mpMe.apply(this, arguments); e.m[3] = S.past.length; e.id = S.uid; return e; };
   MP_SPORTS = function(e){
     if (e.me) { var a = SG_LOAD(); return a && a.sports && a.sports.length ? a.sports.filter(function(k){ return SPORTS[k]; }) : [SPORT_KEY]; }
     var p = S.people.get(e.id || idOfKey(e.k)); var s = p && p.sports && p.sports.length ? p.sports.filter(function(k){ return SPORTS[k]; }) : [];
@@ -886,7 +887,7 @@ var SG_INVCANDS = null;
       var row = a.closest(".member, .rate-row, .pod, li"), av = row && row.querySelector(".av"); if (!av || av.classList.contains("me")) return;
       av.style.backgroundImage = 'url("' + url + '")'; av.classList.add("ph-on");
     });
-    var mh = document.querySelector("#main .mp-av:not(.me)");
+    var mh = document.querySelector("#main .mp-av");
     if (mh && /^#membre-/.test(location.hash)) { var e = MP_FIND(location.hash.slice(8)), u = e && S.photoUrl[e.id]; if (u) { mh.style.backgroundImage = 'url("' + u + '")'; mh.classList.add("ph-on"); } }
   }
 
@@ -1716,7 +1717,7 @@ var SG_INVCANDS = null;
     if (!S.uid) { if (me) me.remove(); }
     else {
       if (!me) { me = document.createElement("button"); me.type = "button"; me.id = "sg-me-top"; me.className = "sg-me-top"; me.setAttribute("data-nofix", "");
-        me.addEventListener("click", function(){ SG_PROFILE(); }); var bell = top.querySelector(".sgn"); top.insertBefore(me, bell ? bell.nextSibling : null); }
+        me.addEventListener("click", function(){ SG_MY_PAGE(); }); var bell = top.querySelector(".sgn"); top.insertBefore(me, bell ? bell.nextSibling : null); }
       me.setAttribute("aria-label", IT("me")); me.title = IT("me");
       var key = (url || "") + "|" + ini; if (me.dataset.k !== key) { me.dataset.k = key; me.style.backgroundImage = url ? 'url("' + url + '")' : ""; me.textContent = url ? "" : ini; me.classList.toggle("ph-on", !!url); }
     }

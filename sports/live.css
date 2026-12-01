@@ -139,3 +139,6 @@ input.mf-code{font-size:1.4rem;letter-spacing:.3em;font-variant-numeric:tabular-
 .adm-dispo{border-collapse:collapse;width:100%;font-size:.9rem}
 .adm-dispo th,.adm-dispo td{padding:6px 8px;border-bottom:1px solid var(--line,#e3e7ea);text-align:left;white-space:nowrap}
 .adm-dispo td.num{text-align:right;font-variant-numeric:tabular-nums}
+/* Ma vitrine (profil public vu par les autres) : bouton Modifier bien visible */
+.mp-edit-top{margin-top:10px;align-self:flex-start;width:max-content;max-width:100%}
+.mp-vis .kv b{text-align:right}

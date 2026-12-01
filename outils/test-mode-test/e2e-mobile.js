@@ -17,16 +17,17 @@ let step = 0; const ok = (c, m) => { step++; console.log((c ? "OK  " : "FAIL") +
   for (let i = 0; i < 3; i++) { await p.click("#sglegal [data-next]"); await sleep(400); }
   await sleep(2500); await p.evaluate(() => { const i = document.getElementById("intro"); if (i) i.hidden = true; }); await sleep(300);
   ok(await p.evaluate(() => { const b = document.getElementById("sg-me-top"); return !!b && b.checkVisibility() && b.textContent === "M"; }), "bandeau du haut : rond « M » (pas encore de photo)");
-  await p.click("#sg-me-top"); await sleep(400);
-  ok(await p.evaluate(() => !document.getElementById("sglegal").hidden && !!document.querySelector("#sglegal [data-pwd]")), "toucher le rond ouvre le profil");
-  await p.click("#sglegal .sgl-x"); await sleep(200);
+  await p.click("#sg-me-top"); await sleep(700);
+  ok(await p.evaluate(() => location.hash === "#membre-moi" && !!document.querySelector("#main .mp-vis") && !!document.querySelector("#main .mp-edit-top")), "toucher le rond ouvre ma vitrine (ce que voient les autres) avec « Modifier mon profil »");
+  await p.click("#main .mp-edit-top"); await sleep(400);
+  ok(await p.evaluate(() => !document.getElementById("sglegal").hidden && !!document.querySelector("#sglegal [data-pwd]")), "« Modifier mon profil » ouvre les réglages");
+  await p.click("#sglegal .sgl-x"); await sleep(200); await p.evaluate(() => { location.hash = "accueil"; }); await sleep(400);
   // Menu en haut à gauche → Profil : le menu se ferme tout seul
   await p.click("#sgm-btn"); await sleep(300);
   ok(await p.evaluate(() => !document.getElementById("sgm-sheet").hidden), "menu ouvert");
   ok(!pages || await p.evaluate(() => !!document.querySelector("#sgm-sheet .sgm-ins")), "menu : bouton « Installe l'appli » en haut");
   await p.click("#sgm-sheet [data-acc='profile']"); await sleep(500);
-  ok(await p.evaluate(() => document.getElementById("sgm-sheet").hidden && !document.getElementById("sglegal").hidden && !!document.querySelector("#sglegal [data-pwd]")), "choisir « Profil » dans le menu ferme le menu et montre le profil");
-  await p.click("#sglegal .sgl-x"); await sleep(200);
+  ok(await p.evaluate(() => document.getElementById("sgm-sheet").hidden && location.hash === "#membre-moi" && !!document.querySelector("#main .mp-vis")), "choisir « Profil » dans le menu ferme le menu et montre ma vitrine");
   // Photo de profil : elle apparaît dans le bandeau
   await p.evaluate(() => { const c = document.createElement("canvas"); c.width = c.height = 40; const x = c.getContext("2d"); x.fillStyle = "#c0392b"; x.fillRect(0, 0, 40, 40);
     SG_LV.S.photoUrl[SG_LV.S.uid] = c.toDataURL(); location.hash = "groupes"; }); await sleep(600);

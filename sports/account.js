@@ -75,7 +75,7 @@ function SG_ACCOUNT_BAR(){
     var el = document.getElementById(p[1]);
     if (!el) { el = document.createElement("div"); el.id = p[1]; el.className = "sgacct " + p[1]; el.setAttribute("data-nofix", ""); if (p[0] === ".demorow") host.insertBefore(el, host.children[1] || null); else host.appendChild(el); }
     el.innerHTML = html;
-    el.querySelectorAll("[data-acc]").forEach(function(b){ b.addEventListener("click", function(){ var k = b.dataset.acc; if (k === "login") SG_LOGIN(); else if (k === "signup") SG_SIGNUP(1); else SG_PROFILE(); }); });
+    el.querySelectorAll("[data-acc]").forEach(function(b){ b.addEventListener("click", function(){ var k = b.dataset.acc; if (k === "login") SG_LOGIN(); else if (k === "signup") SG_SIGNUP(1); else if (typeof SG_MY_PAGE === "function") SG_MY_PAGE(); else SG_PROFILE(); }); });
   });
 }
 
