@@ -41,7 +41,7 @@ var SG_INVCANDS = null;
     lbT:"Bonus chef de file", lbBonus:function(a,g,r,f){ return "Ici, il manque des groupes : " + a + " personne" + (a > 1 ? "s" : "") + " dispo pour " + g + " groupe" + (g > 1 ? "s" : "") + ". Si ta sortie part avec au moins " + r + " participants (dont " + f + " hors de tes favoris) et sans signalement, tu gagnes 1 semaine de Plus."; }, lbNo:function(a,g){ return "Ce créneau a déjà assez de groupes (" + a + " dispo pour " + g + ") : pas de bonus ici, mais ta sortie est la bienvenue."; }, lbJoin:function(a,g){ return "Peu de monde dispo sur ce créneau (" + a + " pour " + g + " groupes). Rejoindre un groupe existant donnera des sorties plus fournies."; }, lbSee:"Voir les sorties", lbWon:function(n){ return n + " semaine" + (n > 1 ? "s" : "") + " de Plus gagnée" + (n > 1 ? "s" : "") + " comme chef de file. Elles seront ajoutées quand Plus deviendra payant (pour l'instant, Plus est offert)."; },
     plusFree:"Offert à tous les membres pendant la phase de test. Aucun paiement.", emailChange:"Un lien de confirmation a été envoyé à ta nouvelle adresse.",
     pwdOk:"Mot de passe modifié.", newPwdT:"Choisis un nouveau mot de passe", resetSent:"Si un compte existe pour cette adresse, un lien vient d'être envoyé.", needEmail:"Indique d'abord ton e-mail.",
-    reportAsk:"Qu'est-ce qui pose problème ? (facultatif, l'équipe seule le lit)", reported:"Merci. L'équipe vérifie, la personne n'est pas prévenue.",
+    reportBtn:"Signaler", reportAsk:"Qu'est-ce qui pose problème ? (facultatif, l'équipe seule le lit)", reported:"Merci. L'équipe vérifie, la personne n'est pas prévenue.",
     welcome:"Bienvenue", noRides:"Pas encore de sortie de prévue par ici. Lance la première !", deleted:"Compte et données supprimés.", strava:"La connexion Strava arrivera après la phase de test.",
     critSoon:"Le détail par critère des autres membres arrivera quand il y aura assez d'avis.", photoErr:"La photo n'a pas pu être envoyée.", loginFirst:"Connecte-toi pour voir les membres et les messages du groupe.",
     adm:{lb:"Bonus chef de file (robinet offre/demande)", lbHint:"1 semaine de Plus par sortie réussie, seulement là où il manque des groupes. Rapport = personnes dispo sans groupe ÷ groupes ouverts (même jour, créneau, zone, allure).", lbSave:"Enregistrer", lbSaved:"Réglages enregistrés.", lbGiven:function(n, m){ return n + " semaine(s) accordée(s) au total, dont " + m + " ces 30 derniers jours."; }, lbF:{ratio_bonus:"Rapport mini pour le bonus", ratio_join:"Sous ce rapport : proposer de rejoindre un groupe", min_riders:"Participants mini (hors chef de file)", min_nonfav:"Dont hors favoris, mini", cap_week:"Plafond par semaine", cap_year:"Plafond par an", radius_km:"Rayon de la zone (km)", pace_tol:"Écart d'allure toléré"},
@@ -58,7 +58,7 @@ var SG_INVCANDS = null;
     lbT:"Bonus voor de kopman", lbBonus:function(a,g,r,f){ return "Hier zijn groepen nodig: " + a + " beschikbaar voor " + g + " groep(en). Vertrekt je rit met minstens " + r + " deelnemers (waarvan " + f + " buiten je favorieten) en zonder melding, dan krijg je 1 week Plus."; }, lbNo:function(a,g){ return "Dit tijdslot heeft al genoeg groepen (" + a + " beschikbaar voor " + g + "): geen bonus hier, maar je rit is welkom."; }, lbJoin:function(a,g){ return "Weinig mensen beschikbaar in dit tijdslot (" + a + " voor " + g + " groepen). Sluit je liever aan bij een bestaande groep."; }, lbSee:"Ritten bekijken", lbWon:function(n){ return n + " week/weken Plus verdiend als kopman. Ze worden toegevoegd zodra Plus betalend wordt (nu is Plus gratis)."; },
     plusFree:"Gratis voor alle leden tijdens de testfase. Geen betaling.", emailChange:"Er is een bevestigingslink naar je nieuwe adres gestuurd.",
     pwdOk:"Wachtwoord gewijzigd.", newPwdT:"Kies een nieuw wachtwoord", resetSent:"Als er een account bestaat voor dit adres, is er een link gestuurd.", needEmail:"Vul eerst je e-mailadres in.",
-    reportAsk:"Wat is het probleem? (optioneel, enkel het team leest dit)", reported:"Bedankt. Het team kijkt het na, de persoon krijgt geen melding.",
+    reportBtn:"Melden", reportAsk:"Wat is het probleem? (optioneel, enkel het team leest dit)", reported:"Bedankt. Het team kijkt het na, de persoon krijgt geen melding.",
     welcome:"Welkom", noRides:"Hier is nog geen rit gepland. Start de eerste!", deleted:"Account en gegevens gewist.", strava:"De koppeling met Strava komt na de testfase.",
     critSoon:"Details per criterium van andere leden volgen zodra er genoeg beoordelingen zijn.", photoErr:"De foto kon niet verstuurd worden.", loginFirst:"Log in om de leden en berichten van de groep te zien.",
     adm:null},
@@ -72,7 +72,7 @@ var SG_INVCANDS = null;
     lbT:"Ride leader bonus", lbBonus:function(a,g,r,f){ return "Groups are needed here: " + a + " available for " + g + " group(s). If your ride leaves with at least " + r + " riders (" + f + " outside your favourites) and no report, you earn 1 week of Plus."; }, lbNo:function(a,g){ return "This slot already has enough groups (" + a + " available for " + g + "): no bonus here, but your ride is welcome."; }, lbJoin:function(a,g){ return "Few people available in this slot (" + a + " for " + g + " groups). Joining an existing group will make fuller rides."; }, lbSee:"See rides", lbWon:function(n){ return n + " week(s) of Plus earned as ride leader. They will be added when Plus becomes paid (Plus is free for now)."; },
     plusFree:"Free for all members during the test phase. No payment.", emailChange:"A confirmation link has been sent to your new email.",
     pwdOk:"Password changed.", newPwdT:"Choose a new password", resetSent:"If an account exists for this email, a link has just been sent.", needEmail:"Enter your email first.",
-    reportAsk:"What's the problem? (optional, only the team reads it)", reported:"Thanks. The team will check; the person isn't notified.",
+    reportBtn:"Report", reportAsk:"What's the problem? (optional, only the team reads it)", reported:"Thanks. The team will check; the person isn't notified.",
     welcome:"Welcome", noRides:"No rides planned around here yet. Start the first one!", deleted:"Account and data deleted.", strava:"Strava linking will come after the test phase.",
     critSoon:"Other members' per-criterion details will come once there are enough reviews.", photoErr:"The photo couldn't be uploaded.", loginFirst:"Log in to see the group's members and messages.",
     adm:null},
@@ -86,7 +86,7 @@ var SG_INVCANDS = null;
     lbT:"Bonus für Gruppenleiter", lbBonus:function(a,g,r,f){ return "Hier fehlen Gruppen: " + a + " verfügbar für " + g + " Gruppe(n). Startet deine Ausfahrt mit mindestens " + r + " Teilnehmenden (davon " + f + " außerhalb deiner Favoriten) und ohne Meldung, bekommst du 1 Woche Plus."; }, lbNo:function(a,g){ return "Dieses Zeitfenster hat schon genug Gruppen (" + a + " verfügbar für " + g + "): hier kein Bonus, aber deine Ausfahrt ist willkommen."; }, lbJoin:function(a,g){ return "Wenig Leute in diesem Zeitfenster verfügbar (" + a + " für " + g + " Gruppen). Schließ dich lieber einer bestehenden Gruppe an."; }, lbSee:"Ausfahrten ansehen", lbWon:function(n){ return n + " Woche(n) Plus als Gruppenleiter verdient. Sie werden gutgeschrieben, sobald Plus kostenpflichtig wird (derzeit ist Plus gratis)."; },
     plusFree:"Während der Testphase für alle Mitglieder kostenlos. Keine Zahlung.", emailChange:"Ein Bestätigungslink wurde an deine neue Adresse geschickt.",
     pwdOk:"Passwort geändert.", newPwdT:"Wähle ein neues Passwort", resetSent:"Falls ein Konto mit dieser Adresse existiert, wurde gerade ein Link geschickt.", needEmail:"Gib zuerst deine E-Mail ein.",
-    reportAsk:"Was ist das Problem? (optional, nur das Team liest es)", reported:"Danke. Das Team prüft es, die Person wird nicht benachrichtigt.",
+    reportBtn:"Melden", reportAsk:"Was ist das Problem? (optional, nur das Team liest es)", reported:"Danke. Das Team prüft es, die Person wird nicht benachrichtigt.",
     welcome:"Willkommen", noRides:"Hier ist noch keine Ausfahrt geplant. Starte die erste!", deleted:"Konto und Daten gelöscht.", strava:"Die Strava-Verknüpfung kommt nach der Testphase.",
     critSoon:"Details pro Kriterium anderer Mitglieder folgen, sobald es genug Bewertungen gibt.", photoErr:"Das Foto konnte nicht hochgeladen werden.", loginFirst:"Melde dich an, um die Mitglieder und Nachrichten der Gruppe zu sehen.",
     adm:null}
@@ -241,6 +241,9 @@ var SG_INVCANDS = null;
 
   async function load(){
     TODAY = isoToday();
+    /* Réglage des fonctions (sports/flags.js) : état choisi par l'admin, lisible par tous */
+    sb.from("app_settings").select("value").eq("key", "features").maybeSingle().then(function(fz){
+      if (fz && !fz.error && SG_FLAGS_APPLY(fz.data ? fz.data.value : {})) rerender(); });
     loadEvents();
     var end = addIso(TODAY, 6), sport = SPORT_KEY;
     var ridesQ = sb.from("rides").select(RIDE_COLS).eq("sport", sport).gte("jour", TODAY).lte("jour", end).eq("cancelled", false).order("jour").order("heure");
@@ -265,10 +268,10 @@ var SG_INVCANDS = null;
       sb.from("lists").select("target,kind,alert").eq("owner", uid),
       sb.from("dispos").select("jour,slot,meteo").eq("user_id", uid).eq("sport", sport).gte("jour", TODAY),
       sb.from("reviews").select("ride_id").eq("author", uid),
-      sb.rpc("sg_my_trust"), sb.rpc("sg_pace_hist", {p_sport:sport}), sb.rpc("sg_challenges", {p_sport:sport}), sb.rpc("sg_my_referrals"),
+      sb.rpc("sg_my_trust"), SG_ON("allures") ? sb.rpc("sg_pace_hist", {p_sport:sport}) : {data:[]}, SG_ON("competition") ? sb.rpc("sg_challenges", {p_sport:sport}) : {data:{}}, SG_ON("parrainage") ? sb.rpc("sg_my_referrals") : {data:[]},
       sb.from("rdv_responses").select("rdv_id,jour,resp,split").eq("user_id", uid).gte("jour", TODAY), sb.rpc("sg_rdv_counts", {p_sport:sport}),
-      sb.from("plus_credits").select("weeks,reason,created_at").eq("user_id", uid), sb.from("app_settings").select("value").eq("key", "leader_bonus").maybeSingle(),
-      sb.from("ride_invites").select("ride_id,declined").eq("user_id", uid), sb.rpc("sg_my_friends")
+      SG_ON("plus") ? sb.from("plus_credits").select("weeks,reason,created_at").eq("user_id", uid) : {data:[]}, SG_ON("plus") ? sb.from("app_settings").select("value").eq("key", "leader_bonus").maybeSingle() : {data:null},
+      SG_ON("invitations") ? sb.from("ride_invites").select("ride_id,declined").eq("user_id", uid) : {data:[]}, sb.rpc("sg_my_friends")
     ]);
     out.myInv = first[16] && !first[16].error ? first[16].data || [] : [];
     out.friends = (first[17] && !first[17].error ? first[17].data || [] : []).map(function(x){ return x && typeof x === "object" ? x.id : x; }).filter(Boolean);
@@ -295,7 +298,7 @@ var SG_INVCANDS = null;
       upIds.length ? sb.rpc("sg_hidden_rides", {p_ids:upIds}) : {data:[]},
       rides.filter(function(r){ return mineIds.indexOf(r.id) >= 0; }).length ? sb.from("messages").select("id,ride_id,user_id,body,created_at").in("ride_id", rides.filter(function(r){ return mineIds.indexOf(r.id) >= 0; }).map(function(r){ return r.id; })).order("created_at") : {data:[]},
       upIds.length ? sb.from("ride_maybe").select("ride_id,user_id").in("ride_id", upIds) : {data:[]},
-      leadIds.length ? sb.from("ride_invites").select("ride_id,user_id,declined").in("ride_id", leadIds) : {data:[]},
+      leadIds.length && SG_ON("invitations") ? sb.from("ride_invites").select("ride_id,user_id,declined").in("ride_id", leadIds) : {data:[]},
       mineUp.length ? sb.from("ride_keep").select("ride_id,user_id").in("ride_id", mineUp) : {data:[]},
       mineUp.length ? sb.from("ride_late").select("ride_id,user_id,minutes,created_at").in("ride_id", mineUp) : {data:[]}
     ]);
@@ -316,7 +319,7 @@ var SG_INVCANDS = null;
     if (out.prof.is_admin) {
       var adm = await Promise.all([sb.rpc("sg_admin_stats"), sb.from("rdv_spots").select("*").eq("approved", false).order("created_at"),
         sb.from("rides").select(RIDE_COLS).not("org", "is", null).gte("jour", TODAY).eq("cancelled", false)]);
-      var lbc = await sb.from("plus_credits").select("weeks,created_at"); S.adminCredits = (lbc && lbc.data) || [];
+      var lbc = SG_ON("plus") ? await sb.from("plus_credits").select("weeks,created_at") : null; S.adminCredits = (lbc && lbc.data) || [];
       S.admin = chk(adm[0]); S.adminRdv = chk(adm[1]) || []; S.adminClubs = (chk(adm[2]) || []).filter(function(r){ return r.org && !r.org.verified; });
     }
     out.rides = rides.filter(function(r){ return mineIds.indexOf(r.id) >= 0 || (!hidden.has(r.id) && brussels(r.jour, String(r.heure).slice(0, 5)) > new Date()); });
@@ -778,6 +781,11 @@ var SG_INVCANDS = null;
     return out;
   };
 
+  /* ---------- Admin : réglage des fonctions (sports/flags.js) enregistré pour tous ---------- */
+  SG_FLAGS_PERSIST = function(v){
+    return sb.from("app_settings").update({value:v, updated_at:new Date().toISOString()}).eq("key", "features").then(function(r){ if (r.error) { fail(r.error); return false; } return true; });
+  };
+
   /* ---------- Admin : vrais chiffres ---------- */
   var ADM = LVT.fr.adm;
   vAdmin = function(){
@@ -791,7 +799,7 @@ var SG_INVCANDS = null;
       '<section class="card stack"><h2>' + ADM.flags + "</h2><div>" + ((A.flags || []).map(function(f){ return '<div class="q-row"><div><b>' + esc(f.who) + "</b><br><small class=\"muted\">" + ADM.times(f.n) + " · " + esc(f.g) + "</small></div></div>"; }).join("") || '<p class="muted">' + ADM.none + "</p>") + "</div></section>" +
       '<section class="card stack adm-side"><h2>' + ADM.rdv + "</h2><div>" + (S.adminRdv.map(function(r){ return '<div class="q-row"><div><b>' + esc(r.ville) + "</b> · " + wdName(r.wd) + " " + String(r.h).slice(0, 5) + '<br><small class="muted">' + esc(r.spot) + '</small></div><div class="row">' + b('data-lv-rdv="' + r.id + '|ok"', ADM.publish, true) + b('data-lv-rdv="' + r.id + '|no"', ADM.refuse) + "</div></div>"; }).join("") || '<p class="muted">' + ADM.none + "</p>") + "</div></section>" +
       '<section class="card stack adm-side"><h2>' + ADM.clubs + "</h2><div>" + (S.adminClubs.map(function(r){ return '<div class="q-row"><div><b>' + esc(r.org.name || "?") + "</b><br><small class=\"muted\">" + esc(r.nom || "") + " · " + fmtDate(r.jour, {day:"numeric", month:"short"}) + '</small></div><div class="row">' + b('data-lv-club="' + r.id + '"', ADM.verify, true) + "</div></div>"; }).join("") || '<p class="muted">' + ADM.none + "</p>") + "</div></section>" +
-      admLeaderBonus() + admCharts();
+      SG_FLAGS_ADMIN_HTML() + (SG_ON("plus") ? admLeaderBonus() : "") + admCharts();
   };
   function admLeaderBonus(){
     var v = S.lb || {}, keys = ["ratio_bonus","ratio_join","min_riders","min_nonfav","cap_week","cap_year","radius_km","pace_tol"];
@@ -873,6 +881,21 @@ var SG_INVCANDS = null;
       var why = prompt(LV("reportAsk"), ""); if (why === null) return;
       sb.from("reports").insert({reporter:S.uid, target:e.id, reason:String(why).slice(0, 500)}).then(chk).then(function(){ rp = document.querySelector("#main [data-mp-report]"); if (rp) rp.disabled = true; toast(LV("reported")); }, fail);
     });
+    /* Profil public éteint (sports/flags.js) : « Signaler » directement sur chaque membre du groupe (DSA) */
+    if (!SG_ON("profil") && /^#groupe-/.test(location.hash)) {
+      var gg = GROUPES.find(function(x){ return x.id === location.hash.slice(8); });
+      if (gg) document.querySelectorAll("#main .member").forEach(function(row){
+        var who = row.querySelector(".who > b"), act = row.querySelector(".mact"); if (!who || !act || act.querySelector("[data-sg-rep]")) return;
+        var m = gg.membres.find(function(x){ return key(x) === who.textContent.trim(); }); if (!m || !m[4] || m[4] === S.uid) return;
+        var bt = document.createElement("button"); bt.type = "button"; bt.className = "ib"; bt.dataset.sgRep = m[4]; bt.textContent = "⚑";
+        bt.title = LV("reportBtn"); bt.setAttribute("aria-label", LV("reportBtn") + " " + key(m)); act.appendChild(bt);
+        bt.addEventListener("click", function(){
+          if (!S.uid) { toast(LV("needAcc")); SG_SIGNUP(1); return; }
+          var why = prompt(LV("reportAsk"), ""); if (why === null) return;
+          sb.from("reports").insert({reporter:S.uid, target:m[4], reason:String(why).slice(0, 500)}).then(chk).then(function(){ bt.disabled = true; toast(LV("reported")); }, fail);
+        });
+      });
+    }
   };
 
   /* Bonus chef de file : on montre avant de publier si le créneau manque de groupes (offre / demande) */
@@ -1851,9 +1874,13 @@ var SG_INVCANDS = null;
     if (!isPadel()) return;
     var po = document.querySelector("#main [data-pd-open]"); if (po && !po.dataset.b) { po.dataset.b = 1; po.addEventListener("click", function(){ SG_PROFILE(); }); }
     /* Catégorie jouée à côté du prénom, et la ligne complète (avec la fiche officielle) sur le profil d'un membre */
-    document.querySelectorAll("#main a.mlink[data-member]").forEach(function(a){
+    /* Sans profil public (sports/flags.js), le prénom n'est pas un lien : on retrouve le membre dans le groupe affiché */
+    var gq = /^#groupe-/.test(location.hash) ? GROUPES.find(function(x){ return x.id === location.hash.slice(8); }) : null;
+    document.querySelectorAll("#main a.mlink[data-member], #main .member .who > b:first-child").forEach(function(a){
       var row = a.parentNode; if (row.querySelector(".pd-tag")) return;
-      var k = MP_SEEN[a.dataset.member] || null, id = k ? idOfKey(k) : null, p = id && S.people.get(id); if (!p || !p.padel || !p.padel.play) return;
+      var k = a.dataset.member ? MP_SEEN[a.dataset.member] || null : null, id = k ? idOfKey(k) : null;
+      if (!a.dataset.member) { var mm = gq && gq.membres.find(function(x){ return key(x) === a.textContent.trim(); }); id = mm ? mm[4] : (a.closest(".member") && a.closest(".member").querySelector(".av.me") ? S.uid : null); }
+      var p = id && (id === S.uid ? S.prof : S.people.get(id)); if (!p || !p.padel || !p.padel.play) return;
       var t = document.createElement("span"); t.className = "pd-tag"; t.textContent = p.padel.play; t.title = PDT("playsIn") + " " + p.padel.play; (a.nextElementSibling && a.nextElementSibling.classList.contains("sg-jer") ? a.nextElementSibling : a).after(t); });
     if (/^#membre-/.test(location.hash)) { var e = MP_FIND(location.hash.slice(8)), h1 = document.querySelector("#main h1"), p = e && (e.id === S.uid ? S.prof : S.people.get(e.id));
       if (h1 && p && p.padel && p.padel.play && !document.querySelector("#main .pd-member")) { var d = document.createElement("p"); d.className = "pd-member"; d.innerHTML = padelLine(p.padel, true); h1.after(d); } }

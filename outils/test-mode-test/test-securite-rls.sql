@@ -403,4 +403,22 @@ do $$ begin
     raise exception 'FAILLE 9e : l''admin ne voit pas les fictifs'; end if;
   raise notice 'OK 9e : l''admin voit les fictifs';
 end $$;
+-- 10. Réglage des fonctions (drapeaux) : lisible par tous, modifiable par l'admin seulement
+reset role;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000006',true);
+select set_config('request.jwt.claims','{"sub":"a0000000-0000-0000-0000-000000000006","aal":"aal1"}',true);
+update public.app_settings set value = '{"plus":{"on":true}}' where key = 'features';
+reset role;
+do $$ begin
+  if (select value from public.app_settings where key = 'features') ? 'plus' then
+    raise exception 'FAILLE 10 : un membre rallume une fonction pour tout le site'; end if;
+  raise notice 'OK 10 : un membre ne peut pas changer le réglage des fonctions';
+end $$;
+set local role anon;
+do $$ begin
+  if not exists (select 1 from public.app_settings where key = 'features') then raise exception 'FAILLE 10b : réglage illisible sans compte'; end if;
+  raise notice 'OK 10b : réglage des fonctions lisible sans compte';
+end $$;
+reset role;
 rollback;

@@ -196,11 +196,12 @@ function MP_VIS(){
     (rt ? row(M.vRefs, esc(rt.visOpts[+a.refVis || 0] || rt.visOpts[0])) : "") +
     (lv ? row(M.vStory, lv.story_ok ? M.yes : M.no) : "") + "</section>";
 }
-function SG_MY_PAGE(){ if (location.hash === "#membre-moi") { if (typeof rerender === "function") rerender(); } else location.hash = "membre-moi"; }
+function SG_MY_PAGE(){ if (!SG_ON("profil") && typeof SG_PROFILE === "function") { SG_PROFILE(); return; } if (location.hash === "#membre-moi") { if (typeof rerender === "function") rerender(); } else location.hash = "membre-moi"; }
 
 /* Photo et nom cliquables partout */
 var MP_NAMES = ".member .who > b:first-child, .rate-row .who > b:first-child, .pod .nm, .sg-bn, .lb:not(.blur) .lb-row > span:nth-child(2), .msg > b";
 function MP_LINK(root){
+  if (!SG_ON("profil") && role !== "admin") return;   /* pas de profil à consulter pendant le test (sports/flags.js) */
   var h = (location.hash || "").slice(1), g = h.indexOf("groupe-") === 0 ? GROUPES.filter(function(x){ return x.id === h.slice(7); })[0] : null, me = MP_MEKEY();
   root.querySelectorAll(MP_NAMES).forEach(function(el){
     if (el.closest("a, [data-mp-done]")) return;

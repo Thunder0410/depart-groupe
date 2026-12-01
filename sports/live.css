@@ -166,3 +166,11 @@ input.mf-code{font-size:1.4rem;letter-spacing:.3em;font-variant-numeric:tabular-
 .iv-h{font-size:12.5px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin:8px 0 0}
 .iv-star{color:var(--warn)}
 .iv-q{width:100%}
+/* Section « Bientôt sur SportsGroup » et réglage des fonctions (sports/flags.js) */
+.sg-soon summary{cursor:pointer;list-style:revert}
+.sg-soon .sg-soon-list{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:10px}
+.sg-soon .sg-soon-list li{display:grid;gap:2px;font-size:14.5px}
+.sg-soon .sg-soon-list b{font-size:14px}
+.sg-flag-row{align-items:center;cursor:pointer}
+.sg-flag-row input{width:22px;height:22px}
+.sg-frozen h1{margin:4px 0}

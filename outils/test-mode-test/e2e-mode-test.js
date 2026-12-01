@@ -1,0 +1,58 @@
+// Mode « test » (sports/flags.js) : les fonctions éteintes ne laissent aucune trace, la section « Bientôt » est là,
+// l'admin rallume une fonction pour tout le monde. Site construit avec SG_MODE=test (valeur par défaut).
+const { chromium, devices } = require("playwright");
+const { Pool } = require("pg");
+const BASE = "http://localhost:8787/";
+const db = new Pool({ host: "/tmp/pgsg", port: 5499, user: "postgres", database: "postgres" });
+const errors = []; const sleep = ms => new Promise(r => setTimeout(r, ms));
+let step = 0; const ok = (c, m) => { step++; console.log((c ? "OK  " : "FAIL") + " " + step + ". " + m); if (!c) process.exitCode = 1; };
+const HIDDEN = ['a[href="#plus"]', 'a[href="#defis"]', 'a[href="#parrainer"]', 'a[href="#confiance"]', "a[data-member]", '[data-sport-go="course"]', '[data-sport-go="muscu"]', 'a[href$="rando/"]', ".refchip", ".plusb"];
+async function signup(p, first, email) {
+  await p.goto(BASE); await sleep(1500); await p.evaluate(() => { const i = document.getElementById("intro"); if (i) i.hidden = true; });
+  await p.evaluate(() => SG_SIGNUP(1)); await sleep(200);
+  await p.fill("#a-first", first); await p.fill("#a-last", "Test"); await p.fill("#a-email", email); await p.fill("#a-pwd", "motdepasse123");
+  await p.check("#a-age"); await p.check("#a-terms");
+  for (let i = 0; i < 3; i++) { await p.click("#sglegal [data-next]"); await sleep(400); }
+  await sleep(2500); await p.evaluate(() => { const i = document.getElementById("intro"); if (i) i.hidden = true; });
+}
+const traces = p => p.evaluate(sels => sels.filter(s => [...document.querySelectorAll(s)].some(e => e.checkVisibility())), HIDDEN);
+(async () => {
+  const browser = await chromium.launch();
+  const ctx = await browser.newContext({ ...devices["iPhone 13"], serviceWorkers: "block" }); const p = await ctx.newPage();
+  p.on("pageerror", e => errors.push("pageerror: " + e.message));
+  await signup(p, "Martin", "martin.flags@test.be");
+  ok(await p.evaluate(() => SG_MODE === "test" && !SG_ON("plus") && !SG_ON("confiance") && SG_ON("inconnue")), "mode test : Plus et confiance éteints par défaut");
+  for (const h of ["accueil", "mes-sorties", "publier", "semaine", "cyclos", "rdv"]) {
+    await p.evaluate(h => { location.hash = h; }, h); await sleep(700);
+    const t = await traces(p); ok(!t.length, `#${h} : aucune trace des fonctions éteintes ${t.join(" ")}`);
+  }
+  for (const h of ["plus", "defis", "parrainer", "confiance", "membre-moi"]) {
+    await p.evaluate(h => { location.hash = h; }, h); await sleep(600);
+    ok(await p.evaluate(() => location.hash === "#accueil"), `#${h} renvoie à l'accueil`);
+  }
+  await p.click("#sgm-btn"); await sleep(400);
+  ok(await p.evaluate(() => { const s = document.getElementById("sgm-sheet"); return !!s && !s.querySelector('[data-sport-go="course"],[data-sport-go="natation"]') && !!s.querySelector('[data-sport-go="padel"]'); }), "menu : vélo et padel seulement");
+  await p.click("#sgm-sheet .sgm-x, #sgm-btn").catch(() => {}); await sleep(200);
+  await p.evaluate(() => { location.hash = "accueil"; }); await sleep(600);
+  ok(await p.evaluate(() => { const s = document.querySelector("[data-sg-soon]"); return !!s && /Bientôt sur SportsGroup/.test(s.textContent) && !s.querySelector("a,button"); }), "accueil : section « Bientôt sur SportsGroup » sans bouton");
+  await p.evaluate(() => { location.hash = "publier"; }); await sleep(700);
+  ok(await p.evaluate(() => { const w = document.querySelector('input[name="where"]'), v = document.querySelector('input[name="vis"]'); return (!w || !w.checkVisibility()) && (!v || !v.checkVisibility()); }), "publier : ni « En virtuel » ni « Sur invitation »");
+  // Sport gelé : la page ne montre qu'un message
+  const q = await ctx.newPage(); await q.goto(BASE + "course/"); await sleep(1500);
+  ok(await q.evaluate(() => !!document.querySelector(".sg-frozen") && !!document.querySelector('meta[name="robots"][content*="noindex"]')), "course à pied : page « bientôt », non indexée");
+  await q.close();
+  // L'admin rallume Plus pour tout le monde
+  await db.query("update profiles set is_admin = true where id = (select id from auth.users where email = 'martin.flags@test.be')");
+  await p.reload(); await sleep(2500); await p.evaluate(() => { const i = document.getElementById("intro"); if (i) i.hidden = true; location.hash = "admin"; }); await sleep(1000);
+  ok(await p.evaluate(() => document.querySelectorAll("[data-sg-flag]").length >= 10), "admin : liste des fonctions du test");
+  await p.click('[data-sg-flag="plus"]'); await sleep(1500);
+  const v = (await db.query("select value from app_settings where key = 'features'")).rows[0].value;
+  ok(v.plus && v.plus.on === true && /^\d{4}-\d\d-\d\d$/.test(v.plus.since), "admin : Plus rallumé et daté en base");
+  const p2 = await (await browser.newContext({ ...devices["iPhone 13"], serviceWorkers: "block" })).newPage();
+  await signup(p2, "Sophie", "sophie.flags@test.be");
+  await p2.evaluate(() => { location.hash = "plus"; }); await sleep(800);
+  ok(await p2.evaluate(() => location.hash === "#plus" && SG_ON("plus") && !SG_ON("competition")), "un autre membre voit Plus, la compétition reste éteinte");
+  await db.query("update app_settings set value = '{}' where key = 'features'");
+  console.log("ERREURS JS :", errors.length ? "\n" + errors.join("\n") : "aucune");
+  await browser.close(); await db.end();
+})().catch(e => { console.error(e); process.exit(1); });

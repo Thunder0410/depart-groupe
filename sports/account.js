@@ -98,7 +98,7 @@ var SG_STRAVA_BTN = function(){ return '<button type="button" class="sga-strava"
 /* Inscription en 3 étapes */
 var SG_DRAFT = {}, SG_STEP = 1;
 function SG_SIGNUP(step, draft){
-  var A = SG_A(); SG_STEP = step; if (draft) SG_DRAFT = draft; if (step === 1 && !draft && !SG_DRAFT._started) SG_DRAFT = {_started:true, sports:[SPORT_KEY], levels:{}, region:"namur", lang:LANG};
+  var A = SG_A(); SG_STEP = step; if (draft) SG_DRAFT = draft; if (step === 1 && !draft && !SG_DRAFT._started) SG_DRAFT = {_started:true, sports:[SPORT_KEY], levels:{}, region:SG_MODE === "test" ? "tournai" : "namur", lang:LANG};
   var d = SG_DRAFT, body;
   if (step === 1) body = SG_STRAVA_BTN() +
     '<div class="sga-row">' + SG_FIELD("a-first", A.first, "text", d.prenom, "", 'autocomplete="given-name" required') + SG_FIELD("a-last", A.last, "text", d.nom, A.lastHint, 'autocomplete="family-name"') + "</div>" +

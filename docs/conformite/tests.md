@@ -39,6 +39,7 @@ Base de test : `bootstrap.sql` puis `supabase/schema.sql` (voir `outils/test-mod
 | 5c-5d. Fichiers orphelins listés pour l'équipe, refusés aux membres | — | OK |
 | 6. Compte avec 2FA ouvert avec le seul mot de passe (aal1) : lecture, modification, droits d'équipe, suppression du compte, note de confiance ; avec le code (aal2) ; membre sans 2FA ; purge des 2FA non confirmées | — | OK (rien sans le code, tout avec ; sans 2FA inchangé ; essai de 2 jours effacé) |
 | 7. Disponibilités : créneau à 2 personnes caché (comptage et chef de file), agenda refusé sans amitié réciproque, « Personne » coupe le partage, tableau de l'équipe réservé et juste, preuve d'acceptation non effaçable | — | OK |
+| 10. Réglage des fonctions (`app_settings.features`) : un membre tente de rallumer une fonction pour tout le site ; lecture sans compte | — | OK (refusé ; lisible par tous) |
 
 ## 3. Scénarios dans un vrai navigateur (Playwright)
 
@@ -57,6 +58,7 @@ avec `SG_LIVE_URL=http://localhost:8787/sb python3 sports/build.py`. Base remise
 | `e2e-amis.js` | Agenda sur « Personne » par défaut, partage avec les seuls favoris réciproques, rien sous 3 personnes, tableau de l'équipe sans nom, preuve d'acceptation conservée à l'enregistrement du profil |
 | `e2e-2fa.js` | Double authentification facultative : annoncée à l'inscription, proposée sans insister (« Plus tard » 30 jours), activation par QR code local, base muette sans le code, désactivation en un clic |
 | `e2e-parrainage.js`, `e2e-chef-de-file.js`, `e2e-plus.js`, `e2e-grand-depart.js` | Parrainage, semaines de Plus, maillot, stories, défi photo, parcours GPX, Grand Départ |
+| `e2e-mode-test.js` | Mode « test » (site construit avec `SG_MODE=test`) : aucune trace des fonctions éteintes (liens, menus, routes, sports gelés non indexés), section « Bientôt » sans bouton, l'admin seul rallume une fonction pour tous. Les autres scénarios se lancent sur une construction `SG_MODE=complet` |
 
 ## Derniers résultats
 

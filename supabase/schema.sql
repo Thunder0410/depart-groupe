@@ -817,6 +817,9 @@ create table if not exists public.app_settings (
 insert into public.app_settings (key, value) values ('leader_bonus',
   '{"min_riders":3,"min_nonfav":1,"ratio_bonus":8,"ratio_join":4,"cap_week":1,"cap_year":12,"radius_km":30,"pace_tol":3}'::jsonb)
 on conflict (key) do nothing;
+-- Réglage des fonctions (sports/flags.js, docs/feature-flags.md) : {"plus":{"on":true,"since":"2026-12-15"}, …}.
+-- Vide = valeurs par défaut du mode du site (mode « test » : périmètre réduit). Modifié depuis l'espace Admin uniquement.
+insert into public.app_settings (key, value) values ('features', '{}'::jsonb) on conflict (key) do nothing;
 alter table public.app_settings enable row level security;
 drop policy if exists "réglages lisibles" on public.app_settings;
 drop policy if exists "réglages : équipe" on public.app_settings;
