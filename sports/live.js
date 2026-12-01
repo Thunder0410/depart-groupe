@@ -2281,12 +2281,13 @@ var SG_INVCANDS = null;
     c.id = "sg-fr"; c.className = "sg-fr card"; c.setAttribute("role", "dialog"); c.setAttribute("aria-label", q.st === "j7" ? FRT("after")(n) : FRT("first")(n));
     c.innerHTML = "<p><b>" + esc(q.st === "j7" ? FRT("after")(n) : FRT("first")(n)) + '</b></p><div class="sg-fr-sc" role="radiogroup">' +
       [1, 2, 3, 4, 5].map(function(i){ return '<button type="button" role="radio" aria-checked="false" data-fr-s="' + i + '">' + i + "</button>"; }).join("") +
-      '</div><div class="sg-fr-ends"><small>1 = ' + esc(FRT("lo")) + "</small><small>5 = " + esc(FRT("hi")) + '</small></div><textarea maxlength="300" rows="2" placeholder="' + esc(FRT("ph")) + '" aria-label="' + esc(FRT("ph")) + '"></textarea>' +
-      '<small class="muted">' + esc(FRT("priv")) + '</small><div class="sg-fr-act"><button type="button" class="btn btn-ghost" data-fr-no>' + esc(FRT("no")) + '</button><button type="button" class="btn btn-ghost" data-fr-later>' + esc(FRT("later")) +
-      '</button><button type="button" class="btn btn-main" data-fr-send>' + esc(FRT("send")) + "</button></div>";
+      '</div><div class="sg-fr-ends"><small>1 = ' + esc(FRT("lo")) + "</small><small>5 = " + esc(FRT("hi")) + '</small></div><div class="sg-fr-more" hidden><textarea maxlength="300" rows="2" placeholder="' + esc(FRT("ph")) + '" aria-label="' + esc(FRT("ph")) + '"></textarea>' +
+      '<small class="muted">' + esc(FRT("priv")) + '</small></div><div class="sg-fr-act"><button type="button" class="sg-fr-link" data-fr-no>' + esc(FRT("no")) + '</button><button type="button" class="sg-fr-link" data-fr-later>' + esc(FRT("later")) +
+      '</button><button type="button" class="btn btn-main sg-fr-send" data-fr-send hidden>' + esc(FRT("send")) + "</button></div>";
     document.body.appendChild(c);
     c.querySelectorAll("[data-fr-s]").forEach(function(b){ b.addEventListener("click", function(){ score = +b.dataset.frS;
-      c.querySelectorAll("[data-fr-s]").forEach(function(x){ x.setAttribute("aria-checked", String(+x.dataset.frS === score)); }); }); });
+      c.querySelectorAll("[data-fr-s]").forEach(function(x){ x.setAttribute("aria-checked", String(+x.dataset.frS === score)); });
+      c.querySelector(".sg-fr-more").hidden = false; c.querySelector("[data-fr-send]").hidden = false; }); });
     c.querySelector("[data-fr-send]").addEventListener("click", function(){ if (!score) { toast(FRT("pick")); return; } frSend(q, score, c.querySelector("textarea").value.trim(), c); });
     c.querySelector("[data-fr-no]").addEventListener("click", function(){ frSend(q, null, "", c); });
     c.querySelector("[data-fr-later]").addEventListener("click", function(){ S.frLater[q.k + q.st] = 1; c.remove(); });

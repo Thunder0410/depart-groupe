@@ -100,7 +100,7 @@ Le test démarre quand tout est coché.
 - [x] Échelle d'ambiance arrêtée à « Nerveux »
 - [x] Padel : regroupement par 4, niveau proche, sans réservation
 - [x] Espace admin : les cinq indicateurs ci-dessous lisibles par cercle
-- [ ] Parcours complet vérifié sur téléphone, en français
+- [x] Parcours complet vérifié sur téléphone, en français
 
 **Préparation des cercles**
 

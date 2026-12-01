@@ -868,13 +868,17 @@ input.mf-code{font-size:1.4rem;letter-spacing:.3em;font-variant-numeric:tabular-
 .adm-dispo.kpi td small{color:var(--muted);font-weight:400}
 .kpi-ok{color:var(--ok, #1e8a5a);font-weight:700}
 .kpi-ko{color:var(--warn, #b5531b);font-weight:700}
-.sg-fr{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:60;max-width:440px;margin:0 auto;display:flex;flex-direction:column;gap:8px;box-shadow:0 10px 30px rgba(0,0,0,.18);font-size:14.5px}
+.sg-fr.card{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:60;max-width:440px;margin:0 auto;display:flex;flex-direction:column;gap:6px;padding:12px 14px;background:var(--surface, #fff);backdrop-filter:none;box-shadow:0 10px 30px rgba(0,0,0,.22);font-size:14px}
+.sg-fr p{margin:0;font-size:14px;line-height:1.35}
+.sg-fr-more{display:flex;flex-direction:column;gap:4px}
+.sg-fr-link{background:none;border:0;padding:10px 8px;min-height:40px;font:inherit;font-size:13.5px;color:var(--muted);text-decoration:underline;cursor:pointer}
+.sg-fr-send{padding:8px 18px;min-height:40px}
 .sg-fr-sc{display:flex;gap:6px}
-.sg-fr-sc button{flex:1;min-height:44px;border-radius:10px;border:1px solid var(--line, #ccd);background:var(--card, #fff);font:inherit;font-weight:700;cursor:pointer}
-.sg-fr-sc button[aria-checked="true"]{background:var(--accent, #2a6);color:#fff;border-color:transparent}
+.sg-fr-sc button{flex:1;min-height:40px;border-radius:10px;border:1px solid var(--line, #ccd);background:var(--card, #fff);font:inherit;font-weight:700;cursor:pointer}
+.sg-fr-sc button[aria-checked="true"]{background:var(--brand, #1f4e79);color:#fff;border-color:transparent}
 .sg-fr-ends{display:flex;justify-content:space-between;color:var(--muted)}
 .sg-fr textarea{width:100%;font:inherit;padding:8px;border-radius:10px;border:1px solid var(--line, #ccd)}
-.sg-fr-act{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.sg-fr-act{display:flex;gap:4px;align-items:center;justify-content:flex-end}
 @media (min-width:900px){.sg-fr{bottom:20px;left:auto;right:20px}}
 
 /* ===== Identités visuelles SportsGroup (phase de test) =====
@@ -8157,12 +8161,13 @@ var SG_INVCANDS = null;
     c.id = "sg-fr"; c.className = "sg-fr card"; c.setAttribute("role", "dialog"); c.setAttribute("aria-label", q.st === "j7" ? FRT("after")(n) : FRT("first")(n));
     c.innerHTML = "<p><b>" + esc(q.st === "j7" ? FRT("after")(n) : FRT("first")(n)) + '</b></p><div class="sg-fr-sc" role="radiogroup">' +
       [1, 2, 3, 4, 5].map(function(i){ return '<button type="button" role="radio" aria-checked="false" data-fr-s="' + i + '">' + i + "</button>"; }).join("") +
-      '</div><div class="sg-fr-ends"><small>1 = ' + esc(FRT("lo")) + "</small><small>5 = " + esc(FRT("hi")) + '</small></div><textarea maxlength="300" rows="2" placeholder="' + esc(FRT("ph")) + '" aria-label="' + esc(FRT("ph")) + '"></textarea>' +
-      '<small class="muted">' + esc(FRT("priv")) + '</small><div class="sg-fr-act"><button type="button" class="btn btn-ghost" data-fr-no>' + esc(FRT("no")) + '</button><button type="button" class="btn btn-ghost" data-fr-later>' + esc(FRT("later")) +
-      '</button><button type="button" class="btn btn-main" data-fr-send>' + esc(FRT("send")) + "</button></div>";
+      '</div><div class="sg-fr-ends"><small>1 = ' + esc(FRT("lo")) + "</small><small>5 = " + esc(FRT("hi")) + '</small></div><div class="sg-fr-more" hidden><textarea maxlength="300" rows="2" placeholder="' + esc(FRT("ph")) + '" aria-label="' + esc(FRT("ph")) + '"></textarea>' +
+      '<small class="muted">' + esc(FRT("priv")) + '</small></div><div class="sg-fr-act"><button type="button" class="sg-fr-link" data-fr-no>' + esc(FRT("no")) + '</button><button type="button" class="sg-fr-link" data-fr-later>' + esc(FRT("later")) +
+      '</button><button type="button" class="btn btn-main sg-fr-send" data-fr-send hidden>' + esc(FRT("send")) + "</button></div>";
     document.body.appendChild(c);
     c.querySelectorAll("[data-fr-s]").forEach(function(b){ b.addEventListener("click", function(){ score = +b.dataset.frS;
-      c.querySelectorAll("[data-fr-s]").forEach(function(x){ x.setAttribute("aria-checked", String(+x.dataset.frS === score)); }); }); });
+      c.querySelectorAll("[data-fr-s]").forEach(function(x){ x.setAttribute("aria-checked", String(+x.dataset.frS === score)); });
+      c.querySelector(".sg-fr-more").hidden = false; c.querySelector("[data-fr-send]").hidden = false; }); });
     c.querySelector("[data-fr-send]").addEventListener("click", function(){ if (!score) { toast(FRT("pick")); return; } frSend(q, score, c.querySelector("textarea").value.trim(), c); });
     c.querySelector("[data-fr-no]").addEventListener("click", function(){ frSend(q, null, "", c); });
     c.querySelector("[data-fr-later]").addEventListener("click", function(){ S.frLater[q.k + q.st] = 1; c.remove(); });
