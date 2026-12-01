@@ -10,3 +10,43 @@ html.sg-live .demo{background:var(--ok-soft,#e6f4ea);color:var(--ok,#1e7b3a)}
 .sga-google:hover{background:#f6f6f6}
 .sga-google:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
 .view.still{animation:none}
+/* Bonus chef de file */
+.lv-lb{display:flex;flex-direction:column;gap:4px;padding:10px 12px;border-radius:12px;border:1px solid var(--line,#ddd);font-size:.92em;line-height:1.4}
+.lv-lb-ok{border-color:#2e9d5b;background:rgba(46,157,91,.08)}
+.lv-lb-join{border-color:#d08a1a;background:rgba(208,138,26,.08)}
+.lb-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.lb-grid label{display:flex;flex-direction:column;gap:4px;font-size:.9em}
+/* Maillot */
+.sg-jer{display:inline-flex;vertical-align:middle;margin-left:4px}
+.sg-jer svg,.sg-jsvg{display:block;flex:none}
+h1 .sg-jer{margin-left:8px}
+.sg-jer-motifs{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:8px}
+.sg-jer-motifs button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;border-radius:12px;border:1.5px solid var(--line,#ddd);background:transparent;color:inherit;font:inherit;cursor:pointer}
+.sg-jer-motifs button[aria-checked="true"]{border-color:currentColor;box-shadow:0 0 0 2px rgba(0,0,0,.06)}
+.sg-jer-motifs small{font-size:12px}
+.sg-jer-ed input[type=color]{width:100%;height:42px;padding:2px;border-radius:10px}
+/* Carnet Mon peloton */
+.sg-peloton .pl-body{display:flex;flex-direction:column;gap:14px}
+.sg-peloton .pl-k{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.06em;opacity:.7;margin-bottom:4px}
+.pl-duo b{display:flex;align-items:center;gap:8px}
+.pl-mates{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.pl-mates li{display:grid;grid-template-columns:auto 1fr;column-gap:8px;align-items:center}
+.pl-mates li small{grid-column:2;opacity:.75}
+.pl-towns{display:flex;flex-wrap:wrap;gap:6px;margin:0}
+.pl-towns span{padding:3px 10px;border-radius:999px;border:1px solid var(--line,#ddd);font-size:13px}
+.pl-locked{filter:blur(6px);user-select:none;pointer-events:none}
+/* Story */
+.sg-story{display:flex;flex-direction:column;gap:10px;align-items:stretch}
+.sg-story-prev{width:min(270px,70vw);height:auto;aspect-ratio:9/16;align-self:center;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.25);background:#222}
+.sg-story-ph{text-align:center;cursor:pointer}
+.sg-story .chk{display:flex;gap:8px;align-items:flex-start}
+/* Défi photo */
+.sg-ct-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.sg-ct{margin:0;display:flex;flex-direction:column;gap:6px;border:1px solid var(--line,#ddd);border-radius:12px;overflow:hidden;padding-bottom:8px}
+.sg-ct.win{border-color:#d4a514;box-shadow:0 0 0 2px rgba(212,165,20,.35)}
+.sg-ct img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.sg-ct figcaption{padding:0 8px;font-size:13.5px;display:flex;flex-direction:column;gap:6px}
+.sg-ct-form summary{list-style:none;cursor:pointer;text-align:center}
+.sg-ct-form summary::-webkit-details-marker{display:none}
+.sg-contest .chk{display:flex;gap:8px;align-items:flex-start}
+.linkbtn{background:none;border:0;padding:0;color:inherit;text-decoration:underline;cursor:pointer;font:inherit}

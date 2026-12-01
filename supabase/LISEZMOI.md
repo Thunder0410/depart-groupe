@@ -46,3 +46,16 @@ Plan Free : 0 €. Limites utiles : 500 Mo de base, 1 Go de photos, 50 000 utili
 ## Tester en local
 
 `outils/test-mode-test/` contient un faux serveur Supabase (sur un Postgres local, avec les vraies règles de sécurité de `schema.sql`) et un scénario de bout en bout (Playwright ; socle Postgres local : `bootstrap.sql`, puis `e2e.js`, `e2e-v23.js` et `e2e-legal-securite.js` pour les pages légales, l'inscription et l'injection de code) : visiteur, deux inscriptions, publier, rejoindre, messages, favori, dispo, avis, admin, photo, suppression de compte.
+
+## Bonus chef de file, maillot, stories et défi photo (décembre 2026)
+
+Après la mise à jour du site, recolle **tout** `schema.sql` dans le SQL Editor (il peut être relancé sans risque). Il ajoute :
+
+- `app_settings` : les seuils du bonus chef de file, réglables dans l'espace Admin (rapport mini 8, « rejoindre » sous 4, 3 participants dont 1 hors favoris, 1 par semaine, 12 par an, 30 km, ±3 d'allure).
+- `rides.supply_ratio` : le rapport personnes dispo sans groupe ÷ groupes ouverts, figé à la publication.
+- `plus_credits` : les semaines de Plus gagnées (chef de file, défi photo). Elles s'accumulent pendant la phase de test, où Plus est offert à tous.
+- Une tâche de nuit `sg-award-leaders` (pg_cron, 4 h 41) qui accorde les semaines pour les sorties terminées depuis 2 à 10 jours.
+- `profiles.jersey` (maillot) et `profiles.story_ok` (apparaître sur les stories des autres, non par défaut).
+- `photo_contest`, `photo_votes` et le stockage privé `contest` : le défi photo du mois. Chaque photo est vérifiée dans l'espace Admin avant d'être visible.
+
+Quand Plus deviendra payant, il faudra passer `PLUS_FOR_ALL` à `false` dans `sports/live.js`. Les maillots repasseront alors en gris et le carnet sera flouté pour les non-abonnés.
