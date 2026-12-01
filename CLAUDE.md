@@ -6,6 +6,11 @@ le droit belge et européen qui s'applique à lui** (RGPD, ePrivacy, Code de dro
 droit de la consommation, accessibilité, Code de la route). Le détail et les preuves sont dans
 [`docs/conformite/`](docs/conformite/README.md).
 
+## Référence produit (test entre amis)
+
+- Référence produit : [`docs/strategie-test.md`](docs/strategie-test.md). Toute modification doit respecter ses décisions.
+- Le cœur : le site forme le groupe (pas un tableau d'annonces). Critère pour toute fonction : aide-t-elle quelqu'un à partir en groupe cette semaine ?
+
 ## Construire
 
 - `python3 sports/build.py` génère `index.html`, `course/`, `rando/`, `natation/`, `muscu/`, `padel/`, `dist/`.
