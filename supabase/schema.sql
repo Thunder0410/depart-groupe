@@ -98,7 +98,9 @@ create trigger sg_protect_profile before update on public.profiles
 create or replace function public.sg_protect_private() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
-  new.id := old.id; new.referred_by := old.referred_by;   -- le parrain est fixé à l'inscription
+  new.id := old.id;
+  -- Le parrain est fixé à l'inscription ; seule exception : sg_set_referrer (inscription par Google), une fois, si aucun parrain
+  if not (old.referred_by is null and current_setting('sg.set_ref', true) = '1') then new.referred_by := old.referred_by; end if;
   update public.profiles
      set initiale = case when upper(left(trim(new.nom), 1)) ~ '^[[:upper:]]$' then upper(left(trim(new.nom), 1)) || '.' else '' end
    where id = new.id;
@@ -723,6 +725,158 @@ grant execute on function public.sg_is_leader(uuid) to authenticated;
 revoke all on function public.sg_met(uuid, uuid), public.sg_is_member(uuid), public.sg_is_leader(uuid) from public, anon;
 grant execute on function public.sg_met(uuid, uuid), public.sg_is_member(uuid), public.sg_is_leader(uuid) to authenticated;
 
+-- ---------- Parrainage : prénom du parrain sur la page d'inscription, et parrain d'une inscription par Google ----------
+create or replace function public.sg_ref_name(p_code text) returns text
+language sql stable security definer set search_path = public as $$
+  select prenom || case when coalesce(initiale, '') <> '' then ' ' || initiale else '' end
+    from public.profiles where ref_code = p_code and p_code ~ '^[A-Za-z0-9]{6,12}$' limit 1 $$;
+create or replace function public.sg_set_referrer(p_code text) returns boolean
+language plpgsql security definer set search_path = public as $$
+declare v uuid; n int;
+begin
+  if auth.uid() is null then return false; end if;
+  select id into v from public.profiles where ref_code = p_code and id <> auth.uid();
+  if v is null then return false; end if;
+  if not exists (select 1 from public.profiles where id = auth.uid() and created_at > now() - interval '1 day') then return false; end if;
+  perform set_config('sg.set_ref', '1', true);
+  update public.private_profiles set referred_by = v where id = auth.uid() and referred_by is null;
+  get diagnostics n = row_count;
+  perform set_config('sg.set_ref', '', true);
+  return n > 0;
+end $$;
+revoke all on function public.sg_ref_name(text), public.sg_set_referrer(text) from public;
+grant execute on function public.sg_ref_name(text) to anon, authenticated;
+grant execute on function public.sg_set_referrer(text) to authenticated;
+
+-- ---------- Bonus chef de file : 1 semaine de Plus, seulement là où il manque des groupes ----------
+-- Réglages modifiables depuis l'espace Admin (table app_settings, clé 'leader_bonus').
+create table if not exists public.app_settings (
+  key        text primary key check (char_length(key) <= 40),
+  value      jsonb not null check (pg_column_size(value) < 4000),
+  updated_at timestamptz not null default now()
+);
+insert into public.app_settings (key, value) values ('leader_bonus',
+  '{"min_riders":3,"min_nonfav":1,"ratio_bonus":8,"ratio_join":4,"cap_week":1,"cap_year":12,"radius_km":30,"pace_tol":3}'::jsonb)
+on conflict (key) do nothing;
+alter table public.app_settings enable row level security;
+drop policy if exists "réglages lisibles" on public.app_settings;
+drop policy if exists "réglages : équipe" on public.app_settings;
+create policy "réglages lisibles" on public.app_settings for select to anon, authenticated using (true);
+create policy "réglages : équipe" on public.app_settings for update to authenticated using (public.is_admin()) with check (public.is_admin());
+grant select on public.app_settings to anon, authenticated;
+grant update on public.app_settings to authenticated;
+
+create or replace function public.sg_setting(p_key text, p_field text, p_default numeric) returns numeric
+language sql stable security definer set search_path = public as $$
+  select coalesce((select (value->>p_field)::numeric from public.app_settings where key = p_key), p_default) $$;
+
+-- Créneau d'une heure de départ (comme « Ma semaine » : matin, midi, après-midi, soir)
+create or replace function public.sg_slot_of(h time) returns smallint
+language sql immutable as $$ select case when h < '11:00' then 0 when h < '13:00' then 1 when h < '17:00' then 2 else 3 end::smallint $$;
+
+-- Offre et demande autour d'une sortie : cyclos disponibles sans groupe (même jour, créneau, zone, allure) par groupe ouvert
+create or replace function public.sg_supply(p_sport text, p_jour date, p_heure time, p_lat double precision, p_lng double precision,
+                                            p_lieu text, p_allure numeric, p_leader uuid, p_new boolean)
+returns jsonb language sql stable security definer set search_path = public as $$
+  with cfg as (select public.sg_setting('leader_bonus', 'radius_km', 30) as rad, public.sg_setting('leader_bonus', 'pace_tol', 3) as tol),
+  avail as (
+    select count(distinct d.user_id)::int n from public.dispos d, cfg
+     where d.sport = p_sport and d.jour = p_jour and d.slot = public.sg_slot_of(p_heure) and d.user_id is distinct from p_leader
+       and (d.allure is null or abs(d.allure - p_allure) <= cfg.tol)
+       and ((p_lat is not null and d.lat is not null and 6371 * 2 * asin(sqrt(power(sin(radians(d.lat - p_lat) / 2), 2)
+             + cos(radians(p_lat)) * cos(radians(d.lat)) * power(sin(radians(d.lng - p_lng) / 2), 2))) <= cfg.rad)
+            or (p_lat is null and d.lieu = p_lieu))
+       and not exists (select 1 from public.ride_members m join public.rides r on r.id = m.ride_id
+                        where m.user_id = d.user_id and r.jour = p_jour and r.sport = p_sport and not r.cancelled)),
+  grp as (
+    select count(*)::int n from public.rides r, cfg
+     where r.sport = p_sport and r.jour = p_jour and not r.cancelled and public.sg_slot_of(r.heure) = public.sg_slot_of(p_heure)
+       and abs(r.allure - p_allure) <= cfg.tol
+       and ((p_lat is not null and r.lat is not null and 6371 * 2 * asin(sqrt(power(sin(radians(r.lat - p_lat) / 2), 2)
+             + cos(radians(p_lat)) * cos(radians(r.lat)) * power(sin(radians(r.lng - p_lng) / 2), 2))) <= cfg.rad)
+            or r.lieu = p_lieu))
+  select jsonb_build_object('avail', avail.n, 'groups', grp.n + case when p_new then 1 else 0 end,
+                            'ratio', round(avail.n::numeric / greatest(grp.n + case when p_new then 1 else 0 end, 1), 2),
+                            'ratio_bonus', public.sg_setting('leader_bonus', 'ratio_bonus', 8), 'ratio_join', public.sg_setting('leader_bonus', 'ratio_join', 4))
+    from avail, grp $$;
+
+-- À la publication : on fige le rapport offre/demande (le site l'affiche avant de publier, avec sg_leader_outlook)
+alter table public.rides add column if not exists supply_ratio numeric(6,2);
+create or replace function public.sg_ride_supply() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if tg_op = 'INSERT' then
+    new.supply_ratio := (public.sg_supply(new.sport, new.jour, new.heure, new.lat, new.lng, new.lieu, new.allure, new.leader, true)->>'ratio')::numeric;
+  else
+    new.supply_ratio := old.supply_ratio;
+  end if;
+  return new;
+end $$;
+drop trigger if exists sg_ride_supply on public.rides;
+create trigger sg_ride_supply before insert or update on public.rides
+  for each row execute function public.sg_ride_supply();
+
+create or replace function public.sg_leader_outlook(p_sport text, p_jour date, p_heure time, p_lat double precision, p_lng double precision,
+                                                    p_lieu text, p_allure numeric)
+returns jsonb language sql stable security definer set search_path = public as $$
+  select case when auth.uid() is null then null else public.sg_supply(p_sport, p_jour, p_heure, p_lat, p_lng, p_lieu, p_allure, auth.uid(), true) end $$;
+
+-- Semaines de Plus gagnées (appliquées quand Plus deviendra payant ; offert à tous pendant la phase de test)
+create table if not exists public.plus_credits (
+  id         bigserial primary key,
+  user_id    uuid not null references public.profiles on delete cascade,
+  ride_id    uuid references public.rides on delete set null,
+  weeks      smallint not null default 1 check (weeks between 1 and 4),
+  reason     text not null default 'leader' check (reason in ('leader','referral','admin')),
+  created_at timestamptz not null default now(),
+  unique (ride_id, user_id)
+);
+alter table public.plus_credits enable row level security;
+drop policy if exists "mes semaines plus" on public.plus_credits;
+create policy "mes semaines plus" on public.plus_credits for select to authenticated using (user_id = auth.uid() or public.is_admin());
+grant select on public.plus_credits to authenticated;
+
+-- Chaque nuit : sorties terminées depuis 2 à 10 jours (le temps des avis), parties avec le chef de file et au moins
+-- min_riders membres dont min_nonfav hors de ses favoris, sans critère signalé contre lui, là où il manquait des groupes.
+create or replace function public.sg_award_leaders() returns int
+language plpgsql security definer set search_path = public as $$
+declare
+  c_riders int := public.sg_setting('leader_bonus', 'min_riders', 3);
+  c_nonfav int := public.sg_setting('leader_bonus', 'min_nonfav', 1);
+  c_ratio numeric := public.sg_setting('leader_bonus', 'ratio_bonus', 8);
+  c_week int := public.sg_setting('leader_bonus', 'cap_week', 1);
+  c_year int := public.sg_setting('leader_bonus', 'cap_year', 12);
+  r record; n int := 0;
+begin
+  for r in
+    select x.* from public.rides x
+     where not x.cancelled and x.supply_ratio >= c_ratio
+       and public.sg_ride_end(x) between now() - interval '10 days' and now() - interval '2 days'
+       and not exists (select 1 from public.plus_credits pc where pc.ride_id = x.id)
+     order by x.jour, x.heure
+  loop
+    if (select count(*) from public.ride_members m where m.ride_id = r.id and m.user_id <> r.leader) < c_riders then continue; end if;
+    if (select count(*) from public.ride_members m where m.ride_id = r.id and m.user_id <> r.leader
+          and not exists (select 1 from public.lists l where l.owner = r.leader and l.target = m.user_id and l.kind = 'fav')) < c_nonfav then continue; end if;
+    if exists (select 1 from public.reviews v where v.ride_id = r.id and v.target = r.leader and cardinality(v.crits) > 0) then continue; end if;
+    if exists (select 1 from public.reports p where p.target = r.leader and p.created_at >= (r.jour + r.heure) at time zone 'Europe/Brussels' and p.status <> 'dismissed') then continue; end if;
+    if (select count(*) from public.plus_credits pc where pc.user_id = r.leader and pc.reason = 'leader'
+          and date_trunc('week', pc.created_at at time zone 'Europe/Brussels') = date_trunc('week', now() at time zone 'Europe/Brussels')) >= c_week then continue; end if;
+    if (select count(*) from public.plus_credits pc where pc.user_id = r.leader and pc.reason = 'leader' and pc.created_at > now() - interval '365 days') >= c_year then continue; end if;
+    insert into public.plus_credits (user_id, ride_id, weeks, reason) values (r.leader, r.id, 1, 'leader') on conflict do nothing;
+    n := n + 1;
+  end loop;
+  return n;
+end $$;
+revoke all on function public.sg_award_leaders(), public.sg_supply(text, date, time, double precision, double precision, text, numeric, uuid, boolean) from public, anon, authenticated;
+revoke all on function public.sg_leader_outlook(text, date, time, double precision, double precision, text, numeric) from public, anon;
+grant execute on function public.sg_leader_outlook(text, date, time, double precision, double precision, text, numeric) to authenticated;
+do $$ begin
+  perform cron.schedule('sg-award-leaders', '41 4 * * *', 'select public.sg_award_leaders()');
+exception when others then
+  raise notice 'pg_cron indisponible (%) : bonus chef de file non programmé.', sqlerrm;
+end $$;
+
 -- ---------- Photos de profil (stockage privé) ----------------------------------------
 -- Le site recadre et réenregistre la photo en JPEG 320 px (ce qui retire le GPS et l'appareil) avant l'envoi.
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
@@ -745,11 +899,213 @@ create policy "sg avatars remplacer" on storage.objects for update to authentica
 create policy "sg avatars supprimer" on storage.objects for delete to authenticated
   using (bucket_id = 'avatars' and (storage.foldername(name))[1] = auth.uid()::text);
 
+-- ---------- Maillot (Plus), stories de sortie, défi photo du mois ----------------------
+-- Maillot : deux couleurs et un motif, affiché à côté du prénom (gris uni sans Plus).
+alter table public.profiles add column if not exists jersey jsonb;
+alter table public.profiles drop constraint if exists profiles_jersey_check;
+alter table public.profiles add constraint profiles_jersey_check check (jersey is null or (pg_column_size(jersey) < 200
+  and jersey->>'a' ~ '^#[0-9a-fA-F]{6}$' and jersey->>'b' ~ '^#[0-9a-fA-F]{6}$'
+  and jersey->>'m' in ('uni','bande','rayures','chevron','pois','damier')));
+-- Apparaître (prénom + initiale + maillot) sur les stories que les autres partagent : non par défaut, chacun choisit.
+alter table public.profiles add column if not exists story_ok boolean not null default false;
+
+-- Défi du mois « plus belle photo de peloton » : 1 mois de Plus (4 semaines) pour la photo gagnante.
+alter table public.plus_credits drop constraint if exists plus_credits_reason_check;
+alter table public.plus_credits add constraint plus_credits_reason_check check (reason in ('leader','referral','admin','contest'));
+create table if not exists public.photo_contest (
+  id         bigserial primary key,
+  user_id    uuid not null references public.profiles on delete cascade,
+  month      text not null check (month ~ '^[0-9]{4}-[0-9]{2}$'),
+  sport      text not null check (char_length(sport) <= 20),
+  path       text not null check (char_length(path) <= 120),
+  caption    text not null default '' check (char_length(caption) <= 140),
+  consent    boolean not null check (consent),         -- l'auteur certifie avoir l'accord des personnes reconnaissables
+  approved   boolean not null default false,           -- l'équipe valide avant affichage (droit à l'image)
+  winner     boolean not null default false,
+  created_at timestamptz not null default now(),
+  unique (user_id, month)
+);
+create table if not exists public.photo_votes (
+  entry_id bigint not null references public.photo_contest on delete cascade,
+  user_id  uuid not null references public.profiles on delete cascade,
+  month    text not null,
+  primary key (user_id, month)
+);
+create or replace function public.sg_month() returns text language sql stable as $$ select to_char(now() at time zone 'Europe/Brussels', 'YYYY-MM') $$;
+create or replace function public.sg_check_contest() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if public.is_admin() and tg_op = 'UPDATE' then return new; end if;
+  if tg_op = 'UPDATE' then raise exception 'Seule l''équipe valide les photos'; end if;
+  new.user_id := auth.uid(); new.month := public.sg_month(); new.approved := false; new.winner := false;
+  if new.path is null or split_part(new.path, '/', 1) <> auth.uid()::text then raise exception 'Photo invalide'; end if;
+  return new;
+end $$;
+drop trigger if exists sg_check_contest on public.photo_contest;
+create trigger sg_check_contest before insert or update on public.photo_contest for each row execute function public.sg_check_contest();
+create or replace function public.sg_check_vote() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare e public.photo_contest;
+begin
+  select * into e from public.photo_contest where id = new.entry_id;
+  if e.id is null or not e.approved or e.month <> public.sg_month() then raise exception 'Vote fermé pour cette photo'; end if;
+  if e.user_id = auth.uid() then raise exception 'On ne vote pas pour sa propre photo'; end if;
+  new.user_id := auth.uid(); new.month := e.month;
+  return new;
+end $$;
+drop trigger if exists sg_check_vote on public.photo_votes;
+create trigger sg_check_vote before insert or update on public.photo_votes for each row execute function public.sg_check_vote();
+alter table public.photo_contest enable row level security;
+alter table public.photo_votes enable row level security;
+drop policy if exists "défi : voir" on public.photo_contest;
+drop policy if exists "défi : participer" on public.photo_contest;
+drop policy if exists "défi : équipe" on public.photo_contest;
+drop policy if exists "défi : retirer" on public.photo_contest;
+create policy "défi : voir" on public.photo_contest for select to authenticated using (approved or user_id = auth.uid() or public.is_admin());
+create policy "défi : participer" on public.photo_contest for insert to authenticated with check (user_id = auth.uid());
+create policy "défi : équipe" on public.photo_contest for update to authenticated using (public.is_admin()) with check (public.is_admin());
+create policy "défi : retirer" on public.photo_contest for delete to authenticated using (user_id = auth.uid() or public.is_admin());
+drop policy if exists "votes : le mien" on public.photo_votes;
+drop policy if exists "votes : voter" on public.photo_votes;
+drop policy if exists "votes : changer" on public.photo_votes;
+drop policy if exists "votes : retirer" on public.photo_votes;
+create policy "votes : le mien" on public.photo_votes for select to authenticated using (user_id = auth.uid());
+create policy "votes : voter" on public.photo_votes for insert to authenticated with check (user_id = auth.uid());
+create policy "votes : changer" on public.photo_votes for update to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+create policy "votes : retirer" on public.photo_votes for delete to authenticated using (user_id = auth.uid());
+grant select, insert, delete on public.photo_contest to authenticated;
+grant update (approved, winner) on public.photo_contest to authenticated;
+grant select, insert, update, delete on public.photo_votes to authenticated;
+grant usage on sequence public.photo_contest_id_seq to authenticated;
+-- Nombre de votes par photo (sans dire qui a voté pour quoi)
+create or replace function public.sg_contest_votes(p_month text) returns table (entry_id bigint, n int)
+language sql stable security definer set search_path = public as $$
+  select v.entry_id, count(*)::int from public.photo_votes v join public.photo_contest c on c.id = v.entry_id
+   where v.month = p_month and (c.approved or public.is_admin()) and auth.uid() is not null group by v.entry_id $$;
+revoke all on function public.sg_contest_votes(text) from public, anon;
+grant execute on function public.sg_contest_votes(text) to authenticated;
+-- L'équipe désigne la photo gagnante du mois : 4 semaines de Plus pour son auteur (une seule gagnante par mois et par sport)
+create or replace function public.sg_contest_win(p_entry bigint) returns boolean
+language plpgsql security definer set search_path = public as $$
+declare e public.photo_contest;
+begin
+  if not public.is_admin() then raise exception 'Réservé à l''équipe'; end if;
+  select * into e from public.photo_contest where id = p_entry and approved;
+  if e.id is null then return false; end if;
+  if exists (select 1 from public.photo_contest where month = e.month and sport = e.sport and winner) then return false; end if;
+  update public.photo_contest set winner = true where id = e.id;
+  insert into public.plus_credits (user_id, weeks, reason) values (e.user_id, 4, 'contest');
+  return true;
+end $$;
+revoke all on function public.sg_contest_win(bigint) from public, anon;
+grant execute on function public.sg_contest_win(bigint) to authenticated;
+
+-- Photos du défi : stockage privé ; visibles par les membres une fois validées
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('contest', 'contest', false, 716800, array['image/jpeg'])
+on conflict (id) do update set public = false, file_size_limit = 716800, allowed_mime_types = array['image/jpeg'];
+drop policy if exists "sg défi lire" on storage.objects;
+drop policy if exists "sg défi ajouter" on storage.objects;
+drop policy if exists "sg défi supprimer" on storage.objects;
+create policy "sg défi lire" on storage.objects for select to authenticated using (
+  bucket_id = 'contest' and ((storage.foldername(name))[1] = auth.uid()::text or public.is_admin()
+    or exists (select 1 from public.photo_contest c where c.path = name and c.approved)));
+create policy "sg défi ajouter" on storage.objects for insert to authenticated
+  with check (bucket_id = 'contest' and (storage.foldername(name))[1] = auth.uid()::text);
+create policy "sg défi supprimer" on storage.objects for delete to authenticated
+  using (bucket_id = 'contest' and ((storage.foldername(name))[1] = auth.uid()::text or public.is_admin()));
+
+-- ---------- Parcours, accompagnement et Grand Départ mensuel ------------------------------
+-- Parcours facultatif, visible avant le départ : lien Strava / Komoot / RideWithGPS, ou tracé simplifié tiré du .gpx (300 points max).
+alter table public.rides add column if not exists route jsonb;
+alter table public.rides drop constraint if exists rides_route_check;
+alter table public.rides add constraint rides_route_check check (route is null or (pg_column_size(route) < 24000 and jsonb_typeof(route) = 'object'));
+-- « Accompagné de » : voiture balai, ravitaillement, mécano
+alter table public.rides add column if not exists support text[] not null default '{}';
+alter table public.rides drop constraint if exists rides_support_check;
+alter table public.rides add constraint rides_support_check check (support <@ array['balai','ravito','meca']::text[] and cardinality(support) <= 3);
+
+-- Grand Départ : un rendez-vous SportsGroup par mois, un parcours commun, plusieurs vagues d'allure (une sortie par vague).
+-- Chaque vague reste sous 50 (code de la route, art. 43 bis : au-delà, capitaines de route et voitures obligatoires).
+create table if not exists public.events (
+  id         uuid primary key default gen_random_uuid(),
+  sport      text not null check (char_length(sport) <= 20),
+  nom        text not null check (char_length(nom) between 1 and 80),
+  jour       date not null,
+  lieu       text not null check (char_length(lieu) between 1 and 40),
+  rdv        text not null default '' check (char_length(rdv) <= 120),
+  note       text not null default '' check (char_length(note) <= 500),
+  cancelled  boolean not null default false,
+  created_by uuid references public.profiles on delete set null,
+  created_at timestamptz not null default now()
+);
+alter table public.events enable row level security;
+drop policy if exists "événements visibles" on public.events;
+drop policy if exists "événements : équipe" on public.events;
+create policy "événements visibles" on public.events for select to anon, authenticated using (true);
+create policy "événements : équipe" on public.events for all to authenticated using (public.is_admin()) with check (public.is_admin());
+grant select on public.events to anon, authenticated;
+grant insert, update, delete on public.events to authenticated;
+alter table public.rides add column if not exists event_id uuid references public.events on delete set null;
+create index if not exists rides_event on public.rides (event_id) where event_id is not null;
+
+-- Contrôles en plus de sg_check_ride (déclenché après lui : ordre alphabétique des noms)
+create or replace function public.sg_check_ride_more() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare r jsonb := new.route;
+begin
+  if tg_op = 'UPDATE' and new.event_id is distinct from old.event_id and not public.is_admin() then new.event_id := old.event_id; end if;
+  if tg_op = 'INSERT' and new.event_id is not null and not public.is_admin() then raise exception 'Seule l''équipe crée les vagues du Grand Départ'; end if;
+  if new.event_id is not null and new.max > 49 then new.max := 49; end if;
+  -- Chef de file d'une vague : seule l'équipe le désigne (sg_wave_leader)
+  if tg_op = 'UPDATE' and current_setting('sg.wave_leader', true) is not null and current_setting('sg.wave_leader', true) <> '' and public.is_admin() then
+    new.leader := current_setting('sg.wave_leader', true)::uuid;
+  end if;
+  if r is not null then
+    if coalesce(r->>'src', '') not in ('gpx','link','same') then raise exception 'Parcours invalide'; end if;
+    if r ? 'url' and r->>'url' is not null and (char_length(r->>'url') > 300 or r->>'url' !~ '^https://([a-z0-9-]+\.)*(strava\.com|komoot\.com|komoot\.de|ridewithgps\.com)/[^\s<>"'']+$') then
+      raise exception 'Lien de parcours non accepté (Strava, Komoot ou RideWithGPS)'; end if;
+    if coalesce((r->>'km')::numeric, 0) not between 0 and 400 or coalesce((r->>'dplus')::numeric, 0) not between 0 and 10000
+       or coalesce((r->>'diff')::numeric, 1) not between 1 and 5 then raise exception 'Parcours invalide'; end if;
+    if r ? 'pts' and (jsonb_typeof(r->'pts') <> 'array' or jsonb_array_length(r->'pts') > 300) then raise exception 'Parcours trop détaillé'; end if;
+    new.route := jsonb_strip_nulls(jsonb_build_object('src', r->'src', 'url', r->'url', 'name', left(r->>'name', 80), 'km', r->'km', 'dplus', r->'dplus',
+                                                      'diff', r->'diff', 'pts', r->'pts', 'cut', r->'cut'));
+  end if;
+  return new;
+end $$;
+drop trigger if exists sg_check_ride_more on public.rides;
+create trigger sg_check_ride_more before insert or update on public.rides for each row execute function public.sg_check_ride_more();
+
+create or replace function public.sg_wave_leader(p_ride uuid, p_user uuid) returns boolean
+language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_admin() then raise exception 'Réservé à l''équipe'; end if;
+  if not exists (select 1 from public.rides where id = p_ride and event_id is not null) then return false; end if;
+  if not exists (select 1 from public.ride_members where ride_id = p_ride and user_id = p_user) then return false; end if;
+  perform set_config('sg.wave_leader', p_user::text, true);
+  update public.rides set leader = p_user where id = p_ride;
+  perform set_config('sg.wave_leader', '', true);
+  return true;
+end $$;
+revoke all on function public.sg_wave_leader(uuid, uuid) from public, anon;
+grant execute on function public.sg_wave_leader(uuid, uuid) to authenticated;
+
+-- ---------- Padel : classement officiel (points Elo, catégorie, fiche) et catégorie réellement jouée ----------
+-- Les points sous-estiment souvent le niveau (un joueur classé P200 peut jouer en P300) : la recherche utilise la catégorie jouée.
+alter table public.profiles add column if not exists padel jsonb;
+alter table public.profiles drop constraint if exists profiles_padel_check;
+alter table public.profiles add constraint profiles_padel_check check (padel is null or (pg_column_size(padel) < 600
+  and coalesce(padel->>'play', '') in ('P50','P100','P200','P300','P400','P500','P700','P1000')
+  and coalesce(padel->>'cat', 'NC') in ('NC','P50','P100','P200','P300','P400','P500','P700','P1000')
+  and (padel->>'pts' is null or (padel->>'pts') ~ '^[0-9]{1,4}$')
+  and (coalesce(padel->>'cat', 'NC') = 'NC' or (char_length(padel->>'url') <= 200 and padel->>'url' ~
+       '^https://([a-z0-9-]+\.)*(tppwb\.be|tennispadelwalloniebruxelles\.be|afpadel\.be|aftnet\.be|tennisenpadelvlaanderen\.be|tennisvlaanderen\.be)/[^\s<>"'']+$'))));
+
 -- ---------- Durées de conservation (politique de confidentialité, art. 5.1.e RGPD) ------
 -- Exécutée chaque nuit par pg_cron. Les durées ici doivent rester identiques à celles du site.
 create or replace function public.sg_purge() returns jsonb
 language plpgsql security definer set search_path = public, auth as $$
-declare n_msg int; n_rev int; n_rep int; n_disp int; n_resp int; n_loc int; n_inv int; n_acc int := 0;
+declare n_msg int; n_rev int; n_rep int; n_disp int; n_resp int; n_loc int; n_inv int; n_photo int; n_acc int := 0;
 begin
   -- messages de groupe : 30 jours après la fin de la sortie
   delete from public.messages m using public.rides r where r.id = m.ride_id and public.sg_ride_end(r) < now() - interval '30 days';
@@ -772,6 +1128,12 @@ begin
   delete from public.ride_invites i using public.rides r where r.id = i.ride_id and public.sg_ride_end(r) < now() - interval '30 days';
   get diagnostics n_inv = row_count;
   delete from public.ride_maybe x using public.rides r where r.id = x.ride_id and public.sg_ride_end(r) < now() - interval '30 days';
+  -- défi photo : 3 mois après la fin du mois, photo gagnante 12 mois (les votes partent avec, en cascade).
+  -- Le fichier reste dans le bucket « contest » : la liste des fichiers orphelins est donnée par sg_orphan_files(),
+  -- à effacer par l'API Storage ou le tableau de bord (jamais en SQL).
+  delete from public.photo_contest
+   where (to_date(month || '-01', 'YYYY-MM-DD') + interval '1 month') < now() - case when winner then interval '12 months' else interval '3 months' end;
+  get diagnostics n_photo = row_count;
   -- comptes sans connexion depuis 3 ans (la photo éventuelle est à effacer du stockage par l'équipe)
   if exists (select 1 from information_schema.columns where table_schema = 'auth' and table_name = 'users' and column_name = 'last_sign_in_at') then
     execute $q$delete from auth.users u where coalesce(u.last_sign_in_at, u.created_at) < now() - interval '3 years'
@@ -779,9 +1141,25 @@ begin
     get diagnostics n_acc = row_count;
   end if;
   return jsonb_build_object('messages', n_msg, 'avis', n_rev, 'signalements', n_rep, 'dispos', n_disp,
-                            'reponses_rdv', n_resp, 'lieux_effaces', n_loc, 'invitations', n_inv, 'comptes', n_acc);
+                            'reponses_rdv', n_resp, 'lieux_effaces', n_loc, 'invitations', n_inv, 'photos_defi', n_photo, 'comptes', n_acc);
 end $$;
 revoke all on function public.sg_purge() from public, anon, authenticated;
+
+-- Fichiers du stockage qui ne correspondent plus à rien (compte supprimé, photo du défi purgée) :
+-- l'équipe les efface ensuite par l'API Storage ou dans Storage du tableau de bord Supabase.
+create or replace function public.sg_orphan_files()
+returns table (bucket text, name text, created_at timestamptz)
+language plpgsql stable security definer set search_path = public, storage as $$
+begin
+  if not public.is_admin() then raise exception 'Réservé à l''équipe' using errcode = 'insufficient_privilege'; end if;
+  return query
+    select o.bucket_id::text, o.name::text, o.created_at from storage.objects o
+     where (o.bucket_id = 'contest' and not exists (select 1 from public.photo_contest c where c.path = o.name))
+        or (o.bucket_id = 'avatars' and not exists (select 1 from public.profiles p where p.id::text = (storage.foldername(o.name))[1]))
+     order by o.created_at;
+end $$;
+revoke all on function public.sg_orphan_files() from public, anon;
+grant execute on function public.sg_orphan_files() to authenticated;
 
 do $$ begin
   create extension if not exists pg_cron;

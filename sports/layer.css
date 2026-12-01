@@ -203,3 +203,8 @@ html[data-sport="padel"] .wx,html[data-sport="padel"] .chip:has(>.wx:only-child)
 .sga-ref-nostrava{grid-column:1/-1}
 .sga-refd{margin-top:8px;font-size:14px}
 .sga-refd summary{cursor:pointer;color:var(--brand);font-weight:600}
+.sg-cal{display:flex;flex-direction:column;gap:6px}
+.sg-cal>span{font-size:13.5px}
+.sg-cal-b{display:flex;gap:8px;flex-wrap:wrap}
+.sg-cal-b .btn{flex:1 1 140px;padding:9px 12px;font-size:14px;text-align:center}
+.sg-cal-all{align-self:flex-start;padding:9px 12px;font-size:14px}

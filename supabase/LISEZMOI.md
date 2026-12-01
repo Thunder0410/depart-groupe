@@ -27,6 +27,9 @@ Pas encore réel : connexion Strava (boutons masqués), notifications par e-mail
 4. E-mails : le service d'e-mail intégré de Supabase n'envoie qu'aux membres de l'équipe du projet. Pour de vrais testeurs, brancher un SMTP dans **Authentication → Emails → SMTP Settings**. Choix retenu : la boîte OVH `admin@sportsgroup.be` (hôte `ssl0.ovh.net`, port `465`, identifiant = l'adresse complète, mot de passe de la boîte, expéditeur `admin@sportsgroup.be`, nom « SportsGroup »). Ce mot de passe reste dans Supabase, jamais dans le code. Les boîtes OVH limitent le nombre d'envois par heure : suffisant pour la phase de test ; au-delà, un service d'envoi (Brevo, gratuit jusqu'à 300 e-mails par jour) prend le relais avec les mêmes réglages. Dans OVH (zone DNS du domaine), vérifier que l'enregistrement SPF contient `include:mx.ovh.com` pour que les e-mails n'arrivent pas en spam. Sans SMTP, on peut désactiver « Confirm email » (Authentication → Sign In / Providers → Email), mais « mot de passe oublié » ne marchera pas.
 5. Copier dans `LIVE` de `sports/build.py` l'adresse du projet (**Project Settings → Data API**, `https://xxxx.supabase.co`) et la clé **publishable** (ou « anon ») de **Project Settings → API Keys**. **Jamais** la clé secret / service_role. Relancer `python3 sports/build.py` et publier.
 6. S'inscrire sur le site, puis relancer dans le SQL Editor la dernière ligne de `schema.sql` (avec son adresse) pour devenir admin.
+7. Une fois par mois, dans le SQL Editor (connecté en admin depuis le site, ou en tant que propriétaire) : `select * from sg_orphan_files();` liste les photos restées dans le stockage alors que le compte ou la photo du défi a été effacé. Les supprimer dans **Storage** (cases à cocher puis Delete) : le stockage ne s'efface pas en SQL.
+
+Si l'envoi des e-mails passe un jour par Brevo ou un autre service, mettre à jour `SG_ORG.EMAIL_PRESTATAIRE` dans `sports/legal.js` et `docs/conformite/registre-des-traitements.md` (c'est un nouveau sous-traitant).
 
 ## Connexion avec Google (facultatif)
 
@@ -37,7 +40,7 @@ Le bouton « Continuer avec Google » apparaît sur l'inscription et la connexio
 3. **Clients → Créer un client** : type « Application Web ». Origines JavaScript autorisées : `https://sportsgroup.be`. URI de redirection autorisés : `https://pakolkhmykjyonmcgweg.supabase.co/auth/v1/callback`. Copier l'ID client et le code secret.
 4. Dans Supabase : **Authentication → Sign In / Providers → Google**, activer, coller l'ID client et le code secret, enregistrer. Ce code secret reste dans Supabase : ne l'envoie à personne, ne le mets pas dans le code.
 
-À l'inscription par Google, les cases « 18 ans et plus » et « conditions » restent obligatoires (avant de partir chez Google, ou sur l'écran « Dernière étape » au retour). Le site ne garde de Google que l'adresse e-mail, le prénom et le nom (la photo Google n'est pas utilisée). Limite actuelle : un parrainage (`?ref=`) n'est pas compté pour une inscription par Google.
+À l'inscription par Google, les cases « 18 ans et plus » et « conditions » restent obligatoires (avant de partir chez Google, ou sur l'écran « Dernière étape » au retour). Le site ne garde de Google que l'adresse e-mail, le prénom et le nom (la photo Google n'est pas utilisée). Un parrainage (`?ref=`) est aussi relié pour une inscription par Google.
 
 ## Coûts
 
@@ -46,3 +49,30 @@ Plan Free : 0 €. Limites utiles : 500 Mo de base, 1 Go de photos, 50 000 utili
 ## Tester en local
 
 `outils/test-mode-test/` contient un faux serveur Supabase (sur un Postgres local, avec les vraies règles de sécurité de `schema.sql`) et un scénario de bout en bout (Playwright ; socle Postgres local : `bootstrap.sql`, puis `e2e.js`, `e2e-v23.js` et `e2e-legal-securite.js` pour les pages légales, l'inscription et l'injection de code) : visiteur, deux inscriptions, publier, rejoindre, messages, favori, dispo, avis, admin, photo, suppression de compte.
+
+## Bonus chef de file, maillot, stories et défi photo (décembre 2026)
+
+Après la mise à jour du site, recolle **tout** `schema.sql` dans le SQL Editor (il peut être relancé sans risque). Il ajoute :
+
+- `app_settings` : les seuils du bonus chef de file, réglables dans l'espace Admin (rapport mini 8, « rejoindre » sous 4, 3 participants dont 1 hors favoris, 1 par semaine, 12 par an, 30 km, ±3 d'allure).
+- `rides.supply_ratio` : le rapport personnes dispo sans groupe ÷ groupes ouverts, figé à la publication.
+- `plus_credits` : les semaines de Plus gagnées (chef de file, défi photo). Elles s'accumulent pendant la phase de test, où Plus est offert à tous.
+- Une tâche de nuit `sg-award-leaders` (pg_cron, 4 h 41) qui accorde les semaines pour les sorties terminées depuis 2 à 10 jours.
+- `profiles.jersey` (maillot) et `profiles.story_ok` (apparaître sur les stories des autres, non par défaut).
+- `photo_contest`, `photo_votes` et le stockage privé `contest` : le défi photo du mois. Chaque photo est vérifiée dans l'espace Admin avant d'être visible.
+
+Quand Plus deviendra payant, il faudra passer `PLUS_FOR_ALL` à `false` dans `sports/live.js`. Les maillots repasseront alors en gris et le carnet sera flouté pour les non-abonnés.
+
+## Parcours, accompagnement et Grand Départ (décembre 2026)
+
+Recolle encore tout `schema.sql` après la fusion. Il ajoute :
+
+- `rides.route` : le parcours facultatif. Il contient un lien Strava, Komoot ou RideWithGPS (aucun autre site n'est accepté), et/ou un tracé simplifié tiré du .gpx (300 points au plus), avec la distance, le dénivelé, la difficulté et le raccourci. Le fichier .gpx lui-même n'est jamais envoyé : le site en garde seulement le tracé simplifié.
+- `rides.support` : « Accompagné de » (voiture balai, ravitaillement, mécano).
+- `events` et `rides.event_id` : le Grand Départ mensuel. Tu le crées dans Admin, avec une sortie par vague (49 places au plus, art. 43 bis du code de la route). Tu es chef de file de chaque vague au départ, puis tu nommes un membre inscrit pour chaque vague (`sg_wave_leader`).
+
+Rappel juridique : pour le Grand Départ, SportsGroup est l'organisateur. Avant le premier, vérifie l'assurance responsabilité civile d'organisateur et demande à la commune s'il faut la prévenir.
+
+## Padel : classement officiel (décembre 2026)
+
+`profiles.padel` contient les points officiels (Elo), la catégorie officielle (P50 à P1000, ou « pas encore classé »), le lien vers la fiche officielle et la catégorie réellement jouée. Le lien est obligatoire pour un joueur classé, et seules les fiches de Padel Wallonie-Bruxelles (tppwb.be), de l'AFPadel et de Tennis en Padel Vlaanderen sont acceptées. La recherche de partenaires se base sur la catégorie jouée. Ces informations sont visibles des autres membres. Recolle `schema.sql` après la fusion.

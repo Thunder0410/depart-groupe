@@ -48,7 +48,7 @@ async function signup(p, prenom, nom, email) {
   ok(r.rows.length === 1 && r.rows[0].nom === "Martens" && r.rows[0].region === "tournai", "profil A en base (nom privé séparé)");
   // 3. Publier
   await go(a, "publier"); await sleep(300);
-  await a.fill("#ride-name", "Boucle test du dimanche");
+  await a.evaluate(() => { const d = document.querySelector(".lv-more"); if (d) d.open = true; }); await a.fill("#ride-name", "Boucle test du dimanche");
   await a.click("#f button[type=submit]"); await sleep(400);
   ok(await a.evaluate(() => location.hash === "#publier"), "publication bloquée sans point de rendez-vous");
   await a.fill("#lv-rdv", "Parking de l'église de Rumes");

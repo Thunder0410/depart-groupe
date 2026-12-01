@@ -1,0 +1,40 @@
+{
+  "_lisezmoi": "Liste des domaines externes que le code a le droit de citer. 'requete' = le navigateur du visiteur les contacte tout seul (son adresse IP part chez ce tiers) : le tiers DOIT être nommé dans sports/legal/confidentialite.html (champ 'nom_dans_politique'). 'lien' = seulement un lien que la personne clique. 'reference' = espace de noms XML ou URL citée dans un texte, jamais contactée. Ajouter un domaine ici = mettre à jour la politique de confidentialité et le registre des traitements (voir docs/conformite/checklist.md).",
+  "requete": {
+    "pakolkhmykjyonmcgweg.supabase.co": "Supabase",
+    "api.open-meteo.com": "Open-Meteo"
+  },
+  "lien": [
+    "www.google.com",
+    "calendar.google.com",
+    "wa.me",
+    "www.komoot.com",
+    "komoot.com",
+    "komoot.de",
+    "strava.com",
+    "www.strava.com",
+    "ridewithgps.com",
+    "open-meteo.com",
+    "www.autoriteprotectiondonnees.be",
+    "mediationconsommateur.be",
+    "sportsgroup.be",
+    "app-padel.tppwb.be",
+    "tppwb.be",
+    "afpadel.be",
+    "www.afpadel.be",
+    "tennispadelwalloniebruxelles.be",
+    "aftnet.be",
+    "tennisenpadelvlaanderen.be",
+    "tennisvlaanderen.be"
+  ],
+  "reference": [
+    "www.w3.org",
+    "schema.org",
+    "www.topografix.com",
+    "www.sitemaps.org"
+  ],
+  "source_seulement": {
+    "fonts.googleapis.com": "retiré par build.py des pages en ligne (polices hébergées sur le site)",
+    "fonts.gstatic.com": "idem"
+  }
+}

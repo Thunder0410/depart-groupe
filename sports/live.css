@@ -10,3 +10,104 @@ html.sg-live .demo{background:var(--ok-soft,#e6f4ea);color:var(--ok,#1e7b3a)}
 .sga-google:hover{background:#f6f6f6}
 .sga-google:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
 .view.still{animation:none}
+/* Bonus chef de file */
+.lv-lb{display:flex;flex-direction:column;gap:4px;padding:10px 12px;border-radius:12px;border:1px solid var(--line,#ddd);font-size:.92em;line-height:1.4}
+.lv-lb-ok{border-color:#2e9d5b;background:rgba(46,157,91,.08)}
+.lv-lb-join{border-color:#d08a1a;background:rgba(208,138,26,.08)}
+.lb-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.lb-grid label{display:flex;flex-direction:column;gap:4px;font-size:.9em}
+/* Maillot */
+.sg-jer{display:inline-flex;vertical-align:middle;margin-left:4px}
+.sg-jer svg,.sg-jsvg{display:block;flex:none}
+h1 .sg-jer{margin-left:8px}
+.sg-jer-motifs{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:8px}
+.sg-jer-motifs button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;border-radius:12px;border:1.5px solid var(--line,#ddd);background:transparent;color:inherit;font:inherit;cursor:pointer}
+.sg-jer-motifs button[aria-checked="true"]{border-color:currentColor;box-shadow:0 0 0 2px rgba(0,0,0,.06)}
+.sg-jer-motifs small{font-size:12px}
+.sg-jer-ed input[type=color]{width:100%;height:42px;padding:2px;border-radius:10px}
+/* Carnet Mon peloton */
+.sg-peloton .pl-body{display:flex;flex-direction:column;gap:14px}
+.sg-peloton .pl-k{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.06em;opacity:.7;margin-bottom:4px}
+.pl-duo b{display:flex;align-items:center;gap:8px}
+.pl-mates{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.pl-mates li{display:grid;grid-template-columns:auto 1fr;column-gap:8px;align-items:center}
+.pl-mates li small{grid-column:2;opacity:.75}
+.pl-towns{display:flex;flex-wrap:wrap;gap:6px;margin:0}
+.pl-towns span{padding:3px 10px;border-radius:999px;border:1px solid var(--line,#ddd);font-size:13px}
+.pl-locked{filter:blur(6px);user-select:none;pointer-events:none}
+/* Story */
+.sg-story{display:flex;flex-direction:column;gap:10px;align-items:stretch}
+.sg-story-prev{width:min(270px,70vw);height:auto;aspect-ratio:9/16;align-self:center;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.25);background:#222}
+.sg-story-ph{text-align:center;cursor:pointer}
+.sg-story .chk{display:flex;gap:8px;align-items:flex-start}
+/* Défi photo */
+.sg-ct-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.sg-ct{margin:0;display:flex;flex-direction:column;gap:6px;border:1px solid var(--line,#ddd);border-radius:12px;overflow:hidden;padding-bottom:8px}
+.sg-ct.win{border-color:#d4a514;box-shadow:0 0 0 2px rgba(212,165,20,.35)}
+.sg-ct img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.sg-ct figcaption{padding:0 8px;font-size:13.5px;display:flex;flex-direction:column;gap:6px}
+.sg-ct-form summary{list-style:none;cursor:pointer;text-align:center}
+.sg-ct-form summary::-webkit-details-marker{display:none}
+.sg-contest .chk{display:flex;gap:8px;align-items:flex-start}
+.linkbtn{background:none;border:0;padding:0;color:inherit;text-decoration:underline;cursor:pointer;font:inherit}
+.sg-prof-story{display:flex;gap:8px;align-items:flex-start;margin-top:12px}
+/* Parcours */
+.rt-map{width:100%;max-width:420px;height:auto;aspect-ratio:16/10;display:block;border-radius:12px;background:color-mix(in srgb,currentColor 5%,transparent)}
+.rt-click{cursor:crosshair}
+.rt-prof{width:100%;max-width:420px;height:60px;display:block}
+.rt-stats{display:flex;flex-wrap:wrap;gap:14px;align-items:center;font-size:14px}
+.rt-diff{display:inline-flex;gap:3px;vertical-align:middle}
+.rt-diff i{width:9px;height:9px;border-radius:50%;background:color-mix(in srgb,currentColor 18%,transparent)}
+.rt-diff i.on{background:#d08a1a}
+.rt-times{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:6px}
+.rt-times th,.rt-times td{text-align:left;padding:4px 6px;border-bottom:1px solid var(--line,#ddd)}
+.rt-box{padding:12px;border:1px dashed var(--line,#ccc);border-radius:12px}
+.rt-file input{font-size:13px}
+.chip.sup{white-space:nowrap}
+.sup-box{border:0;padding:0;margin:0}
+.sup-box legend{font-weight:600;font-size:14px;margin-bottom:6px}
+.sup-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.sup-opt{display:block;cursor:pointer}
+.sup-opt input{position:absolute;opacity:0;pointer-events:none}
+.sup-opt span{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;border:1.5px solid var(--line,#ddd);border-radius:12px;font-size:13px;text-align:center}
+.sup-opt span b{font-size:22px}
+.sup-opt input:checked+span{border-color:var(--brand,#1f8a70);background:color-mix(in srgb,var(--brand,#1f8a70) 10%,transparent)}
+.sup-opt input:focus-visible+span{outline:2px solid var(--brand,#1f8a70);outline-offset:2px}
+/* Publier simplifié */
+.lv-more{border:1px solid var(--line,#ddd);border-radius:14px;padding:12px 14px}
+.lv-more>summary{cursor:pointer;display:flex;flex-direction:column;gap:2px;list-style:none}
+.lv-more>summary::-webkit-details-marker{display:none}
+.lv-more>summary b::before{content:"▸ ";display:inline-block;transition:transform .15s}
+.lv-more[open]>summary b::before{transform:rotate(90deg)}
+.lv-more-in{margin-top:14px}
+.lv-redo{align-self:flex-start}
+/* Grand Départ */
+.gd-card{border:2px solid var(--brand,#1f8a70)}
+.gd-waves{display:flex;flex-direction:column;gap:8px}
+.gd-wave{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,currentColor 5%,transparent)}
+.gd-wave>div{display:flex;flex-direction:column;gap:2px}
+.gd-badge{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.03em;color:var(--brand,#1f8a70);margin-bottom:2px}
+.gd-adm textarea{width:100%}
+.gd-wave>div{flex:1;min-width:0}
+.gd-wave .btn{flex:none;width:auto;white-space:nowrap;padding-inline:14px}
+.gd-wave .btn::after{content:none}
+/* Ma photo dans le bandeau */
+.sg-me-top{flex:none;width:34px;height:34px;border-radius:50%;border:2px solid var(--brand,#1f8a70);background:var(--brand,#1f8a70) center/cover no-repeat;color:var(--surface,#fff);font:800 15px/1 var(--body,inherit);display:grid;place-items:center;cursor:pointer;padding:0;margin-left:6px;order:3}
+.sg-me-top.ph-on{background-color:transparent}
+.sg-me-top:focus-visible{outline:3px solid var(--brand,#1f8a70);outline-offset:2px}
+@media (min-width:960px){.sg-me-top{display:none}}
+.sga-av.ph-on{background:center/cover no-repeat}
+/* Installer l'appli */
+.sgm-ins{width:100%;margin:4px 0 10px}
+.sg-ins-card{display:flex;gap:14px;align-items:flex-start;border:2px solid var(--brand,#1f8a70)}
+.sg-ins-card .emb svg{width:44px;height:44px}
+.sg-ins-card p{font-size:14px;margin:2px 0 10px}
+.sg-ins-card .row{gap:8px;flex-wrap:wrap}
+.sg-ins-card .btn{width:auto}
+/* Padel : classement */
+.pd-form{padding:12px;border:1px solid var(--line,#ddd);border-radius:14px;margin-bottom:14px}
+.pd-form h3{margin:0}
+.pd-tag{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;font-size:11.5px;font-weight:700;background:color-mix(in srgb,var(--brand,#1f8a70) 14%,transparent);color:var(--brand,#1f8a70);vertical-align:middle}
+.pd-member{margin:4px 0 0;font-size:14px}
+.pd-play{color:var(--brand,#1f8a70)}
+.pd-ask{border:2px solid var(--brand,#1f8a70)}

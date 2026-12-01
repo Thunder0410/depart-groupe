@@ -363,6 +363,44 @@ SPORT_DATA.muscu = {
 })();
 /* Allure maximale proposée (échelle vélo en km/h) : 45 pour le vélo, 35 pour les autres sports */
 var SG_PACE_MAX = SPORT_KEY === "velo" ? 45 : 35, SG_PACE_HI = SG_PACE_MAX + 3;
+/* ---------- Guide du roulage en groupe (+3 de confiance, une fois) ----------
+   Écrit en vocabulaire vélo (SPORT_FIX l'adapte à chaque sport) ; la partie « Avant de partir » reprend les consignes de sécurité du sport. */
+var SG_GUIDE_TXT = {
+  fr:{title:"Guide de la sortie en groupe", intro:"Cinq minutes pour que chaque sortie se passe bien, pour toi comme pour le groupe.", done:"J'ai lu le guide",
+    h:["Avant de partir","Au rendez-vous","En groupe","Après la sortie"],
+    rdv:["Arrive 5 minutes avant le départ : le groupe part à l'heure annoncée.","Dis bonjour, présente-toi et préviens si tu doutes de ton allure ou si tu dois partir plus tôt.","Écoute le chef de file : il rappelle le parcours, les arrêts et les points de regroupement."],
+    grp:["Garde l'allure annoncée : ce n'est pas une course.","Roule de façon régulière et prévisible, sans à-coups ni écarts brusques.","Annonce ce que les autres ne voient pas : trous, obstacles, voiture qui arrive, arrêt.","Personne n'est lâché : on se regroupe en haut des côtes et on attend en cas de problème.","Si tu es en difficulté, dis-le tout de suite : ralentir un peu vaut mieux que perdre quelqu'un."],
+    aft:["Donne ton avis sur les membres : il est anonyme et ne compte que si au moins deux personnes signalent la même chose.","Signale seulement ce que tu as vu toi-même, sans régler de comptes.","Un problème grave (agression, comportement dangereux) ? Signale le profil : l'équipe s'en occupe."]},
+  nl:{title:"Gids voor ritten in groep", intro:"Vijf minuten zodat elke rit goed verloopt, voor jou en voor de groep.", done:"Ik heb de gids gelezen",
+    h:["Voor je vertrekt","Op de afspraak","In de groep","Na de rit"],
+    rdv:["Kom 5 minuten voor het vertrek: de groep vertrekt op het aangekondigde uur.","Zeg goeiedag, stel je voor en laat weten als je twijfelt over je tempo of vroeger moet vertrekken.","Luister naar de kopman of kopvrouw: die overloopt het parcours, de stops en de verzamelpunten."],
+    grp:["Hou het aangekondigde tempo aan: het is geen wedstrijd.","Rij regelmatig en voorspelbaar, zonder rukken of plotse zwenkingen.","Meld wat anderen niet zien: putten, obstakels, een naderende auto, een stop.","Niemand wordt gelost: we hergroeperen boven op de hellingen en wachten bij een probleem.","Heb je het moeilijk? Zeg het meteen: wat trager rijden is beter dan iemand kwijtraken."],
+    aft:["Geef je mening over de leden: die is anoniem en telt pas als minstens twee mensen hetzelfde melden.","Meld alleen wat je zelf gezien hebt, zonder rekeningen te vereffenen.","Een ernstig probleem (agressie, gevaarlijk gedrag)? Meld het profiel: het team volgt het op."]},
+  en:{title:"Group ride guide", intro:"Five minutes so every ride goes well, for you and for the group.", done:"I've read the guide",
+    h:["Before you leave","At the meeting point","In the group","After the ride"],
+    rdv:["Arrive 5 minutes before the start: the group leaves at the announced time.","Say hello, introduce yourself and say so if you're unsure about your pace or need to leave early.","Listen to the ride leader: they go over the route, the stops and the regroup points."],
+    grp:["Stick to the announced pace: it's not a race.","Ride smoothly and predictably, with no surges or sudden swerves.","Call out what others can't see: potholes, obstacles, an approaching car, a stop.","Nobody gets dropped: we regroup at the top of climbs and wait if there's a problem.","Struggling? Say so straight away: slowing down a little is better than losing someone."],
+    aft:["Rate the members: it's anonymous and only counts if at least two people flag the same thing.","Only flag what you saw yourself, and never to settle scores.","A serious problem (aggression, dangerous behaviour)? Report the profile: the team will handle it."]},
+  de:{title:"Leitfaden für Gruppenausfahrten", intro:"Fünf Minuten, damit jede Ausfahrt gut läuft, für dich und für die Gruppe.", done:"Ich habe den Leitfaden gelesen",
+    h:["Vor dem Start","Am Treffpunkt","In der Gruppe","Nach der Ausfahrt"],
+    rdv:["Sei 5 Minuten vor dem Start da: Die Gruppe fährt zur angekündigten Zeit los.","Sag Hallo, stell dich vor und sag Bescheid, wenn du beim Tempo unsicher bist oder früher weg musst.","Hör auf die Gruppenleitung: Sie erklärt Strecke, Pausen und Sammelpunkte."],
+    grp:["Halte das angekündigte Tempo: Es ist kein Rennen.","Fahr gleichmäßig und vorhersehbar, ohne Antritte oder plötzliche Schlenker.","Melde, was andere nicht sehen: Schlaglöcher, Hindernisse, ein nahendes Auto, einen Halt.","Niemand wird abgehängt: Oben am Anstieg wird gesammelt, bei Problemen wird gewartet.","Hast du Mühe? Sag es sofort: Etwas langsamer fahren ist besser, als jemanden zu verlieren."],
+    aft:["Bewerte die Mitglieder: anonym, und es zählt nur, wenn mindestens zwei Personen dasselbe melden.","Melde nur, was du selbst gesehen hast, ohne Rechnungen zu begleichen.","Ein ernstes Problem (Aggression, gefährliches Verhalten)? Melde das Profil: Das Team kümmert sich darum."]}
+};
+function SG_GUIDE(onDone){
+  var G = SG_GUIDE_TXT[LANG] || SG_GUIDE_TXT.fr, ul = function(a){ return '<ul class="rules">' + a.map(function(x){ return "<li>" + x + "</li>"; }).join("") + "</ul>"; };
+  var safety = (typeof T === "function" && Array.isArray(T("safety"))) ? T("safety") : [];
+  /* Sports en salle, en piscine ou sur terrain (padel, muscu, natation) : les règles du sport remplacent les consignes de route */
+  var rdv = G.rdv, grp = G.grp;
+  if (SPORT_KEY === "padel" || SPORT_KEY === "muscu" || SPORT_KEY === "natation") {
+    var R = typeof T("rules") === "function" ? T("rules")("") : [];
+    rdv = G.rdv.slice(0, 2); grp = [R[0], R[1], R[3]].filter(Boolean).concat(G.grp.slice(-1));
+  }
+  var el = SG_PANEL(G.title, '<p class="muted" style="font-size:14.5px">' + G.intro + "</p>" +
+    "<h3>" + G.h[0] + "</h3>" + ul(safety) + "<h3>" + G.h[1] + "</h3>" + ul(rdv) + "<h3>" + G.h[2] + "</h3>" + ul(grp) + "<h3>" + G.h[3] + "</h3>" + ul(G.aft) +
+    '<div class="sga-actions"><button type="button" class="btn btn-main" data-guide-done>' + G.done + "</button></div>");
+  el.querySelector("[data-guide-done]").addEventListener("click", function(){ el.hidden = true; if (onDone) onDone(); });
+}
 /* Illustration de chaque écran de l'intro : l'emblème du sport, puis des pictogrammes (au lieu des chiffres) */
 function SG_INTRO_ILL(i){
   var S = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">';
@@ -486,3 +524,65 @@ var SPORT_GROUPS = {main:["velo","course","natation"], others:["rando","muscu","
   label:{fr:"Autres sports",nl:"Andere sporten",en:"Other sports",de:"Weitere Sportarten"}};
 var _renderSport = render;
 render = function(){ _renderSport.apply(this, arguments); SPORT_SHELL(); };
+
+/* ---------- Ajouter une sortie à son agenda (Google Agenda, ou fichier .ics pour Apple, Outlook…) ----------
+   Sur la fiche d'une sortie rejointe, et « Toutes mes sorties » dans Mes sorties. Rien n'est envoyé à un service :
+   le lien Google s'ouvre chez Google seulement si la personne clique, le fichier .ics est créé dans le navigateur. */
+var SG_CAL_T = {
+  fr:{add:"Ajouter à mon agenda", google:"Google Agenda", ics:"Apple, Outlook… (.ics)", all:"Toutes mes sorties dans mon agenda (.ics)", more:"Fiche de la sortie"},
+  nl:{add:"Toevoegen aan mijn agenda", google:"Google Agenda", ics:"Apple, Outlook… (.ics)", all:"Al mijn ritten in mijn agenda (.ics)", more:"Fiche van de rit"},
+  en:{add:"Add to my calendar", google:"Google Calendar", ics:"Apple, Outlook… (.ics)", all:"All my rides in my calendar (.ics)", more:"Ride page"},
+  de:{add:"Zu meinem Kalender hinzufügen", google:"Google Kalender", ics:"Apple, Outlook… (.ics)", all:"Alle meine Ausfahrten in meinen Kalender (.ics)", more:"Seite der Ausfahrt"}
+};
+function SG_CAL_EV(g){
+  var iso = /^\d{4}-\d{2}-\d{2}$/.test(g.jour) ? g.jour : JOURS[g.jour]; if (!iso) return null;
+  var hm = String(g.heure || "09:00").slice(0, 5), guess = new Date(iso + "T" + hm + ":00Z");
+  var off = new Date(guess.toLocaleString("en-US", {timeZone:"Europe/Brussels"})) - new Date(guess.toLocaleString("en-US", {timeZone:"UTC"}));
+  var start = new Date(guess.getTime() - off), end = new Date(start.getTime() + (+g.duree || 2) * 3600e3);
+  var L = typeof SG_LIEU === "function" ? SG_LIEU(g) : LIEUX[g.lieu] || {}, virt = typeof isVirt === "function" && isVirt(g);
+  var where = virt ? (g.virtuel && g.virtuel.app) || "" : [L.rdv, L.adr].filter(Boolean).join(", ");
+  var url = location.origin + location.pathname + "#groupe-" + g.id;
+  var nm = typeof gname === "function" ? gname(g) : String(g.nom || "");
+  return {id:g.id, title:SPORT_FIX(nm) + " · " + SPORT_BUILD.brand, start:start, end:end, where:SPORT_FIX(where), url:url,
+    desc:(SG_CAL_T[LANG] || SG_CAL_T.fr).more + " : " + url};
+}
+function SG_CAL_STAMP(d){ return d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, ""); }
+function SG_CAL_GOOGLE(e){
+  return "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent(e.title) + "&dates=" + SG_CAL_STAMP(e.start) + "/" + SG_CAL_STAMP(e.end) +
+    "&details=" + encodeURIComponent(e.desc) + "&location=" + encodeURIComponent(e.where);
+}
+function SG_CAL_ICS(list){
+  var esc = function(t){ return String(t).replace(/\\/g, "\\\\").replace(/\n/g, "\\n").replace(/([,;])/g, "\\$1"); };
+  var fold = function(l){ var out = []; while (l.length > 74) { out.push(l.slice(0, 74)); l = " " + l.slice(74); } out.push(l); return out.join("\r\n"); };
+  var lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//" + SPORT_BUILD.brand + "//FR", "CALSCALE:GREGORIAN", "METHOD:PUBLISH"];
+  list.forEach(function(e){ lines.push("BEGIN:VEVENT", "UID:" + e.id + "@" + (location.hostname || "sportsgroup.be"), "DTSTAMP:" + SG_CAL_STAMP(new Date()),
+    "DTSTART:" + SG_CAL_STAMP(e.start), "DTEND:" + SG_CAL_STAMP(e.end), "SUMMARY:" + esc(e.title), "LOCATION:" + esc(e.where), "DESCRIPTION:" + esc(e.desc), "URL:" + e.url, "END:VEVENT"); });
+  lines.push("END:VCALENDAR");
+  var blob = new Blob([lines.map(fold).join("\r\n") + "\r\n"], {type:"text/calendar;charset=utf-8"}), a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = (list.length === 1 ? "sortie" : "mes-sorties") + ".ics"; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
+}
+var _vGroupeCal = vGroupe;
+vGroupe = function(id){
+  var h = _vGroupeCal.apply(this, arguments), g = GROUPES.find(function(x){ return x.id === id; });
+  if (!g || !joined.has(id)) return h;
+  var e = SG_CAL_EV(g); if (!e) return h;
+  var C = SG_CAL_T[LANG] || SG_CAL_T.fr;
+  var box = '<div class="sg-cal"><span class="muted">📅 ' + C.add + '</span><div class="sg-cal-b"><a class="btn btn-ghost" target="_blank" rel="noopener" href="' + SG_CAL_GOOGLE(e) + '">' + C.google + '</a><button type="button" class="btn btn-ghost" data-cal-ics="' + id + '">' + C.ics + "</button></div></div>";
+  var at = h.indexOf('<a class="reflnk"'); if (at < 0) at = h.indexOf('<section class="card stack">');
+  return at < 0 ? h + box : h.slice(0, at) + box + h.slice(at);
+};
+var _vMesCal = vMes;
+vMes = function(){
+  var h = _vMesCal.apply(this, arguments);
+  var mine = GROUPES.filter(function(g){ return joined.has(g.id); });
+  if (!mine.length) return h;
+  var C = SG_CAL_T[LANG] || SG_CAL_T.fr, btn = '<button type="button" class="btn btn-ghost sg-cal-all" data-cal-all>📅 ' + C.all + "</button>";
+  var i = h.indexOf("</h1>"); i = i < 0 ? -1 : h.indexOf("</div>", i);
+  return i < 0 ? h + btn : h.slice(0, i + 6) + btn + h.slice(i + 6);
+};
+document.addEventListener("click", function(ev){
+  var b = ev.target.closest && ev.target.closest("[data-cal-ics], [data-cal-all]"); if (!b) return;
+  var list = b.hasAttribute("data-cal-all") ? GROUPES.filter(function(g){ return joined.has(g.id); }) : GROUPES.filter(function(g){ return g.id === b.dataset.calIcs; });
+  list = list.map(SG_CAL_EV).filter(Boolean); if (list.length) SG_CAL_ICS(list);
+});

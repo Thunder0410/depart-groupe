@@ -30,7 +30,7 @@ async function signup(p, prenom, nom, email) {
   const b = await newPage(browser, "B"); await signup(b, "Sophie", "Leroy", "sophie@test.be");
   const c = await newPage(browser, "C"); await signup(c, "Jules", "Durand", "jules@test.be");
   // B publie une sortie publique, A la rejoint (A et B se sont « croisés »)
-  await go(b, "publier"); await b.fill("#ride-name", "Sortie publique de Sophie"); await b.fill("#lv-rdv", "Gare de Tournai");
+  await go(b, "publier"); await b.evaluate(() => { const d = document.querySelector(".lv-more"); if (d) d.open = true; }); await b.fill("#ride-name", "Sortie publique de Sophie"); await b.fill("#lv-rdv", "Gare de Tournai");
   await b.click("#f button[type=submit]"); await sleep(2500);
   let r = await db.query("select id, vis from rides"); ok(r.rows.length === 1 && r.rows[0].vis === 0, "sortie publique (vis 0)");
   const pub = r.rows[0].id;
@@ -45,7 +45,7 @@ async function signup(p, prenom, nom, email) {
   r = await db.query("select (select count(*)::int from ride_maybe) m, (select count(*)::int from ride_members where ride_id=$1) n", [pub]); ok(r.rows[0].m === 0 && r.rows[0].n === 3, "C inscrit, plus de peut-être");
   // A publie une sortie sur invitation pour B, avec un lieu précis choisi dans les suggestions
   await reload(a); await go(a, "publier"); await sleep(300);
-  await a.fill("#ride-name", "Sortie privée"); await a.fill("#lv-rdv", "Église");
+  await a.evaluate(() => { const d = document.querySelector(".lv-more"); if (d) d.open = true; }); await a.fill("#ride-name", "Sortie privée"); await a.fill("#lv-rdv", "Église");
   await a.click("#lieu-q"); await a.fill("#lieu-q", "Rum"); await sleep(200);
   const sug = await a.evaluate(() => [...document.querySelectorAll("#lieu-sug li")].map(l => l.innerText));
   ok(sug.some(s => s.includes("Rumes")), "suggestion « Rumes » proposée");
