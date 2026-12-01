@@ -1697,6 +1697,50 @@ var SG_INVCANDS = null;
     }
   };
 
+  /* ---------- Bandeau du haut : ma photo (ouvre mon profil) ; bouton « Installer l'appli » bien visible ---------- */
+  var INS = {fr:{t:"Installe l'appli", s:"Un appui depuis ton écran d'accueil, comme une vraie appli. Gratuit, sans store.", b:"Installer", later:"Plus tard", me:"Mon profil"},
+    nl:{t:"Installeer de app", s:"Eén tik vanaf je startscherm, zoals een echte app. Gratis, zonder store.", b:"Installeren", later:"Later", me:"Mijn profiel"},
+    en:{t:"Install the app", s:"One tap from your home screen, like a real app. Free, no store.", b:"Install", later:"Later", me:"My profile"},
+    de:{t:"App installieren", s:"Ein Tippen vom Startbildschirm, wie eine echte App. Kostenlos, ohne Store.", b:"Installieren", later:"Später", me:"Mein Profil"}};
+  function IT(k){ var t = INS[LANG] || INS.fr; return t[k]; }
+  function insState(){ try { return JSON.parse(localStorage.getItem("sg-install") || "{}") || {}; } catch(e) { return {}; } }
+  function insSave(o){ try { localStorage.setItem("sg-install", JSON.stringify(o)); } catch(e) {} }
+  function installed(){ return (typeof SG_STANDALONE === "function" && SG_STANDALONE()) || !!insState().done; }
+  window.addEventListener("appinstalled", function(){ insSave({done:true}); document.querySelectorAll(".sg-ins-card, .sgm-ins, .sgf-install").forEach(function(x){ x.remove(); }); });
+  if (typeof SG_STANDALONE === "function" && SG_STANDALONE() && !insState().done) insSave({done:true});
+  function topBar(){
+    var top = document.querySelector(".top"); if (!top) return;
+    /* Ma photo dans le bandeau (téléphone et ordinateur) */
+    var me = document.getElementById("sg-me-top"), url = S.uid && S.photoUrl[S.uid], ini = S.prof ? (S.prof.prenom || "?").charAt(0).toUpperCase() : "";
+    if (!S.uid) { if (me) me.remove(); }
+    else {
+      if (!me) { me = document.createElement("button"); me.type = "button"; me.id = "sg-me-top"; me.className = "sg-me-top"; me.setAttribute("data-nofix", "");
+        me.addEventListener("click", function(){ SG_PROFILE(); }); var bell = top.querySelector(".sgn"); top.insertBefore(me, bell ? bell.nextSibling : null); }
+      me.setAttribute("aria-label", IT("me")); me.title = IT("me");
+      var key = (url || "") + "|" + ini; if (me.dataset.k !== key) { me.dataset.k = key; me.style.backgroundImage = url ? 'url("' + url + '")' : ""; me.textContent = url ? "" : ini; me.classList.toggle("ph-on", !!url); }
+    }
+    document.querySelectorAll(".sga-av").forEach(function(av){ if (!url || av.classList.contains("ph-on")) return; av.style.backgroundImage = 'url("' + url + '")'; av.textContent = ""; av.classList.add("ph-on"); });
+    if (installed()) document.querySelectorAll(".sgf-install").forEach(function(x){ x.remove(); });
+    /* Installer : dans le menu, en haut de la liste */
+    var sheet = document.querySelector("#sgm-sheet .sgm-card");
+    if (sheet && SPORT_BUILD.mode === "pages") { var mi = sheet.querySelector(".sgm-ins");
+      if (installed()) { if (mi) mi.remove(); }
+      else if (!mi) { mi = document.createElement("button"); mi.type = "button"; mi.className = "btn btn-main sgm-ins"; mi.setAttribute("data-install", ""); mi.textContent = "⤓ " + IT("t");
+        mi.addEventListener("click", function(){ SG_INSTALL(); }); var h = sheet.querySelector(".sgm-h"); h.parentNode.insertBefore(mi, h.nextSibling); }
+      else mi.textContent = "⤓ " + IT("t"); }
+  }
+  function installCard(){
+    if (SPORT_BUILD.mode !== "pages" || installed()) return "";
+    var st = insState(); if (st.later && Date.now() - st.later < 14 * 864e5) return "";
+    return '<section class="card sg-ins-card"><span class="emb" aria-hidden="true">' + (SPORT_EMBLEM[SPORT_KEY] || "") + '</span><div><b>' + IT("t") + '</b><p class="muted">' + IT("s") + '</p><div class="row"><button class="btn btn-main" data-install-card>⤓ ' + IT("b") + '</button><button class="btn btn-ghost" data-install-later>' + IT("later") + "</button></div></div></section>";
+  }
+  var _vAccueil4 = vAccueil;
+  vAccueil = function(){ var h = _vAccueil4.apply(this, arguments), c = installCard(); if (!c) return h; var at = h.indexOf("<section"); return at >= 0 ? h.slice(0, at) + c + h.slice(at) : h + c; };
+  var _finish3 = finish;
+  finish = function(){ _finish3(); topBar();
+    var ic = document.querySelector("#main [data-install-card]"); if (ic && !ic.dataset.b) { ic.dataset.b = 1; ic.addEventListener("click", function(){ SG_INSTALL(); }); }
+    var il = document.querySelector("#main [data-install-later]"); if (il && !il.dataset.b) { il.dataset.b = 1; il.addEventListener("click", function(){ insSave({later:Date.now()}); var c = il.closest(".sg-ins-card"); if (c) c.remove(); }); } };
+
   /* ---------- Session ---------- */
   function setUser(user){
     var id = user ? user.id : null, changed = id !== S.uid || !S.started; S.started = true;

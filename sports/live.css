@@ -91,3 +91,16 @@ h1 .sg-jer{margin-left:8px}
 .gd-wave>div{flex:1;min-width:0}
 .gd-wave .btn{flex:none;width:auto;white-space:nowrap;padding-inline:14px}
 .gd-wave .btn::after{content:none}
+/* Ma photo dans le bandeau */
+.sg-me-top{flex:none;width:34px;height:34px;border-radius:50%;border:2px solid var(--brand,#1f8a70);background:var(--brand,#1f8a70) center/cover no-repeat;color:var(--surface,#fff);font:800 15px/1 var(--body,inherit);display:grid;place-items:center;cursor:pointer;padding:0;margin-left:6px;order:3}
+.sg-me-top.ph-on{background-color:transparent}
+.sg-me-top:focus-visible{outline:3px solid var(--brand,#1f8a70);outline-offset:2px}
+@media (min-width:960px){.sg-me-top{display:none}}
+.sga-av.ph-on{background:center/cover no-repeat}
+/* Installer l'appli */
+.sgm-ins{width:100%;margin:4px 0 10px}
+.sg-ins-card{display:flex;gap:14px;align-items:flex-start;border:2px solid var(--brand,#1f8a70)}
+.sg-ins-card .emb svg{width:44px;height:44px}
+.sg-ins-card p{font-size:14px;margin:2px 0 10px}
+.sg-ins-card .row{gap:8px;flex-wrap:wrap}
+.sg-ins-card .btn{width:auto}
