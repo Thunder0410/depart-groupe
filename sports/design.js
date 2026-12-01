@@ -278,6 +278,9 @@ function SG_MMENU(){
     btn.onclick = function(){ toggle(!SG_MOPEN); };
     sheet.querySelector(".sgm-x").onclick = function(){ toggle(false); };
     sheet.addEventListener("click", function(e){ if (e.target === sheet) toggle(false); });
+    /* Choisir une action dans le menu (profil, connexion, installer, une page…) ferme le menu tout de suite */
+    sheet.addEventListener("click", function(e){ var t = e.target.closest && e.target.closest("[data-acc], [data-install], [data-close-menu], a[href]");
+      if (t && SG_MOPEN && !t.closest(".sgm-sports")) { SG_MOPEN = false; sheet.hidden = true; btn.setAttribute("aria-expanded", false); document.documentElement.classList.remove("sgm-open"); SG_MPLACE(); } }, true);
     document.addEventListener("keydown", function(e){ if (e.key === "Escape" && SG_MOPEN) toggle(false); });
     SG_MQ.addEventListener("change", function(){ if (!SG_MQ.matches && SG_MOPEN) toggle(false); SG_MPLACE(); });
     window.addEventListener("hashchange", function(){ if (SG_MOPEN) toggle(false); });

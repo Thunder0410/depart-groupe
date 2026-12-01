@@ -54,7 +54,7 @@ avec `SG_LIVE_URL=http://localhost:8787/sb python3 sports/build.py`. Base remise
 
 | Date | Test | Résultat |
 |---|---|---|
-| 01/12/2026 | `test-conformite.py` | ✓ aucun écart (14 clés de stockage, 18 tables, 6 pages) |
+| 01/12/2026 | `test-conformite.py` | ✓ aucun écart (15 clés de stockage, 18 tables, 6 pages) |
 | 01/12/2026 | `test-securite-rls.sql` | ✓ 9 contrôles OK ; sur le schéma du 29/11, arrêt sur « FAILLE 1 » et `sg_met` répond à un anonyme |
 | 01/12/2026 | `e2e.js` | 40/40 |
 | 01/12/2026 | `e2e-v23.js` | 21/21 |
