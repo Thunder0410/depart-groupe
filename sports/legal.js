@@ -19,9 +19,9 @@ var SG_ORG = {
   PRIX_MOIS: "3,99 €",
   PRIX_AN: "29,99 €",
   PLAFOND_PARRAINAGE: "6 mois offerts par année civile",
-  DATE: "30 novembre 2026"
+  DATE: "1er décembre 2026"
 };
-var SG_TERMS_VERSION = "2026-11-30";   // à changer à chaque modification de fond des CGU ou de la politique de confidentialité
+var SG_TERMS_VERSION = "2026-12-01";   // à changer à chaque modification de fond des CGU ou de la politique de confidentialité
 var TODO = function(t){ return '<mark class="sg-fill">[' + t + ']</mark>'; };
 function SG_O(k){ return SG_ORG[k] ? SG_ORG[k] : TODO("à compléter : " + k.toLowerCase().replace(/_/g, " ")); }
 function SG_DOC(name){

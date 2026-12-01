@@ -1043,10 +1043,10 @@ create policy "sg défi supprimer" on storage.objects for delete to authenticate
 alter table public.rides add column if not exists route jsonb;
 alter table public.rides drop constraint if exists rides_route_check;
 alter table public.rides add constraint rides_route_check check (route is null or (pg_column_size(route) < 24000 and jsonb_typeof(route) = 'object'));
--- « Accompagné de » : voiture balai, ravitaillement, mécano
+-- « Accompagné de » : voiture balai, ravitaillement, mécano ; covoiturage au départ de la commune de la sortie (tous sports)
 alter table public.rides add column if not exists support text[] not null default '{}';
 alter table public.rides drop constraint if exists rides_support_check;
-alter table public.rides add constraint rides_support_check check (support <@ array['balai','ravito','meca']::text[] and cardinality(support) <= 3);
+alter table public.rides add constraint rides_support_check check (support <@ array['balai','ravito','meca','covoit']::text[] and cardinality(support) <= 4);
 
 -- Grand Départ : un rendez-vous SportsGroup par mois, un parcours commun, plusieurs vagues d'allure (une sortie par vague).
 -- Chaque vague reste sous 50 (code de la route, art. 43 bis : au-delà, capitaines de route et voitures obligatoires).

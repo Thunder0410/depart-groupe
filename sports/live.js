@@ -561,7 +561,7 @@ var SG_INVCANDS = null;
       if (!g.live) { var rowP = {sport:SPORT_KEY, leader:S.uid, nom:typeof g.nom === "string" ? g.nom.slice(0, 80) : "", lieu:g.lieu, rdv:(S.form.rdv || "").slice(0, 120), adr:(S.form.adr || "").slice(0, 160),
         jour:g.jour, heure:g.heure, duree:g.duree, allure:g.allure, max:Math.max(2, Math.min(50, g.max)), velo:g.velo || "route", nerv:g.nerv == null ? 2 : g.nerv, deniv:g.deniv || 0, meteo:!!g.meteo,
         virtuel:g.virtuel || null, org:g.org || null, mods:g.mods || [], fav_first:g.favFirst !== false, slot:g.slot == null ? null : g.slot, vis:g.invite && g.invite.length ? 1 : 0,
-          route:g.slot == null && S.form.route && (S.form.route.pts || S.form.route.url || S.form.route.km) ? S.form.route : null, support:g.slot == null ? (S.form.support || []) : []};
+          route:g.slot == null && S.form.route && (S.form.route.pts || S.form.route.url || S.form.route.km) ? S.form.route : null, support:g.slot == null ? supOk(S.form.support) : []};
         if (rowP.route && rowP.route.dplus) rowP.deniv = Math.min(10000, rowP.route.dplus);
         // Lieu précis choisi dans les suggestions : ses coordonnées (carte, itinéraire) et son nom si l'adresse est vide
         var pl = g.slot == null && demande.place ? geo(demande.place) : null;
@@ -1404,7 +1404,7 @@ var SG_INVCANDS = null;
     fr:{priv:"Ton parcours sera visible par toutes les personnes qui voient la sortie. Fais-le partir du point de rendez-vous, jamais de chez toi. Pour un .gpx, les 500 premiers et derniers mètres sont retirés automatiquement, sauf près du point de rendez-vous.", route:"Parcours (facultatif)", none:"Pas de parcours", reuse:"Reprendre un parcours", link:"Lien Strava, Komoot ou RideWithGPS", linkPh:"https://www.komoot.com/tour/…", gpx:"ou déposer un fichier .gpx",
       km:"Distance (km)", dplus:"Dénivelé (m)", badLink:"Lien non reconnu : colle un lien Strava, Komoot ou RideWithGPS.", badGpx:"Ce fichier .gpx n'a pas pu être lu.", cutHint:"Touche le tracé pour marquer un raccourci (où on peut couper).",
       cut:function(k){ return "Raccourci possible au km " + k; }, cutClear:"Retirer le raccourci", diff:"Difficulté", diffL:["Facile","Accessible","Moyen","Exigeant","Très exigeant"], see:"Voir le parcours",
-      dl:"Télécharger le .gpx", pass:"Passages estimés", start:"Départ", finish:"Arrivée", atCut:"Raccourci", sup:"Accompagné de", supL:{balai:"Voiture balai", ravito:"Ravitaillement", meca:"Mécano"},
+      dl:"Télécharger le .gpx", pass:"Passages estimés", start:"Départ", finish:"Arrivée", atCut:"Raccourci", sup:"Accompagné de", supL:{balai:"Voiture balai", ravito:"Ravitaillement", meca:"Mécano", covoit:"Covoiturage"}, opts:"Options", covFrom:function(l){ return "Covoiturage au départ de " + l; }, covHint:"Covoiturage entre membres : organisez-vous dans le chat du groupe, rendez-vous dans un lieu public, jamais au domicile. Pas de bénéfice : au plus un partage des frais réels (carburant, péage).",
       more:"Plus de détails", moreHint:"Nom, ambiance, taille du groupe, parcours, accompagnement…", redo:"Refaire ma dernière sortie", redoAsk:function(d, h, l){ return "Publier la même sortie " + d + " à " + h + " (" + l + ") ?"; },
       redoNone:"Pas encore de sortie à refaire.", gd:"Grand Départ SportsGroup", gdSub:"Un parcours pour tous, plusieurs vagues d'allure. Les plus lents partent en premier : tout le monde se retrouve à l'arrivée.",
       wave:function(a){ return "Vague " + a + " km/h"; }, waveJoin:"Rejoindre cette vague", waveIn:"Tu es inscrit·e", waveFull:"Complet", waveN:function(n, m){ return n + " / " + m + " inscrits"; }, waveLeader:"Chef de file",
@@ -1412,7 +1412,7 @@ var SG_INVCANDS = null;
     nl:{priv:"Je parcours is zichtbaar voor iedereen die de rit ziet. Laat het vertrekken aan het verzamelpunt, nooit bij jou thuis. Bij een .gpx worden de eerste en laatste 500 meter automatisch verwijderd, behalve vlak bij het verzamelpunt.", route:"Parcours (optioneel)", none:"Geen parcours", reuse:"Een parcours hergebruiken", link:"Link van Strava, Komoot of RideWithGPS", linkPh:"https://www.komoot.com/tour/…", gpx:"of een .gpx-bestand toevoegen",
       km:"Afstand (km)", dplus:"Hoogtemeters", badLink:"Link niet herkend: plak een link van Strava, Komoot of RideWithGPS.", badGpx:"Dit .gpx-bestand kon niet gelezen worden.", cutHint:"Tik op het parcours om een afsnijpunt te markeren.",
       cut:function(k){ return "Afsnijden mogelijk bij km " + k; }, cutClear:"Afsnijpunt wissen", diff:"Moeilijkheid", diffL:["Makkelijk","Toegankelijk","Gemiddeld","Zwaar","Zeer zwaar"], see:"Parcours bekijken",
-      dl:".gpx downloaden", pass:"Geschatte doorkomst", start:"Vertrek", finish:"Aankomst", atCut:"Afsnijpunt", sup:"Begeleid door", supL:{balai:"Bezemwagen", ravito:"Bevoorrading", meca:"Mecanicien"},
+      dl:".gpx downloaden", pass:"Geschatte doorkomst", start:"Vertrek", finish:"Aankomst", atCut:"Afsnijpunt", sup:"Begeleid door", supL:{balai:"Bezemwagen", ravito:"Bevoorrading", meca:"Mecanicien", covoit:"Carpoolen"}, opts:"Opties", covFrom:function(l){ return "Carpoolen vanuit " + l; }, covHint:"Carpoolen tussen leden: spreek af in de groepschat, op een openbare plaats, nooit aan iemands huis. Geen winst: hoogstens een verdeling van de echte kosten (brandstof, tol).",
       more:"Meer details", moreHint:"Naam, sfeer, groepsgrootte, parcours, begeleiding…", redo:"Mijn laatste rit opnieuw", redoAsk:function(d, h, l){ return "Dezelfde rit publiceren op " + d + " om " + h + " (" + l + ")?"; },
       redoNone:"Nog geen rit om te herhalen.", gd:"SportsGroup Grand Départ", gdSub:"Eén parcours voor iedereen, meerdere snelheidsgroepen. De traagsten vertrekken eerst: iedereen komt samen aan.",
       wave:function(a){ return "Groep " + a + " km/u"; }, waveJoin:"Bij deze groep", waveIn:"Je bent ingeschreven", waveFull:"Volzet", waveN:function(n, m){ return n + " / " + m + " ingeschreven"; }, waveLeader:"Kopman",
@@ -1420,7 +1420,7 @@ var SG_INVCANDS = null;
     en:{priv:"Your route will be visible to everyone who can see the ride. Start it at the meeting point, never at your home. For a .gpx, the first and last 500 metres are removed automatically, except near the meeting point.", route:"Route (optional)", none:"No route", reuse:"Reuse a route", link:"Strava, Komoot or RideWithGPS link", linkPh:"https://www.komoot.com/tour/…", gpx:"or drop a .gpx file",
       km:"Distance (km)", dplus:"Elevation (m)", badLink:"Link not recognised: paste a Strava, Komoot or RideWithGPS link.", badGpx:"This .gpx file could not be read.", cutHint:"Tap the route to mark a shortcut (where you can cut).",
       cut:function(k){ return "Shortcut possible at km " + k; }, cutClear:"Remove shortcut", diff:"Difficulty", diffL:["Easy","Accessible","Moderate","Hard","Very hard"], see:"See the route",
-      dl:"Download .gpx", pass:"Estimated times", start:"Start", finish:"Finish", atCut:"Shortcut", sup:"Accompanied by", supL:{balai:"Sag wagon", ravito:"Feed station", meca:"Mechanic"},
+      dl:"Download .gpx", pass:"Estimated times", start:"Start", finish:"Finish", atCut:"Shortcut", sup:"Accompanied by", supL:{balai:"Sag wagon", ravito:"Feed station", meca:"Mechanic", covoit:"Car-sharing"}, opts:"Options", covFrom:function(l){ return "Car-sharing from " + l; }, covHint:"Car-sharing between members: arrange it in the group chat, meet in a public place, never at someone's home. No profit: at most a split of real costs (fuel, tolls).",
       more:"More details", moreHint:"Name, mood, group size, route, support…", redo:"Repeat my last ride", redoAsk:function(d, h, l){ return "Publish the same ride on " + d + " at " + h + " (" + l + ")?"; },
       redoNone:"No ride to repeat yet.", gd:"SportsGroup Grand Départ", gdSub:"One route for everyone, several pace waves. The slowest start first so everyone meets at the finish.",
       wave:function(a){ return "Wave " + a + " km/h"; }, waveJoin:"Join this wave", waveIn:"You're in", waveFull:"Full", waveN:function(n, m){ return n + " / " + m + " registered"; }, waveLeader:"Ride leader",
@@ -1428,14 +1428,20 @@ var SG_INVCANDS = null;
     de:{priv:"Deine Strecke ist für alle sichtbar, die die Ausfahrt sehen. Lass sie am Treffpunkt beginnen, nie bei dir zu Hause. Bei einer .gpx werden die ersten und letzten 500 Meter automatisch entfernt, außer in der Nähe des Treffpunkts.", route:"Strecke (optional)", none:"Keine Strecke", reuse:"Strecke wiederverwenden", link:"Link von Strava, Komoot oder RideWithGPS", linkPh:"https://www.komoot.com/tour/…", gpx:"oder eine .gpx-Datei ablegen",
       km:"Distanz (km)", dplus:"Höhenmeter", badLink:"Link nicht erkannt: Füge einen Link von Strava, Komoot oder RideWithGPS ein.", badGpx:"Diese .gpx-Datei konnte nicht gelesen werden.", cutHint:"Tippe auf die Strecke, um eine Abkürzung zu markieren.",
       cut:function(k){ return "Abkürzung möglich bei km " + k; }, cutClear:"Abkürzung entfernen", diff:"Schwierigkeit", diffL:["Leicht","Zugänglich","Mittel","Anspruchsvoll","Sehr anspruchsvoll"], see:"Strecke ansehen",
-      dl:".gpx herunterladen", pass:"Geschätzte Zeiten", start:"Start", finish:"Ziel", atCut:"Abkürzung", sup:"Begleitet von", supL:{balai:"Besenwagen", ravito:"Verpflegung", meca:"Mechaniker"},
+      dl:".gpx herunterladen", pass:"Geschätzte Zeiten", start:"Start", finish:"Ziel", atCut:"Abkürzung", sup:"Begleitet von", supL:{balai:"Besenwagen", ravito:"Verpflegung", meca:"Mechaniker", covoit:"Fahrgemeinschaft"}, opts:"Optionen", covFrom:function(l){ return "Fahrgemeinschaft ab " + l; }, covHint:"Fahrgemeinschaft unter Mitgliedern: Absprache im Gruppenchat, Treffpunkt an einem öffentlichen Ort, nie an der Haustür. Kein Gewinn: höchstens eine Teilung der echten Kosten (Sprit, Maut).",
       more:"Mehr Details", moreHint:"Name, Stimmung, Gruppengröße, Strecke, Begleitung…", redo:"Meine letzte Ausfahrt wiederholen", redoAsk:function(d, h, l){ return "Dieselbe Ausfahrt am " + d + " um " + h + " (" + l + ") veröffentlichen?"; },
       redoNone:"Noch keine Ausfahrt zum Wiederholen.", gd:"SportsGroup Grand Départ", gdSub:"Eine Strecke für alle, mehrere Tempogruppen. Die Langsamsten starten zuerst, alle treffen sich im Ziel.",
       wave:function(a){ return "Gruppe " + a + " km/h"; }, waveJoin:"Dieser Gruppe beitreten", waveIn:"Du bist dabei", waveFull:"Voll", waveN:function(n, m){ return n + " / " + m + " angemeldet"; }, waveLeader:"Gruppenleiter",
       waves:"Die Gruppen", otherWaves:"Die anderen Gruppen des Grand Départ", joined:"Anmeldung gespeichert. Bis zum Start!", gdSafety:"Unter 50 pro Gruppe, wie es die Straßenverkehrsordnung verlangt."}
   };
   function RTT(k){ var t = RT[LANG] || RT.fr; return t[k] != null ? t[k] : RT.fr[k]; }
-  var SUP_IC = {balai:"🚐", ravito:"🥤", meca:"🔧"};
+  var SUP_IC = {balai:"🚐", ravito:"🥤", meca:"🔧", covoit:"🚗"};
+  /* Options proposées selon le sport : balai, ravito et mécano surtout pour le vélo ; covoiturage pour tous */
+  var SUP_BY_SPORT = {velo:["balai","ravito","meca","covoit"], course:["ravito","covoit"], rando:["covoit"], natation:["covoit"], muscu:["covoit"], padel:["covoit"]};
+  function supAllowed(){ return SUP_BY_SPORT[SPORT_KEY] || ["covoit"]; }
+  function supOk(list){ var a = supAllowed(); return (list || []).filter(function(k){ return a.indexOf(k) >= 0; }); }
+  function lieuName(l){ return LIEUX[l] && LIEUX[l].nom ? LIEUX[l].nom[LANG] || LIEUX[l].nom.fr : (l || ""); }
+  function supLabel(k, lieu){ return k === "covoit" && lieu ? RTT("covFrom")(lieuName(lieu)) : RTT("supL")[k]; }
 
   /* GPX → tracé simplifié, distance, dénivelé, difficulté */
   function hav(a, b){ var R = 6371, dLa = (b[0] - a[0]) * Math.PI / 180, dLo = (b[1] - a[1]) * Math.PI / 180;
@@ -1493,7 +1499,7 @@ var SG_INVCANDS = null;
   function diffDots(n){ var s = ""; for (var i = 1; i <= 5; i++) s += '<i class="' + (i <= n ? "on" : "") + '"></i>'; return '<span class="rt-diff" aria-label="' + esc(RTT("diffL")[n - 1] || "") + '">' + s + "</span>"; }
   function gpxOut(r){ return '<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="SportsGroup" xmlns="http://www.topografix.com/GPX/1/1"><trk><name>' + esc(r.name || "SportsGroup") + "</name><trkseg>" +
     r.pts.map(function(p){ return '<trkpt lat="' + p[0] + '" lon="' + p[1] + '">' + (p[2] != null ? "<ele>" + p[2] + "</ele>" : "") + "</trkpt>"; }).join("") + "</trkseg></trk></gpx>"; }
-  function supChips(sup){ return (sup || []).map(function(k){ return SUP_IC[k] ? '<span class="chip sup" title="' + esc(RTT("supL")[k]) + '">' + SUP_IC[k] + " " + esc(RTT("supL")[k]) + "</span>" : ""; }).join(""); }
+  function supChips(sup, lieu){ return (sup || []).map(function(k){ return SUP_IC[k] ? '<span class="chip sup" title="' + esc(supLabel(k, lieu)) + '">' + SUP_IC[k] + " " + esc(supLabel(k, lieu)) + "</span>" : ""; }).join(""); }
 
   /* Fiche parcours sur la page d'un groupe */
   function routeCard(g){
@@ -1523,14 +1529,16 @@ var SG_INVCANDS = null;
       '<div class="rt-prev">' + (r && r.pts ? routeSvg(r, true) + '<p class="hint">' + (r.cut != null ? "✂ " + esc(RTT("cut")(cutKm(r))) + ' · <button type="button" class="linkbtn" data-rt-cutx>' + RTT("cutClear") + "</button>" : RTT("cutHint")) + "</p>" : "") + "</div>" +
       (r ? '<button type="button" class="linkbtn" data-rt-none>' + RTT("none") + "</button>" : "") + "</div>";
   }
-  function supBoxHtml(){ var s = S.form.support || [];
-    return '<fieldset class="sup-box"><legend>' + RTT("sup") + '</legend><div class="sup-row">' + ["balai","ravito","meca"].map(function(k){
-      return '<label class="sup-opt"><input type="checkbox" data-sup="' + k + '"' + (s.indexOf(k) >= 0 ? " checked" : "") + '><span><b aria-hidden="true">' + SUP_IC[k] + "</b>" + esc(RTT("supL")[k]) + "</span></label>"; }).join("") + "</div></fieldset>"; }
+  function supBoxHtml(lieu){ var s = S.form.support || [], a = supAllowed();
+    if (lieu == null) { var li = document.querySelector("#f #lieu"); lieu = li ? li.value : ""; }
+    return '<fieldset class="sup-box"><legend>' + RTT(a.length > 1 ? "sup" : "opts") + '</legend><div class="sup-row">' + a.map(function(k){
+      return '<label class="sup-opt"><input type="checkbox" data-sup="' + k + '"' + (s.indexOf(k) >= 0 ? " checked" : "") + '><span><b aria-hidden="true">' + SUP_IC[k] + '</b><i class="sup-l" data-sup-l="' + k + '">' + esc(supLabel(k, lieu)) + "</i></span></label>"; }).join("") + "</div>" +
+      '<p class="sga-hint sup-cov" ' + (s.indexOf("covoit") >= 0 ? "" : "hidden") + ">🚗 " + esc(RTT("covHint")) + "</p></fieldset>"; }
   function lastLed(){ return (S.past || []).concat(GROUPES.filter(function(g){ return g.leaderMe && isUuid(g.id); })).filter(function(g){ return !g.event_id && (g.leader === S.uid || g.leaderMe); })
     .sort(function(a, b){ return (b.jour + b.heure) > (a.jour + a.heure) ? 1 : -1; })[0] || null; }
   function formEnhance(q){
     var f = q("#f"); if (!f || f.dataset.mode !== "lead" || f.querySelector(".lv-more")) return;
-    if (!S.form.prefilled) { S.form.prefilled = true; var L0 = lastLed(); if (L0) { if (S.form.support == null) S.form.support = (L0.support || []).slice(); } }
+    if (!S.form.prefilled) { S.form.prefilled = true; var L0 = lastLed(); if (L0) { if (S.form.support == null) S.form.support = supOk(L0.support); } }
     var det = document.createElement("details"); det.className = "lv-more"; if (S.form.moreOpen) det.open = true;
     det.innerHTML = "<summary><b>" + RTT("more") + '</b><small class="muted">' + RTT("moreHint") + '</small></summary><div class="stack lv-more-in" style="gap:14px"></div>';
     var inner = det.querySelector(".lv-more-in"), sub = f.querySelector("button[type=submit]");
@@ -1570,7 +1578,13 @@ var SG_INVCANDS = null;
       xy.forEach(function(q, i){ var d = (q[0] - x) * (q[0] - x) + (q[1] - y) * (q[1] - y); if (d < bd) { bd = d; best = i; } });
       if (best > 0 && best < xy.length - 1) { S.form.route.cut = best; redraw(); } });
     root.querySelectorAll("[data-sup]").forEach(function(c){ c.addEventListener("change", function(){
-      S.form.support = Array.from(root.querySelectorAll("[data-sup]:checked")).map(function(x){ return x.dataset.sup; }); }); });
+      S.form.support = Array.from(root.querySelectorAll("[data-sup]:checked")).map(function(x){ return x.dataset.sup; });
+      var hc = c.closest(".sup-box") && c.closest(".sup-box").querySelector(".sup-cov"); if (hc) hc.hidden = S.form.support.indexOf("covoit") < 0; }); });
+    /* « Covoiturage au départ de … » suit la commune choisie */
+    /* (#lieu est un champ caché rempli par la recherche de lieu : on relit sa valeur après chaque saisie ou choix) */
+    var fm = root.closest ? root.closest("#f") : null; if (fm && !fm.dataset.supb) { fm.dataset.supb = 1; var upd = function(){ setTimeout(function(){ var lv = fm.querySelector("#lieu"); if (!lv) return;
+      fm.querySelectorAll('[data-sup-l="covoit"]').forEach(function(x){ var t = supLabel("covoit", lv.value); if (x.textContent !== t) x.textContent = t; }); }, 0); };
+      ["click", "change", "input", "keydown"].forEach(function(ev){ fm.addEventListener(ev, upd); }); }
   }
   function redoLast(f){
     var L = lastLed(); if (!L) { toast(RTT("redoNone")); return; }
@@ -1581,7 +1595,7 @@ var SG_INVCANDS = null;
     demande.jour = d; demande.heure = L.heure; demande.duree = L.duree; demande.allure = L.allure; demande.lieu = L.lieu; demande.velo = L.velo || demande.velo; demande.nerv = L.nerv == null ? demande.nerv : L.nerv;
     demande.max = L.max; demande.virt = isVirt(L) ? 1 : 0; demande.place = null;
     leadForm.nom = typeof L.nom === "string" ? L.nom : ""; leadForm.mods = (L.mods || []).slice(); leadForm.favFirst = L.favFirst !== false; leadForm.vis = 0; leadForm.inv = []; leadForm.meteo = !!L.meteo;
-    S.form.rdv = L.rdv || ""; S.form.adr = L.adr || ""; S.form.route = L.route ? JSON.parse(JSON.stringify(L.route)) : null; if (S.form.route) S.form.route.src = "same"; S.form.support = (L.support || []).slice();
+    S.form.rdv = L.rdv || ""; S.form.adr = L.adr || ""; S.form.route = L.route ? JSON.parse(JSON.stringify(L.route)) : null; if (S.form.route) S.form.route.src = "same"; S.form.support = supOk(L.support);
     rerender();
     setTimeout(function(){ var f2 = document.querySelector("#main #f"); if (f2) { var b = f2.querySelector("button[type=submit]"); if (f2.requestSubmit) f2.requestSubmit(b); else b.click(); } }, 150);
   }
@@ -1647,7 +1661,7 @@ var SG_INVCANDS = null;
   rideTile = function(g){
     var h = _rideTile.apply(this, arguments), add = "";
     if (g.route && (g.route.km || g.route.pts)) add += '<span class="chip num">🗺 ' + (g.route.km ? g.route.km + " km" : "") + (g.route.dplus ? " · " + fmtN(g.route.dplus) + " m D+" : "") + "</span>";
-    (g.support || []).forEach(function(k){ if (SUP_IC[k]) add += '<span class="chip sup" title="' + esc(RTT("supL")[k]) + '">' + SUP_IC[k] + "</span>"; });
+    (g.support || []).forEach(function(k){ if (SUP_IC[k]) add += '<span class="chip sup" title="' + esc(supLabel(k, g.lieu)) + '">' + SUP_IC[k] + "</span>"; });
     if (g.event_id) h = h.replace("<h3>", '<span class="gd-badge">🏁 ' + RTT("gd") + "</span><h3>");
     if (add) { var at = h.indexOf('<div class="chips">'); if (at >= 0) { var end = h.indexOf("</div>", at); h = h.slice(0, end) + add + h.slice(end); } }
     return h;
@@ -1655,7 +1669,8 @@ var SG_INVCANDS = null;
   var _vGroupe3 = vGroupe;
   vGroupe = function(id){
     var h = _vGroupe3.apply(this, arguments), g = GROUPES.find(function(x){ return x.id === id; }); if (!g) return h;
-    if (g.support && g.support.length) { var at = h.indexOf('<div class="chips">'); if (at >= 0) { var end = h.indexOf("</div>", at); h = h.slice(0, end) + supChips(g.support) + h.slice(end); } }
+    if (g.support && g.support.length) { var at = h.indexOf('<div class="chips">'); if (at >= 0) { var end = h.indexOf("</div>", at);
+      h = h.slice(0, end) + supChips(g.support, g.lieu) + "</div>" + (g.support.indexOf("covoit") >= 0 ? '<p class="sga-hint sup-cov">🚗 ' + esc(RTT("covHint")) + "</p>" : "") + h.slice(end + 6); } }
     if (g.event_id) { var e = S.events.find(function(x){ return x.id === g.event_id; }); if (e) h = h.replace("<h1>", '<span class="gd-badge">🏁 ' + RTT("gd") + " · " + esc(e.nom) + "</span><h1>"); }
     var rc = routeCard(g); if (rc) { var m = h.indexOf('<section class="map">'); if (m < 0) m = h.indexOf('<section class="card stack virtcard">'); if (m >= 0) h = h.slice(0, m) + rc + h.slice(m); else h += rc; }
     if (g.event_id) { var others = S.evRides.filter(function(r){ return r.event_id === g.event_id && r.id !== g.id; });
@@ -1685,7 +1700,7 @@ var SG_INVCANDS = null;
         var v = function(k){ return adm.querySelector('[data-gd="' + k + '"]').value.trim(); };
         var paces = v("allures").split(/[,; ]+/).map(Number).filter(function(a){ return a >= 5 && a <= 60; }).sort(function(a, b){ return a - b; }).slice(0, 6);
         if (!v("nom") || !paces.length || !v("heure")) { toast("Il faut un nom, une heure et au moins une allure."); return; }
-        var route = S.form.route, sup = S.form.support || [], btn = adm.querySelector("[data-gd-create]"); btn.disabled = true;
+        var route = S.form.route, sup = supOk(S.form.support), btn = adm.querySelector("[data-gd-create]"); btn.disabled = true;
         sb.from("events").insert({sport:SPORT_KEY, nom:v("nom").slice(0, 80), jour:v("jour"), lieu:v("lieu"), rdv:v("rdv").slice(0, 120), note:v("note").slice(0, 500), created_by:S.uid}).select("id").single().then(chk).then(function(ev){
           var L = LIEUX[v("lieu")] || {};
           var rows = paces.map(function(a, i){ return {sport:SPORT_KEY, leader:S.uid, event_id:ev.id, nom:(v("nom") + " · " + a + " km/h").slice(0, 80), lieu:v("lieu"), rdv:v("rdv").slice(0, 120) || (L.rdv || v("lieu")), adr:L.adr || "",

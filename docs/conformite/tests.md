@@ -50,6 +50,7 @@ avec `SG_LIVE_URL=http://localhost:8787/sb python3 sports/build.py`. Base remise
 | `e2e-legal-securite.js` | 7 pages × 4 langues complètes, liens internes, 8 liens de pied de page, « Club identifié », aucune requête vers Google, polices locales, cases 18 ans et conditions obligatoires (e-mail et Strava), preuve d'acceptation enregistrée, données piégées (`<img onerror>`) affichées comme du texte |
 | `e2e-google.js` | Inscription Google : cases obligatoires, preuve `via: "google"`, photo Google jamais importée |
 | `e2e.js`, `e2e-v23.js` | Parcours complet, sorties sur invitation, lieu précis réservé aux inscrits |
+| `e2e-options.js` | « En virtuel » masqué hors vélo/course, options par sport, covoiturage au départ de la commune avec rappel « sans bénéfice, lieu public » (CGU 5.6 bis) |
 | `e2e-vitrine.js` | « Mon profil » montre d'abord ce que voient les autres (prénom et initiale seulement, jamais nom complet ni e-mail) et les réglages de visibilité |
 | `e2e-amis.js` | Agenda sur « Personne » par défaut, partage avec les seuls favoris réciproques, rien sous 3 personnes, tableau de l'équipe sans nom, preuve d'acceptation conservée à l'enregistrement du profil |
 | `e2e-2fa.js` | Double authentification facultative : annoncée à l'inscription, proposée sans insister (« Plus tard » 30 jours), activation par QR code local, base muette sans le code, désactivation en un clic |
@@ -59,6 +60,7 @@ avec `SG_LIVE_URL=http://localhost:8787/sb python3 sports/build.py`. Base remise
 
 | Date | Test | Résultat |
 |---|---|---|
+| 01/12/2026 | Options par sport et covoiturage : `test-conformite.py` ✓, `test-securite-rls.sql` 19 OK, `e2e-options` 11/11, `e2e-grand-depart` 26/26, `e2e` 40/40, `e2e-v23` 21/21, `e2e-legal-securite` 24/24, `e2e-padel` 12/12, `e2e-chef-de-file` 10/10, `e2e-plus` 27/27 | ✓ |
 | 01/12/2026 | Vitrine du profil : `e2e-vitrine` 6/6, `e2e-mobile` 10/10, `e2e-amis` 14/14, `e2e-legal-securite` 24/24, `e2e` 40/40, `e2e-v23` 21/21, `e2e-plus` 27/27, `e2e-padel` 12/12, `e2e-2fa` 15/15, `e2e-google` 16/16 | ✓ |
 | 01/12/2026 | Agenda partagé : `test-securite-rls.sql` | ✓ 19 contrôles OK (7 à 7i ajoutés) |
 | 01/12/2026 | Agenda partagé : `e2e-amis` 14/14, `e2e-2fa` 15/15, `e2e-legal-securite` 24/24, `e2e` 40/40, `e2e-v23` 21/21, `e2e-google` 16/16, `e2e-chef-de-file` 10/10, `e2e-mobile` 9/9, `e2e-plus` 27/27 | ✓ |
