@@ -60,6 +60,12 @@ const go = async (p, h) => { await p.evaluate(x => { location.hash = x; }, h); a
   ok(await a.evaluate(() => !document.querySelector("[data-story-ok]").checked), "apparaître sur les stories des autres : non par défaut");
   await a.check("[data-story-ok]"); await sleep(600);
   ok((await db.query("select story_ok from profiles where id=$1", [ids.Martin])).rows[0].story_ok === true, "choix « apparaître sur les stories » enregistré");
+  await a.evaluate(() => { document.getElementById("sglegal").hidden = true; SG_PROFILE(); }); await sleep(500);
+  ok(await a.evaluate(() => { const c = document.querySelector("[data-prof-story]"); return !!c && c.checked; }), "profil : la case « apparaître sur les stories » est là et cochée");
+  await a.uncheck("[data-prof-story]"); await sleep(600);
+  ok((await db.query("select story_ok from profiles where id=$1", [ids.Martin])).rows[0].story_ok === false, "consentement retiré depuis le profil en un clic");
+  await a.evaluate(() => { document.getElementById("sglegal").hidden = true; location.hash = "mes-sorties"; }); await sleep(900);
+  await a.click("[data-story]"); await sleep(1200);
   await a.setInputFiles("[data-story-photo]", IMG); await sleep(800);
   const [dl] = await Promise.all([a.waitForEvent("download", { timeout: 5000 }).catch(() => null), a.click("[data-story-save]")]);
   ok(dl && /story-sportsgroup\.jpg/.test(dl.suggestedFilename()), "image de la story enregistrée (" + (dl ? dl.suggestedFilename() : "rien") + ")");

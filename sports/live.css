@@ -50,3 +50,4 @@ h1 .sg-jer{margin-left:8px}
 .sg-ct-form summary::-webkit-details-marker{display:none}
 .sg-contest .chk{display:flex;gap:8px;align-items:flex-start}
 .linkbtn{background:none;border:0;padding:0;color:inherit;text-decoration:underline;cursor:pointer;font:inherit}
+.sg-prof-story{display:flex;gap:8px;align-items:flex-start;margin-top:12px}

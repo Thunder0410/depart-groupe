@@ -1340,6 +1340,17 @@ var SG_INVCANDS = null;
     if (/^#membre-/.test(location.hash)) { var e = MP_FIND(location.hash.slice(8)), h1 = document.querySelector("#main h1");
       if (e && h1 && !h1.querySelector(".sg-jer")) { var s2 = document.createElement("span"); s2.className = "sg-jer"; s2.innerHTML = jerseySvg(jerseyOf(e.id), 30); h1.appendChild(s2); } }
   };
+  /* Consentement « apparaître sur les stories » : se retire aussi simplement qu'il se donne, depuis le profil */
+  var _profile2 = SG_PROFILE;
+  SG_PROFILE = function(){
+    _profile2.apply(this, arguments);
+    var el = document.getElementById("sglegal"), body = el && el.querySelector(".sgl-body"); if (!S.uid || !body || body.querySelector("[data-prof-story]")) return;
+    var box = document.createElement("label"); box.className = "chk sg-prof-story";
+    box.innerHTML = '<input type="checkbox" data-prof-story' + (S.prof && S.prof.story_ok ? " checked" : "") + "> <span>" + PT("sOk") + '<br><small class="muted">' + PT("sOkHint") + "</small></span>";
+    body.appendChild(box);
+    box.querySelector("input").addEventListener("change", function(e){ var v = e.target.checked;
+      sb.from("profiles").update({story_ok:v}).eq("id", S.uid).then(chk).then(function(){ if (S.prof) S.prof.story_ok = v; }, fail); });
+  };
   var _bind2 = bind;
   bind = function(h){
     _bind2.apply(this, arguments);
