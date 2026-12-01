@@ -238,4 +238,127 @@ do $$ declare r record; begin
   if r.dispos <> 3 or r.libres <> 3 or r.creables <> 1 then raise exception 'FAILLE 7i : tableau de l''équipe faux %', r; end if;
   raise notice 'OK 7i : équipe : % dispos, % sans groupe, % groupe(s) créable(s)', r.dispos, r.libres, r.creables;
 end $$;
+-- ---------- 8. Modifier un groupe, chef de file qui se retire, retards (01/12/2026) ----------
+-- Chef : Ami1 (5) ; membres : Ami2 (6), Fan (7)
+reset role;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000005',true);
+select set_config('request.jwt.claims','{"sub":"a0000000-0000-0000-0000-000000000005","aal":"aal1"}',true);
+insert into public.rides(id,sport,leader,lieu,jour,heure,duree,allure,max) values
+ ('c0000000-0000-0000-0000-000000000001','velo','a0000000-0000-0000-0000-000000000005','namur',current_date+3,'09:00',2,28,3),
+ ('c0000000-0000-0000-0000-000000000002','velo','a0000000-0000-0000-0000-000000000005','namur',
+   ((now() at time zone 'Europe/Brussels') + interval '2 hours')::date, date_trunc('minute', (now() at time zone 'Europe/Brussels') + interval '2 hours')::time,2,28,10),
+ ('c0000000-0000-0000-0000-000000000003','velo','a0000000-0000-0000-0000-000000000005','namur',current_date+4,'09:00',2,28,10),
+ ('c0000000-0000-0000-0000-000000000004','velo','a0000000-0000-0000-0000-000000000005','namur',current_date+5,'09:00',2,28,10);
+update public.rides set heure = '09:30', edited_at = now(), orphan_since = now() where id = 'c0000000-0000-0000-0000-000000000001';
+do $$ begin
+  if (select edited_at from public.rides where id = 'c0000000-0000-0000-0000-000000000001') is not null
+     or (select orphan_since from public.rides where id = 'c0000000-0000-0000-0000-000000000001') is not null then
+    raise exception 'FAILLE 8 : colonnes tenues par le serveur modifiées par le chef de file'; end if;
+  raise notice 'OK 8 : personne n''a rejoint : correction libre, sans marque « modifié »';
+end $$;
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000006',true);
+select set_config('request.jwt.claims','{"sub":"a0000000-0000-0000-0000-000000000006","aal":"aal1"}',true);
+insert into public.ride_members(ride_id,user_id) values ('c0000000-0000-0000-0000-000000000001',auth.uid()),('c0000000-0000-0000-0000-000000000002',auth.uid()),('c0000000-0000-0000-0000-000000000004',auth.uid());
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000007',true);
+select set_config('request.jwt.claims','{"sub":"a0000000-0000-0000-0000-000000000007","aal":"aal1"}',true);
+insert into public.ride_members(ride_id,user_id) values ('c0000000-0000-0000-0000-000000000001',auth.uid()),('c0000000-0000-0000-0000-000000000004',auth.uid());
+-- un membre ne prend pas la place du chef de file
+do $$ declare n int; begin
+  update public.rides set leader = auth.uid(), orphan_since = now() where id = 'c0000000-0000-0000-0000-000000000001';
+  get diagnostics n = row_count;
+  if n > 0 or public.sg_take_lead('c0000000-0000-0000-0000-000000000001') then raise exception 'FAILLE 8a : un membre s''est fait chef de file'; end if;
+  raise notice 'OK 8a : un membre ne devient pas chef de file tant que le chef est là';
+end $$;
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000005',true);
+select set_config('request.jwt.claims','{"sub":"a0000000-0000-0000-0000-000000000005","aal":"aal1"}',true);
+update public.rides set heure = '10:00' where id = 'c0000000-0000-0000-0000-000000000001';
+do $$ begin
+  if (select edit_fields from public.rides where id = 'c0000000-0000-0000-0000-000000000001') <> array['heure'] then
+    raise exception 'FAILLE 8b : correction à 3 jours non signalée aux membres'; end if;
+  begin update public.rides set max = 2 where id = 'c0000000-0000-0000-0000-000000000001'; raise exception 'FAILLE 8c : places réduites sous le nombre de membres';
+  exception when check_violation then null; end;
+  begin update public.rides set cancelled = true where id = 'c0000000-0000-0000-0000-000000000001'; raise exception 'FAILLE 8d : groupe rejoint annulé par le chef';
+  exception when check_violation then null; end;
+  begin delete from public.rides where id = 'c0000000-0000-0000-0000-000000000001'; raise exception 'FAILLE 8e : groupe rejoint supprimé par le chef';
+  exception when check_violation then null; end;
+  begin update public.rides set heure = heure + interval '30 minutes' where id = 'c0000000-0000-0000-0000-000000000002'; raise exception 'FAILLE 8f : heure changée à moins de 24 h';
+  exception when check_violation then null; end;
+  begin update public.rides set rdv = 'ailleurs' where id = 'c0000000-0000-0000-0000-000000000002'; raise exception 'FAILLE 8f2 : lieu changé à moins de 24 h';
+  exception when check_violation then null; end;
+  update public.rides set nom = 'Nouveau nom', max = 12 where id = 'c0000000-0000-0000-0000-000000000002';
+  raise notice 'OK 8b : à 3 jours, correction notée « modifié » ; places >= membres ; pas d''annulation ni de suppression ; à moins de 24 h, heure et lieu bloqués (le nom reste corrigeable)';
+end $$;
+-- le chef se retire à moins de 24 h
+do $$ declare t jsonb; begin
+  if public.sg_leader_leave('c0000000-0000-0000-0000-000000000002') <> 'orphan_late' then raise exception 'FAILLE 8g : retrait mal compté'; end if;
+  if exists (select 1 from public.ride_members where ride_id = 'c0000000-0000-0000-0000-000000000002' and user_id = auth.uid()) then raise exception 'FAILLE 8g2 : le chef est resté membre'; end if;
+  begin update public.rides set nom = 'x' where id = 'c0000000-0000-0000-0000-000000000002'; raise exception 'FAILLE 8g3 : l''ancien chef modifie encore';
+  exception when check_violation then null; end;
+  if public.sg_is_leader('c0000000-0000-0000-0000-000000000002') then raise exception 'FAILLE 8g4 : l''ancien chef garde ses droits'; end if;
+  t := public.sg_my_trust();
+  if (t->>'lateLeave')::int <> 1 or (t->>'score')::int <> 65 then raise exception 'FAILLE 8g5 : malus de retrait tardif absent %', t; end if;
+  raise notice 'OK 8g : retrait à moins de 24 h : le groupe reste, l''ancien chef perd la main et 5 points (score %)', t->>'score';
+end $$;
+-- un non-membre ne reprend pas ; un membre dit « je maintiens » puis reprend
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000007',true);
+select set_config('request.jwt.claims','{"sub":"a0000000-0000-0000-0000-000000000007","aal":"aal1"}',true);
+do $$ begin
+  begin perform public.sg_take_lead('c0000000-0000-0000-0000-000000000002'); raise exception 'FAILLE 8h : un non-membre reprend le groupe';
+  exception when check_violation then null; end;
+  begin insert into public.ride_keep(ride_id,user_id) values ('c0000000-0000-0000-0000-000000000002',auth.uid()); raise exception 'FAILLE 8h2 : « je maintiens » d''un non-membre';
+  exception when check_violation then null; end;
+  begin insert into public.ride_late(ride_id,user_id,minutes) values ('c0000000-0000-0000-0000-000000000002',auth.uid(),10); raise exception 'FAILLE 8h3 : retard annoncé par un non-membre';
+  exception when check_violation then null; end;
+  raise notice 'OK 8h : un non-membre ne reprend pas, ne vote pas et n''annonce pas de retard';
+end $$;
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000006',true);
+select set_config('request.jwt.claims','{"sub":"a0000000-0000-0000-0000-000000000006","aal":"aal1"}',true);
+insert into public.ride_keep(ride_id,user_id) values ('c0000000-0000-0000-0000-000000000002',auth.uid());
+do $$ begin
+  if not public.sg_take_lead('c0000000-0000-0000-0000-000000000002') then raise exception 'FAILLE 8i : reprise refusée'; end if;
+  if (select leader from public.rides where id = 'c0000000-0000-0000-0000-000000000002') <> auth.uid()
+     or (select orphan_since from public.rides where id = 'c0000000-0000-0000-0000-000000000002') is not null then raise exception 'FAILLE 8i2 : reprise incomplète'; end if;
+  if public.sg_take_lead('c0000000-0000-0000-0000-000000000002') then raise exception 'FAILLE 8i3 : deuxième reprise'; end if;
+  raise notice 'OK 8i : le premier membre volontaire reprend le rôle en un clic';
+end $$;
+-- retard annoncé : une fois, dans la fenêtre, impossible à effacer
+insert into public.ride_late(ride_id,user_id,minutes) values ('c0000000-0000-0000-0000-000000000002',auth.uid(),10);
+do $$ begin
+  begin insert into public.ride_late(ride_id,user_id,minutes) values ('c0000000-0000-0000-0000-000000000004',auth.uid(),10); raise exception 'FAILLE 8j : retard annoncé 5 jours avant';
+  exception when check_violation then null; end;
+  begin delete from public.ride_late where user_id = auth.uid(); raise exception 'FAILLE 8j2 : retard effacé (pour échapper au malus)';
+  exception when insufficient_privilege then null; end;
+  begin update public.ride_late set minutes = 5 where user_id = auth.uid(); raise exception 'FAILLE 8j3 : retard modifié';
+  exception when insufficient_privilege then null; end;
+  raise notice 'OK 8j : retard annoncé une fois, 3 h avant au plus tôt, ni effacé ni modifié';
+end $$;
+reset role;
+alter table public.ride_late disable trigger sg_check_late;
+insert into public.ride_late(ride_id,user_id,minutes,created_at) values
+ ('c0000000-0000-0000-0000-000000000001','a0000000-0000-0000-0000-000000000006',5, now() - interval '10 days'),
+ ('c0000000-0000-0000-0000-000000000004','a0000000-0000-0000-0000-000000000006',15, now() - interval '60 days');
+alter table public.ride_late enable trigger sg_check_late;
+do $$ declare a jsonb := public.sg_trust_raw('a0000000-0000-0000-0000-000000000006'); b jsonb; begin
+  if (a->>'lateArr')::int <> 3 or (a->>'score')::int <> 68 then raise exception 'FAILLE 8k : malus de retards répétés absent %', a; end if;
+  if (public.sg_trust_raw('a0000000-0000-0000-0000-000000000005')->>'lateLeave')::int <> 0 then raise exception 'FAILLE 8k2 : malus gardé alors qu''un membre a repris'; end if;
+  raise notice 'OK 8k : 3 retards en 90 jours = -2 (les 2 premiers gratuits) ; retrait repris = pas de malus';
+end $$;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000005',true);
+select set_config('request.jwt.claims','{"sub":"a0000000-0000-0000-0000-000000000005","aal":"aal1"}',true);
+do $$ begin
+  if public.sg_leader_leave('c0000000-0000-0000-0000-000000000003') <> 'cancelled' then raise exception 'FAILLE 8l : groupe vide non annulé'; end if;
+  if not (select cancelled from public.rides where id = 'c0000000-0000-0000-0000-000000000003') then raise exception 'FAILLE 8l1 : groupe vide non annulé'; end if;
+  if public.sg_leader_leave('c0000000-0000-0000-0000-000000000004') <> 'orphan' then raise exception 'FAILLE 8l2'; end if;
+  if (public.sg_my_trust()->>'lateLeave')::int <> 0 then raise exception 'FAILLE 8l3 : malus pour un retrait plus de 24 h avant'; end if;
+end $$;
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000006',true);
+delete from public.ride_members where ride_id = 'c0000000-0000-0000-0000-000000000004' and user_id = auth.uid();
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000007',true);
+delete from public.ride_members where ride_id = 'c0000000-0000-0000-0000-000000000004' and user_id = auth.uid();
+do $$ begin
+  if not (select cancelled from public.rides where id = 'c0000000-0000-0000-0000-000000000004') then raise exception 'FAILLE 8m : groupe sans chef ni membres resté ouvert'; end if;
+  raise notice 'OK 8l : seul, le chef annule ; plus de 24 h avant, pas de malus ; sans chef, quand tout le monde se retire, la sortie s''annule';
+end $$;
 rollback;

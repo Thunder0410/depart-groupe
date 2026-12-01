@@ -157,6 +157,10 @@ create table if not exists public.rides (
 create index if not exists rides_sport_jour on public.rides (sport, jour);
 -- 0 = tout public, 1 = sur invitation (visible seulement du chef de file, des invités et des inscrits)
 alter table public.rides add column if not exists vis smallint not null default 0 check (vis in (0,1));
+-- Modifier un groupe / chef de file qui se retire (01/12/2026) : tenues par le serveur, voir plus bas
+alter table public.rides add column if not exists orphan_since timestamptz;   -- le chef de file s'est retiré, personne n'a encore repris
+alter table public.rides add column if not exists edited_at timestamptz;      -- dernière correction après qu'un membre a rejoint
+alter table public.rides add column if not exists edit_fields text[] not null default '{}' check (cardinality(edit_fields) <= 20);
 
 create or replace function public.sg_ride_end(r public.rides) returns timestamptz
 language sql immutable as $$ select ((r.jour + r.heure) at time zone 'Europe/Brussels') + r.duree * interval '1 hour' $$;
@@ -171,7 +175,14 @@ begin
       raise exception 'Date hors de la période autorisée' using errcode = 'check_violation';
     end if;
   else
-    new.id := old.id; new.leader := old.leader; new.sport := old.sport; new.created_at := old.created_at;
+    new.id := old.id; new.sport := old.sport; new.created_at := old.created_at;
+    -- Le chef de file ne change que par sg_take_lead (un membre reprend un groupe dont le chef s'est retiré) ou sg_wave_leader
+    if coalesce(current_setting('sg.take_lead', true), '') <> '' and current_setting('sg.take_lead', true) = auth.uid()::text
+       and old.orphan_since is not null and exists (select 1 from public.ride_members m where m.ride_id = old.id and m.user_id = auth.uid()) then
+      new.leader := auth.uid();
+    else
+      new.leader := old.leader;
+    end if;
     if (new.jour, new.heure) is distinct from (old.jour, old.heure) and auth.uid() is not null and not public.is_admin()
        and (new.jour < public.sg_today() or new.jour > public.sg_today() + 30) then
       raise exception 'Date hors de la période autorisée' using errcode = 'check_violation';
@@ -283,7 +294,7 @@ language sql stable security definer set search_path = public as $$
       or public.is_admin() $$;
 create or replace function public.sg_is_leader(p_ride uuid) returns boolean
 language sql stable security definer set search_path = public as $$
-  select exists (select 1 from public.rides r where r.id = p_ride and r.leader = auth.uid()) $$;
+  select exists (select 1 from public.rides r where r.id = p_ride and r.leader = auth.uid() and r.orphan_since is null) $$;
 
 -- « Peut-être » : même contrôles qu'une inscription, sans prendre de place
 create or replace function public.sg_check_maybe() returns trigger
@@ -312,6 +323,13 @@ begin
     return new;
   end if;
   update public.ride_invites set declined = true where ride_id = old.ride_id and user_id = old.user_id;
+  -- groupe sans chef de file que tout le monde a quitté : il s'annule tout seul
+  if exists (select 1 from public.rides r where r.id = old.ride_id and r.orphan_since is not null and not r.cancelled)
+     and not exists (select 1 from public.ride_members m where m.ride_id = old.ride_id) then
+    perform set_config('sg.sys', '1', true);
+    update public.rides set cancelled = true where id = old.ride_id;
+    perform set_config('sg.sys', '', true);
+  end if;
   return old;
 end $$;
 drop trigger if exists sg_member_moves on public.ride_members;
@@ -547,6 +565,7 @@ declare
   map int[] := array[0,1,1,2,3,4,4,5,6];   -- motif → critère (1 à 9 en SQL)
   v_n int; v_clean int; v_guide boolean; v_ref int; v_score numeric; c numeric[] := array[0,0,0,0,0,0,0]::numeric[];
   v_low int := -1; v_low_ride text; v_low_date date; rec record; i int;
+  v_wd numeric; v_wdn int; v_lt numeric; v_ltn int;
 begin
   select count(*) into v_n from public.ride_members m join public.rides r on r.id = m.ride_id
    where m.user_id = p and not r.cancelled and public.sg_ride_end(r) < now()
@@ -580,13 +599,21 @@ begin
     select r.nom into v_low_ride from public.reviews v join public.rides r on r.id = v.ride_id
      where v.target = p and cardinality(v.crits) > 0 order by v.created_at desc limit 1;
   end if;
-  v_score := 70 + 2 * v_clean + case when v_guide then 3 else 0 end + 3 * v_ref;
+  -- Chef de file qui se retire moins de 24 h avant sans que personne ne reprenne : -5 (poids 100 % 30 jours, 50 % jusqu'à 90 jours)
+  select coalesce(sum(case when w.created_at > now() - interval '30 days' then 1.0 else 0.5 end), 0), count(*)
+    into v_wd, v_wdn from public.leader_withdrawals w
+   where w.user_id = p and w.late and not w.taken_over and w.created_at > now() - interval '90 days';
+  -- « J'arrive en retard » : les 2 premiers sur 90 jours sont gratuits, puis -2 chacun (même pondération)
+  select coalesce(sum(case when x.rn > 2 then case when x.created_at > now() - interval '30 days' then 1.0 else 0.5 end else 0 end), 0), count(*)
+    into v_lt, v_ltn from (select l.created_at, row_number() over (order by l.created_at) as rn
+                             from public.ride_late l where l.user_id = p and l.created_at > now() - interval '90 days') x;
+  v_score := 70 + 2 * v_clean + case when v_guide then 3 else 0 end + 3 * v_ref - 5 * v_wd - 2 * v_lt;
   for i in 1..7 loop v_score := v_score - 10 * c[i]; end loop;
   v_score := greatest(0, least(100, round(v_score)));
   return jsonb_build_object(
     'score', v_score, 'n', v_n, 'cleanRides', v_clean, 'guide', coalesce(v_guide, false),
     'crit', (select jsonb_agg(greatest(0, 100 - round(15 * x))) from unnest(c) x),
-    'lowCrit', v_low, 'lowRide', coalesce(v_low_ride, ''), 'reportDate', v_low_date,
+    'lowCrit', v_low, 'lowRide', coalesce(v_low_ride, ''), 'reportDate', v_low_date, 'lateLeave', v_wdn, 'lateArr', v_ltn,
     'lvl', case when v_n < 3 then 0 when v_score < 60 then 1 when v_score < 85 then 2 when v_score < 95 or v_n < 50 then 3 else 4 end);
 end $$;
 revoke all on function public.sg_trust_raw(uuid) from public, anon, authenticated;
@@ -873,7 +900,7 @@ declare
 begin
   for r in
     select x.* from public.rides x
-     where not x.cancelled and x.supply_ratio >= c_ratio
+     where not x.cancelled and x.orphan_since is null and x.supply_ratio >= c_ratio
        and public.sg_ride_end(x) between now() - interval '10 days' and now() - interval '2 days'
        and not exists (select 1 from public.plus_credits pc where pc.ride_id = x.id)
      order by x.jour, x.heure
@@ -1106,7 +1133,7 @@ begin
   if not exists (select 1 from public.rides where id = p_ride and event_id is not null) then return false; end if;
   if not exists (select 1 from public.ride_members where ride_id = p_ride and user_id = p_user) then return false; end if;
   perform set_config('sg.wave_leader', p_user::text, true);
-  update public.rides set leader = p_user where id = p_ride;
+  update public.rides set leader = p_user, orphan_since = null where id = p_ride;
   perform set_config('sg.wave_leader', '', true);
   return true;
 end $$;
@@ -1169,6 +1196,190 @@ end $$;
 revoke all on function public.sg_admin_dispos(int) from public, anon;
 grant execute on function public.sg_admin_dispos(int) to authenticated;
 
+-- ---------- Modifier un groupe, chef de file qui se retire, retards annoncés (01/12/2026) ----------
+-- Règles (CGU art. 5.2 bis) :
+--  * tant que personne n'a rejoint, le chef de file corrige tout librement ;
+--  * ensuite, corrections possibles jusqu'à 24 h avant le départ (les membres voient « modifié ») ;
+--  * dans les 24 dernières heures : plus de changement de jour, d'heure, de lieu, de point de rendez-vous ni d'allure ;
+--  * le chef de file n'annule plus un groupe que d'autres ont rejoint : il se retire (sg_leader_leave)
+--    et le premier membre volontaire reprend le rôle (sg_take_lead). Sinon, chacun dit « je maintiens » ou se retire.
+create or replace function public.sg_check_ride_edit() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare v_others int; v_all int; v_start timestamptz; v_f text[] := '{}';
+begin
+  if coalesce(current_setting('sg.sys', true), '') = '1' or auth.uid() is null or public.is_admin() then return new; end if;
+  new.orphan_since := old.orphan_since; new.edited_at := old.edited_at; new.edit_fields := old.edit_fields;
+  if old.orphan_since is not null then
+    raise exception 'Tu t''es retiré de ce groupe : un membre peut reprendre le rôle de chef de file' using errcode = 'check_violation'; end if;
+  if old.cancelled then raise exception 'Sortie annulée' using errcode = 'check_violation'; end if;
+  select count(*), count(*) filter (where user_id <> old.leader) into v_all, v_others from public.ride_members where ride_id = old.id;
+  v_start := (old.jour + old.heure) at time zone 'Europe/Brussels';
+  if new.cancelled and v_others > 0 then
+    raise exception 'Des membres ont rejoint ce groupe : retire-toi plutôt, un membre pourra reprendre le rôle' using errcode = 'check_violation'; end if;
+  if new.jour is distinct from old.jour then v_f := v_f || 'jour'::text; end if;
+  if new.heure is distinct from old.heure then v_f := v_f || 'heure'::text; end if;
+  if new.lieu is distinct from old.lieu then v_f := v_f || 'lieu'::text; end if;
+  if (new.rdv, new.adr, new.lat, new.lng) is distinct from (old.rdv, old.adr, old.lat, old.lng) then v_f := v_f || 'rdv'::text; end if;
+  if new.allure is distinct from old.allure then v_f := v_f || 'allure'::text; end if;
+  if new.duree is distinct from old.duree then v_f := v_f || 'duree'::text; end if;
+  if new.deniv is distinct from old.deniv then v_f := v_f || 'deniv'::text; end if;
+  if new.nerv is distinct from old.nerv then v_f := v_f || 'nerv'::text; end if;
+  if new.max is distinct from old.max then v_f := v_f || 'max'::text; end if;
+  if new.nom is distinct from old.nom then v_f := v_f || 'nom'::text; end if;
+  if new.route is distinct from old.route then v_f := v_f || 'route'::text; end if;
+  if new.support is distinct from old.support then v_f := v_f || 'support'::text; end if;
+  if cardinality(v_f) = 0 then return new; end if;
+  if now() >= v_start then raise exception 'Sortie déjà partie : elle ne se modifie plus' using errcode = 'check_violation'; end if;
+  if v_others > 0 and v_start - now() < interval '24 hours' and v_f && array['jour','heure','lieu','rdv','allure','duree','deniv']::text[] then
+    raise exception 'Moins de 24 h avant le départ : le jour, l''heure, le lieu et l''allure ne changent plus' using errcode = 'check_violation'; end if;
+  if new.max < v_all then raise exception 'Le groupe compte déjà % membres', v_all using errcode = 'check_violation'; end if;
+  if v_others > 0 then new.edited_at := now(); new.edit_fields := v_f; end if;
+  return new;
+end $$;
+drop trigger if exists sg_check_ride_edit on public.rides;
+create trigger sg_check_ride_edit before update on public.rides for each row execute function public.sg_check_ride_edit();
+
+-- Supprimer une sortie que d'autres ont rejointe : non (seule l'équipe le peut)
+create or replace function public.sg_check_ride_delete() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is not null and not public.is_admin()
+     and exists (select 1 from public.ride_members m where m.ride_id = old.id and m.user_id <> old.leader) then
+    raise exception 'Des membres ont rejoint ce groupe' using errcode = 'check_violation'; end if;
+  return old;
+end $$;
+drop trigger if exists sg_check_ride_delete on public.rides;
+create trigger sg_check_ride_delete before delete on public.rides for each row execute function public.sg_check_ride_delete();
+
+-- Retraits de chef de file (pour la note de confiance : seulement les retraits à moins de 24 h que personne n'a repris)
+create table if not exists public.leader_withdrawals (
+  ride_id     uuid not null references public.rides on delete cascade,
+  user_id     uuid not null references public.profiles on delete cascade,
+  late        boolean not null default false,       -- moins de 24 h avant le départ
+  taken_over  boolean not null default false,       -- un membre a repris le rôle : pas de malus
+  created_at  timestamptz not null default now(),
+  primary key (ride_id, user_id)
+);
+create index if not exists leader_withdrawals_user on public.leader_withdrawals (user_id);
+alter table public.leader_withdrawals enable row level security;
+drop policy if exists "retraits : soi" on public.leader_withdrawals;
+create policy "retraits : soi" on public.leader_withdrawals for select to authenticated using (user_id = auth.uid() or public.is_admin());
+revoke all on public.leader_withdrawals from anon, authenticated;
+grant select on public.leader_withdrawals to authenticated;
+
+-- « Je maintiens » quand le groupe n'a plus de chef de file (se retirer = quitter le groupe)
+create table if not exists public.ride_keep (
+  ride_id    uuid not null references public.rides on delete cascade,
+  user_id    uuid not null references public.profiles on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (ride_id, user_id)
+);
+alter table public.ride_keep enable row level security;
+drop policy if exists "maintien : membres" on public.ride_keep;
+drop policy if exists "maintien : dire" on public.ride_keep;
+drop policy if exists "maintien : retirer" on public.ride_keep;
+create policy "maintien : membres" on public.ride_keep for select to authenticated using (public.sg_is_member(ride_id) or public.is_admin());
+create policy "maintien : dire" on public.ride_keep for insert to authenticated with check (user_id = auth.uid());
+create policy "maintien : retirer" on public.ride_keep for delete to authenticated using (user_id = auth.uid());
+revoke all on public.ride_keep from anon, authenticated;
+grant select, insert, delete on public.ride_keep to authenticated;
+create or replace function public.sg_check_keep() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare r public.rides;
+begin
+  select * into r from public.rides where id = new.ride_id;
+  if r.id is null or r.cancelled or r.orphan_since is null or (r.jour + r.heure) at time zone 'Europe/Brussels' < now()
+     or not exists (select 1 from public.ride_members m where m.ride_id = new.ride_id and m.user_id = new.user_id) then
+    raise exception 'Action impossible' using errcode = 'check_violation'; end if;
+  new.created_at := now();
+  return new;
+end $$;
+drop trigger if exists sg_check_keep on public.ride_keep;
+create trigger sg_check_keep before insert on public.ride_keep for each row execute function public.sg_check_keep();
+
+-- « J'arrive avec X min de retard » : une fois par sortie, de 3 h avant à 30 min après l'heure de départ, sans retour en arrière
+create table if not exists public.ride_late (
+  ride_id    uuid not null references public.rides on delete cascade,
+  user_id    uuid not null references public.profiles on delete cascade,
+  minutes    smallint not null check (minutes in (5, 10, 15, 30)),
+  created_at timestamptz not null default now(),
+  primary key (ride_id, user_id)
+);
+create index if not exists ride_late_user on public.ride_late (user_id, created_at);
+alter table public.ride_late enable row level security;
+drop policy if exists "retards : groupe" on public.ride_late;
+drop policy if exists "retards : annoncer" on public.ride_late;
+create policy "retards : groupe" on public.ride_late for select to authenticated using (public.sg_is_member(ride_id) or public.sg_is_leader(ride_id) or public.is_admin());
+create policy "retards : annoncer" on public.ride_late for insert to authenticated with check (user_id = auth.uid());
+revoke all on public.ride_late from anon, authenticated;
+grant select, insert on public.ride_late to authenticated;
+create or replace function public.sg_check_late() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare r public.rides; v_start timestamptz;
+begin
+  select * into r from public.rides where id = new.ride_id;
+  v_start := (r.jour + r.heure) at time zone 'Europe/Brussels';
+  if r.id is null or r.cancelled or now() < v_start - interval '3 hours' or now() > v_start + interval '30 minutes'
+     or not exists (select 1 from public.ride_members m where m.ride_id = new.ride_id and m.user_id = new.user_id) then
+    raise exception 'Action impossible' using errcode = 'check_violation'; end if;
+  new.created_at := now();
+  return new;
+end $$;
+drop trigger if exists sg_check_late on public.ride_late;
+create trigger sg_check_late before insert on public.ride_late for each row execute function public.sg_check_late();
+
+-- Le chef de file se retire : seul, la sortie est annulée ; avec d'autres, le groupe reste et attend un repreneur
+create or replace function public.sg_leader_leave(p_ride uuid) returns text
+language plpgsql security definer set search_path = public as $$
+declare r public.rides; v_others int; v_late boolean;
+begin
+  if auth.uid() is null or not public.sg_aal_ok() then raise exception 'Connexion requise'; end if;
+  select * into r from public.rides where id = p_ride for update;
+  if r.id is null or r.leader <> auth.uid() or r.cancelled or r.orphan_since is not null then
+    raise exception 'Action impossible' using errcode = 'check_violation'; end if;
+  if (r.jour + r.heure) at time zone 'Europe/Brussels' < now() then raise exception 'Sortie déjà partie' using errcode = 'check_violation'; end if;
+  select count(*) into v_others from public.ride_members where ride_id = p_ride and user_id <> r.leader;
+  perform set_config('sg.sys', '1', true);
+  if v_others = 0 then
+    update public.rides set cancelled = true where id = p_ride;
+    perform set_config('sg.sys', '', true);
+    return 'cancelled';
+  end if;
+  v_late := (r.jour + r.heure) at time zone 'Europe/Brussels' - now() < interval '24 hours';
+  insert into public.leader_withdrawals (ride_id, user_id, late) values (p_ride, r.leader, v_late)
+    on conflict (ride_id, user_id) do update set late = excluded.late, taken_over = false, created_at = now();
+  update public.rides set orphan_since = now() where id = p_ride;
+  delete from public.ride_keep where ride_id = p_ride;
+  perform set_config('sg.sys', '1', true);
+  delete from public.ride_members where ride_id = p_ride and user_id = r.leader;
+  perform set_config('sg.sys', '', true);
+  return case when v_late then 'orphan_late' else 'orphan' end;
+end $$;
+revoke all on function public.sg_leader_leave(uuid) from public, anon;
+grant execute on function public.sg_leader_leave(uuid) to authenticated;
+
+-- Un membre reprend le rôle de chef de file (le premier qui clique)
+create or replace function public.sg_take_lead(p_ride uuid) returns boolean
+language plpgsql security definer set search_path = public as $$
+declare r public.rides;
+begin
+  if auth.uid() is null or not public.sg_aal_ok() then raise exception 'Connexion requise'; end if;
+  select * into r from public.rides where id = p_ride for update;
+  if r.id is null or r.cancelled or r.orphan_since is null or public.sg_ride_end(r) < now() then return false; end if;
+  if not exists (select 1 from public.ride_members where ride_id = p_ride and user_id = auth.uid()) then
+    raise exception 'Réservé aux membres du groupe' using errcode = 'check_violation'; end if;
+  perform set_config('sg.sys', '1', true);
+  perform set_config('sg.take_lead', auth.uid()::text, true);
+  update public.rides set leader = auth.uid(), orphan_since = null where id = p_ride;
+  perform set_config('sg.take_lead', '', true);
+  perform set_config('sg.sys', '', true);
+  update public.leader_withdrawals set taken_over = true where ride_id = p_ride;
+  delete from public.ride_keep where ride_id = p_ride;
+  return true;
+end $$;
+revoke all on function public.sg_take_lead(uuid) from public, anon;
+grant execute on function public.sg_take_lead(uuid) to authenticated;
+
 -- ---------- Double authentification : chaque table (voir sg_aal_ok en haut du fichier) ----
 -- Une règle « restrictive » sur chaque table : elle s'ajoute aux autres règles, elle n'ouvre rien
 do $$ declare t record; begin
@@ -1210,6 +1421,10 @@ begin
   delete from public.ride_invites i using public.rides r where r.id = i.ride_id and public.sg_ride_end(r) < now() - interval '30 days';
   get diagnostics n_inv = row_count;
   delete from public.ride_maybe x using public.rides r where r.id = x.ride_id and public.sg_ride_end(r) < now() - interval '30 days';
+  -- « je maintiens » : 30 jours après la sortie ; retraits de chef de file et retards annoncés : 90 jours (au-delà, ils ne comptent plus)
+  delete from public.ride_keep x using public.rides r where r.id = x.ride_id and public.sg_ride_end(r) < now() - interval '30 days';
+  delete from public.leader_withdrawals where created_at < now() - interval '90 days';
+  delete from public.ride_late where created_at < now() - interval '90 days';
   -- défi photo : 3 mois après la fin du mois, photo gagnante 12 mois (les votes partent avec, en cascade).
   -- Le fichier reste dans le bucket « contest » : la liste des fichiers orphelins est donnée par sg_orphan_files(),
   -- à effacer par l'API Storage ou le tableau de bord (jamais en SQL).

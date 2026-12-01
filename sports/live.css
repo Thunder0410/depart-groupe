@@ -144,3 +144,18 @@ input.mf-code{font-size:1.4rem;letter-spacing:.3em;font-variant-numeric:tabular-
 .mp-vis .kv b{text-align:right}
 .sup-l{font-style:normal}
 .sup-cov{margin:6px 0 0}
+/* Modifier un groupe, chef de file qui se retire, retards (01/12/2026) */
+.ge-edit summary{cursor:pointer;font-weight:600;list-style:none}
+.ge-edit summary::-webkit-details-marker{display:none}
+.ge-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ge-grid label{display:flex;flex-direction:column;gap:4px;font-size:14px;min-width:0}
+.ge-grid input{width:100%;min-width:0}
+.ge-grid input:disabled{opacity:.55}
+@media (max-width:420px){.ge-grid{grid-template-columns:1fr}}
+.ge-orphan{border-color:var(--warn)}
+.ge-vote{gap:8px;flex-wrap:wrap;align-items:center}
+.ge-ok{color:var(--ok)}
+.ge-late-btns{gap:8px;flex-wrap:wrap}
+.ge-late-btns .btn{padding:8px 12px;font-size:14px}
+.ge-late-of{font-size:14px;margin:0}
+.ge-edited{border-left:3px solid var(--warn);padding-left:8px}
