@@ -1094,7 +1094,7 @@ grant execute on function public.sg_wave_leader(uuid, uuid) to authenticated;
 -- Exécutée chaque nuit par pg_cron. Les durées ici doivent rester identiques à celles du site.
 create or replace function public.sg_purge() returns jsonb
 language plpgsql security definer set search_path = public, auth as $$
-declare n_msg int; n_rev int; n_rep int; n_disp int; n_resp int; n_loc int; n_inv int; n_acc int := 0;
+declare n_msg int; n_rev int; n_rep int; n_disp int; n_resp int; n_loc int; n_inv int; n_photo int; n_acc int := 0;
 begin
   -- messages de groupe : 30 jours après la fin de la sortie
   delete from public.messages m using public.rides r where r.id = m.ride_id and public.sg_ride_end(r) < now() - interval '30 days';
@@ -1117,6 +1117,12 @@ begin
   delete from public.ride_invites i using public.rides r where r.id = i.ride_id and public.sg_ride_end(r) < now() - interval '30 days';
   get diagnostics n_inv = row_count;
   delete from public.ride_maybe x using public.rides r where r.id = x.ride_id and public.sg_ride_end(r) < now() - interval '30 days';
+  -- défi photo : 3 mois après la fin du mois, photo gagnante 12 mois (les votes partent avec, en cascade).
+  -- Le fichier reste dans le bucket « contest » : la liste des fichiers orphelins est donnée par sg_orphan_files(),
+  -- à effacer par l'API Storage ou le tableau de bord (jamais en SQL).
+  delete from public.photo_contest
+   where (to_date(month || '-01', 'YYYY-MM-DD') + interval '1 month') < now() - case when winner then interval '12 months' else interval '3 months' end;
+  get diagnostics n_photo = row_count;
   -- comptes sans connexion depuis 3 ans (la photo éventuelle est à effacer du stockage par l'équipe)
   if exists (select 1 from information_schema.columns where table_schema = 'auth' and table_name = 'users' and column_name = 'last_sign_in_at') then
     execute $q$delete from auth.users u where coalesce(u.last_sign_in_at, u.created_at) < now() - interval '3 years'
@@ -1124,9 +1130,25 @@ begin
     get diagnostics n_acc = row_count;
   end if;
   return jsonb_build_object('messages', n_msg, 'avis', n_rev, 'signalements', n_rep, 'dispos', n_disp,
-                            'reponses_rdv', n_resp, 'lieux_effaces', n_loc, 'invitations', n_inv, 'comptes', n_acc);
+                            'reponses_rdv', n_resp, 'lieux_effaces', n_loc, 'invitations', n_inv, 'photos_defi', n_photo, 'comptes', n_acc);
 end $$;
 revoke all on function public.sg_purge() from public, anon, authenticated;
+
+-- Fichiers du stockage qui ne correspondent plus à rien (compte supprimé, photo du défi purgée) :
+-- l'équipe les efface ensuite par l'API Storage ou dans Storage du tableau de bord Supabase.
+create or replace function public.sg_orphan_files()
+returns table (bucket text, name text, created_at timestamptz)
+language plpgsql stable security definer set search_path = public, storage as $$
+begin
+  if not public.is_admin() then raise exception 'Réservé à l''équipe' using errcode = 'insufficient_privilege'; end if;
+  return query
+    select o.bucket_id::text, o.name::text, o.created_at from storage.objects o
+     where (o.bucket_id = 'contest' and not exists (select 1 from public.photo_contest c where c.path = o.name))
+        or (o.bucket_id = 'avatars' and not exists (select 1 from public.profiles p where p.id::text = (storage.foldername(o.name))[1]))
+     order by o.created_at;
+end $$;
+revoke all on function public.sg_orphan_files() from public, anon;
+grant execute on function public.sg_orphan_files() to authenticated;
 
 do $$ begin
   create extension if not exists pg_cron;

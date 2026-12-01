@@ -1,0 +1,67 @@
+# Tests de conformité et de sécurité
+
+## 1. Test de garde (à chaque PR, quelques secondes)
+
+```bash
+python3 sports/build.py && python3 outils/test-conformite.py
+```
+
+| Contrôle | Pourquoi |
+|---|---|
+| Chaque clé `localStorage` / `sessionStorage` / cache du code est dans `sports/legal/cookies.html` | ePrivacy : tout stockage doit être déclaré (et strictement nécessaire) |
+| Aucun `document.cookie` | Pas de cookie sans mise à jour de la politique |
+| Chaque domaine externe du code est dans `tiers-autorises.json` ; ceux contactés automatiquement sont nommés dans la politique | RGPD art. 13 et 28 : destinataires et sous-traitants connus |
+| Pages générées sans Google Fonts, Google Analytics, Tag Manager, pixel Facebook, Hotjar, Clarity… | Pas de transfert d'IP ni de traceur non déclaré |
+| Pages générées contiennent les textes juridiques et ne sont pas une construction de test | Textes toujours accessibles |
+| Chaque table `public.*` active la RLS ; chaque fonction `security definer` fixe `search_path` | Sécurité (RGPD art. 32) |
+| `sg_purge()` existe, est programmée et purge messages, avis, signalements, photos du défi, comptes | Durées annoncées réellement appliquées |
+| Mots interdits (« club vérifié », « 16 ans », « j'accepte la politique… », « encadré », « 100 % sécurisé », « assuré par SportsGroup ») | Pratiques commerciales trompeuses, âge minimum |
+| Les 7 documents juridiques existent et sont reliés ; `SG_TERMS_VERSION` présent | Preuve de la version acceptée |
+
+**Contre-épreuve** (01/12/2026) : en ajoutant au code `localStorage.setItem("sg-espion")` et
+`fetch("https://tracker.example.com")`, le test échoue avec deux écarts précis, puis repasse au vert une fois l'ajout retiré.
+
+## 2. Attaques rejouées sur la base (à chaque changement de `schema.sql`)
+
+```bash
+psql -h /tmp/pgsg -p 5499 -U postgres -v ON_ERROR_STOP=1 -f outils/test-mode-test/test-securite-rls.sql
+```
+
+Base de test : `bootstrap.sql` puis `supabase/schema.sql` (voir `outils/test-mode-test/LISEZMOI.md`).
+
+| Contrôle | Schéma du 29/11 (avant) | Schéma actuel |
+|---|---|---|
+| 1. Invité qui déplace son invitation vers une autre sortie privée | **FAILLE** (accepté) | OK, refusé ; décliner reste possible |
+| 2. `sg_met` appelé sans compte / pour deux autres membres | **FAILLE** (réponse donnée) | OK, refusé |
+| 3. Auto-signalement, statut imposé par l'auteur | accepté | OK, refusé |
+| 4. Toutes les tables publiques sous RLS | — | OK |
+| 5. Purge : photo du défi de 5 mois effacée, photo du mois gardée, compte inactif 4 ans effacé | pas de purge | OK |
+| 5c-5d. Fichiers orphelins listés pour l'équipe, refusés aux membres | — | OK |
+
+## 3. Scénarios dans un vrai navigateur (Playwright)
+
+`outils/test-mode-test/` : faux Supabase (`server.js`) branché sur le Postgres de test, site construit
+avec `SG_LIVE_URL=http://localhost:8787/sb python3 sports/build.py`. Base remise à zéro entre deux scénarios.
+
+| Scénario | Ce qu'il couvre côté conformité |
+|---|---|
+| `e2e-legal-securite.js` | 7 pages × 4 langues complètes, liens internes, 8 liens de pied de page, « Club identifié », aucune requête vers Google, polices locales, cases 18 ans et conditions obligatoires (e-mail et Strava), preuve d'acceptation enregistrée, données piégées (`<img onerror>`) affichées comme du texte |
+| `e2e-google.js` | Inscription Google : cases obligatoires, preuve `via: "google"`, photo Google jamais importée |
+| `e2e.js`, `e2e-v23.js` | Parcours complet, sorties sur invitation, lieu précis réservé aux inscrits |
+| `e2e-parrainage.js`, `e2e-chef-de-file.js`, `e2e-plus.js`, `e2e-grand-depart.js` | Parrainage, semaines de Plus, maillot, stories, défi photo, parcours GPX, Grand Départ |
+
+## Derniers résultats
+
+| Date | Test | Résultat |
+|---|---|---|
+| 01/12/2026 | `test-conformite.py` | ✓ aucun écart (14 clés de stockage, 18 tables, 6 pages) |
+| 01/12/2026 | `test-securite-rls.sql` | ✓ 9 contrôles OK ; sur le schéma du 29/11, arrêt sur « FAILLE 1 » et `sg_met` répond à un anonyme |
+| 01/12/2026 | `e2e.js` | 40/40 |
+| 01/12/2026 | `e2e-v23.js` | 21/21 |
+| 01/12/2026 | `e2e-legal-securite.js` | 24/24 |
+| 01/12/2026 | `e2e-google.js` | 16/16 |
+| 01/12/2026 | `e2e-parrainage.js` | 10/10 |
+| 01/12/2026 | `e2e-chef-de-file.js` | 10/10 |
+| 01/12/2026 | `e2e-grand-depart.js` | 21/21 |
+| 01/12/2026 | `e2e-plus.js` | 4/7 : les contrôles 5 à 7 échouent aussi sans les changements de cette PR (même échec sur la version de la PR 22). Problème du scénario ou de l'affichage « Mes sorties », sans lien avec la conformité ; signalé au fil qui développe ces fonctions. |
+| 30/11/2026 | `e2e.js` / `e2e-v23.js` / `e2e-legal-securite.js` / `e2e-google.js` | 37/37, 21/21, 24/24, 14/14 |
