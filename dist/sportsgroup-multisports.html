@@ -2958,7 +2958,7 @@ function vRdv(){
       <div class="two"><label for="rv-wd">${T("day")}<select id="rv-wd">${[6,0,1,2,3,4,5].map(w=>`<option value="${w}">${wdName(w)}</option>`).join("")}</select></label>
       <label for="rv-h">${T("time")}<input id="rv-h" type="time" value="09:00" step="900"></label></div>
       <div class="two"><label for="rv-season">${T("fSeason")}<select id="rv-season">${Object.entries(T("seasons")).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}</select></label>
-      <label for="rv-pace">${T("fPace")}<select id="rv-pace">${[20,23,25,27,29,31].map(a=>`<option value="${a}" ${a===25?"selected":""}>≈ ${kmh(a)}</option>`).join("")}</select></label></div>
+      <label for="rv-pace">${T("fPace")}<select id="rv-pace">${[20,23,25,27,29,31,33,35,37,40,43,45].filter(a=>a<=SG_PACE_MAX).map(a=>`<option value="${a}" ${a===25?"selected":""}>≈ ${kmh(a)}</option>`).join("")}</select></label></div>
       <label class="check" for="rv-ack"><input type="checkbox" id="rv-ack"><span>${T("fAck")}</span></label>
       <p class="hint" id="rv-err" role="alert" style="color:var(--warn)"></p>
       <button class="btn btn-main" type="submit">${T("fSend")}</button>
