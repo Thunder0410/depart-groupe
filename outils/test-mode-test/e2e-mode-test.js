@@ -76,6 +76,23 @@ const traces = p => p.evaluate(sels => sels.filter(s => [...document.querySelect
   ok(await p2.evaluate(() => [...document.querySelectorAll(".sg-look")].some(e => /Maillot jaune/.test(e.textContent))), "groupe : inscrite → « Maillot jaune, vélo bleu » à côté de Martin");
   await p2.evaluate(() => SG_PROFILE()); await sleep(500);
   ok(await p2.evaluate(() => !!document.querySelector("#p-look") && document.querySelector("#p-look").maxLength === 80), "profil : champ « Comment me reconnaître » (80 caractères)");
+  // Indicateurs du test : la demande de Sophie est enregistrée, sa présence au départ aussi, l'admin voit les chiffres par cercle
+  const w = (await db.query("select count(*)::int n from ride_wishes where user_id = (select id from auth.users where email = 'sophie.flags@test.be')")).rows[0].n;
+  ok(w >= 1, "accueil : la sortie voulue est enregistrée pour les indicateurs (" + w + ")");
+  { const c = await db.connect(); await c.query("set session_replication_role = replica");
+    await c.query("insert into rides(id,sport,leader,lieu,nom,jour,heure,duree,allure,max) select '9e000000-0000-0000-0000-000000000001','velo',id,'tournai','Sortie d''hier',current_date-1,'09:00',2,27,8 from auth.users where email = 'martin.flags@test.be'");
+    await c.query("insert into ride_members(ride_id,user_id) select '9e000000-0000-0000-0000-000000000001', id from auth.users where email in ('martin.flags@test.be','sophie.flags@test.be')");
+    await c.query("set session_replication_role = origin"); c.release(); }
+  await p2.reload(); await sleep(2500); await p2.evaluate(() => { const i = document.getElementById("intro"); if (i) i.hidden = true; location.hash = "avis"; }); await sleep(1200);
+  ok(await p2.evaluate(() => { const c = document.querySelector("#main .sg-pres input[data-pres]"); return !!c && c.checked && !!document.querySelector(".sg-pres-hint"); }), "avis : « Était là » coché par défaut, avec l'explication");
+  await p2.click("#send-rates"); await sleep(2000);
+  const pr = (await db.query("select present from ride_presence where ride_id = '9e000000-0000-0000-0000-000000000001'")).rows;
+  ok(pr.length === 1 && pr[0].present === true, "avis : présence de Martin enregistrée");
+  await p.evaluate(() => { location.hash = "accueil"; }); await sleep(300); await p.evaluate(() => { location.hash = "admin"; }); await sleep(2500);
+  ok(await p.evaluate(() => { const k = document.querySelector(".adm-kpi"); return !!k && k.querySelectorAll("[data-kpi]").length === 2 && /48 h/.test(k.textContent) && k.querySelectorAll("tbody tr").length === 4; }), "admin : indicateurs du test par cercle (vélo / padel), 4 semaines");
+  ok(await p.evaluate(() => /\(1\/2\)/.test(document.querySelector(".adm-kpi tbody tr:last-child").textContent)), "admin : 2 demandes de Sophie, 1 suivie d'un groupe le jour demandé en 48 h (1/2)");
+  await p.click('.adm-kpi [data-kpi="padel"]'); await sleep(1500);
+  ok(await p.evaluate(() => document.querySelector('.adm-kpi [data-kpi="padel"]').getAttribute("aria-selected") === "true"), "admin : onglet padel");
   await db.query("update app_settings set value = '{}' where key = 'features'");
   console.log("ERREURS JS :", errors.length ? "\n" + errors.join("\n") : "aucune");
   await browser.close(); await db.end();

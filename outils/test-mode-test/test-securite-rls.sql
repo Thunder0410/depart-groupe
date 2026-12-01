@@ -490,4 +490,50 @@ do $$ begin
   raise notice 'OK 13b : photo visible d''un membre de la même sortie';
 end $$;
 reset role;
+-- 14. Indicateurs du test : sorties voulues et présences écrites par soi-même, lues par l'équipe seule
+set local role authenticated;
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000006',true);
+select set_config('request.jwt.claims','{"sub":"a0000000-0000-0000-0000-000000000006","aal":"aal1"}',true);
+insert into public.ride_wishes(user_id,sport,jour,heure,lieu) values ('a0000000-0000-0000-0000-000000000003','velo',current_date+1,'09:00','namur');
+reset role;
+insert into public.ride_wishes(user_id,sport,jour,heure,lieu) select 'a0000000-0000-0000-0000-000000000002','velo',current_date+1,'09:00','namur';
+set local role authenticated;
+do $$ begin
+  if exists (select 1 from public.ride_wishes where user_id <> auth.uid()) then raise exception 'FAILLE 14 : un membre lit les sorties voulues des autres'; end if;
+  raise notice 'OK 14 : un membre ne lit que ses propres sorties voulues';
+end $$;
+reset role;
+do $$ begin
+  if exists (select 1 from public.ride_wishes where user_id = 'a0000000-0000-0000-0000-000000000003') then raise exception 'FAILLE 14b : sortie voulue écrite au nom d''un autre'; end if;
+  raise notice 'OK 14b : la sortie voulue est toujours au nom de qui l''écrit';
+end $$;
+-- présence : seulement un membre d'une sortie terminée
+set local session_replication_role = replica;
+insert into public.rides(id,sport,leader,lieu,jour,heure,duree,allure,max) values ('e0000000-0000-0000-0000-000000000002','velo','a0000000-0000-0000-0000-000000000005','namur',current_date-1,'09:00',2,28,10);
+insert into public.ride_members(ride_id,user_id) values ('e0000000-0000-0000-0000-000000000002','a0000000-0000-0000-0000-000000000005'),('e0000000-0000-0000-0000-000000000002','a0000000-0000-0000-0000-000000000006');
+set local session_replication_role = origin;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000003',true);
+select set_config('request.jwt.claims','{"sub":"a0000000-0000-0000-0000-000000000003","aal":"aal1"}',true);
+do $$ begin
+  begin
+    insert into public.ride_presence(ride_id,target,present) values ('e0000000-0000-0000-0000-000000000002','a0000000-0000-0000-0000-000000000005',false);
+    raise exception 'FAILLE 14c : présence déclarée par quelqu''un hors de la sortie';
+  exception when check_violation then null; end;
+  raise notice 'OK 14c : présence réservée aux membres de la sortie';
+  begin perform public.sg_admin_kpis('velo', 4); raise exception 'FAILLE 14d : indicateurs ouverts à un membre';
+  exception when insufficient_privilege then raise notice 'OK 14d : indicateurs réservés à l''équipe'; end;
+end $$;
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000006',true);
+select set_config('request.jwt.claims','{"sub":"a0000000-0000-0000-0000-000000000006","aal":"aal1"}',true);
+insert into public.ride_presence(ride_id,target,present) values ('e0000000-0000-0000-0000-000000000002','a0000000-0000-0000-0000-000000000005',true);
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000001',true);
+select set_config('request.jwt.claims','{"sub":"a0000000-0000-0000-0000-000000000001","aal":"aal2"}',true);
+do $$ declare k jsonb; begin
+  k := public.sg_admin_kpis('velo', 2);
+  if jsonb_array_length(k->'weeks') <> 2 or not exists (select 1 from jsonb_array_elements(k->'weeks') e where (e->>'departed')::int >= 1) then
+    raise exception 'FAILLE 14e : indicateurs faux pour l''équipe %', k; end if;
+  raise notice 'OK 14e : l''équipe voit les indicateurs (groupe parti compté)';
+end $$;
+reset role;
 rollback;

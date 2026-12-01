@@ -99,7 +99,7 @@ Le test démarre quand tout est coché.
 - [x] Photo visible seulement dans le groupe d'une sortie + champ « Comment me reconnaître »
 - [x] Échelle d'ambiance arrêtée à « Nerveux »
 - [ ] Padel : regroupement par 4, niveau proche, sans réservation
-- [ ] Espace admin : les cinq indicateurs ci-dessous lisibles par cercle
+- [x] Espace admin : les cinq indicateurs ci-dessous lisibles par cercle
 - [ ] Parcours complet vérifié sur téléphone, en français
 
 **Préparation des cercles**

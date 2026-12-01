@@ -189,3 +189,8 @@ input.mf-code{font-size:1.4rem;letter-spacing:.3em;font-variant-numeric:tabular-
 .sg-hq-alt a{color:var(--brand);font-weight:600;text-decoration:none}
 .sg-look{color:var(--muted);font-size:13px}
 .sg-hq-nudge{display:flex;flex-direction:column;gap:10px;font-size:14.5px}
+.sg-pres{display:flex;gap:8px;align-items:center;font-size:14px;margin:6px 0 2px}
+.kpi-tabs{margin:4px 0}
+.adm-dispo.kpi td small{color:var(--muted);font-weight:400}
+.kpi-ok{color:var(--ok, #1e8a5a);font-weight:700}
+.kpi-ko{color:var(--warn, #b5531b);font-weight:700}

@@ -36,7 +36,7 @@ var SG_HQ_T = {
       nudge:"Damit man dich am Start erkennt: füge ein Foto oder einen Satz hinzu („rotes Trikot, graues Rad“). Nur Mitglieder deiner Ausfahrten sehen es.", nudgeGo:"Profil ergänzen"}};
 var SG_HQ = {asked:false};
 var SG_HQ_MIN = 60;            /* en dessous de ce score, rien ne « convient » : on propose de lancer son groupe */
-var SG_HQ_ONASK = null;        /* branché par sports/live.js : enregistre la sortie voulue (indicateurs du test) */
+var SG_HQ_ONASK = typeof SG_HQ_ONASK === "function" ? SG_HQ_ONASK : null;        /* branché par sports/live.js : enregistre la sortie voulue (indicateurs du test) */
 function SG_HQ_TX(k){ var t = SG_HQ_T[LANG] || SG_HQ_T.fr; return t[k]; }
 function SG_HQ_PADEL(){ return SPORT_KEY === "padel"; }
 

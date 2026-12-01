@@ -41,6 +41,7 @@ var SG_INVCANDS = null;
     lbT:"Bonus chef de file", lbBonus:function(a,g,r,f){ return "Ici, il manque des groupes : " + a + " personne" + (a > 1 ? "s" : "") + " dispo pour " + g + " groupe" + (g > 1 ? "s" : "") + ". Si ta sortie part avec au moins " + r + " participants (dont " + f + " hors de tes favoris) et sans signalement, tu gagnes 1 semaine de Plus."; }, lbNo:function(a,g){ return "Ce créneau a déjà assez de groupes (" + a + " dispo pour " + g + ") : pas de bonus ici, mais ta sortie est la bienvenue."; }, lbJoin:function(a,g){ return "Peu de monde dispo sur ce créneau (" + a + " pour " + g + " groupes). Rejoindre un groupe existant donnera des sorties plus fournies."; }, lbSee:"Voir les sorties", lbWon:function(n){ return n + " semaine" + (n > 1 ? "s" : "") + " de Plus gagnée" + (n > 1 ? "s" : "") + " comme chef de file. Elles seront ajoutées quand Plus deviendra payant (pour l'instant, Plus est offert)."; },
     plusFree:"Offert à tous les membres pendant la phase de test. Aucun paiement.", emailChange:"Un lien de confirmation a été envoyé à ta nouvelle adresse.",
     pwdOk:"Mot de passe modifié.", newPwdT:"Choisis un nouveau mot de passe", resetSent:"Si un compte existe pour cette adresse, un lien vient d'être envoyé.", needEmail:"Indique d'abord ton e-mail.",
+    presHere:"Était là", presHint:"Décoche qui n'est pas venu. Seule l'équipe voit ces réponses, en nombres, pour mesurer le test ; elles ne comptent pas dans la confiance.",
     reportBtn:"Signaler", reportAsk:"Qu'est-ce qui pose problème ? (facultatif, l'équipe seule le lit)", reported:"Merci. L'équipe vérifie, la personne n'est pas prévenue.",
     welcome:"Bienvenue", noRides:"Pas encore de sortie de prévue par ici. Lance la première !", deleted:"Compte et données supprimés.", strava:"La connexion Strava arrivera après la phase de test.",
     critSoon:"Le détail par critère des autres membres arrivera quand il y aura assez d'avis.", photoErr:"La photo n'a pas pu être envoyée.", loginFirst:"Connecte-toi pour voir les membres et les messages du groupe.",
@@ -58,6 +59,7 @@ var SG_INVCANDS = null;
     lbT:"Bonus voor de kopman", lbBonus:function(a,g,r,f){ return "Hier zijn groepen nodig: " + a + " beschikbaar voor " + g + " groep(en). Vertrekt je rit met minstens " + r + " deelnemers (waarvan " + f + " buiten je favorieten) en zonder melding, dan krijg je 1 week Plus."; }, lbNo:function(a,g){ return "Dit tijdslot heeft al genoeg groepen (" + a + " beschikbaar voor " + g + "): geen bonus hier, maar je rit is welkom."; }, lbJoin:function(a,g){ return "Weinig mensen beschikbaar in dit tijdslot (" + a + " voor " + g + " groepen). Sluit je liever aan bij een bestaande groep."; }, lbSee:"Ritten bekijken", lbWon:function(n){ return n + " week/weken Plus verdiend als kopman. Ze worden toegevoegd zodra Plus betalend wordt (nu is Plus gratis)."; },
     plusFree:"Gratis voor alle leden tijdens de testfase. Geen betaling.", emailChange:"Er is een bevestigingslink naar je nieuwe adres gestuurd.",
     pwdOk:"Wachtwoord gewijzigd.", newPwdT:"Kies een nieuw wachtwoord", resetSent:"Als er een account bestaat voor dit adres, is er een link gestuurd.", needEmail:"Vul eerst je e-mailadres in.",
+    presHere:"Was er", presHint:"Vink uit wie niet kwam. Enkel het team ziet deze antwoorden, als aantallen, om de test te meten; ze tellen niet mee voor het vertrouwen.",
     reportBtn:"Melden", reportAsk:"Wat is het probleem? (optioneel, enkel het team leest dit)", reported:"Bedankt. Het team kijkt het na, de persoon krijgt geen melding.",
     welcome:"Welkom", noRides:"Hier is nog geen rit gepland. Start de eerste!", deleted:"Account en gegevens gewist.", strava:"De koppeling met Strava komt na de testfase.",
     critSoon:"Details per criterium van andere leden volgen zodra er genoeg beoordelingen zijn.", photoErr:"De foto kon niet verstuurd worden.", loginFirst:"Log in om de leden en berichten van de groep te zien.",
@@ -72,6 +74,7 @@ var SG_INVCANDS = null;
     lbT:"Ride leader bonus", lbBonus:function(a,g,r,f){ return "Groups are needed here: " + a + " available for " + g + " group(s). If your ride leaves with at least " + r + " riders (" + f + " outside your favourites) and no report, you earn 1 week of Plus."; }, lbNo:function(a,g){ return "This slot already has enough groups (" + a + " available for " + g + "): no bonus here, but your ride is welcome."; }, lbJoin:function(a,g){ return "Few people available in this slot (" + a + " for " + g + " groups). Joining an existing group will make fuller rides."; }, lbSee:"See rides", lbWon:function(n){ return n + " week(s) of Plus earned as ride leader. They will be added when Plus becomes paid (Plus is free for now)."; },
     plusFree:"Free for all members during the test phase. No payment.", emailChange:"A confirmation link has been sent to your new email.",
     pwdOk:"Password changed.", newPwdT:"Choose a new password", resetSent:"If an account exists for this email, a link has just been sent.", needEmail:"Enter your email first.",
+    presHere:"Was there", presHint:"Untick anyone who didn't come. Only the team sees these answers, as numbers, to measure the test; they don't count towards trust.",
     reportBtn:"Report", reportAsk:"What's the problem? (optional, only the team reads it)", reported:"Thanks. The team will check; the person isn't notified.",
     welcome:"Welcome", noRides:"No rides planned around here yet. Start the first one!", deleted:"Account and data deleted.", strava:"Strava linking will come after the test phase.",
     critSoon:"Other members' per-criterion details will come once there are enough reviews.", photoErr:"The photo couldn't be uploaded.", loginFirst:"Log in to see the group's members and messages.",
@@ -86,6 +89,7 @@ var SG_INVCANDS = null;
     lbT:"Bonus für Gruppenleiter", lbBonus:function(a,g,r,f){ return "Hier fehlen Gruppen: " + a + " verfügbar für " + g + " Gruppe(n). Startet deine Ausfahrt mit mindestens " + r + " Teilnehmenden (davon " + f + " außerhalb deiner Favoriten) und ohne Meldung, bekommst du 1 Woche Plus."; }, lbNo:function(a,g){ return "Dieses Zeitfenster hat schon genug Gruppen (" + a + " verfügbar für " + g + "): hier kein Bonus, aber deine Ausfahrt ist willkommen."; }, lbJoin:function(a,g){ return "Wenig Leute in diesem Zeitfenster verfügbar (" + a + " für " + g + " Gruppen). Schließ dich lieber einer bestehenden Gruppe an."; }, lbSee:"Ausfahrten ansehen", lbWon:function(n){ return n + " Woche(n) Plus als Gruppenleiter verdient. Sie werden gutgeschrieben, sobald Plus kostenpflichtig wird (derzeit ist Plus gratis)."; },
     plusFree:"Während der Testphase für alle Mitglieder kostenlos. Keine Zahlung.", emailChange:"Ein Bestätigungslink wurde an deine neue Adresse geschickt.",
     pwdOk:"Passwort geändert.", newPwdT:"Wähle ein neues Passwort", resetSent:"Falls ein Konto mit dieser Adresse existiert, wurde gerade ein Link geschickt.", needEmail:"Gib zuerst deine E-Mail ein.",
+    presHere:"War da", presHint:"Entferne den Haken bei allen, die nicht kamen. Nur das Team sieht diese Antworten, als Zahlen, um den Test zu messen; sie zählen nicht für das Vertrauen.",
     reportBtn:"Melden", reportAsk:"Was ist das Problem? (optional, nur das Team liest es)", reported:"Danke. Das Team prüft es, die Person wird nicht benachrichtigt.",
     welcome:"Willkommen", noRides:"Hier ist noch keine Ausfahrt geplant. Starte die erste!", deleted:"Konto und Daten gelöscht.", strava:"Die Strava-Verknüpfung kommt nach der Testphase.",
     critSoon:"Details pro Kriterium anderer Mitglieder folgen, sobald es genug Bewertungen gibt.", photoErr:"Das Foto konnte nicht hochgeladen werden.", loginFirst:"Melde dich an, um die Mitglieder und Nachrichten der Gruppe zu sehen.",
@@ -640,6 +644,7 @@ var SG_INVCANDS = null;
     if (n.rated && !o.rated && PAST.id) {
       var rows = PAST.membres.map(function(m){ var k = m[0] + " " + m[1], st = rateState[k] || {rep:false, c:[]}; return {ride_id:PAST.id, author:S.uid, target:m[4], crits:st.rep ? st.c : []}; }).filter(function(r){ return r.target; });
       if (rows.length) jobs.push(sb.from("reviews").insert(rows).then(chk));
+      var pr = presRows(); if (pr.length) jobs.push(sb.from("ride_presence").insert(pr).then(chk));
     }
     // RDV habituel proposé
     if (n.rdvN > o.rdvN) rdvMine.slice(o.rdvN).forEach(function(r){
@@ -2150,6 +2155,59 @@ var SG_INVCANDS = null;
   var _vAdmin4 = vAdmin;
   vAdmin = function(){ var h = _vAdmin4.apply(this, arguments); if (role !== "admin" || !S.admin) return h; setTimeout(loadAdmDispos, 0);
     var at = h.indexOf('<section class="card stack lb-adm">'); return at >= 0 ? h.slice(0, at) + admDisposHtml() + h.slice(at) : h + admDisposHtml(); };
+
+  /* ---------- Test entre amis : indicateurs par cercle (docs/strategie-test.md) ----------
+     Sorties voulues (accueil à une question) et présences au départ (écran d'avis) : l'équipe seule les lit, en nombres. */
+  SG_HQ_ONASK = function(q){
+    if (!S.uid || !/^\d{4}-\d\d-\d\d$/.test(q.jour)) return;
+    sb.from("ride_wishes").insert({sport:SPORT_KEY, jour:q.jour, heure:q.heure || "09:00", lieu:String(q.lieu || "").slice(0, 40), allure:+q.allure || null}).then(function(){}, function(){});
+  };
+  var SG_PRES = {};
+  var _renderPres = render;
+  render = function(){
+    _renderPres.apply(this, arguments);
+    if (location.hash !== "#avis" || !PAST.id) return;
+    document.querySelectorAll("#main .rate-row").forEach(function(row){
+      var top = row.querySelector(".rate-top"), b = row.querySelector(".who b"); if (!top || !b || row.querySelector("[data-pres]")) return;
+      var k = b.textContent.trim(); if (SG_PRES[k] === undefined) SG_PRES[k] = true;
+      var lab = document.createElement("label"); lab.className = "sg-pres";
+      lab.innerHTML = '<input type="checkbox" data-pres' + (SG_PRES[k] ? " checked" : "") + "> " + LV("presHere");
+      lab.querySelector("input").addEventListener("change", function(e){ SG_PRES[k] = e.target.checked; });
+      top.after(lab);
+    });
+    var hint = document.querySelector("#main .sg-pres-hint"), card = document.querySelector("#main .rate-row");
+    if (!hint && card) { hint = document.createElement("p"); hint.className = "hint sg-pres-hint"; hint.textContent = LV("presHint"); card.parentNode.before(hint); }
+  };
+  function presRows(){
+    return PAST.membres.filter(function(m){ return m[4] && m[4] !== S.uid; }).map(function(m){ var k = m[0] + " " + m[1]; return {ride_id:PAST.id, target:m[4], present:SG_PRES[k] !== false}; });
+  }
+  S.kpi = {}; S.kpiAt = {}; S.kpiSport = "velo";
+  function loadKpis(sp){
+    if (Date.now() - (S.kpiAt[sp] || 0) < 5000) return; S.kpiAt[sp] = Date.now();
+    sb.rpc("sg_admin_kpis", {p_sport:sp, p_weeks:4}).then(function(res){ var v = chk(res); var ch = JSON.stringify(v) !== JSON.stringify(S.kpi[sp]); S.kpi[sp] = v; if (ch && location.hash === "#admin") soft(); })
+      .catch(function(e){ console.warn(e); });
+  }
+  var KPI_TARGETS = {match:50, dep:3, pres:80, back:60};
+  function pct(a, b){ return b ? Math.round(100 * a / b) : null; }
+  function kpiHtml(){
+    var sp = S.kpiSport, v = S.kpi[sp], cells = function(x, ok){ return x == null ? '<td class="num muted">—</td>' : '<td class="num' + (ok ? " kpi-ok" : " kpi-ko") + '">' + x + "</td>"; };
+    var tabs = '<div class="seg kpi-tabs" role="tablist">' + ["velo", "padel"].map(function(k){ return '<button type="button" role="tab" data-kpi="' + k + '" aria-selected="' + (k === sp) + '">' + SPORT_EMBLEM[k] + " " + esc(SPORTS[k].name.fr) + "</button>"; }).join("") + "</div>";
+    var body = !v ? '<p class="muted">…</p>' : '<div class="adm-dispo-wrap"><table class="adm-dispo kpi"><thead><tr><th>Semaine du</th><th>Groupe trouvé en 48 h<br><small>cible &gt; 50 %</small></th><th>Groupes partis<br><small>cible ≥ 3</small></th><th>Présence au départ<br><small>cible &gt; 80 %</small></th><th>Reviennent la semaine suivante<br><small>cible &gt; 60 %</small></th></tr></thead><tbody>' +
+      v.weeks.map(function(w){
+        var m = pct(w.matched48, w.wishes), p = pct(w.present, w.members), b = w.back == null ? null : pct(w.back, w.active);
+        return "<tr><td>" + esc(afDay(w.week)) + "</td>" +
+          (m == null ? '<td class="num muted">—</td>' : '<td class="num ' + (m > KPI_TARGETS.match ? "kpi-ok" : "kpi-ko") + '">' + m + " % <small>(" + w.matched48 + "/" + w.wishes + ")</small></td>") +
+          cells(w.departed, w.departed >= KPI_TARGETS.dep) +
+          (p == null ? '<td class="num muted">—</td>' : '<td class="num ' + (p > KPI_TARGETS.pres ? "kpi-ok" : "kpi-ko") + '">' + p + " % <small>(" + w.present + "/" + w.members + ")</small></td>") +
+          (b == null ? '<td class="num muted">—</td>' : '<td class="num ' + (b > KPI_TARGETS.back ? "kpi-ok" : "kpi-ko") + '">' + b + " % <small>(" + w.back + "/" + w.active + ")</small></td>") + "</tr>";
+      }).join("") + "</tbody></table></div>";
+    return '<section class="card stack adm-kpi"><h2>🎯 Le test : part-on plus souvent en groupe ?</h2>' + tabs +
+      '<p class="hint">Nombres seulement, jamais de noms (fictifs exclus). « Groupe trouvé » : la personne a rejoint un groupe du cercle dans les 48 h après sa demande sur l\'accueil. « Partis » : au moins 2 présents confirmés sur l\'écran d\'avis. « Reviennent » : actifs une semaine (demande ou groupe rejoint) et encore la suivante. Le temps pour publier (cible &lt; 60 s) se chronomètre avec 5 testeurs.</p>' + body + "</section>";
+  }
+  var _vAdmin5 = vAdmin;
+  vAdmin = function(){ var h = _vAdmin5.apply(this, arguments); if (role !== "admin" || !S.admin) return h; var sp = S.kpiSport; setTimeout(function(){ loadKpis(sp); }, 0);
+    var at = h.indexOf('<section class="card stack adm-dispos">'); return at >= 0 ? h.slice(0, at) + kpiHtml() + h.slice(at) : h + kpiHtml(); };
+  document.addEventListener("click", function(e){ var b = e.target.closest && e.target.closest("#main [data-kpi]"); if (!b) return; S.kpiSport = b.dataset.kpi; loadKpis(S.kpiSport); soft(); });
 
   /* Profil : le lien « Gérer mes amis » ferme le panneau */
   document.addEventListener("click", function(e){ var a = e.target.closest && e.target.closest("#sglegal [data-close-panel]"); if (a) document.getElementById("sglegal").hidden = true; });

@@ -1475,6 +1475,9 @@ begin
   delete from public.ride_keep x using public.rides r where r.id = x.ride_id and public.sg_ride_end(r) < now() - interval '30 days';
   delete from public.leader_withdrawals where created_at < now() - interval '90 days';
   delete from public.ride_late where created_at < now() - interval '90 days';
+  -- indicateurs du test : sorties voulues et présences au départ, 6 mois
+  delete from public.ride_wishes where created_at < now() - interval '6 months';
+  delete from public.ride_presence where created_at < now() - interval '6 months';
   -- défi photo : 3 mois après la fin du mois, photo gagnante 12 mois (les votes partent avec, en cascade).
   -- Le fichier reste dans le bucket « contest » : la liste des fichiers orphelins est donnée par sg_orphan_files(),
   -- à effacer par l'API Storage ou le tableau de bord (jamais en SQL).
@@ -1529,6 +1532,128 @@ language sql stable security definer set search_path = public as $$
 $$;
 revoke all on function public.sg_ride_faces(uuid) from public, anon;
 grant execute on function public.sg_ride_faces(uuid) to authenticated;
+
+-- ---------- Test entre amis : indicateurs par cercle (docs/strategie-test.md, « Ce que le test doit mesurer ») ----------
+-- Sortie voulue : ce que la personne demande sur l'accueil (« Quand veux-tu rouler ? »). Sert seulement à mesurer
+-- la part des demandes qui trouvent un groupe en moins de 48 h. Conservée 6 mois (sg_purge). Lue par l'équipe (et par la personne elle-même).
+create table if not exists public.ride_wishes (
+  id         bigint generated always as identity primary key,
+  user_id    uuid not null references public.profiles on delete cascade default auth.uid(),
+  sport      text not null check (sport in ('velo','course','natation','rando','muscu','padel')),
+  jour       date not null,
+  heure      time not null,
+  lieu       text not null check (char_length(lieu) between 1 and 40),
+  allure     numeric(4,1) check (allure is null or allure between 1 and 60),
+  created_at timestamptz not null default now()
+);
+create index if not exists ride_wishes_user on public.ride_wishes (user_id, created_at);
+alter table public.ride_wishes enable row level security;
+drop policy if exists "sg souhait ajouter" on public.ride_wishes;
+create policy "sg souhait ajouter" on public.ride_wishes for insert to authenticated with check (user_id = auth.uid() and public.sg_aal_ok());
+drop policy if exists "sg souhait equipe" on public.ride_wishes;
+create policy "sg souhait equipe" on public.ride_wishes for select to authenticated using (user_id = auth.uid() or public.is_admin());
+revoke all on public.ride_wishes from anon, authenticated;
+grant select, insert on public.ride_wishes to authenticated;
+create or replace function public.sg_check_wish() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is null then raise exception 'Connexion requise' using errcode = 'insufficient_privilege'; end if;
+  new.user_id := auth.uid(); new.created_at := now();
+  if new.jour < public.sg_today() or new.jour > public.sg_today() + 14 then
+    raise exception 'Date hors de la quinzaine' using errcode = 'check_violation'; end if;
+  -- une même demande répétée (même jour) ne compte qu'une fois par heure
+  if exists (select 1 from public.ride_wishes w where w.user_id = new.user_id and w.sport = new.sport and w.jour = new.jour
+              and w.created_at > now() - interval '1 hour') then return null; end if;
+  return new;
+end $$;
+drop trigger if exists sg_check_wish on public.ride_wishes;
+create trigger sg_check_wish before insert on public.ride_wishes for each row execute function public.sg_check_wish();
+
+-- Présence au départ : sur l'écran d'avis après la sortie, chaque membre coche qui était là (tout le monde coché par défaut).
+-- Lue par l'équipe (et par qui l'a écrite), jamais montrée aux autres membres, n'entre pas dans la confiance. Conservée 6 mois.
+create table if not exists public.ride_presence (
+  ride_id    uuid not null references public.rides on delete cascade,
+  reporter   uuid not null references public.profiles on delete cascade default auth.uid(),
+  target     uuid not null references public.profiles on delete cascade,
+  present    boolean not null default true,
+  created_at timestamptz not null default now(),
+  primary key (ride_id, reporter, target)
+);
+alter table public.ride_presence enable row level security;
+drop policy if exists "sg presence ajouter" on public.ride_presence;
+create policy "sg presence ajouter" on public.ride_presence for insert to authenticated with check (reporter = auth.uid() and public.sg_aal_ok());
+drop policy if exists "sg presence equipe" on public.ride_presence;
+create policy "sg presence equipe" on public.ride_presence for select to authenticated using (reporter = auth.uid() or public.is_admin());
+revoke all on public.ride_presence from anon, authenticated;
+grant select, insert on public.ride_presence to authenticated;
+create or replace function public.sg_check_presence() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare r public.rides;
+begin
+  new.reporter := auth.uid(); new.created_at := now();
+  select * into r from public.rides where id = new.ride_id;
+  if r.id is null or r.cancelled or public.sg_ride_end(r) > now() or public.sg_ride_end(r) < now() - interval '14 days' then
+    raise exception 'Présence impossible pour cette sortie' using errcode = 'check_violation'; end if;
+  if not exists (select 1 from public.ride_members where ride_id = r.id and user_id = new.reporter)
+     or not exists (select 1 from public.ride_members where ride_id = r.id and user_id = new.target) then
+    raise exception 'Présence réservée aux membres de la sortie' using errcode = 'check_violation'; end if;
+  return new;
+end $$;
+drop trigger if exists sg_check_presence on public.ride_presence;
+create trigger sg_check_presence before insert on public.ride_presence for each row execute function public.sg_check_presence();
+
+-- Tableau de l'équipe : les indicateurs du test, semaine par semaine, pour un cercle (vélo ou padel). Aucun nom.
+create or replace function public.sg_admin_kpis(p_sport text, p_weeks int default 4)
+returns jsonb language plpgsql stable security definer set search_path = public as $$
+declare res jsonb := '[]'::jsonb; w date; w0 date; nw int := least(greatest(coalesce(p_weeks, 4), 1), 12);
+        n_wish int; n_match int; n_dep int; n_mem int; n_pres int; n_act int; n_back int;
+begin
+  if auth.uid() is null or not public.is_admin() or not public.sg_aal_ok() then
+    raise exception 'Réservé à l''équipe' using errcode = 'insufficient_privilege'; end if;
+  w0 := date_trunc('week', public.sg_today())::date;
+  for i in reverse nw - 1 .. 0 loop
+    w := w0 - 7 * i;
+    -- 1. sorties voulues (une par personne et par jour demandé) et celles suivies, dans les 48 h, d'une inscription à un groupe
+    --    du cercle qui part le jour demandé (à un jour près)
+    with x as (
+      select distinct on (wi.user_id, wi.jour) wi.user_id, wi.jour, wi.created_at
+        from public.ride_wishes wi
+       where wi.sport = p_sport and not public.sg_is_demo(wi.user_id)
+         and (wi.created_at at time zone 'Europe/Brussels')::date >= w and (wi.created_at at time zone 'Europe/Brussels')::date < w + 7
+       order by wi.user_id, wi.jour, wi.created_at)
+    select count(*), count(*) filter (where exists (
+             select 1 from public.ride_members m join public.rides r on r.id = m.ride_id
+              where m.user_id = x.user_id and r.sport = p_sport and not r.cancelled and abs(r.jour - x.jour) <= 1
+                and m.created_at >= x.created_at - interval '5 minutes' and m.created_at < x.created_at + interval '48 hours'))
+      into n_wish, n_match from x;
+    -- 2 et 3. groupes réellement partis (2 présents au moins) et présence des inscrits (sorties où quelqu'un a répondu)
+    with rr as (
+      select r.id from public.rides r
+       where r.sport = p_sport and not r.cancelled and r.jour >= w and r.jour < w + 7 and public.sg_ride_end(r) < now()
+         and not public.sg_is_demo(r.leader)),
+    pres as (
+      select p.ride_id, p.reporter as uid from public.ride_presence p join rr on rr.id = p.ride_id
+      union select p.ride_id, p.target from public.ride_presence p join rr on rr.id = p.ride_id where p.present),
+    answered as (select distinct ride_id from public.ride_presence p join rr on rr.id = p.ride_id)
+    select (select count(*) from (select ride_id from pres group by ride_id having count(distinct uid) >= 2) d),
+           (select count(*) from public.ride_members m join answered a on a.ride_id = m.ride_id),
+           (select count(*) from pres join public.ride_members m on m.ride_id = pres.ride_id and m.user_id = pres.uid)
+      into n_dep, n_mem, n_pres;
+    -- 4. testeurs actifs cette semaine (sortie voulue, groupe rejoint ou lancé) qui reviennent la semaine suivante
+    with act as (
+      select wi.user_id as uid, (wi.created_at at time zone 'Europe/Brussels')::date as d from public.ride_wishes wi where wi.sport = p_sport
+      union all
+      select m.user_id, (m.created_at at time zone 'Europe/Brussels')::date from public.ride_members m join public.rides r on r.id = m.ride_id where r.sport = p_sport),
+    a1 as (select distinct uid from act where d >= w and d < w + 7 and not public.sg_is_demo(uid)),
+    a2 as (select distinct uid from act where d >= w + 7 and d < w + 14)
+    select count(*), count(*) filter (where uid in (select uid from a2)) into n_act, n_back from a1;
+    res := res || jsonb_build_object('week', w, 'wishes', n_wish, 'matched48', n_match, 'departed', n_dep,
+             'members', n_mem, 'present', n_pres, 'active', n_act, 'back', case when w + 7 <= public.sg_today() then n_back end);
+  end loop;
+  return jsonb_build_object('sport', p_sport, 'weeks', res);
+end $$;
+revoke all on function public.sg_admin_kpis(text, int) from public, anon;
+grant execute on function public.sg_admin_kpis(text, int) to authenticated;
 
 -- ---------- Ambiance arrêtée à « Nerveux » (décision du 01/12/2026, docs/strategie-test.md) ----------
 -- Les sorties encore à 4 (« C'est la guerre ») passent à 3 (« Nerveux »), puis la contrainte n'accepte plus que 0 à 3.
