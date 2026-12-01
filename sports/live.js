@@ -163,7 +163,7 @@ var SG_INVCANDS = null;
   /* ---------- Connexion à la base ---------- */
   var sb = window.supabase.createClient(CFG.url, CFG.key, {auth:{flowType:"pkce", persistSession:true, autoRefreshToken:true, detectSessionInUrl:true}});
   SG_LV.sb = sb;
-  var S = {uid:null, user:null, prof:null, priv:null, acc:null, accJson:"", people:new Map(), byKey:new Map(), past:[], ready:false, snap:null, busy:0, photoUrl:{}, photoPath:{}, admin:null, adminRdv:[], adminClubs:[], form:{rdv:"", adr:""}, seen:{}, mfa:null};
+  var S = {uid:null, user:null, prof:null, priv:null, acc:null, accJson:"", people:new Map(), byKey:new Map(), past:[], ready:false, snap:null, busy:0, photoUrl:{}, photoPath:{}, admin:null, adminRdv:[], adminClubs:[], form:{rdv:"", adr:""}, seen:{}, mfa:null, friends:new Set()};
   SG_LV.S = S;
   /* Invitations : tes favoris et les membres déjà croisés en sortie (jamais les évités) */
   SG_INVCANDS = function(){ var out = Array.from(favs.keys());
@@ -267,8 +267,11 @@ var SG_INVCANDS = null;
       sb.from("reviews").select("ride_id").eq("author", uid),
       sb.rpc("sg_my_trust"), sb.rpc("sg_pace_hist", {p_sport:sport}), sb.rpc("sg_challenges", {p_sport:sport}), sb.rpc("sg_my_referrals"),
       sb.from("rdv_responses").select("rdv_id,jour,resp,split").eq("user_id", uid).gte("jour", TODAY), sb.rpc("sg_rdv_counts", {p_sport:sport}),
-      sb.from("plus_credits").select("weeks,reason,created_at").eq("user_id", uid), sb.from("app_settings").select("value").eq("key", "leader_bonus").maybeSingle()
+      sb.from("plus_credits").select("weeks,reason,created_at").eq("user_id", uid), sb.from("app_settings").select("value").eq("key", "leader_bonus").maybeSingle(),
+      sb.from("ride_invites").select("ride_id,declined").eq("user_id", uid), sb.rpc("sg_my_friends")
     ]);
+    out.myInv = first[16] && !first[16].error ? first[16].data || [] : [];
+    out.friends = (first[17] && !first[17].error ? first[17].data || [] : []).map(function(x){ return x && typeof x === "object" ? x.id : x; }).filter(Boolean);
     var rides = chk(first[0]) || [], rdv = chk(first[1]) || [], mineIds = (chk(first[2]) || []).map(function(x){ return x.ride_id; });
     out.prof = chk(first[3]); out.priv = chk(first[4]); out.lists = chk(first[5]) || []; out.dispos = chk(first[6]) || [];
     out.reviewed = new Set((chk(first[7]) || []).map(function(x){ return x.ride_id; }));
@@ -285,7 +288,7 @@ var SG_INVCANDS = null;
     rides.forEach(function(r){ if (r.jour === TODAY && mineIds.indexOf(r.id) >= 0 && brussels(r.jour, String(r.heure).slice(0, 5)).getTime() + r.duree * 3600e3 < Date.now()
       && !past.some(function(x){ return x.id === r.id; })) past.unshift(r); });
     var allIds = upIds.concat(past.map(function(r){ return r.id; }));
-    var leadIds = rides.filter(function(r){ return r.leader === uid && r.vis === 1; }).map(function(r){ return r.id; });
+    var leadIds = rides.filter(function(r){ return r.leader === uid && !r.orphan_since; }).map(function(r){ return r.id; });
     var mineUp = rides.filter(function(r){ return mineIds.indexOf(r.id) >= 0; }).map(function(r){ return r.id; });
     var second = await Promise.all([
       allIds.length ? sb.from("ride_members").select("ride_id,user_id,created_at").in("ride_id", allIds) : {data:[]},
@@ -374,6 +377,10 @@ var SG_INVCANDS = null;
       inv.sort(function(a, b){ return st(a) - st(b); });
       g.invite = inv.map(function(i){ return keyOf(i.user_id); }); g.invSt = inv.map(st);
     });
+    // Invitations : celles que j'ai envoyées (toutes mes sorties), celles que j'ai reçues ; mes amis (favoris réciproques)
+    GROUPES.forEach(function(g){ g.invIds = (o.invites || []).filter(function(i){ return i.ride_id === g.id; }).map(function(i){ return i.user_id; });
+      g.invitedMe = (o.myInv || []).some(function(i){ return i.ride_id === g.id && !i.declined; }); });
+    S.friends = new Set(o.friends || []);
     // Messages
     (o.msgs || []).forEach(function(m){ var g = GROUPES.find(function(x){ return x.id === m.ride_id; }); if (!g) return;
       g.msgs.push([m.user_id === uid ? ME.prenom : msgName(m.user_id), m.body, m.created_at, m.user_id]); });
@@ -2348,6 +2355,92 @@ var SG_INVCANDS = null;
       var m = +b.dataset.geLate;
       sb.from("ride_late").insert({ride_id:id, user_id:S.uid, minutes:m}).then(chk).then(function(){ toast(GE("lateDone")(m)); return geChat(id, GE("lateChat")(m)).catch(function(){}); }).then(reload, fail);
     }); });
+  };
+
+  /* ---------- Volet « Inviter des amis » : à la création (sur invitation) et sur la fiche du groupe (chef de file) ----------
+     Amis = favoris réciproques (sg_my_friends), puis mes favoris, puis les membres déjà croisés. Jamais les personnes évitées. */
+  var IVT = {
+  fr:{lab:"Invite tes amis", t:"✉ Inviter des amis", friends:"Mes amis (favoris réciproques)", favs:"Mes favoris", met:"Déjà croisés en sortie", search:"Chercher un prénom",
+    empty:"Personne à inviter pour l'instant : ajoute des favoris (★) dans tes groupes.", find:"Voir mes amis", send:"Envoyer les invitations", none:"Coche au moins une personne.",
+    sent:function(n){ return n > 1 ? n + " invitations envoyées." : "Invitation envoyée."; }, hintPriv:"Seuls les invités voient ce groupe.", hintPub:"Ils reçoivent une notification avec le lien du groupe.",
+    already:function(n){ return n + " déjà invité" + (n > 1 ? "s" : ""); }, nInv:function(who, g){ return "<b>" + who + "</b> t'invite à <b>" + g + "</b>"; }},
+  nl:{lab:"Nodig je vrienden uit", t:"✉ Vrienden uitnodigen", friends:"Mijn vrienden (wederzijdse favorieten)", favs:"Mijn favorieten", met:"Al eens samen gereden", search:"Zoek een voornaam",
+    empty:"Nog niemand om uit te nodigen: voeg favorieten (★) toe in je groepen.", find:"Mijn vrienden bekijken", send:"Uitnodigingen versturen", none:"Vink minstens één persoon aan.",
+    sent:function(n){ return n > 1 ? n + " uitnodigingen verstuurd." : "Uitnodiging verstuurd."; }, hintPriv:"Alleen genodigden zien deze groep.", hintPub:"Ze krijgen een melding met de link naar de groep.",
+    already:function(n){ return n + " al uitgenodigd"; }, nInv:function(who, g){ return "<b>" + who + "</b> nodigt je uit voor <b>" + g + "</b>"; }},
+  en:{lab:"Invite your friends", t:"✉ Invite friends", friends:"My friends (mutual favourites)", favs:"My favourites", met:"Met on a ride", search:"Search a first name",
+    empty:"Nobody to invite yet: add favourites (★) in your groups.", find:"See my friends", send:"Send invitations", none:"Tick at least one person.",
+    sent:function(n){ return n > 1 ? n + " invitations sent." : "Invitation sent."; }, hintPriv:"Only guests see this group.", hintPub:"They get a notification with the link to the group.",
+    already:function(n){ return n + " already invited"; }, nInv:function(who, g){ return "<b>" + who + "</b> invites you to <b>" + g + "</b>"; }},
+  de:{lab:"Lade deine Freunde ein", t:"✉ Freunde einladen", friends:"Meine Freunde (gegenseitige Favoriten)", favs:"Meine Favoriten", met:"Schon zusammen gefahren", search:"Vornamen suchen",
+    empty:"Noch niemand zum Einladen: füge in deinen Gruppen Favoriten (★) hinzu.", find:"Meine Freunde ansehen", send:"Einladungen senden", none:"Wähle mindestens eine Person.",
+    sent:function(n){ return n > 1 ? n + " Einladungen gesendet." : "Einladung gesendet."; }, hintPriv:"Nur Eingeladene sehen diese Gruppe.", hintPub:"Sie erhalten eine Benachrichtigung mit dem Link zur Gruppe.",
+    already:function(n){ return n + " schon eingeladen"; }, nInv:function(who, g){ return "<b>" + who + "</b> lädt dich zu <b>" + g + "</b> ein"; }}
+  };
+  function IV(k){ var t = IVT[LANG] || IVT.fr; return t[k] != null ? t[k] : IVT.fr[k]; }
+  function ivGroups(excl){
+    var out = {friends:[], favs:[], met:[]}, seen = new Set();
+    var add = function(id, kind){ if (!id || id === S.uid || seen.has(id) || (excl && excl.has(id))) return; var p = S.people.get(id); if (!p || blocked.has(p.key)) return; seen.add(id); out[kind].push(p); };
+    favs.forEach(function(_, k){ var id = idOfKey(k); if (S.friends.has(id)) add(id, "friends"); });
+    favs.forEach(function(_, k){ add(idOfKey(k), "favs"); });
+    S.past.concat(GROUPES.filter(function(g){ return joined.has(g.id); })).forEach(function(g){ g.membres.forEach(function(m){ add(m[4], "met"); }); });
+    var byName = function(a, b){ return String(a.key).localeCompare(String(b.key)); };
+    out.friends.sort(byName); out.favs.sort(byName); out.met.sort(byName);
+    return out;
+  }
+  function ivListHtml(attr, chosen, excl){
+    var G = ivGroups(excl), n = G.friends.length + G.favs.length + G.met.length;
+    if (!n) return '<p class="muted iv-empty">' + IV("empty") + ' <a href="#cyclos">' + IV("find") + " →</a></p>";
+    var sec = function(t, arr, star){ return arr.length ? '<p class="iv-h">' + t + "</p>" + arr.map(function(p){ var idq = "iv" + attr.length + "-" + String(p.id).slice(0, 8);
+      return '<label class="check iv-row" for="' + idq + '"><input type="checkbox" id="' + idq + '" ' + attr + '="' + esc(p.key) + '"' + (chosen.indexOf(p.key) >= 0 ? " checked" : "") + "><span>" + esc(p.key) +
+        (star ? ' <span class="iv-star">' + star + "</span>" : "") + "</span></label>"; }).join("") : ""; };
+    return (n > 8 ? '<input type="search" class="iv-q" aria-label="' + esc(IV("search")) + '" placeholder="' + esc(IV("search")) + '">' : "") +
+      '<div class="iv-list">' + sec(IV("friends"), G.friends, "★★") + sec(IV("favs"), G.favs, "★") + sec(IV("met"), G.met, "") + "</div>";
+  }
+  function ivSearch(root){ var qi = root && root.querySelector(".iv-q"); if (!qi) return;
+    qi.addEventListener("input", function(){ var v = qi.value.trim().toLowerCase(); root.querySelectorAll(".iv-row").forEach(function(r){ r.hidden = !!v && r.textContent.toLowerCase().indexOf(v) < 0; }); }); }
+  var _vGroupeIv = vGroupe;
+  vGroupe = function(id){
+    var h = _vGroupeIv.apply(this, arguments), g = GROUPES.find(function(x){ return x.id === id; });
+    if (!g || !g.live || !S.uid || !g.leaderMe || !joined.has(g.id) || g.event_id || brussels(g.jour, g.heure) <= Date.now()) return h;
+    var excl = new Set((g.invIds || []).concat(g.membres.map(function(m){ return m[4]; })));
+    var card = '<details class="card stack iv-card"' + (S.ivOpen === g.id ? " open" : "") + ' data-iv-box><summary>' + IV("t") + ((g.invIds || []).length ? ' <small class="muted">· ' + esc(IV("already")(g.invIds.length)) + "</small>" : "") + "</summary>" +
+      '<p class="hint">' + (g.vis === 1 ? IV("hintPriv") : IV("hintPub")) + "</p>" + ivListHtml("data-iv", [], excl) +
+      '<div class="row"><button type="button" class="btn btn-main" data-iv-send>' + IV("send") + "</button></div></details>";
+    var at = h.indexOf('<div class="lv-acts">'); if (at < 0) at = h.indexOf('<section class="card stack">');
+    return at >= 0 ? h.slice(0, at) + card + h.slice(at) : h + card;
+  };
+  var _nitIv = SG_NITEMS;
+  SG_NITEMS = function(){
+    var out = _nitIv.apply(this, arguments); if (!S.uid) return out;
+    GROUPES.filter(function(g){ return g.invitedMe && !joined.has(g.id) && brussels(g.jour, g.heure) > Date.now(); }).forEach(function(g){
+      var p = S.people.get(g.orphan ? null : g.leader);
+      out.unshift({id:"i-" + g.id, ic:"slot", html:IV("nInv")(esc(p ? p.key : "?"), esc(gname(g))), go:"groupe-" + g.id, ago:""}); });
+    return out;
+  };
+  var _bindIv = bind;
+  bind = function(h){
+    _bindIv.apply(this, arguments);
+    var q = function(s){ return document.querySelector("#main " + s); };
+    if (h === "publier" && S.uid) {
+      var ib = q("#inv-box");
+      if (ib && !ib.dataset.live) {
+        ib.dataset.live = "1"; ib.classList.add("iv-box");
+        ib.innerHTML = '<small class="muted">' + IV("lab") + "</small>" + ivListHtml("data-inv", (typeof leadForm !== "undefined" && leadForm.inv) || [], null) + '<span class="hint">' + T("invSub") + "</span>";
+        ivSearch(ib);
+      }
+    }
+    if (h.indexOf("groupe-") === 0) {
+      var box = q("[data-iv-box]"); if (!box) return;
+      var id = h.slice(7);
+      box.addEventListener("toggle", function(){ S.ivOpen = box.open ? id : null; });
+      ivSearch(box);
+      rebind(box.querySelector("[data-iv-send]"), function(){
+        var ids = Array.prototype.map.call(box.querySelectorAll("[data-iv]:checked"), function(c){ return idOfKey(c.dataset.iv); }).filter(Boolean);
+        if (!ids.length) { toast(IV("none")); return; }
+        sb.from("ride_invites").insert(ids.map(function(u){ return {ride_id:id, user_id:u}; })).then(chk).then(function(){ S.ivOpen = null; toast(IV("sent")(ids.length)); return reload(); }, fail);
+      });
+    }
   };
 
   /* Rafraîchissement : messages et places, toutes les 30 s quand la page est visible */

@@ -159,3 +159,10 @@ input.mf-code{font-size:1.4rem;letter-spacing:.3em;font-variant-numeric:tabular-
 .ge-late-btns .btn{padding:8px 12px;font-size:14px}
 .ge-late-of{font-size:14px;margin:0}
 .ge-edited{border-left:3px solid var(--warn);padding-left:8px}
+/* Volet « Inviter des amis » */
+.iv-card summary{cursor:pointer;font-weight:600;list-style:none}
+.iv-card summary::-webkit-details-marker{display:none}
+.iv-list{display:flex;flex-direction:column;gap:6px;max-height:340px;overflow:auto}
+.iv-h{font-size:12.5px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin:8px 0 0}
+.iv-star{color:var(--warn)}
+.iv-q{width:100%}

@@ -361,4 +361,46 @@ do $$ begin
   if not (select cancelled from public.rides where id = 'c0000000-0000-0000-0000-000000000004') then raise exception 'FAILLE 8m : groupe sans chef ni membres resté ouvert'; end if;
   raise notice 'OK 8l : seul, le chef annule ; plus de 24 h avant, pas de malus ; sans chef, quand tout le monde se retire, la sortie s''annule';
 end $$;
+-- ---------- 9. Membres fictifs de démonstration : visibles des seuls admins (01/12/2026) ----------
+reset role;
+insert into auth.users(id,email,raw_user_meta_data,last_sign_in_at) values ('a0000000-0000-0000-0000-000000000009','fictif99@demo.sportsgroup.invalid','{"prenom":"Fictif"}', now());
+insert into public.demo_users(id) values ('a0000000-0000-0000-0000-000000000009');
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000009',true);
+select set_config('request.jwt.claims','{"sub":"a0000000-0000-0000-0000-000000000009","aal":"aal1"}',true);
+insert into public.rides(id,sport,lieu,jour,heure,duree,allure,max) values ('d0000000-0000-0000-0000-000000000001','velo','namur',current_date+2,'09:00',2,28,10);
+insert into public.rdv_spots(id,sport,ville,spot,wd,h) values ('d0000000-0000-0000-0000-000000000002','velo','Namur','Démo',1,'09:00');
+update public.rdv_spots set approved = true where id = 'd0000000-0000-0000-0000-000000000002';
+insert into public.ride_members(ride_id,user_id) values ('c0000000-0000-0000-0000-000000000002','a0000000-0000-0000-0000-000000000009');
+set local role authenticated;
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000006',true);
+select set_config('request.jwt.claims','{"sub":"a0000000-0000-0000-0000-000000000006","aal":"aal1"}',true);
+do $$ begin
+  if exists (select 1 from public.profiles where id = 'a0000000-0000-0000-0000-000000000009')
+     or exists (select 1 from public.rides where id = 'd0000000-0000-0000-0000-000000000001')
+     or exists (select 1 from public.rdv_spots where id = 'd0000000-0000-0000-0000-000000000002')
+     or exists (select 1 from public.ride_members where user_id = 'a0000000-0000-0000-0000-000000000009') then
+    raise exception 'FAILLE 9 : un membre fictif est visible d''un vrai membre'; end if;
+  if (select n from public.sg_ride_counts(array['c0000000-0000-0000-0000-000000000002'::uuid])) <> 1 then
+    raise exception 'FAILLE 9b : un membre fictif compte dans les chiffres'; end if;
+  begin perform 1 from public.demo_users; raise exception 'FAILLE 9c : liste des fictifs lisible';
+  exception when insufficient_privilege then null; end;
+  raise notice 'OK 9 : fictifs invisibles pour un membre (profil, groupes, inscriptions, RDV, comptages, liste)';
+end $$;
+reset role;
+set local role anon;
+do $$ begin
+  if exists (select 1 from public.rides where id = 'd0000000-0000-0000-0000-000000000001') or exists (select 1 from public.rdv_spots where id = 'd0000000-0000-0000-0000-000000000002') then
+    raise exception 'FAILLE 9d : fictifs visibles sans compte'; end if;
+  raise notice 'OK 9d : invisibles sans compte';
+end $$;
+reset role;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000001',true);
+select set_config('request.jwt.claims','{"sub":"a0000000-0000-0000-0000-000000000001","aal":"aal2"}',true);
+do $$ begin
+  if not exists (select 1 from public.profiles where id = 'a0000000-0000-0000-0000-000000000009')
+     or not exists (select 1 from public.rides where id = 'd0000000-0000-0000-0000-000000000001') then
+    raise exception 'FAILLE 9e : l''admin ne voit pas les fictifs'; end if;
+  raise notice 'OK 9e : l''admin voit les fictifs';
+end $$;
 rollback;

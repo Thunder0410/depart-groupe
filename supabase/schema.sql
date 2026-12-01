@@ -60,6 +60,19 @@ language sql stable security definer set search_path = public as $$
   select coalesce((select is_admin from public.profiles where id = auth.uid()), false) and public.sg_aal_ok()
 $$;
 
+-- Membres fictifs de démonstration (supabase/demo-fictifs.sql) : listés ici, visibles des seuls admins.
+-- Table vide en temps normal ; personne ne la lit ni ne l'écrit depuis le site.
+create table if not exists public.demo_users (id uuid primary key references public.profiles on delete cascade);
+alter table public.demo_users enable row level security;
+revoke all on public.demo_users from anon, authenticated;
+create or replace function public.sg_is_demo(p uuid) returns boolean
+language sql stable security definer set search_path = public as $$ select exists (select 1 from public.demo_users d where d.id = p) $$;
+-- vrai si p est fictif et que la personne connectée n'est pas admin (donc : à cacher)
+create or replace function public.sg_demo_hide(p uuid) returns boolean
+language sql stable security definer set search_path = public as $$ select public.sg_is_demo(p) and not public.is_admin() $$;
+revoke all on function public.sg_is_demo(uuid), public.sg_demo_hide(uuid) from public;
+grant execute on function public.sg_is_demo(uuid), public.sg_demo_hide(uuid) to anon, authenticated;
+
 create or replace function public.sg_today() returns date
 language sql stable as $$ select (now() at time zone 'Europe/Brussels')::date $$;
 
@@ -634,7 +647,7 @@ $$;
 create or replace function public.sg_ride_counts(p_ids uuid[])
 returns table (ride_id uuid, n int)
 language sql stable security definer set search_path = public as $$
-  select ride_id, count(*)::int from public.ride_members where ride_id = any(p_ids[1:500]) and public.sg_ride_visible(ride_id) group by ride_id
+  select ride_id, count(*)::int from public.ride_members where ride_id = any(p_ids[1:500]) and public.sg_ride_visible(ride_id) and not public.sg_demo_hide(user_id) group by ride_id
 $$;
 
 -- Sorties à masquer parce qu'un membre m'évite (sans dire qui)
@@ -654,7 +667,7 @@ language sql stable security definer set search_path = public as $$
   select d.jour, d.slot, count(distinct d.user_id)::int
     from public.dispos d
    where auth.uid() is not null and d.sport = p_sport and d.jour between p_from and least(p_to, p_from + 14)
-     and d.lat is not null
+     and d.lat is not null and not public.sg_demo_hide(d.user_id)
      and 6371 * 2 * asin(sqrt(power(sin(radians(d.lat - p_lat) / 2), 2)
          + cos(radians(p_lat)) * cos(radians(d.lat)) * power(sin(radians(d.lng - p_lng) / 2), 2))) <= 30
      and not exists (select 1 from public.lists l where l.kind = 'block'
@@ -668,7 +681,7 @@ create or replace function public.sg_pace_hist(p_sport text)
 returns table (v int, n int)
 language sql stable security definer set search_path = public as $$
   select round((cibles->>p_sport)::numeric)::int, count(*)::int from public.profiles
-   where auth.uid() is not null and cibles ? p_sport and jsonb_typeof(cibles->p_sport) = 'number'
+   where auth.uid() is not null and cibles ? p_sport and jsonb_typeof(cibles->p_sport) = 'number' and not public.sg_demo_hide(id)
    group by 1
 $$;
 
@@ -680,13 +693,13 @@ language sql stable security definer set search_path = public as $$
     'rally', coalesce((select jsonb_agg(x) from (
         select p.prenom || ' ' || p.initiale as k, sum(10 + (select count(*) from public.ride_members m where m.ride_id = r.id) - 1)::int as pts
           from public.rides r join public.profiles p on p.id = r.leader
-         where r.sport = p_sport and not r.cancelled and date_trunc('month', r.jour) = date_trunc('month', public.sg_today())
+         where r.sport = p_sport and not r.cancelled and date_trunc('month', r.jour) = date_trunc('month', public.sg_today()) and not public.sg_demo_hide(r.leader)
            and (select count(*) from public.ride_members m where m.ride_id = r.id) >= 2
          group by p.id, p.prenom, p.initiale order by 2 desc limit 5) x), '[]'::jsonb),
     'cup', coalesce((select jsonb_agg(x) from (
         select r.lieu as l, round(sum(r.allure * r.duree * (select count(*) from public.ride_members m where m.ride_id = r.id)))::int as km
           from public.rides r
-         where r.sport = p_sport and not r.cancelled and r.virtuel is null
+         where r.sport = p_sport and not r.cancelled and r.virtuel is null and not public.sg_demo_hide(r.leader)
            and r.jour between public.sg_today() - 30 and public.sg_today() and public.sg_ride_end(r) < now()
          group by r.lieu order by 2 desc limit 30) x), '[]'::jsonb))
    where auth.uid() is not null
@@ -827,7 +840,7 @@ returns jsonb language sql stable security definer set search_path = public as $
   with cfg as (select public.sg_setting('leader_bonus', 'radius_km', 30) as rad, public.sg_setting('leader_bonus', 'pace_tol', 3) as tol),
   avail as (
     select count(distinct d.user_id)::int n from public.dispos d, cfg
-     where d.sport = p_sport and d.jour = p_jour and d.slot = public.sg_slot_of(p_heure) and d.user_id is distinct from p_leader
+     where d.sport = p_sport and d.jour = p_jour and d.slot = public.sg_slot_of(p_heure) and d.user_id is distinct from p_leader and not public.sg_demo_hide(d.user_id)
        and (d.allure is null or abs(d.allure - p_allure) <= cfg.tol)
        and ((p_lat is not null and d.lat is not null and 6371 * 2 * asin(sqrt(power(sin(radians(d.lat - p_lat) / 2), 2)
              + cos(radians(p_lat)) * cos(radians(d.lat)) * power(sin(radians(d.lng - p_lng) / 2), 2))) <= cfg.rad)
@@ -837,7 +850,7 @@ returns jsonb language sql stable security definer set search_path = public as $
   grp as (
     select count(*)::int n from public.rides r, cfg
      where r.sport = p_sport and r.jour = p_jour and not r.cancelled and public.sg_slot_of(r.heure) = public.sg_slot_of(p_heure)
-       and abs(r.allure - p_allure) <= cfg.tol
+       and abs(r.allure - p_allure) <= cfg.tol and not public.sg_demo_hide(r.leader)
        and ((p_lat is not null and r.lat is not null and 6371 * 2 * asin(sqrt(power(sin(radians(r.lat - p_lat) / 2), 2)
              + cos(radians(p_lat)) * cos(radians(r.lat)) * power(sin(radians(r.lng - p_lng) / 2), 2))) <= cfg.rad)
             or r.lieu = p_lieu))
@@ -900,7 +913,7 @@ declare
 begin
   for r in
     select x.* from public.rides x
-     where not x.cancelled and x.orphan_since is null and x.supply_ratio >= c_ratio
+     where not x.cancelled and x.orphan_since is null and x.supply_ratio >= c_ratio and not public.sg_is_demo(x.leader)
        and public.sg_ride_end(x) between now() - interval '10 days' and now() - interval '2 days'
        and not exists (select 1 from public.plus_credits pc where pc.ride_id = x.id)
      order by x.jour, x.heure
@@ -1169,6 +1182,15 @@ language sql stable security definer set search_path = public as $$
 $$;
 revoke all on function public.sg_friend_dispos(text, date, date) from public, anon;
 grant execute on function public.sg_friend_dispos(text, date, date) to authenticated;
+-- Mes amis (favoris réciproques) : pour le volet « Inviter des amis ». Ne répond qu'à propos de soi.
+create or replace function public.sg_my_friends() returns table (id uuid)
+language sql stable security definer set search_path = public as $$
+  select a.target from public.lists a
+    join public.lists b on b.owner = a.target and b.target = a.owner and b.kind = 'fav'
+   where a.owner = auth.uid() and a.kind = 'fav' and public.sg_aal_ok()
+$$;
+revoke all on function public.sg_my_friends() from public, anon;
+grant execute on function public.sg_my_friends() to authenticated;
 
 -- Pour l'équipe : combien de personnes sont dispos par sport, jour, créneau et commune, combien n'ont pas encore de groupe,
 -- combien de groupes existent et combien on pourrait en créer (libres ÷ taille minimale d'un groupe). Des nombres, jamais de noms.
@@ -1379,6 +1401,18 @@ begin
 end $$;
 revoke all on function public.sg_take_lead(uuid) from public, anon;
 grant execute on function public.sg_take_lead(uuid) to authenticated;
+
+-- ---------- Membres fictifs : invisibles pour les membres qui ne sont pas admin ----------
+-- Règle « restrictive » en lecture (elle s'ajoute aux autres, n'ouvre rien) : une ligne d'un membre fictif
+-- (demo_users) n'est lue que par un admin. Voir supabase/demo-fictifs.sql.
+do $$ declare t record; begin
+  for t in select * from (values ('profiles','id'), ('rides','leader'), ('ride_members','user_id'), ('messages','user_id'), ('ride_maybe','user_id'),
+                                 ('ride_invites','user_id'), ('ride_keep','user_id'), ('ride_late','user_id'), ('dispos','user_id'),
+                                 ('rdv_spots','author'), ('rdv_responses','user_id')) v(tb, col) loop
+    execute format('drop policy if exists "sg démo" on public.%I', t.tb);
+    execute format('create policy "sg démo" on public.%I as restrictive for select to anon, authenticated using ((select public.is_admin()) or %I is null or not public.sg_is_demo(%I))', t.tb, t.col, t.col);
+  end loop;
+end $$;
 
 -- ---------- Double authentification : chaque table (voir sg_aal_ok en haut du fichier) ----
 -- Une règle « restrictive » sur chaque table : elle s'ajoute aux autres règles, elle n'ouvre rien
