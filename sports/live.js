@@ -41,6 +41,7 @@ var SG_INVCANDS = null;
     lbT:"Bonus chef de file", lbBonus:function(a,g,r,f){ return "Ici, il manque des groupes : " + a + " personne" + (a > 1 ? "s" : "") + " dispo pour " + g + " groupe" + (g > 1 ? "s" : "") + ". Si ta sortie part avec au moins " + r + " participants (dont " + f + " hors de tes favoris) et sans signalement, tu gagnes 1 semaine de Plus."; }, lbNo:function(a,g){ return "Ce créneau a déjà assez de groupes (" + a + " dispo pour " + g + ") : pas de bonus ici, mais ta sortie est la bienvenue."; }, lbJoin:function(a,g){ return "Peu de monde dispo sur ce créneau (" + a + " pour " + g + " groupes). Rejoindre un groupe existant donnera des sorties plus fournies."; }, lbSee:"Voir les sorties", lbWon:function(n){ return n + " semaine" + (n > 1 ? "s" : "") + " de Plus gagnée" + (n > 1 ? "s" : "") + " comme chef de file. Elles seront ajoutées quand Plus deviendra payant (pour l'instant, Plus est offert)."; },
     plusFree:"Offert à tous les membres pendant la phase de test. Aucun paiement.", emailChange:"Un lien de confirmation a été envoyé à ta nouvelle adresse.",
     pwdOk:"Mot de passe modifié.", newPwdT:"Choisis un nouveau mot de passe", resetSent:"Si un compte existe pour cette adresse, un lien vient d'être envoyé.", needEmail:"Indique d'abord ton e-mail.",
+    pdOpened:"Partie ouverte : les joueurs de ton niveau dispos sur ce créneau la voient en premier. Le terrain se réserve au club.", pdJoined:"Tu rejoins une partie de ton niveau sur ce créneau.", pdWait:"Pas encore assez de joueurs de ton niveau sur ce créneau. On garde ta dispo : la partie se formera dès qu'ils seront 4.", pdHow:"Le site forme des parties de 4 de niveau proche (± 1), même créneau, à 15 km, sans les joueurs que tu évites. Pas de réservation ici : le terrain se réserve auprès du club.",
     presHere:"Était là", presHint:"Décoche qui n'est pas venu. Seule l'équipe voit ces réponses, en nombres, pour mesurer le test ; elles ne comptent pas dans la confiance.",
     reportBtn:"Signaler", reportAsk:"Qu'est-ce qui pose problème ? (facultatif, l'équipe seule le lit)", reported:"Merci. L'équipe vérifie, la personne n'est pas prévenue.",
     welcome:"Bienvenue", noRides:"Pas encore de sortie de prévue par ici. Lance la première !", deleted:"Compte et données supprimés.", strava:"La connexion Strava arrivera après la phase de test.",
@@ -59,6 +60,7 @@ var SG_INVCANDS = null;
     lbT:"Bonus voor de kopman", lbBonus:function(a,g,r,f){ return "Hier zijn groepen nodig: " + a + " beschikbaar voor " + g + " groep(en). Vertrekt je rit met minstens " + r + " deelnemers (waarvan " + f + " buiten je favorieten) en zonder melding, dan krijg je 1 week Plus."; }, lbNo:function(a,g){ return "Dit tijdslot heeft al genoeg groepen (" + a + " beschikbaar voor " + g + "): geen bonus hier, maar je rit is welkom."; }, lbJoin:function(a,g){ return "Weinig mensen beschikbaar in dit tijdslot (" + a + " voor " + g + " groepen). Sluit je liever aan bij een bestaande groep."; }, lbSee:"Ritten bekijken", lbWon:function(n){ return n + " week/weken Plus verdiend als kopman. Ze worden toegevoegd zodra Plus betalend wordt (nu is Plus gratis)."; },
     plusFree:"Gratis voor alle leden tijdens de testfase. Geen betaling.", emailChange:"Er is een bevestigingslink naar je nieuwe adres gestuurd.",
     pwdOk:"Wachtwoord gewijzigd.", newPwdT:"Kies een nieuw wachtwoord", resetSent:"Als er een account bestaat voor dit adres, is er een link gestuurd.", needEmail:"Vul eerst je e-mailadres in.",
+    pdOpened:"Match geopend: spelers van jouw niveau die beschikbaar zijn op dit tijdslot zien hem eerst. Het terrein reserveer je bij de club.", pdJoined:"Je sluit aan bij een match van jouw niveau op dit tijdslot.", pdWait:"Nog niet genoeg spelers van jouw niveau op dit tijdslot. We houden je beschikbaarheid bij: de match vormt zich zodra jullie met 4 zijn.", pdHow:"De site vormt matchen van 4 met een vergelijkbaar niveau (± 1), zelfde tijdslot, binnen 15 km, zonder spelers die je vermijdt. Geen reservering hier: het terrein reserveer je bij de club.",
     presHere:"Was er", presHint:"Vink uit wie niet kwam. Enkel het team ziet deze antwoorden, als aantallen, om de test te meten; ze tellen niet mee voor het vertrouwen.",
     reportBtn:"Melden", reportAsk:"Wat is het probleem? (optioneel, enkel het team leest dit)", reported:"Bedankt. Het team kijkt het na, de persoon krijgt geen melding.",
     welcome:"Welkom", noRides:"Hier is nog geen rit gepland. Start de eerste!", deleted:"Account en gegevens gewist.", strava:"De koppeling met Strava komt na de testfase.",
@@ -74,6 +76,7 @@ var SG_INVCANDS = null;
     lbT:"Ride leader bonus", lbBonus:function(a,g,r,f){ return "Groups are needed here: " + a + " available for " + g + " group(s). If your ride leaves with at least " + r + " riders (" + f + " outside your favourites) and no report, you earn 1 week of Plus."; }, lbNo:function(a,g){ return "This slot already has enough groups (" + a + " available for " + g + "): no bonus here, but your ride is welcome."; }, lbJoin:function(a,g){ return "Few people available in this slot (" + a + " for " + g + " groups). Joining an existing group will make fuller rides."; }, lbSee:"See rides", lbWon:function(n){ return n + " week(s) of Plus earned as ride leader. They will be added when Plus becomes paid (Plus is free for now)."; },
     plusFree:"Free for all members during the test phase. No payment.", emailChange:"A confirmation link has been sent to your new email.",
     pwdOk:"Password changed.", newPwdT:"Choose a new password", resetSent:"If an account exists for this email, a link has just been sent.", needEmail:"Enter your email first.",
+    pdOpened:"Match opened: players at your level available in this slot see it first. Book the court with the club.", pdJoined:"You're joining a match at your level in this slot.", pdWait:"Not enough players at your level in this slot yet. We keep your availability: the match forms as soon as there are 4.", pdHow:"The site forms matches of 4 at a similar level (± 1), same slot, within 15 km, without players you avoid. No booking here: book the court with the club.",
     presHere:"Was there", presHint:"Untick anyone who didn't come. Only the team sees these answers, as numbers, to measure the test; they don't count towards trust.",
     reportBtn:"Report", reportAsk:"What's the problem? (optional, only the team reads it)", reported:"Thanks. The team will check; the person isn't notified.",
     welcome:"Welcome", noRides:"No rides planned around here yet. Start the first one!", deleted:"Account and data deleted.", strava:"Strava linking will come after the test phase.",
@@ -89,6 +92,7 @@ var SG_INVCANDS = null;
     lbT:"Bonus für Gruppenleiter", lbBonus:function(a,g,r,f){ return "Hier fehlen Gruppen: " + a + " verfügbar für " + g + " Gruppe(n). Startet deine Ausfahrt mit mindestens " + r + " Teilnehmenden (davon " + f + " außerhalb deiner Favoriten) und ohne Meldung, bekommst du 1 Woche Plus."; }, lbNo:function(a,g){ return "Dieses Zeitfenster hat schon genug Gruppen (" + a + " verfügbar für " + g + "): hier kein Bonus, aber deine Ausfahrt ist willkommen."; }, lbJoin:function(a,g){ return "Wenig Leute in diesem Zeitfenster verfügbar (" + a + " für " + g + " Gruppen). Schließ dich lieber einer bestehenden Gruppe an."; }, lbSee:"Ausfahrten ansehen", lbWon:function(n){ return n + " Woche(n) Plus als Gruppenleiter verdient. Sie werden gutgeschrieben, sobald Plus kostenpflichtig wird (derzeit ist Plus gratis)."; },
     plusFree:"Während der Testphase für alle Mitglieder kostenlos. Keine Zahlung.", emailChange:"Ein Bestätigungslink wurde an deine neue Adresse geschickt.",
     pwdOk:"Passwort geändert.", newPwdT:"Wähle ein neues Passwort", resetSent:"Falls ein Konto mit dieser Adresse existiert, wurde gerade ein Link geschickt.", needEmail:"Gib zuerst deine E-Mail ein.",
+    pdOpened:"Spiel eröffnet: Spieler deines Niveaus, die in diesem Zeitfenster frei sind, sehen es zuerst. Den Platz buchst du beim Club.", pdJoined:"Du trittst einem Spiel deines Niveaus in diesem Zeitfenster bei.", pdWait:"Noch nicht genug Spieler deines Niveaus in diesem Zeitfenster. Wir behalten deine Verfügbarkeit: Das Spiel entsteht, sobald ihr zu viert seid.", pdHow:"Die Seite bildet Spiele zu viert mit ähnlichem Niveau (± 1), gleiches Zeitfenster, im Umkreis von 15 km, ohne Spieler, die du meidest. Keine Buchung hier: Den Platz buchst du beim Club.",
     presHere:"War da", presHint:"Entferne den Haken bei allen, die nicht kamen. Nur das Team sieht diese Antworten, als Zahlen, um den Test zu messen; sie zählen nicht für das Vertrauen.",
     reportBtn:"Melden", reportAsk:"Was ist das Problem? (optional, nur das Team liest es)", reported:"Danke. Das Team prüft es, die Person wird nicht benachrichtigt.",
     welcome:"Willkommen", noRides:"Hier ist noch keine Ausfahrt geplant. Starte die erste!", deleted:"Konto und Daten gelöscht.", strava:"Die Strava-Verknüpfung kommt nach der Testphase.",
@@ -838,6 +842,12 @@ var SG_INVCANDS = null;
     if (h === "semaine") document.querySelectorAll("#main [data-form]").forEach(function(b0){ rebind(b0, function(){
       if (!S.uid) { toast(LV("needAcc")); SG_SIGNUP(1); return; }
       var sk = b0.dataset.form, k = sk.split("|")[0], i = +sk.split("|")[1];
+      /* Padel : la base forme la partie de 4 (niveau proche, même créneau, 15 km, sans évités) — sg_padel_match */
+      if (SPORT_KEY === "padel") { b0.disabled = true;
+        sb.rpc("sg_padel_match", {p_jour:k, p_slot:i}).then(function(res){ b0.disabled = false; var v = chk(res) || {};
+          if (v.ride) { formed[sk] = v.ride; toast(LV(v.status === "ouverte" ? "pdOpened" : "pdJoined")); reload().then(function(){ location.hash = "groupe-" + v.ride; }); }
+          else toast(LV("pdWait")); }, function(e){ b0.disabled = false; fail(e); });
+        return; }
       var g = GROUPES.find(function(x){ return x.slot === i && x.jour === k && !isVirt(x) && distKm(x.lieu, demande.lieu) <= 30; });
       if (g) { joined.add(g.id); formed[sk] = g.id; toast(T("tJoined")); rerender(); return; }
       var id = "g" + Date.now();
@@ -2318,6 +2328,12 @@ var SG_INVCANDS = null;
     var at = h.indexOf('<section class="card stack adm-dispos">'); return at >= 0 ? h.slice(0, at) + frAdmHtml() + h.slice(at) : h + frAdmHtml(); };
   document.addEventListener("click", function(e){ var b = e.target.closest && e.target.closest("#main [data-kpi]"); if (b) loadFrAdm(b.dataset.kpi); });
 
+  /* Padel : « Ma semaine » explique comment la partie se forme */
+  var _renderPd = render;
+  render = function(){ _renderPd.apply(this, arguments);
+    if (SPORT_KEY !== "padel" || location.hash !== "#semaine" || document.querySelector("#main .sg-pd-how")) return;
+    var h1 = document.querySelector("#main h1"); if (!h1) return;
+    var p0 = document.createElement("p"); p0.className = "hint sg-pd-how"; p0.textContent = LV("pdHow"); (h1.parentNode.classList.contains("stack") ? h1.parentNode : h1).after(p0); };
   /* Profil : le lien « Gérer mes amis » ferme le panneau */
   document.addEventListener("click", function(e){ var a = e.target.closest && e.target.closest("#sglegal [data-close-panel]"); if (a) document.getElementById("sglegal").hidden = true; });
 

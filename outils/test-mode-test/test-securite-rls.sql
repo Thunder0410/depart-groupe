@@ -537,6 +537,7 @@ do $$ declare k jsonb; begin
 end $$;
 reset role;
 -- 15. Avis des testeurs : écrits par soi-même, lus par soi-même et l'équipe ; moyennes réservées à l'équipe
+delete from public.feature_ratings;  -- base de test partagée avec les scénarios Playwright (annulé à la fin)
 set local role authenticated;
 select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000006',true);
 select set_config('request.jwt.claims','{"sub":"a0000000-0000-0000-0000-000000000006","aal":"aal1"}',true);
@@ -560,6 +561,71 @@ do $$ begin
   if not exists (select 1 from public.sg_admin_ratings('velo') where feature = 'accueil' and answers = 1 and average = 5 and comments = array['bien']) then
     raise exception 'FAILLE 15d : moyennes fausses pour l''équipe'; end if;
   raise notice 'OK 15d : l''équipe voit la moyenne et le mot, sans nom';
+end $$;
+reset role;
+-- 16. Padel : parties de 4 formées par la base (niveau ± 1, même créneau, 15 km, sans évités), jamais d'inscription à la place d'un autre
+delete from public.rides where sport = 'padel'; delete from public.dispos where sport = 'padel';  -- base partagée avec les scénarios Playwright (annulé à la fin)
+insert into auth.users(id,email,raw_user_meta_data,last_sign_in_at) values
+ ('f0000000-0000-0000-0000-000000000001','pa@t.be','{"prenom":"PA","levels":{"padel":3}}', now()),
+ ('f0000000-0000-0000-0000-000000000002','pb@t.be','{"prenom":"PB","levels":{"padel":2}}', now()),
+ ('f0000000-0000-0000-0000-000000000003','pc@t.be','{"prenom":"PC","levels":{"padel":3}}', now()),
+ ('f0000000-0000-0000-0000-000000000004','pd@t.be','{"prenom":"PD","levels":{"padel":4}}', now()),
+ ('f0000000-0000-0000-0000-000000000005','pe@t.be','{"prenom":"PE","levels":{"padel":5}}', now()),
+ ('f0000000-0000-0000-0000-000000000006','pf@t.be','{"prenom":"PF","levels":{"padel":3}}', now());
+insert into public.dispos(user_id,sport,jour,slot,lieu,lat,lng)
+ select id,'padel',current_date+5,0,'tournai',50.6056,3.3889 from auth.users where email in ('pa@t.be','pb@t.be','pc@t.be','pe@t.be','pf@t.be');
+insert into public.lists(owner,target,kind) values ('f0000000-0000-0000-0000-000000000001','f0000000-0000-0000-0000-000000000006','block');
+set local role authenticated;
+select set_config('request.jwt.claim.sub','f0000000-0000-0000-0000-000000000001',true);
+select set_config('request.jwt.claims','{"sub":"f0000000-0000-0000-0000-000000000001","aal":"aal1"}',true);
+do $$ declare r jsonb; begin
+  r := public.sg_padel_match(current_date+5, 0::smallint);
+  if r->>'status' <> 'attente' or (r->>'candidats')::int <> 0 then raise exception 'FAILLE 16 : partie ouverte à 3 loin du créneau, ou nombre révélé %', r; end if;
+  raise notice 'OK 16 : 2 joueurs compatibles seulement (PE trop fort, PF évité) : on attend, sans révéler de nombre';
+end $$;
+reset role;
+insert into public.dispos(user_id,sport,jour,slot,lieu,lat,lng) values ('f0000000-0000-0000-0000-000000000004','padel',current_date+5,0,'tournai',50.61,3.39);
+set local role authenticated;
+select set_config('request.jwt.claim.sub','f0000000-0000-0000-0000-000000000001',true);
+select set_config('request.jwt.claims','{"sub":"f0000000-0000-0000-0000-000000000001","aal":"aal1"}',true);
+do $$ declare r jsonb; begin
+  r := public.sg_padel_match(current_date+5, 0::smallint);
+  if r->>'status' <> 'ouverte' or (select count(*) from public.ride_members where ride_id = (r->>'ride')::uuid) <> 1
+     or (select max from public.rides where id = (r->>'ride')::uuid) <> 4 then raise exception 'FAILLE 16b : partie mal ouverte %', r; end if;
+  raise notice 'OK 16b : 3 joueurs compatibles : partie de 4 ouverte, seul le demandeur y est inscrit';
+end $$;
+select set_config('request.jwt.claim.sub','f0000000-0000-0000-0000-000000000002',true);
+select set_config('request.jwt.claims','{"sub":"f0000000-0000-0000-0000-000000000002","aal":"aal1"}',true);
+do $$ declare r jsonb; begin
+  r := public.sg_padel_match(current_date+5, 0::smallint);
+  if r->>'status' <> 'rejoint' then raise exception 'FAILLE 16c : PB (niveau 2) ne rejoint pas la partie de PA (3) %', r; end if;
+  raise notice 'OK 16c : niveau proche : PB rejoint la partie';
+end $$;
+select set_config('request.jwt.claim.sub','f0000000-0000-0000-0000-000000000005',true);
+select set_config('request.jwt.claims','{"sub":"f0000000-0000-0000-0000-000000000005","aal":"aal1"}',true);
+do $$ declare r jsonb; begin
+  r := public.sg_padel_match(current_date+5, 0::smallint);
+  if r->>'status' in ('rejoint','deja') then raise exception 'FAILLE 16d : PE (niveau 5) placé avec des niveaux 2 et 3 %', r; end if;
+  raise notice 'OK 16d : niveau trop éloigné : PE n''est pas placé dans cette partie';
+end $$;
+select set_config('request.jwt.claim.sub','f0000000-0000-0000-0000-000000000006',true);
+select set_config('request.jwt.claims','{"sub":"f0000000-0000-0000-0000-000000000006","aal":"aal1"}',true);
+do $$ declare r jsonb; begin
+  r := public.sg_padel_match(current_date+5, 0::smallint);
+  if r->>'status' in ('rejoint','deja') then raise exception 'FAILLE 16e : PF placé avec PA qui l''évite %', r; end if;
+  raise notice 'OK 16e : PF n''est jamais placé avec quelqu''un qui l''évite';
+end $$;
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000003',true);
+select set_config('request.jwt.claims','{"sub":"a0000000-0000-0000-0000-000000000003","aal":"aal1"}',true);
+do $$ begin
+  begin perform public.sg_padel_match(current_date+5, 0::smallint); raise exception 'FAILLE 16f : partie demandée sans disponibilité';
+  exception when check_violation then raise notice 'OK 16f : il faut avoir indiqué sa disponibilité'; end;
+end $$;
+reset role;
+set local role anon;
+do $$ begin
+  begin perform public.sg_padel_match(current_date+5, 0::smallint); raise exception 'FAILLE 16g : partie demandée sans compte';
+  exception when insufficient_privilege then raise notice 'OK 16g : rien sans compte'; end;
 end $$;
 reset role;
 rollback;

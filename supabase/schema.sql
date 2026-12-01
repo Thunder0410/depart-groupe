@@ -1706,6 +1706,68 @@ end $$;
 revoke all on function public.sg_admin_ratings(text) from public, anon;
 grant execute on function public.sg_admin_ratings(text) to authenticated;
 
+-- ---------- Padel : le site forme des parties de 4 (docs/strategie-test.md, décision 3) ----------
+-- Depuis « Ma semaine », un joueur dispo sur un créneau demande une partie : on le place dans une partie ouverte du même
+-- jour et créneau, à 15 km, de niveau proche (± 1 sur l'échelle 1 à 5 du profil), sans personne qu'il évite ou qui l'évite ;
+-- sinon on ouvre une partie quand au moins 3 autres joueurs compatibles sont dispos (4 en tout), ou 2 autres à moins de 24 h
+-- du créneau (on cherche alors le 4e). Les autres joueurs voient la partie en tête de leurs propositions et la rejoignent
+-- eux-mêmes (jamais d'inscription à leur place). Pas de réservation : le terrain se réserve auprès du club.
+create or replace function public.sg_padel_level(p uuid) returns int
+language sql stable security definer set search_path = public as $$
+  select least(5, greatest(1, coalesce(nullif(p2.levels->>'padel', '')::int, 2))) from public.profiles p2 where p2.id = p $$;
+revoke all on function public.sg_padel_level(uuid) from public, anon;
+
+create or replace function public.sg_padel_match(p_jour date, p_slot smallint)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare me uuid := auth.uid(); d public.dispos; lv int; rid uuid; n_cand int; h time;
+begin
+  if me is null or not public.sg_aal_ok() then raise exception 'Connexion requise' using errcode = 'insufficient_privilege'; end if;
+  select * into d from public.dispos x where x.user_id = me and x.sport = 'padel' and x.jour = p_jour and x.slot = p_slot;
+  if d.user_id is null then raise exception 'Indique d''abord ta disponibilité sur ce créneau' using errcode = 'check_violation'; end if;
+  lv := public.sg_padel_level(me);
+  h := (array['09:00','12:00','13:30','18:30'])[p_slot + 1]::time;
+  -- déjà dans une partie ce jour-là
+  select r.id into rid from public.rides r join public.ride_members m on m.ride_id = r.id
+   where m.user_id = me and r.sport = 'padel' and r.jour = p_jour and not r.cancelled limit 1;
+  if rid is not null then return jsonb_build_object('ride', rid, 'status', 'deja'); end if;
+  -- une partie ouverte compatible : on la rejoint
+  select r.id into rid from public.rides r
+   where r.sport = 'padel' and r.jour = p_jour and not r.cancelled and public.sg_slot_of(r.heure) = p_slot and r.vis = 0
+     and not public.sg_demo_hide(r.leader)
+     and ((d.lat is not null and r.lat is not null and 6371 * 2 * asin(sqrt(power(sin(radians(r.lat - d.lat) / 2), 2)
+           + cos(radians(d.lat)) * cos(radians(r.lat)) * power(sin(radians(r.lng - d.lng) / 2), 2))) <= 15) or r.lieu = d.lieu)
+     and (select count(*) from public.ride_members m where m.ride_id = r.id) < least(r.max, 4)
+     and not exists (select 1 from public.ride_members m where m.ride_id = r.id and abs(public.sg_padel_level(m.user_id) - lv) > 1)
+     and not exists (select 1 from public.ride_members m join public.lists l on l.kind = 'block'
+                      and ((l.owner = m.user_id and l.target = me) or (l.owner = me and l.target = m.user_id)) where m.ride_id = r.id)
+   order by (select count(*) from public.ride_members m where m.ride_id = r.id) desc, r.created_at
+   limit 1;
+  if rid is not null then
+    insert into public.ride_members(ride_id, user_id) values (rid, me) on conflict do nothing;
+    return jsonb_build_object('ride', rid, 'status', 'rejoint');
+  end if;
+  -- sinon : assez de joueurs compatibles dispos pour ouvrir une partie ?
+  select count(distinct o.user_id) into n_cand from public.dispos o
+   where o.sport = 'padel' and o.jour = p_jour and o.slot = p_slot and o.user_id <> me and not public.sg_demo_hide(o.user_id)
+     and ((d.lat is not null and o.lat is not null and 6371 * 2 * asin(sqrt(power(sin(radians(o.lat - d.lat) / 2), 2)
+           + cos(radians(d.lat)) * cos(radians(o.lat)) * power(sin(radians(o.lng - d.lng) / 2), 2))) <= 15) or o.lieu = d.lieu)
+     and abs(public.sg_padel_level(o.user_id) - lv) <= 1
+     and not exists (select 1 from public.lists l where l.kind = 'block'
+                      and ((l.owner = o.user_id and l.target = me) or (l.owner = me and l.target = o.user_id)))
+     and not exists (select 1 from public.ride_members m join public.rides r on r.id = m.ride_id
+                      where m.user_id = o.user_id and r.sport = 'padel' and r.jour = p_jour and not r.cancelled);
+  if n_cand >= 3 or (n_cand = 2 and ((p_jour + h) at time zone 'Europe/Brussels') < now() + interval '24 hours') then
+    insert into public.rides(sport, leader, lieu, lat, lng, jour, heure, duree, allure, max, slot, nerv)
+    values ('padel', me, d.lieu, d.lat, d.lng, p_jour, h, 1.5,
+            coalesce(d.allure, (array[16,19,22,25,28])[lv]), 4, p_slot, 1)
+    returning id into rid;
+    return jsonb_build_object('ride', rid, 'status', 'ouverte', 'candidats', n_cand);
+  end if;
+  return jsonb_build_object('ride', null, 'status', 'attente', 'candidats', case when n_cand < 3 then 0 else n_cand end);
+end $$;
+revoke all on function public.sg_padel_match(date, smallint) from public, anon;
+grant execute on function public.sg_padel_match(date, smallint) to authenticated;
+
 -- ---------- Ambiance arrêtée à « Nerveux » (décision du 01/12/2026, docs/strategie-test.md) ----------
 -- Les sorties encore à 4 (« C'est la guerre ») passent à 3 (« Nerveux »), puis la contrainte n'accepte plus que 0 à 3.
 -- Les déclencheurs de « rides » sont suspendus le temps de la mise à jour : sinon ils traiteraient ce changement

@@ -98,7 +98,7 @@ Le test démarre quand tout est coché.
 - [x] Section « Bientôt sur SportsGroup » : une phrase par fonction masquée, sans bouton actif
 - [x] Photo visible seulement dans le groupe d'une sortie + champ « Comment me reconnaître »
 - [x] Échelle d'ambiance arrêtée à « Nerveux »
-- [ ] Padel : regroupement par 4, niveau proche, sans réservation
+- [x] Padel : regroupement par 4, niveau proche, sans réservation
 - [x] Espace admin : les cinq indicateurs ci-dessous lisibles par cercle
 - [ ] Parcours complet vérifié sur téléphone, en français
 
