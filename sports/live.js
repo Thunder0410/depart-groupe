@@ -278,6 +278,9 @@ var SG_INVCANDS = null;
     var pastIds = mineIds.filter(function(id){ return upIds.indexOf(id) < 0; });
     var past = pastIds.length ? chk(await sb.from("rides").select(RIDE_COLS).in("id", pastIds).gte("jour", since).lte("jour", end).eq("cancelled", false).order("jour", {ascending:false})) || [] : [];
     past = past.filter(function(r){ return r.jour <= TODAY; });
+    /* Sorties d'aujourd'hui déjà terminées : elles comptent aussi (story 1 h après, carnet, avis), même si elles viennent de la liste « à venir » */
+    rides.forEach(function(r){ if (r.jour === TODAY && mineIds.indexOf(r.id) >= 0 && brussels(r.jour, String(r.heure).slice(0, 5)).getTime() + r.duree * 3600e3 < Date.now()
+      && !past.some(function(x){ return x.id === r.id; })) past.unshift(r); });
     var allIds = upIds.concat(past.map(function(r){ return r.id; }));
     var leadIds = rides.filter(function(r){ return r.leader === uid && r.vis === 1; }).map(function(r){ return r.id; });
     var second = await Promise.all([
