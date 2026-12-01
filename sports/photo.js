@@ -2,14 +2,15 @@
    Ajouter, changer, supprimer sa photo depuis « Mon profil » ou depuis son profil public.
    Sécurité, dès la démo : formats JPEG, PNG, WebP seulement (type déclaré ET signature du fichier), 8 Mo maximum,
    200 × 200 px minimum ; recadrage en carré puis réenregistrement en JPEG 320 × 320 : les métadonnées (EXIF, lieu GPS,
-   appareil, date) et tout contenu caché ne passent pas. Consentement à chaque photo, visibilité au choix.
+   appareil, date) et tout contenu caché ne passent pas. Consentement à chaque photo, visibilité au choix : membres de mes sorties (groupe formé) ou personne.
+   « Tous les membres » (valeur 0) n'est plus proposé (docs/strategie-test.md, décision 4) ; la base la traite comme 1.
    Démo : la photo reste dans ce navigateur (compte local). La vraie version : voir docs dans la PR (stockage, modération). */
 var PH_L = {
 fr:{title:"Photo de profil", add:"Ajouter une photo", change:"Changer la photo", remove:"Supprimer la photo", removed:"Photo supprimée.", saved:"Photo enregistrée.",
   rules:"JPEG, PNG ou WebP, 8 Mo maximum. Elle est recadrée en carré et réduite, et ses données cachées (lieu GPS, appareil, date) sont supprimées avant l'envoi.",
   check:"Chaque photo est vérifiée avant d'être visible des autres. Tu peux la supprimer à tout moment.",
   cropT:"Recadre ta photo", zoom:"Zoom", drag:"Fais glisser la photo pour la centrer dans le cercle.", vis:"Qui voit ta photo",
-  visOpts:["Tous les membres","Les membres avec qui j'ai fait une sortie","Personne (initiale seulement)"],
+  visOpts:["Tous les membres","Les membres de mes sorties, une fois le groupe formé","Personne (initiale seulement)"],
   consent:"C'est bien moi (ou une image dont j'ai les droits), sans autre personne reconnaissable.", consentErr:"Coche la case pour continuer.", use:"Utiliser cette photo", cancel:"Annuler",
   errType:"Format non accepté : choisis une photo JPEG, PNG ou WebP.", errSize:"Photo trop lourde (8 Mo maximum).", errSmall:"Photo trop petite (200 × 200 px minimum).", errRead:"Impossible de lire cette photo.",
   needAcc:"Crée ton compte (ou connecte-toi) pour ajouter une photo.", visNow:function(v){ return "Visible par : " + v; }},
@@ -17,7 +18,7 @@ nl:{title:"Profielfoto", add:"Foto toevoegen", change:"Foto wijzigen", remove:"F
   rules:"JPEG, PNG of WebP, maximaal 8 MB. Ze wordt vierkant bijgesneden en verkleind, en verborgen gegevens (gps-locatie, toestel, datum) worden verwijderd vóór het versturen.",
   check:"Elke foto wordt gecontroleerd voor anderen ze zien. Je kunt ze altijd verwijderen.",
   cropT:"Snij je foto bij", zoom:"Zoom", drag:"Versleep de foto om ze in de cirkel te centreren.", vis:"Wie ziet je foto",
-  visOpts:["Alle leden","Leden met wie ik al op pad ging","Niemand (enkel initiaal)"],
+  visOpts:["Alle leden","De leden van mijn ritten, zodra de groep gevormd is","Niemand (enkel initiaal)"],
   consent:"Dit ben ik (of een beeld waarvan ik de rechten heb), zonder andere herkenbare personen.", consentErr:"Vink het vakje aan om verder te gaan.", use:"Deze foto gebruiken", cancel:"Annuleren",
   errType:"Formaat niet aanvaard: kies een JPEG-, PNG- of WebP-foto.", errSize:"Foto te groot (maximaal 8 MB).", errSmall:"Foto te klein (minimaal 200 × 200 px).", errRead:"Deze foto kan niet gelezen worden.",
   needAcc:"Maak een account aan (of log in) om een foto toe te voegen.", visNow:function(v){ return "Zichtbaar voor: " + v; }},
@@ -25,7 +26,7 @@ en:{title:"Profile photo", add:"Add a photo", change:"Change photo", remove:"Del
   rules:"JPEG, PNG or WebP, 8 MB max. It's cropped square and resized, and its hidden data (GPS location, device, date) is removed before upload.",
   check:"Every photo is checked before others can see it. You can delete it at any time.",
   cropT:"Crop your photo", zoom:"Zoom", drag:"Drag the photo to centre it in the circle.", vis:"Who sees your photo",
-  visOpts:["All members","Members I've been out with","Nobody (initial only)"],
+  visOpts:["All members","Members of my rides, once the group is formed","Nobody (initial only)"],
   consent:"This is me (or an image I have the rights to), with no other recognisable person.", consentErr:"Tick the box to continue.", use:"Use this photo", cancel:"Cancel",
   errType:"Format not accepted: choose a JPEG, PNG or WebP photo.", errSize:"Photo too large (8 MB max).", errSmall:"Photo too small (200 × 200 px min).", errRead:"This photo can't be read.",
   needAcc:"Create an account (or log in) to add a photo.", visNow:function(v){ return "Visible to: " + v; }},
@@ -33,7 +34,7 @@ de:{title:"Profilfoto", add:"Foto hinzufügen", change:"Foto ändern", remove:"F
   rules:"JPEG, PNG oder WebP, höchstens 8 MB. Es wird quadratisch zugeschnitten und verkleinert, versteckte Daten (GPS-Ort, Gerät, Datum) werden vor dem Hochladen entfernt.",
   check:"Jedes Foto wird geprüft, bevor andere es sehen. Du kannst es jederzeit löschen.",
   cropT:"Foto zuschneiden", zoom:"Zoom", drag:"Zieh das Foto, um es im Kreis zu zentrieren.", vis:"Wer sieht dein Foto",
-  visOpts:["Alle Mitglieder","Mitglieder, mit denen ich unterwegs war","Niemand (nur Initiale)"],
+  visOpts:["Alle Mitglieder","Mitglieder meiner Ausfahrten, sobald die Gruppe steht","Niemand (nur Initiale)"],
   consent:"Das bin ich (oder ein Bild, an dem ich die Rechte habe), ohne andere erkennbare Personen.", consentErr:"Setze das Häkchen, um fortzufahren.", use:"Dieses Foto verwenden", cancel:"Abbrechen",
   errType:"Format nicht erlaubt: wähle ein JPEG-, PNG- oder WebP-Foto.", errSize:"Foto zu groß (höchstens 8 MB).", errSmall:"Foto zu klein (mindestens 200 × 200 px).", errRead:"Dieses Foto kann nicht gelesen werden.",
   needAcc:"Erstelle ein Konto (oder melde dich an), um ein Foto hinzuzufügen.", visNow:function(v){ return "Sichtbar für: " + v; }}
@@ -80,7 +81,7 @@ function PH_CROP(img, url){
     '<div class="ph-view"><canvas width="' + V * R + '" height="' + V * R + '"></canvas><span class="ph-mask" aria-hidden="true"></span></div>' +
     '<p class="hint">' + T_.drag + "</p>" +
     '<label class="ph-zoom" for="ph-z"><span>' + T_.zoom + '</span><input id="ph-z" type="range" min="1" max="4" step="0.01" value="1"></label>' +
-    '<label class="sga-f" for="ph-vis"><span>' + T_.vis + '</span><select id="ph-vis">' + T_.visOpts.map(function(t, i){ return '<option value="' + i + '"' + ((a.photo ? +a.photo.vis : 0) === i ? " selected" : "") + ">" + t + "</option>"; }).join("") + "</select></label>" +
+    '<label class="sga-f" for="ph-vis"><span>' + T_.vis + '</span><select id="ph-vis">' + T_.visOpts.map(function(t, i){ return i === 0 ? "" : '<option value="' + i + '"' + (Math.max(1, a.photo ? +a.photo.vis : 1) === i ? " selected" : "") + ">" + t + "</option>"; }).join("") + "</select></label>" +
     '<label class="switch ph-consent" for="ph-ok"><input type="checkbox" id="ph-ok"> ' + T_.consent + "</label>" +
     '<p class="ph-err" role="alert" hidden></p>' +
     '<div class="row"><button type="button" class="btn btn-ghost" data-ph-cancel style="flex:1">' + T_.cancel + '</button><button type="button" class="btn btn-main" data-ph-use style="flex:1">' + T_.use + "</button></div></div>";
@@ -122,7 +123,7 @@ function PH_SECTION_HTML(){
   var T_ = PH_T(), a = PH_ACC(), has = !!(a && a.photo);
   return "<h3>" + T_.title + '</h3><div class="ph-row"><button type="button" class="btn btn-main" data-ph-pick>' + (has ? T_.change : T_.add) + "</button>" +
     (has ? '<button type="button" class="btn btn-ghost sga-danger" data-ph-del>' + T_.remove + "</button>" : "") + "</div>" +
-    (has ? '<p class="sga-hint">' + T_.visNow(T_.visOpts[+a.photo.vis || 0]) + "</p>" : "") +
+    (has ? '<p class="sga-hint">' + T_.visNow(T_.visOpts[Math.max(1, +a.photo.vis || 1)]) + "</p>" : "") +
     '<p class="sga-hint">' + T_.rules + '</p><p class="sga-hint">' + T_.check + "</p>";
 }
 function PH_WIRE(el){

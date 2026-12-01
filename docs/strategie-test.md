@@ -96,7 +96,7 @@ Le test démarre quand tout est coché.
 - [x] Accueil : une seule question « Quand veux-tu rouler / jouer ? », puis une liste unique (groupes en formation, RDV habituels, sorties de club), « Lancer mon groupe » en dernier recours
 - [x] Réglage qui masque : confiance détaillée, compétition, Plus et ses attraits, invitations, virtuel, courbe des allures, FTP et W/kg, parrainage récompensé, sports autres que vélo et padel
 - [x] Section « Bientôt sur SportsGroup » : une phrase par fonction masquée, sans bouton actif
-- [ ] Photo visible seulement dans le groupe d'une sortie + champ « Comment me reconnaître »
+- [x] Photo visible seulement dans le groupe d'une sortie + champ « Comment me reconnaître »
 - [x] Échelle d'ambiance arrêtée à « Nerveux »
 - [ ] Padel : regroupement par 4, niveau proche, sans réservation
 - [ ] Espace admin : les cinq indicateurs ci-dessous lisibles par cercle

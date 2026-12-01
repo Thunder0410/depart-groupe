@@ -11,25 +11,29 @@ var SG_HQ_T = {
       day:"Quel jour ?", time:"Vers quelle heure ?", from:"D'où ?", pace:"À quelle allure ?", level:"À quel niveau ?",
       go:"Voir mes propositions", res:function(n){ return n === 1 ? "1 proposition pour toi" : n + " propositions pour toi"; }, none:"Rien ne colle pour l'instant",
       sort:"Du plus adapté au moins adapté.", forming:"Groupe en formation", club:"Sortie de club", rdv:"RDV habituel", rdvSee:"Voir le RDV",
-      every:function(d){ return "Chaque " + d; }, near:"Proche de ton créneau", alt:"Autres façons de rouler", week:"Ma semaine", rdvAll:"RDV habituels", edit:"Changer"},
+      every:function(d){ return "Chaque " + d; }, near:"Proche de ton créneau", alt:"Autres façons de rouler", week:"Ma semaine", rdvAll:"RDV habituels", edit:"Changer",
+      nudge:"Pour qu'on te reconnaisse au départ : ajoute une photo ou une phrase (« maillot rouge, vélo gris »). Seuls les membres de tes sorties la voient.", nudgeGo:"Compléter mon profil"},
   nl:{q:"Wanneer wil je fietsen?", qp:"Wanneer wil je spelen?", sub:"Zeg ons wanneer, van waar en aan welk tempo: we tonen je de groepen die op hetzelfde moment vertrekken.",
       subp:"Zeg ons wanneer, van waar en op welk niveau: we tonen je de matchen die zich op hetzelfde moment vormen.",
       day:"Welke dag?", time:"Rond hoe laat?", from:"Van waar?", pace:"Aan welk tempo?", level:"Op welk niveau?",
       go:"Toon mijn voorstellen", res:function(n){ return n === 1 ? "1 voorstel voor jou" : n + " voorstellen voor jou"; }, none:"Nog niets dat past",
       sort:"Van best passend tot minst passend.", forming:"Groep in vorming", club:"Clubrit", rdv:"Vaste afspraak", rdvSee:"Bekijk de afspraak",
-      every:function(d){ return "Elke " + d; }, near:"Dicht bij je tijdslot", alt:"Andere manieren om te fietsen", week:"Mijn week", rdvAll:"Vaste afspraken", edit:"Wijzigen"},
+      every:function(d){ return "Elke " + d; }, near:"Dicht bij je tijdslot", alt:"Andere manieren om te fietsen", week:"Mijn week", rdvAll:"Vaste afspraken", edit:"Wijzigen",
+      nudge:"Zodat ze je herkennen bij het vertrek: voeg een foto of een zin toe (« rood shirt, grijze fiets »). Enkel de leden van je ritten zien dit.", nudgeGo:"Mijn profiel aanvullen"},
   en:{q:"When do you want to ride?", qp:"When do you want to play?", sub:"Tell us when, where from and at what pace: we show you the groups leaving at the same time.",
       subp:"Tell us when, where from and at what level: we show you the matches forming at the same time.",
       day:"Which day?", time:"Around what time?", from:"Where from?", pace:"What pace?", level:"What level?",
       go:"See my suggestions", res:function(n){ return n === 1 ? "1 suggestion for you" : n + " suggestions for you"; }, none:"Nothing fits yet",
       sort:"Best match first.", forming:"Group forming", club:"Club ride", rdv:"Regular meet-up", rdvSee:"See the meet-up",
-      every:function(d){ return "Every " + d; }, near:"Close to your slot", alt:"Other ways to ride", week:"My week", rdvAll:"Regular meet-ups", edit:"Change"},
+      every:function(d){ return "Every " + d; }, near:"Close to your slot", alt:"Other ways to ride", week:"My week", rdvAll:"Regular meet-ups", edit:"Change",
+      nudge:"So people recognise you at the start: add a photo or a line (\"red jersey, grey bike\"). Only members of your rides see it.", nudgeGo:"Complete my profile"},
   de:{q:"Wann willst du fahren?", qp:"Wann willst du spielen?", sub:"Sag uns wann, von wo und in welchem Tempo: Wir zeigen dir die Gruppen, die zur gleichen Zeit starten.",
       subp:"Sag uns wann, von wo und auf welchem Niveau: Wir zeigen dir die Spiele, die sich zur gleichen Zeit bilden.",
       day:"Welcher Tag?", time:"Ungefähr wann?", from:"Von wo?", pace:"Welches Tempo?", level:"Welches Niveau?",
       go:"Meine Vorschläge anzeigen", res:function(n){ return n === 1 ? "1 Vorschlag für dich" : n + " Vorschläge für dich"; }, none:"Noch nichts Passendes",
       sort:"Am besten passend zuerst.", forming:"Gruppe bildet sich", club:"Clubausfahrt", rdv:"Fester Treff", rdvSee:"Treff ansehen",
-      every:function(d){ return "Jeden " + d; }, near:"Nah an deinem Zeitfenster", alt:"Andere Wege zu fahren", week:"Meine Woche", rdvAll:"Feste Treffs", edit:"Ändern"}};
+      every:function(d){ return "Jeden " + d; }, near:"Nah an deinem Zeitfenster", alt:"Andere Wege zu fahren", week:"Meine Woche", rdvAll:"Feste Treffs", edit:"Ändern",
+      nudge:"Damit man dich am Start erkennt: füge ein Foto oder einen Satz hinzu („rotes Trikot, graues Rad“). Nur Mitglieder deiner Ausfahrten sehen es.", nudgeGo:"Profil ergänzen"}};
 var SG_HQ = {asked:false};
 var SG_HQ_MIN = 60;            /* en dessous de ce score, rien ne « convient » : on propose de lancer son groupe */
 var SG_HQ_ONASK = null;        /* branché par sports/live.js : enregistre la sortie voulue (indicateurs du test) */
@@ -88,14 +92,21 @@ function SG_HQ_RESULTS(){
     '<button class="btn btn-main" data-go="publier">' + T("noneFitsLead") + "</button></article>";
   return '<section class="stack sg-hq-res" id="sg-hq-res">' + head + items + lead + "</section>";
 }
+/* Rappel discret : ni photo ni « Comment me reconnaître » → on le propose (jamais obligatoire) */
+function SG_HQ_NUDGE(){
+  var a = typeof SG_LOGGED === "function" && SG_LOGGED() ? SG_LOAD() : null;
+  if (!a || a.photo || a.look) return "";
+  return '<aside class="card sg-hq-nudge"><p>' + SG_HQ_TX("nudge") + '</p><button type="button" class="btn btn-ghost" data-hq-prof>' + SG_HQ_TX("nudgeGo") + "</button></aside>";
+}
 function SG_HQ_VIEW(){
   var P = SG_HQ_PADEL(), hello = typeof ME !== "undefined" && ME.prenom ? T("hello")(esc(ME.prenom)) : "";
   return '<section class="hero sg-hq-hero">' + (hello ? '<span class="eyebrow" style="color:#ffcc1f">' + hello + "</span>" : "") +
     "<h1>" + SG_HQ_TX(P ? "qp" : "q") + "</h1><p>" + SG_HQ_TX(P ? "subp" : "sub") + "</p></section>" +
-    SG_HQ_FORM() + SG_HQ_RESULTS() +
+    SG_HQ_FORM() + SG_HQ_RESULTS() + SG_HQ_NUDGE() +
     '<nav class="sg-hq-alt" aria-label="' + SG_HQ_TX("alt") + '"><a href="#semaine">📅 ' + SG_HQ_TX("week") + '</a><a href="#rdv">📍 ' + SG_HQ_TX("rdvAll") + "</a></nav>";
 }
 function SG_HQ_WIRE(){
+  var np = document.querySelector("[data-hq-prof]"); if (np && !np.dataset.w) { np.dataset.w = "1"; np.addEventListener("click", function(){ SG_PROFILE(); }); }
   var f = document.getElementById("sg-hq"); if (!f || f.dataset.w) return; f.dataset.w = "1";
   var o = document.getElementById("hq-o"), pc = document.getElementById("hq-pace");
   pc.addEventListener("input", function(){ o.textContent = SPORT_KEY === "velo" ? kmh(+pc.value) : SPORT_NUM(+pc.value); });

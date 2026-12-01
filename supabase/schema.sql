@@ -25,7 +25,7 @@ create table if not exists public.profiles (
   region      text not null default 'namur' check (char_length(region) <= 40),
   lang        text not null default 'fr' check (lang in ('fr','nl','en','de')),
   photo_path  text check (photo_path is null or char_length(photo_path) <= 120),
-  photo_vis   smallint not null default 0 check (photo_vis between 0 and 2),  -- 0 tous, 1 déjà croisés, 2 personne
+  photo_vis   smallint not null default 1 check (photo_vis between 0 and 2),  -- 1 membres de mes sorties, 2 personne (0 « tous » n'existe plus : traité comme 1)
   guide_done  boolean not null default false,
   ref_code    text not null unique default substr(md5(gen_random_uuid()::text), 1, 8),
   is_admin    boolean not null default false,
@@ -77,6 +77,14 @@ create or replace function public.sg_today() returns date
 language sql stable as $$ select (now() at time zone 'Europe/Brussels')::date $$;
 
 -- Création automatique du profil à l'inscription (données envoyées par le formulaire)
+-- « Comment me reconnaître » (tenue, vélo) : texte court (80 caractères), montré seulement aux membres d'une même sortie (sg_ride_faces)
+create or replace function public.sg_clean_settings(s jsonb) returns jsonb
+language sql immutable set search_path = public as $$
+  select case when s ? 'look' then
+           case when jsonb_typeof(s->'look') = 'string' and char_length(trim(s->>'look')) > 0
+                then jsonb_set(s, '{look}', to_jsonb(left(trim(s->>'look'), 80))) else s - 'look' end
+         else s end
+$$;
 create or replace function public.sg_new_user() returns trigger
 language plpgsql security definer set search_path = public as $$
 declare
@@ -102,7 +110,7 @@ begin
     select id into v_ref from public.profiles where ref_code = m->>'ref' and id <> new.id;
   end if;
   insert into public.private_profiles (id, nom, referred_by, settings)
-  values (new.id, v_nom, v_ref, case when jsonb_typeof(m->'settings') = 'object' then m->'settings' else '{}'::jsonb end)
+  values (new.id, v_nom, v_ref, public.sg_clean_settings(case when jsonb_typeof(m->'settings') = 'object' then m->'settings' else '{}'::jsonb end))
   on conflict (id) do nothing;
   return new;
 end $$;
@@ -130,6 +138,7 @@ begin
   if not (old.referred_by is null and current_setting('sg.set_ref', true) = '1') then new.referred_by := old.referred_by; end if;
   -- La preuve d'acceptation des conditions (date, version, majorité déclarée) ne peut plus être effacée ni réécrite
   if old.settings ? 'accept' then new.settings := jsonb_set(coalesce(new.settings, '{}'::jsonb), '{accept}', old.settings->'accept'); end if;
+  new.settings := public.sg_clean_settings(new.settings);
   update public.profiles
      set initiale = case when upper(left(trim(new.nom), 1)) ~ '^[[:upper:]]$' then upper(left(trim(new.nom), 1)) || '.' else '' end
    where id = new.id;
@@ -953,11 +962,15 @@ drop policy if exists "sg avatars lire" on storage.objects;
 drop policy if exists "sg avatars ajouter" on storage.objects;
 drop policy if exists "sg avatars remplacer" on storage.objects;
 drop policy if exists "sg avatars supprimer" on storage.objects;
+-- Photo visible seulement de soi-même et des membres d'une même sortie, une fois le groupe formé (décision du 01/12/2026,
+-- docs/strategie-test.md) : il n'y a plus de photo « visible par tous » (photo_vis 0 est traité comme 1), 2 = personne.
 create policy "sg avatars lire" on storage.objects for select to authenticated using (
   bucket_id = 'avatars' and (
     (storage.foldername(name))[1] = auth.uid()::text
     or exists (select 1 from public.profiles p where p.id::text = (storage.foldername(name))[1]
-               and (p.photo_vis = 0 or (p.photo_vis = 1 and public.sg_met(p.id, auth.uid()))))));
+               and p.photo_vis < 2 and public.sg_met(p.id, auth.uid()))));
+update public.profiles set photo_vis = 1 where photo_vis = 0;
+alter table public.profiles alter column photo_vis set default 1;
 create policy "sg avatars ajouter" on storage.objects for insert to authenticated
   with check (bucket_id = 'avatars' and (storage.foldername(name))[1] = auth.uid()::text);
 create policy "sg avatars remplacer" on storage.objects for update to authenticated
@@ -1503,6 +1516,19 @@ do $$ begin
 exception when others then
   raise notice 'pg_cron indisponible (%). Active-le dans Database > Extensions puis relance ce script.', sqlerrm;
 end $$;
+
+-- ---------- « Comment me reconnaître » : visible des seuls membres de la sortie (et de l'équipe) ----------
+create or replace function public.sg_ride_faces(p_ride uuid)
+returns table (id uuid, look text)
+language sql stable security definer set search_path = public as $$
+  select m.user_id, left(nullif(trim(f.settings->>'look'), ''), 80)
+    from public.ride_members m join public.private_profiles f on f.id = m.user_id
+   where m.ride_id = p_ride and auth.uid() is not null and public.sg_aal_ok()
+     and (public.sg_is_member(p_ride) or public.is_admin())
+     and not public.sg_demo_hide(m.user_id)
+$$;
+revoke all on function public.sg_ride_faces(uuid) from public, anon;
+grant execute on function public.sg_ride_faces(uuid) to authenticated;
 
 -- ---------- Ambiance arrêtée à « Nerveux » (décision du 01/12/2026, docs/strategie-test.md) ----------
 -- Les sorties encore à 4 (« C'est la guerre ») passent à 3 (« Nerveux »), puis la contrainte n'accepte plus que 0 à 3.

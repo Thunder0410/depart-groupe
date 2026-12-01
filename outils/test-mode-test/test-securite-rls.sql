@@ -433,4 +433,61 @@ do $$ begin
   raise notice 'OK 11 : ambiance limitée à « Nerveux »';
 end $$;
 reset role;
+-- 12. « Comment me reconnaître » : 80 caractères au plus, visible des seuls membres de la même sortie (01/12/2026)
+-- sortie dédiée : chef Ami1 (5), membre Ami2 (6)
+set local session_replication_role = replica;
+insert into public.rides(id,sport,leader,lieu,jour,heure,duree,allure,max) values ('e0000000-0000-0000-0000-000000000001','velo','a0000000-0000-0000-0000-000000000005','namur',current_date+6,'09:00',2,28,10);
+insert into public.ride_members(ride_id,user_id) values ('e0000000-0000-0000-0000-000000000001','a0000000-0000-0000-0000-000000000005'),('e0000000-0000-0000-0000-000000000001','a0000000-0000-0000-0000-000000000006');
+set local session_replication_role = origin;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000005',true);
+select set_config('request.jwt.claims','{"sub":"a0000000-0000-0000-0000-000000000005","aal":"aal1"}',true);
+update public.private_profiles set settings = settings || jsonb_build_object('look', '  Maillot rouge, vélo gris ' || repeat('x', 200)) where id = auth.uid();
+do $$ declare l text; begin
+  select settings->>'look' into l from public.private_profiles where id = auth.uid();
+  if l is null or char_length(l) <> 80 or l not like 'Maillot rouge%' then raise exception 'FAILLE 12 : « Comment me reconnaître » non limité (%)', l; end if;
+  raise notice 'OK 12 : « Comment me reconnaître » nettoyé et limité à 80 caractères';
+end $$;
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000006',true);
+select set_config('request.jwt.claims','{"sub":"a0000000-0000-0000-0000-000000000006","aal":"aal1"}',true);
+do $$ begin
+  if not exists (select 1 from public.sg_ride_faces('e0000000-0000-0000-0000-000000000001') where id = 'a0000000-0000-0000-0000-000000000005' and look like 'Maillot rouge%') then
+    raise exception 'FAILLE 12b : un membre de la sortie ne voit pas comment reconnaître le chef de file'; end if;
+  raise notice 'OK 12b : un membre de la sortie voit « Comment me reconnaître »';
+end $$;
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000003',true);
+select set_config('request.jwt.claims','{"sub":"a0000000-0000-0000-0000-000000000003","aal":"aal1"}',true);
+do $$ begin
+  if exists (select 1 from public.sg_ride_faces('e0000000-0000-0000-0000-000000000001')) then
+    raise exception 'FAILLE 12c : « Comment me reconnaître » lu par quelqu''un hors de la sortie'; end if;
+  raise notice 'OK 12c : hors de la sortie, rien n''est lisible';
+end $$;
+reset role;
+set local role anon;
+do $$ begin
+  begin perform public.sg_ride_faces('e0000000-0000-0000-0000-000000000001'); raise exception 'FAILLE 12d : « Comment me reconnaître » lisible sans compte';
+  exception when insufficient_privilege then raise notice 'OK 12d : rien sans compte'; end;
+end $$;
+reset role;
+-- 13. Photo : plus de « visible par tous » ; seulement soi-même et les membres d'une même sortie
+insert into storage.objects(bucket_id,name) values ('avatars','a0000000-0000-0000-0000-000000000005/avatar-test.jpg');
+set local session_replication_role = replica;
+update public.profiles set photo_path = 'a0000000-0000-0000-0000-000000000005/avatar-test.jpg', photo_vis = 0 where id = 'a0000000-0000-0000-0000-000000000005';
+set local session_replication_role = origin;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000003',true);
+select set_config('request.jwt.claims','{"sub":"a0000000-0000-0000-0000-000000000003","aal":"aal1"}',true);
+do $$ begin
+  if exists (select 1 from storage.objects where name = 'a0000000-0000-0000-0000-000000000005/avatar-test.jpg') then
+    raise exception 'FAILLE 13 : photo vue par un membre qui n''a jamais roulé avec la personne (ancien « tous »)'; end if;
+  raise notice 'OK 13 : photo invisible hors des sorties communes, même avec l''ancien réglage « tous »';
+end $$;
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000006',true);
+select set_config('request.jwt.claims','{"sub":"a0000000-0000-0000-0000-000000000006","aal":"aal1"}',true);
+do $$ begin
+  if not exists (select 1 from storage.objects where name = 'a0000000-0000-0000-0000-000000000005/avatar-test.jpg') then
+    raise exception 'FAILLE 13b : un membre de la même sortie ne voit pas la photo'; end if;
+  raise notice 'OK 13b : photo visible d''un membre de la même sortie';
+end $$;
+reset role;
 rollback;

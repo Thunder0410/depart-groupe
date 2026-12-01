@@ -236,7 +236,7 @@ var SG_INVCANDS = null;
 
   /* ---------- Chargement ---------- */
   var loading = null;
-  function reload(){ if (loading) { loading.again = true; return loading; } loading = load().catch(function(e){ console.warn("SportsGroup", e); toast(LV("netErr")); })
+  function reload(){ S.faces = {}; if (loading) { loading.again = true; return loading; } loading = load().catch(function(e){ console.warn("SportsGroup", e); toast(LV("netErr")); })
     .then(function(){ var a = loading && loading.again; loading = null; if (a) return reload(); }); return loading; }
 
   async function load(){
@@ -496,7 +496,7 @@ var SG_INVCANDS = null;
     var p = S.prof, v = S.priv || {}, st = v.settings || {};
     var a = {prenom:p.prenom, nom:v.nom || "", email:(S.user && S.user.email) || "", news:!!st.news, strava:false, sports:(p.sports || []).filter(function(k){ return SPORTS[k]; }),
       levels:p.levels || {}, region:p.region, lang:p.lang, refs:st.refs || {}, refVis:st.refVis || 0, agenda:st.agendaFriends === true ? 0 : 1, suggest:st.suggest !== false,
-      notifMail:!!st.notifMail, notifPush:st.notifPush !== false, notifFav:st.notifFav !== false, created:String(p.created_at).slice(0, 10)};
+      notifMail:!!st.notifMail, notifPush:st.notifPush !== false, notifFav:st.notifFav !== false, look:typeof st.look === "string" ? st.look : "", created:String(p.created_at).slice(0, 10)};
     if (!a.sports.length) a.sports = [SPORT_KEY];
     if (p.photo_path) a.photo = {src:S.photoUrl[S.uid] || "", vis:p.photo_vis, consent:true, path:p.photo_path};
     return a;
@@ -516,6 +516,7 @@ var SG_INVCANDS = null;
       jobs.push(sb.from("profiles").update(prof).eq("id", S.uid).then(chk));
     /* On garde les autres réglages (preuve d'acceptation, intro…) ; « Mon agenda » : 0 = mes amis (favoris réciproques), 1 = personne */
     var st = Object.assign({}, (S.priv && S.priv.settings) || {}, {refs:a.refs || {}, refVis:a.refVis || 0, agenda:+a.agenda === 0 ? 0 : 1, agendaFriends:+a.agenda === 0, suggest:a.suggest !== false, notifMail:!!a.notifMail, notifPush:!!a.notifPush, notifFav:!!a.notifFav, news:!!a.news});
+    if (a.look) st.look = String(a.look).slice(0, 80); else delete st.look;
     if (a.nom !== before.nom || JSON.stringify(st) !== JSON.stringify((S.priv && S.priv.settings) || {}))
       jobs.push(sb.from("private_profiles").update({nom:a.nom || "", settings:st}).eq("id", S.uid).then(chk).then(function(){ if (S.priv) { S.priv.nom = a.nom; S.priv.settings = st; } }));
     if (a.email && S.user && a.email.toLowerCase() !== String(S.user.email).toLowerCase())
@@ -532,7 +533,7 @@ var SG_INVCANDS = null;
     /* Nom de fichier nouveau à chaque photo : les autres membres voient tout de suite la nouvelle (pas d'ancienne en cache) */
     var path = S.uid + "/avatar-" + Date.now().toString(36) + ".jpg", old = S.prof && S.prof.photo_path;
     return sb.storage.from("avatars").upload(path, new Blob([u], {type:"image/jpeg"}), {upsert:true, contentType:"image/jpeg", cacheControl:"3600"}).then(chk)
-      .then(function(){ return sb.from("profiles").update({photo_path:path, photo_vis:+ph.vis || 0}).eq("id", S.uid).then(chk); })
+      .then(function(){ return sb.from("profiles").update({photo_path:path, photo_vis:Math.max(1, +ph.vis || 1)}).eq("id", S.uid).then(chk); })
       .then(function(){ if (S.prof) S.prof.photo_path = path; S.photoUrl[S.uid] = ph.src; S.photoPath[S.uid] = path; S.sig = null;
         if (old && old !== path) sb.storage.from("avatars").remove([old]).catch(function(){}); soft(); })
       .catch(function(e){ toast(LV("photoErr")); throw e; });
@@ -898,6 +899,30 @@ var SG_INVCANDS = null;
     }
   };
 
+  /* « Comment me reconnaître » : seulement pour les membres de la sortie (le serveur vérifie, sg_ride_faces) */
+  S.faces = {};
+  function decorateFaces(){
+    if (!S.uid || !/^#groupe-/.test(location.hash)) return;
+    var gid = location.hash.slice(8), g = GROUPES.find(function(x){ return x.id === gid; });
+    if (!g || !joined.has(g.id) || !/^[0-9a-f-]{36}$/.test(g.id)) return;
+    var put = function(map){
+      document.querySelectorAll("#main .member").forEach(function(row){
+        var who = row.querySelector(".who"), b = who && who.querySelector("b"); if (!b || who.querySelector(".sg-look")) return;
+        var id = row.querySelector(".av.me") ? S.uid : null;
+        if (!id) { var m = g.membres.find(function(x){ return key(x) === b.textContent.trim(); }); id = m && m[4]; }
+        var t = id && map[id]; if (!t) return;
+        var sm = document.createElement("small"); sm.className = "sg-look"; sm.textContent = "👀 " + t; who.appendChild(document.createElement("br")); who.appendChild(sm);
+      });
+    };
+    if (S.faces[gid]) { put(S.faces[gid]); return; }
+    S.faces[gid] = {};
+    sb.rpc("sg_ride_faces", {p_ride:gid}).then(function(r){
+      var map = {}; (r.data || []).forEach(function(x){ if (x.look) map[x.id] = x.look; }); S.faces[gid] = map; put(map);
+    });
+  }
+  var _renderFaces = render;
+  render = function(){ _renderFaces.apply(this, arguments); try { decorateFaces(); } catch(e) {} };
+
   /* Bonus chef de file : on montre avant de publier si le créneau manque de groupes (offre / demande) */
   var lbTimer = 0, lbSeq = 0;
   function leaderOutlook(q){
@@ -1001,7 +1026,7 @@ var SG_INVCANDS = null;
       var age = el.querySelector("#a-age").checked, terms = el.querySelector("#a-terms").checked, news = el.querySelector("#a-news").checked;
       if (!SG_ERR(el, !p ? A.errFirst : !sp.length ? A.errSports : !age ? A.errAge : !terms ? A.errTerms : "")) return;
       var ini = /^\p{Lu}$/u.test(n.charAt(0).toUpperCase()) ? n.charAt(0).toUpperCase() + "." : "";
-      var st = Object.assign({refVis:0, agenda:1, agendaFriends:false, suggest:true, notifPush:true, notifFav:true}, (S.priv && S.priv.settings) || {},
+      var st = Object.assign({refVis:1, agenda:1, agendaFriends:false, suggest:true, notifPush:true, notifFav:true}, (S.priv && S.priv.settings) || {},
         {onboarded:true, news:news, notifMail:news});
       /* Preuve d'acceptation : même format que l'inscription par e-mail (cases cochées par la personne elle-même) */
       var tv = typeof SG_TERMS_VERSION !== "undefined" ? SG_TERMS_VERSION : "";
@@ -1034,11 +1059,13 @@ var SG_INVCANDS = null;
     var D = SG_DRAFT, A = SG_A();
     D.sports.forEach(function(k){ var r = el.querySelector('input[name="lv-' + k + '"]:checked'); D.levels[k] = r ? +r.value : 2; });
     D.refs = {}; D.sports.forEach(function(k){ if (REF_FIELDS[k]) { var rr = SG_REF_READ(el, k, "su"); if (rr) D.refs[k] = rr; } });
+    var lk = LOOK_READ(el, "a-look"); if (lk) D.look = lk;
     if (!PWD || PWD.length < 8) { SG_SIGNUP(1, D); return; }
     var ref = refGet();
     nx.disabled = true;
     sb.auth.signUp({email:D.email.trim(), password:PWD, options:{emailRedirectTo:siteUrl(), data:{prenom:D.prenom, nom:D.nom || "", sports:D.sports, levels:D.levels, region:D.region, lang:D.lang, ref:ref,
-      settings:{refs:D.refs, refVis:0, agenda:1, agendaFriends:false, suggest:true, notifMail:!!D.news, notifPush:true, notifFav:true, news:!!D.news,
+      settings:{refs:D.refs, refVis:1, agenda:1, agendaFriends:false, suggest:true, notifMail:!!D.news, notifPush:true, notifFav:true, news:!!D.news,
+      look:D.look || undefined,
       /* preuve de l'acceptation (version des conditions, date, majorité déclarée) */
       accept:{terms:SG_TERMS_VERSION, privacy:SG_TERMS_VERSION, adult:true, at:new Date().toISOString()}}}}}).then(function(res){
       nx.disabled = false;

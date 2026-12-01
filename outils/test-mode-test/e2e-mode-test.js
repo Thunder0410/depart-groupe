@@ -65,6 +65,17 @@ const traces = p => p.evaluate(sels => sels.filter(s => [...document.querySelect
   ok(await p2.evaluate(() => { const r = document.querySelector(".sg-hq-res"); return !!r && /Boucle du test/.test(r.textContent) && !r.querySelector(".sg-hq-lead"); }), "accueil : le groupe de Martin est proposé, sans « Lance ton groupe »");
   await p2.selectOption("#hq-day", await p2.evaluate(() => WEEK[5])); await p2.click("#sg-hq button[type=submit]"); await sleep(900);
   ok(await p2.evaluate(() => !!document.querySelector(".sg-hq-res .sg-hq-lead [data-go=publier]")), "accueil : un autre jour, rien ne colle → « Lance ton propre groupe » en dernier recours");
+  ok(await p2.evaluate(() => !!document.querySelector(".sg-hq-nudge [data-hq-prof]")), "accueil : rappel « pour qu'on te reconnaisse » (ni photo ni phrase)");
+  // « Comment me reconnaître » : visible des seuls membres de la sortie
+  await db.query("update private_profiles set settings = settings || '{\"look\":\"Maillot jaune, vélo bleu\"}' where id = (select id from auth.users where email = 'martin.flags@test.be')");
+  const rid = (await db.query("select id from rides where nom = 'Boucle du test'")).rows[0].id;
+  await p2.evaluate(id => { location.hash = "groupe-" + id; }, rid); await sleep(1500);
+  ok(await p2.evaluate(() => !document.querySelector(".sg-look")), "groupe : pas encore inscrite → « Comment me reconnaître » invisible");
+  await db.query("insert into ride_members(ride_id,user_id) select $1, id from auth.users where email = 'sophie.flags@test.be'", [rid]);
+  await p2.reload(); await sleep(2500); await p2.evaluate(id => { const i = document.getElementById("intro"); if (i) i.hidden = true; location.hash = "groupe-" + id; }, rid); await sleep(1800);
+  ok(await p2.evaluate(() => [...document.querySelectorAll(".sg-look")].some(e => /Maillot jaune/.test(e.textContent))), "groupe : inscrite → « Maillot jaune, vélo bleu » à côté de Martin");
+  await p2.evaluate(() => SG_PROFILE()); await sleep(500);
+  ok(await p2.evaluate(() => !!document.querySelector("#p-look") && document.querySelector("#p-look").maxLength === 80), "profil : champ « Comment me reconnaître » (80 caractères)");
   await db.query("update app_settings set value = '{}' where key = 'features'");
   console.log("ERREURS JS :", errors.length ? "\n" + errors.join("\n") : "aucune");
   await browser.close(); await db.end();
