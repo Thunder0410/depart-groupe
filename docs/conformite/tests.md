@@ -63,5 +63,5 @@ avec `SG_LIVE_URL=http://localhost:8787/sb python3 sports/build.py`. Base remise
 | 01/12/2026 | `e2e-parrainage.js` | 10/10 |
 | 01/12/2026 | `e2e-chef-de-file.js` | 10/10 |
 | 01/12/2026 | `e2e-grand-depart.js` | 21/21 |
-| 01/12/2026 | `e2e-plus.js` | 4/7 : les contrôles 5 à 7 échouent aussi sans les changements de cette PR (même échec sur la version de la PR 22). Problème du scénario ou de l'affichage « Mes sorties », sans lien avec la conformité ; signalé au fil qui développe ces fonctions. |
+| 01/12/2026 | `e2e-plus.js` | 4/7 au premier passage : vrai bug trouvé (une sortie terminée le jour même n'entrait dans l'historique que le lendemain, donc pas de story le jour même) ; corrigé sur la branche de la PR #22, puis 27/27 |
 | 30/11/2026 | `e2e.js` / `e2e-v23.js` / `e2e-legal-securite.js` / `e2e-google.js` | 37/37, 21/21, 24/24, 14/14 |
