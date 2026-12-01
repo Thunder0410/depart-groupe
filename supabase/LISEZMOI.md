@@ -95,3 +95,15 @@ Rappel juridique : pour le Grand Départ, SportsGroup est l'organisateur. Avant 
   encore de groupe et combien de groupes on pourrait créer (sans groupe ÷ « participants minimum » du bonus chef de file).
 - Correction : enregistrer son profil n'efface plus la preuve d'acceptation des conditions (la base la protège désormais).
 
+
+## Compte admin et membres fictifs de démonstration (décembre 2026)
+
+- **Devenir admin** (ton propre compte, aucun mot de passe à partager) : Supabase > SQL Editor, puis
+  `update public.profiles set is_admin = true where id = (select id from auth.users where email = 'TON-ADRESSE');`
+  Recharge le site : le menu « Admin » apparaît. Si la double authentification est active, le code est demandé avant les droits d'admin.
+- **Membres fictifs** : coller `demo-fictifs.sql` (après `schema.sql` et après être devenu admin). 20 comptes inventés
+  (amis, favoris, évité, signalé, nouveau…), des groupes dans toutes les situations (retard, chef de file parti, groupe modifié,
+  invitation, complet, autres sports), des avis, un signalement, des RDV habituels et des disponibilités.
+  Ils ne sont **visibles que des admins** (table `demo_users`, règles « sg démo ») : un vrai membre ne les voit nulle part et ils ne
+  comptent dans aucun chiffre public. Ils ne peuvent pas se connecter. Le script peut être relancé (il repart de zéro).
+- **Tout retirer** : coller `demo-fictifs-supprimer.sql`.

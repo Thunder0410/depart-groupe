@@ -106,7 +106,7 @@ html[data-sport="natation"] .chip:has(>.wx:only-child),html[data-sport="muscu"] 
 
 /* Pas de sorties virtuelles hors vélo et course */
 html[data-sport="rando"] fieldset:has(input[name="where"]),html[data-sport="natation"] fieldset:has(input[name="where"]),
-html[data-sport="muscu"] fieldset:has(input[name="where"]),html[data-sport="padel"] fieldset:has(input[name="where"]){display:none}
+html[data-sport="muscu"] fieldset:has(input[name="where"]),html[data-sport="padel"] fieldset:has(input[name="where"]){display:none!important} /* le formulaire met display:flex en ligne */
 
 /* Padel */
 html[data-sport="padel"]{--bg:#f8eff3;--line:#ecd5df;--brand:#c2185b;--brand-soft:#fbe3ec;--accent:#ffd23f;--accent-ink:#2a2000;--hero:#8e1046}

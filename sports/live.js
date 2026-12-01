@@ -163,7 +163,7 @@ var SG_INVCANDS = null;
   /* ---------- Connexion à la base ---------- */
   var sb = window.supabase.createClient(CFG.url, CFG.key, {auth:{flowType:"pkce", persistSession:true, autoRefreshToken:true, detectSessionInUrl:true}});
   SG_LV.sb = sb;
-  var S = {uid:null, user:null, prof:null, priv:null, acc:null, accJson:"", people:new Map(), byKey:new Map(), past:[], ready:false, snap:null, busy:0, photoUrl:{}, photoPath:{}, admin:null, adminRdv:[], adminClubs:[], form:{rdv:"", adr:""}, seen:{}, mfa:null};
+  var S = {uid:null, user:null, prof:null, priv:null, acc:null, accJson:"", people:new Map(), byKey:new Map(), past:[], ready:false, snap:null, busy:0, photoUrl:{}, photoPath:{}, admin:null, adminRdv:[], adminClubs:[], form:{rdv:"", adr:""}, seen:{}, mfa:null, friends:new Set()};
   SG_LV.S = S;
   /* Invitations : tes favoris et les membres déjà croisés en sortie (jamais les évités) */
   SG_INVCANDS = function(){ var out = Array.from(favs.keys());
@@ -215,7 +215,7 @@ var SG_INVCANDS = null;
   function idOfKey(k){ return S.byKey.get(k) || null; }
 
   /* ---------- Sorties : ligne de la base → objet de la démo ---------- */
-  var RIDE_COLS = "id,sport,leader,vis,nom,lieu,rdv,adr,lat,lng,jour,heure,duree,allure,max,velo,nerv,deniv,meteo,virtuel,org,mods,fav_first,slot,cancelled,created_at,route,support,event_id";
+  var RIDE_COLS = "id,sport,leader,vis,nom,lieu,rdv,adr,lat,lng,jour,heure,duree,allure,max,velo,nerv,deniv,meteo,virtuel,org,mods,fav_first,slot,cancelled,created_at,route,support,event_id,orphan_since,edited_at,edit_fields";
   function toG(r, members){
     var leader = S.people.get(r.leader), me = S.uid;
     var others = members.filter(function(id){ return id !== me; });
@@ -226,6 +226,9 @@ var SG_INVCANDS = null;
       membres:others.map(function(id){ return personArr(id, r.sport); }).filter(Boolean), msgs:[], live:true, route:r.route || null, support:r.support || [], event_id:r.event_id || null};
     if (r.slot == null) g.mods = (r.mods || []).slice();
     g.vis = r.vis || 0;
+    /* Chef de file parti (personne n'a encore repris) ; dernière correction après qu'un membre a rejoint */
+    g.orphan = !!r.orphan_since; g.oldLeader = g.orphan ? r.leader : null; if (g.orphan) g.leaderMe = false;
+    g.editedAt = r.edited_at || null; g.editFields = r.edit_fields || []; g.keep = []; g.late = [];
     var lp = leader ? leader.prenom : "";
     g.nom = r.nom ? r.nom : r.slot != null ? function(){ return T("formedName")(jour(g.jour), T("slots")[g.slot].toLowerCase()); } : function(){ return lp ? T("newGroupName")(lp, lieu(g.lieu)) : lieu(g.lieu); };
     return g;
@@ -264,8 +267,11 @@ var SG_INVCANDS = null;
       sb.from("reviews").select("ride_id").eq("author", uid),
       sb.rpc("sg_my_trust"), sb.rpc("sg_pace_hist", {p_sport:sport}), sb.rpc("sg_challenges", {p_sport:sport}), sb.rpc("sg_my_referrals"),
       sb.from("rdv_responses").select("rdv_id,jour,resp,split").eq("user_id", uid).gte("jour", TODAY), sb.rpc("sg_rdv_counts", {p_sport:sport}),
-      sb.from("plus_credits").select("weeks,reason,created_at").eq("user_id", uid), sb.from("app_settings").select("value").eq("key", "leader_bonus").maybeSingle()
+      sb.from("plus_credits").select("weeks,reason,created_at").eq("user_id", uid), sb.from("app_settings").select("value").eq("key", "leader_bonus").maybeSingle(),
+      sb.from("ride_invites").select("ride_id,declined").eq("user_id", uid), sb.rpc("sg_my_friends")
     ]);
+    out.myInv = first[16] && !first[16].error ? first[16].data || [] : [];
+    out.friends = (first[17] && !first[17].error ? first[17].data || [] : []).map(function(x){ return x && typeof x === "object" ? x.id : x; }).filter(Boolean);
     var rides = chk(first[0]) || [], rdv = chk(first[1]) || [], mineIds = (chk(first[2]) || []).map(function(x){ return x.ride_id; });
     out.prof = chk(first[3]); out.priv = chk(first[4]); out.lists = chk(first[5]) || []; out.dispos = chk(first[6]) || [];
     out.reviewed = new Set((chk(first[7]) || []).map(function(x){ return x.ride_id; }));
@@ -282,14 +288,18 @@ var SG_INVCANDS = null;
     rides.forEach(function(r){ if (r.jour === TODAY && mineIds.indexOf(r.id) >= 0 && brussels(r.jour, String(r.heure).slice(0, 5)).getTime() + r.duree * 3600e3 < Date.now()
       && !past.some(function(x){ return x.id === r.id; })) past.unshift(r); });
     var allIds = upIds.concat(past.map(function(r){ return r.id; }));
-    var leadIds = rides.filter(function(r){ return r.leader === uid && r.vis === 1; }).map(function(r){ return r.id; });
+    var leadIds = rides.filter(function(r){ return r.leader === uid && !r.orphan_since; }).map(function(r){ return r.id; });
+    var mineUp = rides.filter(function(r){ return mineIds.indexOf(r.id) >= 0; }).map(function(r){ return r.id; });
     var second = await Promise.all([
       allIds.length ? sb.from("ride_members").select("ride_id,user_id,created_at").in("ride_id", allIds) : {data:[]},
       upIds.length ? sb.rpc("sg_hidden_rides", {p_ids:upIds}) : {data:[]},
       rides.filter(function(r){ return mineIds.indexOf(r.id) >= 0; }).length ? sb.from("messages").select("id,ride_id,user_id,body,created_at").in("ride_id", rides.filter(function(r){ return mineIds.indexOf(r.id) >= 0; }).map(function(r){ return r.id; })).order("created_at") : {data:[]},
       upIds.length ? sb.from("ride_maybe").select("ride_id,user_id").in("ride_id", upIds) : {data:[]},
-      leadIds.length ? sb.from("ride_invites").select("ride_id,user_id,declined").in("ride_id", leadIds) : {data:[]}
+      leadIds.length ? sb.from("ride_invites").select("ride_id,user_id,declined").in("ride_id", leadIds) : {data:[]},
+      mineUp.length ? sb.from("ride_keep").select("ride_id,user_id").in("ride_id", mineUp) : {data:[]},
+      mineUp.length ? sb.from("ride_late").select("ride_id,user_id,minutes,created_at").in("ride_id", mineUp) : {data:[]}
     ]);
+    out.keep = (second[5] && !second[5].error && second[5].data) || []; out.late = (second[6] && !second[6].error && second[6].data) || [];
     var mem = chk(second[0]) || [], hidden = new Set(chk(second[1]) || []), msgs = chk(second[2]) || [];
     out.maybe = chk(second[3]) || []; out.invites = chk(second[4]) || [];
     var members = {}; mem.forEach(function(m){ (members[m.ride_id] = members[m.ride_id] || []).push(m); });
@@ -367,9 +377,16 @@ var SG_INVCANDS = null;
       inv.sort(function(a, b){ return st(a) - st(b); });
       g.invite = inv.map(function(i){ return keyOf(i.user_id); }); g.invSt = inv.map(st);
     });
+    // Invitations : celles que j'ai envoyées (toutes mes sorties), celles que j'ai reçues ; mes amis (favoris réciproques)
+    GROUPES.forEach(function(g){ g.invIds = (o.invites || []).filter(function(i){ return i.ride_id === g.id; }).map(function(i){ return i.user_id; });
+      g.invitedMe = (o.myInv || []).some(function(i){ return i.ride_id === g.id && !i.declined; }); });
+    S.friends = new Set(o.friends || []);
     // Messages
     (o.msgs || []).forEach(function(m){ var g = GROUPES.find(function(x){ return x.id === m.ride_id; }); if (!g) return;
       g.msgs.push([m.user_id === uid ? ME.prenom : msgName(m.user_id), m.body, m.created_at, m.user_id]); });
+    // « Je maintiens » et retards annoncés (groupes dont je fais partie)
+    (o.keep || []).forEach(function(k){ var g = GROUPES.find(function(x){ return x.id === k.ride_id; }); if (g) g.keep.push(k.user_id); });
+    (o.late || []).forEach(function(k){ var g = GROUPES.find(function(x){ return x.id === k.ride_id; }); if (g) g.late.push(k); });
     // Sorties passées (stats, avis)
     S.past = (o.past || []).map(function(r){ var g = toG(r, (o.members[r.id] || []).map(function(m){ return m.user_id; })); g.reviewed = o.reviewed && o.reviewed.has(r.id); return g; })
       .filter(function(g){ return endOf(g) < new Date(); });
@@ -389,7 +406,7 @@ var SG_INVCANDS = null;
     Object.keys(formed).forEach(function(k){ delete formed[k]; });
     GROUPES.forEach(function(g){ if (g.slot != null && joined.has(g.id)) formed[g.jour + "|" + g.slot] = g.id; });
     // Confiance
-    if (o.trust) { Object.assign(TRUST, {score:o.trust.score, crit:o.trust.crit || TRUST.crit, lowCrit:o.trust.lowCrit, lowRide:o.trust.lowRide || "", reportDate:o.trust.reportDate || TODAY, guide:!!o.trust.guide, cleanRides:o.trust.cleanRides}); TRUST.n = o.trust.n; }
+    if (o.trust) { Object.assign(TRUST, {score:o.trust.score, crit:o.trust.crit || TRUST.crit, lowCrit:o.trust.lowCrit, lowRide:o.trust.lowRide || "", reportDate:o.trust.reportDate || TODAY, guide:!!o.trust.guide, cleanRides:o.trust.cleanRides, lateLeave:o.trust.lateLeave || 0, lateArr:o.trust.lateArr || 0}); TRUST.n = o.trust.n; }
     else Object.assign(TRUST, {score:70, crit:[100,100,100,100,100,100,100], lowCrit:-1, guide:false, cleanRides:0});
     Object.keys(TRUST_OVR).forEach(function(k){ delete TRUST_OVR[k]; });
     S.people.forEach(function(p){ TRUST_OVR[p.key] = p.lvl || 0; });
@@ -561,7 +578,7 @@ var SG_INVCANDS = null;
       if (!g.live) { var rowP = {sport:SPORT_KEY, leader:S.uid, nom:typeof g.nom === "string" ? g.nom.slice(0, 80) : "", lieu:g.lieu, rdv:(S.form.rdv || "").slice(0, 120), adr:(S.form.adr || "").slice(0, 160),
         jour:g.jour, heure:g.heure, duree:g.duree, allure:g.allure, max:Math.max(2, Math.min(50, g.max)), velo:g.velo || "route", nerv:g.nerv == null ? 2 : g.nerv, deniv:g.deniv || 0, meteo:!!g.meteo,
         virtuel:g.virtuel || null, org:g.org || null, mods:g.mods || [], fav_first:g.favFirst !== false, slot:g.slot == null ? null : g.slot, vis:g.invite && g.invite.length ? 1 : 0,
-          route:g.slot == null && S.form.route && (S.form.route.pts || S.form.route.url || S.form.route.km) ? S.form.route : null, support:g.slot == null ? (S.form.support || []) : []};
+          route:g.slot == null && S.form.route && (S.form.route.pts || S.form.route.url || S.form.route.km) ? S.form.route : null, support:g.slot == null ? supOk(S.form.support) : []};
         if (rowP.route && rowP.route.dplus) rowP.deniv = Math.min(10000, rowP.route.dplus);
         // Lieu précis choisi dans les suggestions : ses coordonnées (carte, itinéraire) et son nom si l'adresse est vide
         var pl = g.slot == null && demande.place ? geo(demande.place) : null;
@@ -696,7 +713,7 @@ var SG_INVCANDS = null;
     if (g.rdv && !isVirt(g)) h = h.replace(/query=[-\d.]+,[-\d.]+/, "query=" + encodeURIComponent(g.rdv + ", " + (g.adr || lieu(g.lieu))));
     if (!S.uid) h = h.replace('<div class="members">', '<p class="hint">' + LV("loginFirst") + '</p><div class="members">');
     if (joined.has(id) && isUuid(id) && (g.leaderMe || h.indexOf('id="leave"') < 0)) {
-      var btn = g.leaderMe ? '<button type="button" class="btn btn-ghost sgl-act" data-lv-cancel>' + LV("cancelRide") + "</button>" : '<button type="button" class="btn btn-ghost sgl-act" data-lv-leave>' + LV("leave") + "</button>";
+      var btn = g.leaderMe ? '<button type="button" class="btn btn-ghost sgl-act" data-lv-cancel>' + (g.membres.length ? GE("leave") : LV("cancelRide")) + "</button>" : '<button type="button" class="btn btn-ghost sgl-act" data-lv-leave>' + LV("leave") + "</button>";
       var at = h.indexOf('<section class="card stack">'); if (at >= 0) h = h.slice(0, at) + '<div class="lv-acts">' + btn + "</div>" + h.slice(at);
     }
     return h;
@@ -830,8 +847,10 @@ var SG_INVCANDS = null;
       if (joined.has(id)) { S.seen[id] = Date.now(); try { localStorage.setItem("sg-live-seen", JSON.stringify(S.seen)); } catch(e) {} }
       var lv = q("[data-lv-leave]"); if (lv) lv.addEventListener("click", function(){ joined.delete(id); toast(LV("left")); rerender(); });
       var cc = q("[data-lv-cancel]"); if (cc) cc.addEventListener("click", function(){
-        if (!confirm(LV("cancelAsk"))) return;
-        sb.from("rides").update({cancelled:true}).eq("id", id).then(chk).then(function(){ toast(LV("cancelled")); history.replaceState(null, "", "#mes-sorties"); return reload(); }, fail); });
+        var g = GROUPES.find(function(x){ return x.id === id; }); if (!g) return;
+        var late = brussels(g.jour, g.heure) - Date.now() < 24 * 3600e3;
+        if (!confirm(g.membres.length ? GE(late ? "leaveAskLate" : "leaveAsk") : LV("cancelAsk"))) return;
+        sb.rpc("sg_leader_leave", {p_ride:id}).then(chk).then(function(r){ toast(r === "cancelled" ? LV("cancelled") : GE("left")); history.replaceState(null, "", "#mes-sorties"); return reload(); }, fail); });
     }
     if (h === "admin") {
       rebind(q("[data-lb-save]"), function(){
@@ -1404,7 +1423,7 @@ var SG_INVCANDS = null;
     fr:{priv:"Ton parcours sera visible par toutes les personnes qui voient la sortie. Fais-le partir du point de rendez-vous, jamais de chez toi. Pour un .gpx, les 500 premiers et derniers mètres sont retirés automatiquement, sauf près du point de rendez-vous.", route:"Parcours (facultatif)", none:"Pas de parcours", reuse:"Reprendre un parcours", link:"Lien Strava, Komoot ou RideWithGPS", linkPh:"https://www.komoot.com/tour/…", gpx:"ou déposer un fichier .gpx",
       km:"Distance (km)", dplus:"Dénivelé (m)", badLink:"Lien non reconnu : colle un lien Strava, Komoot ou RideWithGPS.", badGpx:"Ce fichier .gpx n'a pas pu être lu.", cutHint:"Touche le tracé pour marquer un raccourci (où on peut couper).",
       cut:function(k){ return "Raccourci possible au km " + k; }, cutClear:"Retirer le raccourci", diff:"Difficulté", diffL:["Facile","Accessible","Moyen","Exigeant","Très exigeant"], see:"Voir le parcours",
-      dl:"Télécharger le .gpx", pass:"Passages estimés", start:"Départ", finish:"Arrivée", atCut:"Raccourci", sup:"Accompagné de", supL:{balai:"Voiture balai", ravito:"Ravitaillement", meca:"Mécano"},
+      dl:"Télécharger le .gpx", pass:"Passages estimés", start:"Départ", finish:"Arrivée", atCut:"Raccourci", sup:"Accompagné de", supL:{balai:"Voiture balai", ravito:"Ravitaillement", meca:"Mécano", covoit:"Covoiturage"}, opts:"Options", covFrom:function(l){ return "Covoiturage au départ de " + l; }, covHint:"Covoiturage entre membres : organisez-vous dans le chat du groupe, rendez-vous dans un lieu public, jamais au domicile. Pas de bénéfice : au plus un partage des frais réels (carburant, péage).",
       more:"Plus de détails", moreHint:"Nom, ambiance, taille du groupe, parcours, accompagnement…", redo:"Refaire ma dernière sortie", redoAsk:function(d, h, l){ return "Publier la même sortie " + d + " à " + h + " (" + l + ") ?"; },
       redoNone:"Pas encore de sortie à refaire.", gd:"Grand Départ SportsGroup", gdSub:"Un parcours pour tous, plusieurs vagues d'allure. Les plus lents partent en premier : tout le monde se retrouve à l'arrivée.",
       wave:function(a){ return "Vague " + a + " km/h"; }, waveJoin:"Rejoindre cette vague", waveIn:"Tu es inscrit·e", waveFull:"Complet", waveN:function(n, m){ return n + " / " + m + " inscrits"; }, waveLeader:"Chef de file",
@@ -1412,7 +1431,7 @@ var SG_INVCANDS = null;
     nl:{priv:"Je parcours is zichtbaar voor iedereen die de rit ziet. Laat het vertrekken aan het verzamelpunt, nooit bij jou thuis. Bij een .gpx worden de eerste en laatste 500 meter automatisch verwijderd, behalve vlak bij het verzamelpunt.", route:"Parcours (optioneel)", none:"Geen parcours", reuse:"Een parcours hergebruiken", link:"Link van Strava, Komoot of RideWithGPS", linkPh:"https://www.komoot.com/tour/…", gpx:"of een .gpx-bestand toevoegen",
       km:"Afstand (km)", dplus:"Hoogtemeters", badLink:"Link niet herkend: plak een link van Strava, Komoot of RideWithGPS.", badGpx:"Dit .gpx-bestand kon niet gelezen worden.", cutHint:"Tik op het parcours om een afsnijpunt te markeren.",
       cut:function(k){ return "Afsnijden mogelijk bij km " + k; }, cutClear:"Afsnijpunt wissen", diff:"Moeilijkheid", diffL:["Makkelijk","Toegankelijk","Gemiddeld","Zwaar","Zeer zwaar"], see:"Parcours bekijken",
-      dl:".gpx downloaden", pass:"Geschatte doorkomst", start:"Vertrek", finish:"Aankomst", atCut:"Afsnijpunt", sup:"Begeleid door", supL:{balai:"Bezemwagen", ravito:"Bevoorrading", meca:"Mecanicien"},
+      dl:".gpx downloaden", pass:"Geschatte doorkomst", start:"Vertrek", finish:"Aankomst", atCut:"Afsnijpunt", sup:"Begeleid door", supL:{balai:"Bezemwagen", ravito:"Bevoorrading", meca:"Mecanicien", covoit:"Carpoolen"}, opts:"Opties", covFrom:function(l){ return "Carpoolen vanuit " + l; }, covHint:"Carpoolen tussen leden: spreek af in de groepschat, op een openbare plaats, nooit aan iemands huis. Geen winst: hoogstens een verdeling van de echte kosten (brandstof, tol).",
       more:"Meer details", moreHint:"Naam, sfeer, groepsgrootte, parcours, begeleiding…", redo:"Mijn laatste rit opnieuw", redoAsk:function(d, h, l){ return "Dezelfde rit publiceren op " + d + " om " + h + " (" + l + ")?"; },
       redoNone:"Nog geen rit om te herhalen.", gd:"SportsGroup Grand Départ", gdSub:"Eén parcours voor iedereen, meerdere snelheidsgroepen. De traagsten vertrekken eerst: iedereen komt samen aan.",
       wave:function(a){ return "Groep " + a + " km/u"; }, waveJoin:"Bij deze groep", waveIn:"Je bent ingeschreven", waveFull:"Volzet", waveN:function(n, m){ return n + " / " + m + " ingeschreven"; }, waveLeader:"Kopman",
@@ -1420,7 +1439,7 @@ var SG_INVCANDS = null;
     en:{priv:"Your route will be visible to everyone who can see the ride. Start it at the meeting point, never at your home. For a .gpx, the first and last 500 metres are removed automatically, except near the meeting point.", route:"Route (optional)", none:"No route", reuse:"Reuse a route", link:"Strava, Komoot or RideWithGPS link", linkPh:"https://www.komoot.com/tour/…", gpx:"or drop a .gpx file",
       km:"Distance (km)", dplus:"Elevation (m)", badLink:"Link not recognised: paste a Strava, Komoot or RideWithGPS link.", badGpx:"This .gpx file could not be read.", cutHint:"Tap the route to mark a shortcut (where you can cut).",
       cut:function(k){ return "Shortcut possible at km " + k; }, cutClear:"Remove shortcut", diff:"Difficulty", diffL:["Easy","Accessible","Moderate","Hard","Very hard"], see:"See the route",
-      dl:"Download .gpx", pass:"Estimated times", start:"Start", finish:"Finish", atCut:"Shortcut", sup:"Accompanied by", supL:{balai:"Sag wagon", ravito:"Feed station", meca:"Mechanic"},
+      dl:"Download .gpx", pass:"Estimated times", start:"Start", finish:"Finish", atCut:"Shortcut", sup:"Accompanied by", supL:{balai:"Sag wagon", ravito:"Feed station", meca:"Mechanic", covoit:"Car-sharing"}, opts:"Options", covFrom:function(l){ return "Car-sharing from " + l; }, covHint:"Car-sharing between members: arrange it in the group chat, meet in a public place, never at someone's home. No profit: at most a split of real costs (fuel, tolls).",
       more:"More details", moreHint:"Name, mood, group size, route, support…", redo:"Repeat my last ride", redoAsk:function(d, h, l){ return "Publish the same ride on " + d + " at " + h + " (" + l + ")?"; },
       redoNone:"No ride to repeat yet.", gd:"SportsGroup Grand Départ", gdSub:"One route for everyone, several pace waves. The slowest start first so everyone meets at the finish.",
       wave:function(a){ return "Wave " + a + " km/h"; }, waveJoin:"Join this wave", waveIn:"You're in", waveFull:"Full", waveN:function(n, m){ return n + " / " + m + " registered"; }, waveLeader:"Ride leader",
@@ -1428,14 +1447,20 @@ var SG_INVCANDS = null;
     de:{priv:"Deine Strecke ist für alle sichtbar, die die Ausfahrt sehen. Lass sie am Treffpunkt beginnen, nie bei dir zu Hause. Bei einer .gpx werden die ersten und letzten 500 Meter automatisch entfernt, außer in der Nähe des Treffpunkts.", route:"Strecke (optional)", none:"Keine Strecke", reuse:"Strecke wiederverwenden", link:"Link von Strava, Komoot oder RideWithGPS", linkPh:"https://www.komoot.com/tour/…", gpx:"oder eine .gpx-Datei ablegen",
       km:"Distanz (km)", dplus:"Höhenmeter", badLink:"Link nicht erkannt: Füge einen Link von Strava, Komoot oder RideWithGPS ein.", badGpx:"Diese .gpx-Datei konnte nicht gelesen werden.", cutHint:"Tippe auf die Strecke, um eine Abkürzung zu markieren.",
       cut:function(k){ return "Abkürzung möglich bei km " + k; }, cutClear:"Abkürzung entfernen", diff:"Schwierigkeit", diffL:["Leicht","Zugänglich","Mittel","Anspruchsvoll","Sehr anspruchsvoll"], see:"Strecke ansehen",
-      dl:".gpx herunterladen", pass:"Geschätzte Zeiten", start:"Start", finish:"Ziel", atCut:"Abkürzung", sup:"Begleitet von", supL:{balai:"Besenwagen", ravito:"Verpflegung", meca:"Mechaniker"},
+      dl:".gpx herunterladen", pass:"Geschätzte Zeiten", start:"Start", finish:"Ziel", atCut:"Abkürzung", sup:"Begleitet von", supL:{balai:"Besenwagen", ravito:"Verpflegung", meca:"Mechaniker", covoit:"Fahrgemeinschaft"}, opts:"Optionen", covFrom:function(l){ return "Fahrgemeinschaft ab " + l; }, covHint:"Fahrgemeinschaft unter Mitgliedern: Absprache im Gruppenchat, Treffpunkt an einem öffentlichen Ort, nie an der Haustür. Kein Gewinn: höchstens eine Teilung der echten Kosten (Sprit, Maut).",
       more:"Mehr Details", moreHint:"Name, Stimmung, Gruppengröße, Strecke, Begleitung…", redo:"Meine letzte Ausfahrt wiederholen", redoAsk:function(d, h, l){ return "Dieselbe Ausfahrt am " + d + " um " + h + " (" + l + ") veröffentlichen?"; },
       redoNone:"Noch keine Ausfahrt zum Wiederholen.", gd:"SportsGroup Grand Départ", gdSub:"Eine Strecke für alle, mehrere Tempogruppen. Die Langsamsten starten zuerst, alle treffen sich im Ziel.",
       wave:function(a){ return "Gruppe " + a + " km/h"; }, waveJoin:"Dieser Gruppe beitreten", waveIn:"Du bist dabei", waveFull:"Voll", waveN:function(n, m){ return n + " / " + m + " angemeldet"; }, waveLeader:"Gruppenleiter",
       waves:"Die Gruppen", otherWaves:"Die anderen Gruppen des Grand Départ", joined:"Anmeldung gespeichert. Bis zum Start!", gdSafety:"Unter 50 pro Gruppe, wie es die Straßenverkehrsordnung verlangt."}
   };
   function RTT(k){ var t = RT[LANG] || RT.fr; return t[k] != null ? t[k] : RT.fr[k]; }
-  var SUP_IC = {balai:"🚐", ravito:"🥤", meca:"🔧"};
+  var SUP_IC = {balai:"🚐", ravito:"🥤", meca:"🔧", covoit:"🚗"};
+  /* Options proposées selon le sport : balai, ravito et mécano surtout pour le vélo ; covoiturage pour tous */
+  var SUP_BY_SPORT = {velo:["balai","ravito","meca","covoit"], course:["ravito","covoit"], rando:["covoit"], natation:["covoit"], muscu:["covoit"], padel:["covoit"]};
+  function supAllowed(){ return SUP_BY_SPORT[SPORT_KEY] || ["covoit"]; }
+  function supOk(list){ var a = supAllowed(); return (list || []).filter(function(k){ return a.indexOf(k) >= 0; }); }
+  function lieuName(l){ return LIEUX[l] && LIEUX[l].nom ? LIEUX[l].nom[LANG] || LIEUX[l].nom.fr : (l || ""); }
+  function supLabel(k, lieu){ return k === "covoit" && lieu ? RTT("covFrom")(lieuName(lieu)) : RTT("supL")[k]; }
 
   /* GPX → tracé simplifié, distance, dénivelé, difficulté */
   function hav(a, b){ var R = 6371, dLa = (b[0] - a[0]) * Math.PI / 180, dLo = (b[1] - a[1]) * Math.PI / 180;
@@ -1493,7 +1518,7 @@ var SG_INVCANDS = null;
   function diffDots(n){ var s = ""; for (var i = 1; i <= 5; i++) s += '<i class="' + (i <= n ? "on" : "") + '"></i>'; return '<span class="rt-diff" aria-label="' + esc(RTT("diffL")[n - 1] || "") + '">' + s + "</span>"; }
   function gpxOut(r){ return '<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="SportsGroup" xmlns="http://www.topografix.com/GPX/1/1"><trk><name>' + esc(r.name || "SportsGroup") + "</name><trkseg>" +
     r.pts.map(function(p){ return '<trkpt lat="' + p[0] + '" lon="' + p[1] + '">' + (p[2] != null ? "<ele>" + p[2] + "</ele>" : "") + "</trkpt>"; }).join("") + "</trkseg></trk></gpx>"; }
-  function supChips(sup){ return (sup || []).map(function(k){ return SUP_IC[k] ? '<span class="chip sup" title="' + esc(RTT("supL")[k]) + '">' + SUP_IC[k] + " " + esc(RTT("supL")[k]) + "</span>" : ""; }).join(""); }
+  function supChips(sup, lieu){ return (sup || []).map(function(k){ return SUP_IC[k] ? '<span class="chip sup" title="' + esc(supLabel(k, lieu)) + '">' + SUP_IC[k] + " " + esc(supLabel(k, lieu)) + "</span>" : ""; }).join(""); }
 
   /* Fiche parcours sur la page d'un groupe */
   function routeCard(g){
@@ -1523,14 +1548,16 @@ var SG_INVCANDS = null;
       '<div class="rt-prev">' + (r && r.pts ? routeSvg(r, true) + '<p class="hint">' + (r.cut != null ? "✂ " + esc(RTT("cut")(cutKm(r))) + ' · <button type="button" class="linkbtn" data-rt-cutx>' + RTT("cutClear") + "</button>" : RTT("cutHint")) + "</p>" : "") + "</div>" +
       (r ? '<button type="button" class="linkbtn" data-rt-none>' + RTT("none") + "</button>" : "") + "</div>";
   }
-  function supBoxHtml(){ var s = S.form.support || [];
-    return '<fieldset class="sup-box"><legend>' + RTT("sup") + '</legend><div class="sup-row">' + ["balai","ravito","meca"].map(function(k){
-      return '<label class="sup-opt"><input type="checkbox" data-sup="' + k + '"' + (s.indexOf(k) >= 0 ? " checked" : "") + '><span><b aria-hidden="true">' + SUP_IC[k] + "</b>" + esc(RTT("supL")[k]) + "</span></label>"; }).join("") + "</div></fieldset>"; }
+  function supBoxHtml(lieu){ var s = S.form.support || [], a = supAllowed();
+    if (lieu == null) { var li = document.querySelector("#f #lieu"); lieu = li ? li.value : ""; }
+    return '<fieldset class="sup-box"><legend>' + RTT(a.length > 1 ? "sup" : "opts") + '</legend><div class="sup-row">' + a.map(function(k){
+      return '<label class="sup-opt"><input type="checkbox" data-sup="' + k + '"' + (s.indexOf(k) >= 0 ? " checked" : "") + '><span><b aria-hidden="true">' + SUP_IC[k] + '</b><i class="sup-l" data-sup-l="' + k + '">' + esc(supLabel(k, lieu)) + "</i></span></label>"; }).join("") + "</div>" +
+      '<p class="sga-hint sup-cov" ' + (s.indexOf("covoit") >= 0 ? "" : "hidden") + ">🚗 " + esc(RTT("covHint")) + "</p></fieldset>"; }
   function lastLed(){ return (S.past || []).concat(GROUPES.filter(function(g){ return g.leaderMe && isUuid(g.id); })).filter(function(g){ return !g.event_id && (g.leader === S.uid || g.leaderMe); })
     .sort(function(a, b){ return (b.jour + b.heure) > (a.jour + a.heure) ? 1 : -1; })[0] || null; }
   function formEnhance(q){
     var f = q("#f"); if (!f || f.dataset.mode !== "lead" || f.querySelector(".lv-more")) return;
-    if (!S.form.prefilled) { S.form.prefilled = true; var L0 = lastLed(); if (L0) { if (S.form.support == null) S.form.support = (L0.support || []).slice(); } }
+    if (!S.form.prefilled) { S.form.prefilled = true; var L0 = lastLed(); if (L0) { if (S.form.support == null) S.form.support = supOk(L0.support); } }
     var det = document.createElement("details"); det.className = "lv-more"; if (S.form.moreOpen) det.open = true;
     det.innerHTML = "<summary><b>" + RTT("more") + '</b><small class="muted">' + RTT("moreHint") + '</small></summary><div class="stack lv-more-in" style="gap:14px"></div>';
     var inner = det.querySelector(".lv-more-in"), sub = f.querySelector("button[type=submit]");
@@ -1570,7 +1597,13 @@ var SG_INVCANDS = null;
       xy.forEach(function(q, i){ var d = (q[0] - x) * (q[0] - x) + (q[1] - y) * (q[1] - y); if (d < bd) { bd = d; best = i; } });
       if (best > 0 && best < xy.length - 1) { S.form.route.cut = best; redraw(); } });
     root.querySelectorAll("[data-sup]").forEach(function(c){ c.addEventListener("change", function(){
-      S.form.support = Array.from(root.querySelectorAll("[data-sup]:checked")).map(function(x){ return x.dataset.sup; }); }); });
+      S.form.support = Array.from(root.querySelectorAll("[data-sup]:checked")).map(function(x){ return x.dataset.sup; });
+      var hc = c.closest(".sup-box") && c.closest(".sup-box").querySelector(".sup-cov"); if (hc) hc.hidden = S.form.support.indexOf("covoit") < 0; }); });
+    /* « Covoiturage au départ de … » suit la commune choisie */
+    /* (#lieu est un champ caché rempli par la recherche de lieu : on relit sa valeur après chaque saisie ou choix) */
+    var fm = root.closest ? root.closest("#f") : null; if (fm && !fm.dataset.supb) { fm.dataset.supb = 1; var upd = function(){ setTimeout(function(){ var lv = fm.querySelector("#lieu"); if (!lv) return;
+      fm.querySelectorAll('[data-sup-l="covoit"]').forEach(function(x){ var t = supLabel("covoit", lv.value); if (x.textContent !== t) x.textContent = t; }); }, 0); };
+      ["click", "change", "input", "keydown"].forEach(function(ev){ fm.addEventListener(ev, upd); }); }
   }
   function redoLast(f){
     var L = lastLed(); if (!L) { toast(RTT("redoNone")); return; }
@@ -1581,7 +1614,7 @@ var SG_INVCANDS = null;
     demande.jour = d; demande.heure = L.heure; demande.duree = L.duree; demande.allure = L.allure; demande.lieu = L.lieu; demande.velo = L.velo || demande.velo; demande.nerv = L.nerv == null ? demande.nerv : L.nerv;
     demande.max = L.max; demande.virt = isVirt(L) ? 1 : 0; demande.place = null;
     leadForm.nom = typeof L.nom === "string" ? L.nom : ""; leadForm.mods = (L.mods || []).slice(); leadForm.favFirst = L.favFirst !== false; leadForm.vis = 0; leadForm.inv = []; leadForm.meteo = !!L.meteo;
-    S.form.rdv = L.rdv || ""; S.form.adr = L.adr || ""; S.form.route = L.route ? JSON.parse(JSON.stringify(L.route)) : null; if (S.form.route) S.form.route.src = "same"; S.form.support = (L.support || []).slice();
+    S.form.rdv = L.rdv || ""; S.form.adr = L.adr || ""; S.form.route = L.route ? JSON.parse(JSON.stringify(L.route)) : null; if (S.form.route) S.form.route.src = "same"; S.form.support = supOk(L.support);
     rerender();
     setTimeout(function(){ var f2 = document.querySelector("#main #f"); if (f2) { var b = f2.querySelector("button[type=submit]"); if (f2.requestSubmit) f2.requestSubmit(b); else b.click(); } }, 150);
   }
@@ -1647,7 +1680,7 @@ var SG_INVCANDS = null;
   rideTile = function(g){
     var h = _rideTile.apply(this, arguments), add = "";
     if (g.route && (g.route.km || g.route.pts)) add += '<span class="chip num">🗺 ' + (g.route.km ? g.route.km + " km" : "") + (g.route.dplus ? " · " + fmtN(g.route.dplus) + " m D+" : "") + "</span>";
-    (g.support || []).forEach(function(k){ if (SUP_IC[k]) add += '<span class="chip sup" title="' + esc(RTT("supL")[k]) + '">' + SUP_IC[k] + "</span>"; });
+    (g.support || []).forEach(function(k){ if (SUP_IC[k]) add += '<span class="chip sup" title="' + esc(supLabel(k, g.lieu)) + '">' + SUP_IC[k] + "</span>"; });
     if (g.event_id) h = h.replace("<h3>", '<span class="gd-badge">🏁 ' + RTT("gd") + "</span><h3>");
     if (add) { var at = h.indexOf('<div class="chips">'); if (at >= 0) { var end = h.indexOf("</div>", at); h = h.slice(0, end) + add + h.slice(end); } }
     return h;
@@ -1655,7 +1688,8 @@ var SG_INVCANDS = null;
   var _vGroupe3 = vGroupe;
   vGroupe = function(id){
     var h = _vGroupe3.apply(this, arguments), g = GROUPES.find(function(x){ return x.id === id; }); if (!g) return h;
-    if (g.support && g.support.length) { var at = h.indexOf('<div class="chips">'); if (at >= 0) { var end = h.indexOf("</div>", at); h = h.slice(0, end) + supChips(g.support) + h.slice(end); } }
+    if (g.support && g.support.length) { var at = h.indexOf('<div class="chips">'); if (at >= 0) { var end = h.indexOf("</div>", at);
+      h = h.slice(0, end) + supChips(g.support, g.lieu) + "</div>" + (g.support.indexOf("covoit") >= 0 ? '<p class="sga-hint sup-cov">🚗 ' + esc(RTT("covHint")) + "</p>" : "") + h.slice(end + 6); } }
     if (g.event_id) { var e = S.events.find(function(x){ return x.id === g.event_id; }); if (e) h = h.replace("<h1>", '<span class="gd-badge">🏁 ' + RTT("gd") + " · " + esc(e.nom) + "</span><h1>"); }
     var rc = routeCard(g); if (rc) { var m = h.indexOf('<section class="map">'); if (m < 0) m = h.indexOf('<section class="card stack virtcard">'); if (m >= 0) h = h.slice(0, m) + rc + h.slice(m); else h += rc; }
     if (g.event_id) { var others = S.evRides.filter(function(r){ return r.event_id === g.event_id && r.id !== g.id; });
@@ -1685,7 +1719,7 @@ var SG_INVCANDS = null;
         var v = function(k){ return adm.querySelector('[data-gd="' + k + '"]').value.trim(); };
         var paces = v("allures").split(/[,; ]+/).map(Number).filter(function(a){ return a >= 5 && a <= 60; }).sort(function(a, b){ return a - b; }).slice(0, 6);
         if (!v("nom") || !paces.length || !v("heure")) { toast("Il faut un nom, une heure et au moins une allure."); return; }
-        var route = S.form.route, sup = S.form.support || [], btn = adm.querySelector("[data-gd-create]"); btn.disabled = true;
+        var route = S.form.route, sup = supOk(S.form.support), btn = adm.querySelector("[data-gd-create]"); btn.disabled = true;
         sb.from("events").insert({sport:SPORT_KEY, nom:v("nom").slice(0, 80), jour:v("jour"), lieu:v("lieu"), rdv:v("rdv").slice(0, 120), note:v("note").slice(0, 500), created_by:S.uid}).select("id").single().then(chk).then(function(ev){
           var L = LIEUX[v("lieu")] || {};
           var rows = paces.map(function(a, i){ return {sport:SPORT_KEY, leader:S.uid, event_id:ev.id, nom:(v("nom") + " · " + a + " km/h").slice(0, 80), lieu:v("lieu"), rdv:v("rdv").slice(0, 120) || (L.rdv || v("lieu")), adr:L.adr || "",
@@ -2093,6 +2127,321 @@ var SG_INVCANDS = null;
       u.searchParams.delete("code"); u.searchParams.delete("error"); u.searchParams.delete("error_code"); u.searchParams.delete("error_description");
       history.replaceState(null, "", u.pathname + u.search + (location.hash && !/error/.test(location.hash) ? location.hash : ""));
     }, 1500); } catch(e) {} })();
+
+  /* ---------- Modifier un groupe, chef de file qui se retire, retards annoncés (CGU art. 5.2 bis) ----------
+     Tant que personne n'a rejoint : tout se corrige. Ensuite : corrections jusqu'à 24 h avant (les membres voient ce qui a changé).
+     Dans les 24 dernières heures : plus de jour, d'heure, de lieu ni d'allure. Le chef de file ne peut plus annuler un groupe rejoint :
+     il se retire, le premier membre volontaire reprend le rôle, sinon chacun dit « je maintiens » (à 2 ou plus, la sortie a lieu). */
+  var GET = {
+  fr:{edit:"✏️ Modifier le groupe", editFree:"Personne n'a encore rejoint : tu peux tout corriger.",
+    editSoon:"Des membres ont rejoint : ils verront ce qui a changé. Jusqu'à 24 h avant le départ, tu peux encore corriger le jour, l'heure, le lieu et l'allure.",
+    editLocked:"Moins de 24 h avant le départ : le jour, l'heure, le point de rendez-vous et l'allure ne changent plus, les membres se sont organisés.",
+    editCommune:"Pour changer de commune, annule le groupe tant que personne ne l'a rejoint et crées-en un autre.",
+    fJour:"Jour", fHeure:"Heure", fRdv:"Point de rendez-vous", fAdr:"Adresse", fAllure:"Allure (km/h)", fDuree:"Durée (h)", fMax:"Places", fNom:"Nom du groupe",
+    save:"Enregistrer", saved:"Groupe modifié.", savedN:"Groupe modifié. Les membres sont prévenus.", nothing:"Rien n'a changé.", bad:"Vérifie les valeurs.",
+    fields:{jour:"jour", heure:"heure", lieu:"commune", rdv:"point de rendez-vous", allure:"allure", duree:"durée", deniv:"dénivelé", nerv:"ambiance", max:"places", nom:"nom", route:"parcours", support:"options"},
+    chat:function(l){ return "✏️ Groupe modifié : " + l + "."; }, edited:function(d, l){ return "✏️ Modifié par le chef de file " + d + " : " + l + "."; },
+    leave:"Me retirer du groupe", leaveAsk:"Te retirer du groupe ? Il continue sans toi : les membres sont prévenus et l'un d'eux peut reprendre le rôle de chef de file.",
+    leaveAskLate:"Le départ est dans moins de 24 h. Si personne ne reprend le rôle de chef de file, tu perds 5 points de confiance. Te retirer quand même ?",
+    left:"Tu t'es retiré. Le groupe est prévenu.", orphanT:"🚩 Le chef de file s'est retiré",
+    orphanTxt:"Le groupe reste ouvert. Quelqu'un reprend le rôle ? Sinon, dites si vous maintenez : à 2 ou plus, la sortie a lieu.",
+    take:"Je reprends le rôle de chef de file", taken:"Tu es le nouveau chef de file. Merci !", takenChat:"🙋 Je reprends le rôle de chef de file.", tooLate:"Quelqu'un a déjà repris le rôle.",
+    keep:"Je maintiens", quit:"Je me retire", kept:"Noté : tu maintiens.", keepN:function(n){ return n + (n > 1 ? " maintiennent" : " maintient"); },
+    happens:"La sortie a lieu : au moins 2 personnes maintiennent.", alt:"Ou rejoindre un groupe proche :", noAlt:"Pas d'autre groupe proche ce jour-là pour l'instant.",
+    oldMe:"Tu t'es retiré de ce groupe.", orphanChip:"sans chef de file",
+    lateT:"⏱ Prévenir d'un retard", lateHint:"Prévenir est toujours mieux. Les 2 premiers retards annoncés sur 90 jours ne comptent pas, ensuite -2 points chacun.",
+    lateChat:function(m){ return "⏱ J'arrive avec " + m + " min de retard."; }, lateDone:function(m){ return "Le groupe sait que tu arrives avec " + m + " min de retard."; },
+    nOrphan:function(g){ return "Le chef de file de <b>" + g + "</b> s'est retiré : reprends le rôle ou dis si tu maintiens."; },
+    nEdited:function(g, l){ return "<b>" + g + "</b> a été modifié : " + l + "."; }, nLate:function(n, g, m){ return "<b>" + n + "</b> arrive avec " + m + " min de retard · " + g; },
+    trustT:"Ponctualité et engagements", trustLeave:function(n){ return "Retraits de chef de file à moins de 24 h, sans repreneur : " + n + " (-5 points chacun)"; },
+    trustLate:function(n){ return "Retards annoncés sur 90 jours : " + n + " (les 2 premiers ne comptent pas, puis -2 points chacun)"; },
+    trustRule:"Comme les avis, ces points s'effacent : poids plein pendant 30 jours, moitié jusqu'à 90 jours."},
+  nl:{edit:"✏️ Groep aanpassen", editFree:"Nog niemand heeft zich aangesloten: je kunt alles aanpassen.",
+    editSoon:"Er hebben zich leden aangesloten: ze zien wat er veranderd is. Tot 24 uur voor de start kun je dag, uur, plaats en tempo nog aanpassen.",
+    editLocked:"Minder dan 24 uur voor de start: dag, uur, verzamelpunt en tempo veranderen niet meer, de leden hebben zich georganiseerd.",
+    editCommune:"Om van gemeente te veranderen: annuleer de groep zolang niemand zich heeft aangesloten en maak een nieuwe.",
+    fJour:"Dag", fHeure:"Uur", fRdv:"Verzamelpunt", fAdr:"Adres", fAllure:"Tempo (km/u)", fDuree:"Duur (u)", fMax:"Plaatsen", fNom:"Naam van de groep",
+    save:"Opslaan", saved:"Groep aangepast.", savedN:"Groep aangepast. De leden zijn verwittigd.", nothing:"Er is niets veranderd.", bad:"Controleer de waarden.",
+    fields:{jour:"dag", heure:"uur", lieu:"gemeente", rdv:"verzamelpunt", allure:"tempo", duree:"duur", deniv:"hoogtemeters", nerv:"sfeer", max:"plaatsen", nom:"naam", route:"parcours", support:"opties"},
+    chat:function(l){ return "✏️ Groep aangepast: " + l + "."; }, edited:function(d, l){ return "✏️ Aangepast door de kopman " + d + ": " + l + "."; },
+    leave:"Me terugtrekken uit de groep", leaveAsk:"Je terugtrekken uit de groep? Ze gaat verder zonder jou: de leden worden verwittigd en een van hen kan kopman worden.",
+    leaveAskLate:"De start is binnen 24 uur. Als niemand kopman wordt, verlies je 5 vertrouwenspunten. Toch terugtrekken?",
+    left:"Je hebt je teruggetrokken. De groep is verwittigd.", orphanT:"🚩 De kopman heeft zich teruggetrokken",
+    orphanTxt:"De groep blijft open. Wordt iemand kopman? Zo niet, zeg of je blijft: met 2 of meer gaat de rit door.",
+    take:"Ik word kopman", taken:"Jij bent de nieuwe kopman. Bedankt!", takenChat:"🙋 Ik neem de rol van kopman over.", tooLate:"Iemand anders is al kopman geworden.",
+    keep:"Ik blijf", quit:"Ik trek me terug", kept:"Genoteerd: je blijft.", keepN:function(n){ return n + (n > 1 ? " blijven" : " blijft"); },
+    happens:"De rit gaat door: minstens 2 mensen blijven.", alt:"Of sluit je aan bij een groep in de buurt:", noAlt:"Voorlopig geen andere groep in de buurt die dag.",
+    oldMe:"Je hebt je uit deze groep teruggetrokken.", orphanChip:"zonder kopman",
+    lateT:"⏱ Laten weten dat je later bent", lateHint:"Verwittigen is altijd beter. De eerste 2 gemelde vertragingen op 90 dagen tellen niet, daarna -2 punten per keer.",
+    lateChat:function(m){ return "⏱ Ik ben " + m + " min later."; }, lateDone:function(m){ return "De groep weet dat je " + m + " min later bent."; },
+    nOrphan:function(g){ return "De kopman van <b>" + g + "</b> heeft zich teruggetrokken: word kopman of zeg of je blijft."; },
+    nEdited:function(g, l){ return "<b>" + g + "</b> is aangepast: " + l + "."; }, nLate:function(n, g, m){ return "<b>" + n + "</b> is " + m + " min later · " + g; },
+    trustT:"Stiptheid en afspraken", trustLeave:function(n){ return "Als kopman teruggetrokken binnen 24 uur, zonder overname: " + n + " (-5 punten per keer)"; },
+    trustLate:function(n){ return "Gemelde vertragingen op 90 dagen: " + n + " (de eerste 2 tellen niet, daarna -2 punten per keer)"; },
+    trustRule:"Net als de beoordelingen verdwijnen deze punten: volle weging 30 dagen, de helft tot 90 dagen."},
+  en:{edit:"✏️ Edit the group", editFree:"Nobody has joined yet: you can change everything.",
+    editSoon:"Members have joined: they will see what changed. Up to 24 h before the start you can still change the day, time, place and pace.",
+    editLocked:"Less than 24 h before the start: the day, time, meeting point and pace can no longer change, members have made plans.",
+    editCommune:"To change the town, cancel the group while nobody has joined and create a new one.",
+    fJour:"Day", fHeure:"Time", fRdv:"Meeting point", fAdr:"Address", fAllure:"Pace (km/h)", fDuree:"Duration (h)", fMax:"Places", fNom:"Group name",
+    save:"Save", saved:"Group updated.", savedN:"Group updated. Members have been told.", nothing:"Nothing changed.", bad:"Check the values.",
+    fields:{jour:"day", heure:"time", lieu:"town", rdv:"meeting point", allure:"pace", duree:"duration", deniv:"climbing", nerv:"mood", max:"places", nom:"name", route:"route", support:"options"},
+    chat:function(l){ return "✏️ Group updated: " + l + "."; }, edited:function(d, l){ return "✏️ Changed by the ride leader " + d + ": " + l + "."; },
+    leave:"Step down from the group", leaveAsk:"Step down from the group? It goes on without you: members are told and one of them can take over as ride leader.",
+    leaveAskLate:"The start is less than 24 h away. If nobody takes over as ride leader, you lose 5 trust points. Step down anyway?",
+    left:"You stepped down. The group has been told.", orphanT:"🚩 The ride leader stepped down",
+    orphanTxt:"The group stays open. Will someone take over? If not, say whether you're still in: with 2 or more, the ride goes ahead.",
+    take:"I'll take over as ride leader", taken:"You're the new ride leader. Thanks!", takenChat:"🙋 I'm taking over as ride leader.", tooLate:"Someone already took over.",
+    keep:"I'm still in", quit:"I'm out", kept:"Noted: you're still in.", keepN:function(n){ return n + " still in"; },
+    happens:"The ride goes ahead: at least 2 people are still in.", alt:"Or join a nearby group:", noAlt:"No other nearby group that day for now.",
+    oldMe:"You stepped down from this group.", orphanChip:"no ride leader",
+    lateT:"⏱ Say you'll be late", lateHint:"Telling the group is always better. The first 2 announced delays in 90 days don't count, then -2 points each.",
+    lateChat:function(m){ return "⏱ I'll be " + m + " min late."; }, lateDone:function(m){ return "The group knows you'll be " + m + " min late."; },
+    nOrphan:function(g){ return "The ride leader of <b>" + g + "</b> stepped down: take over or say whether you're still in."; },
+    nEdited:function(g, l){ return "<b>" + g + "</b> was changed: " + l + "."; }, nLate:function(n, g, m){ return "<b>" + n + "</b> will be " + m + " min late · " + g; },
+    trustT:"Punctuality and commitments", trustLeave:function(n){ return "Stepped down as ride leader less than 24 h before, nobody took over: " + n + " (-5 points each)"; },
+    trustLate:function(n){ return "Announced delays in 90 days: " + n + " (the first 2 don't count, then -2 points each)"; },
+    trustRule:"Like reviews, these points fade: full weight for 30 days, half until 90 days."},
+  de:{edit:"✏️ Gruppe bearbeiten", editFree:"Noch niemand ist beigetreten: du kannst alles ändern.",
+    editSoon:"Mitglieder sind beigetreten: sie sehen, was sich geändert hat. Bis 24 Std. vor dem Start kannst du Tag, Uhrzeit, Ort und Tempo noch ändern.",
+    editLocked:"Weniger als 24 Std. vor dem Start: Tag, Uhrzeit, Treffpunkt und Tempo ändern sich nicht mehr, die Mitglieder haben sich darauf eingestellt.",
+    editCommune:"Um die Gemeinde zu ändern, sage die Gruppe ab, solange niemand beigetreten ist, und erstelle eine neue.",
+    fJour:"Tag", fHeure:"Uhrzeit", fRdv:"Treffpunkt", fAdr:"Adresse", fAllure:"Tempo (km/h)", fDuree:"Dauer (Std.)", fMax:"Plätze", fNom:"Name der Gruppe",
+    save:"Speichern", saved:"Gruppe geändert.", savedN:"Gruppe geändert. Die Mitglieder sind informiert.", nothing:"Nichts geändert.", bad:"Prüfe die Werte.",
+    fields:{jour:"Tag", heure:"Uhrzeit", lieu:"Gemeinde", rdv:"Treffpunkt", allure:"Tempo", duree:"Dauer", deniv:"Höhenmeter", nerv:"Stimmung", max:"Plätze", nom:"Name", route:"Strecke", support:"Optionen"},
+    chat:function(l){ return "✏️ Gruppe geändert: " + l + "."; }, edited:function(d, l){ return "✏️ Vom Gruppenleiter geändert " + d + ": " + l + "."; },
+    leave:"Mich aus der Gruppe zurückziehen", leaveAsk:"Dich aus der Gruppe zurückziehen? Sie geht ohne dich weiter: die Mitglieder werden informiert und eines von ihnen kann die Leitung übernehmen.",
+    leaveAskLate:"Der Start ist in weniger als 24 Std. Wenn niemand die Leitung übernimmt, verlierst du 5 Vertrauenspunkte. Trotzdem zurückziehen?",
+    left:"Du hast dich zurückgezogen. Die Gruppe ist informiert.", orphanT:"🚩 Der Gruppenleiter hat sich zurückgezogen",
+    orphanTxt:"Die Gruppe bleibt offen. Übernimmt jemand die Leitung? Sonst sagt, ob ihr dabei bleibt: ab 2 Personen findet die Ausfahrt statt.",
+    take:"Ich übernehme die Leitung", taken:"Du bist der neue Gruppenleiter. Danke!", takenChat:"🙋 Ich übernehme die Leitung.", tooLate:"Jemand hat die Leitung schon übernommen.",
+    keep:"Ich bleibe dabei", quit:"Ich ziehe mich zurück", kept:"Notiert: du bleibst dabei.", keepN:function(n){ return n + " bleiben dabei"; },
+    happens:"Die Ausfahrt findet statt: mindestens 2 Personen bleiben dabei.", alt:"Oder einer Gruppe in der Nähe beitreten:", noAlt:"Im Moment keine andere Gruppe in der Nähe an diesem Tag.",
+    oldMe:"Du hast dich aus dieser Gruppe zurückgezogen.", orphanChip:"ohne Gruppenleiter",
+    lateT:"⏱ Verspätung melden", lateHint:"Bescheid geben ist immer besser. Die ersten 2 gemeldeten Verspätungen in 90 Tagen zählen nicht, danach je -2 Punkte.",
+    lateChat:function(m){ return "⏱ Ich komme " + m + " Min. später."; }, lateDone:function(m){ return "Die Gruppe weiß, dass du " + m + " Min. später kommst."; },
+    nOrphan:function(g){ return "Der Gruppenleiter von <b>" + g + "</b> hat sich zurückgezogen: übernimm die Leitung oder sag, ob du dabei bleibst."; },
+    nEdited:function(g, l){ return "<b>" + g + "</b> wurde geändert: " + l + "."; }, nLate:function(n, g, m){ return "<b>" + n + "</b> kommt " + m + " Min. später · " + g; },
+    trustT:"Pünktlichkeit und Zusagen", trustLeave:function(n){ return "Als Gruppenleiter weniger als 24 Std. vorher zurückgezogen, ohne Übernahme: " + n + " (je -5 Punkte)"; },
+    trustLate:function(n){ return "Gemeldete Verspätungen in 90 Tagen: " + n + " (die ersten 2 zählen nicht, danach je -2 Punkte)"; },
+    trustRule:"Wie die Bewertungen verblassen diese Punkte: volles Gewicht 30 Tage, halbes bis 90 Tage."}
+  };
+  function GE(k){ var t = GET[LANG] || GET.fr; return t[k] != null ? t[k] : GET.fr[k]; }
+  var LATE_MIN = [5, 10, 15, 30];
+  function geStart(g){ return brussels(g.jour, g.heure).getTime(); }
+  function geLocked(g){ return g.membres.length > 0 && geStart(g) - Date.now() < 24 * 3600e3; }
+  function geFields(list){ var F = GE("fields"); return (list || []).map(function(f){ return F[f] || f; }).join(", "); }
+  function geAlt(g){
+    return GROUPES.filter(function(x){ return x.id !== g.id && !x.orphan && x.jour === g.jour && !!isVirt(x) === !!isVirt(g) && !joined.has(x.id) && nbMembres(x) < x.max && !hasBlocked(x)
+        && Math.abs(mins(x.heure) - mins(g.heure)) <= 120 && (isVirt(g) || distKm(x.lieu, g.lieu) <= 30) && geStart(x) > Date.now(); })
+      .sort(function(a, b){ return (distKm(a.lieu, g.lieu) - distKm(b.lieu, g.lieu)) || (Math.abs(mins(a.heure) - mins(g.heure)) - Math.abs(mins(b.heure) - mins(g.heure))); }).slice(0, 2);
+  }
+  function geEditHtml(g){
+    var lock = geLocked(g), dis = lock ? " disabled" : "", n = g.membres.length;
+    var inp = function(lab, k, type, val, extra){ return '<label>' + lab + '<input data-ge="' + k + '" type="' + type + '" value="' + esc(val == null ? "" : val) + '"' + (extra || "") + "></label>"; };
+    return '<details class="card stack ge-edit"' + (S.geOpen === g.id ? " open" : "") + ' data-ge-box><summary>' + GE("edit") + "</summary>" +
+      '<p class="hint">' + (lock ? GE("editLocked") : n ? GE("editSoon") : GE("editFree")) + "</p>" +
+      '<div class="ge-grid">' +
+      inp(GE("fJour"), "jour", "date", g.jour, ' min="' + TODAY + '" max="' + addIso(TODAY, 30) + '"' + dis) +
+      inp(GE("fHeure"), "heure", "time", g.heure, dis) +
+      (isVirt(g) ? "" : inp(GE("fRdv"), "rdv", "text", g.rdv, ' maxlength="120"' + dis) + inp(GE("fAdr"), "adr", "text", g.adr, ' maxlength="160"' + dis)) +
+      inp(GE("fAllure"), "allure", "number", g.allure, ' min="1" max="60" step="0.5"' + dis) +
+      inp(GE("fDuree"), "duree", "number", g.duree, ' min="0.5" max="12" step="0.5"' + dis) +
+      inp(GE("fMax"), "max", "number", g.max, ' min="' + Math.max(2, n + 1) + '" max="' + (g.event_id ? 49 : 50) + '" step="1"') +
+      inp(GE("fNom"), "nom", "text", typeof g.nom === "string" ? g.nom : "", ' maxlength="80"') +
+      '</div>' + (n ? "" : '<p class="hint">' + GE("editCommune") + "</p>") +
+      '<div class="row"><button type="button" class="btn btn-main" data-ge-save>' + GE("save") + "</button></div></details>";
+  }
+  function geOrphanHtml(g){
+    var n = g.keep.length, me = g.keep.indexOf(S.uid) >= 0, alt = geAlt(g);
+    return '<section class="card stack ge-orphan"><h2>' + GE("orphanT") + '</h2><p>' + GE("orphanTxt") + "</p>" +
+      '<button type="button" class="btn btn-main" data-ge-take>' + GE("take") + "</button>" +
+      '<div class="row ge-vote"><button type="button" class="btn ' + (me ? "btn-main" : "btn-ghost") + '" data-ge-keep' + (me ? ' aria-pressed="true" disabled' : "") + ">" + (me ? "✓ " : "") + GE("keep") + "</button>" +
+      '<button type="button" class="btn btn-ghost" data-ge-quit>' + GE("quit") + '</button><span class="muted num">' + esc(GE("keepN")(n)) + "</span></div>" +
+      (n >= 2 ? '<p class="hint ge-ok">✓ ' + GE("happens") + "</p>" : "") +
+      '<p class="muted ge-alt-t">' + (alt.length ? GE("alt") : GE("noAlt")) + "</p>" +
+      alt.map(function(x){ return '<a class="kv frow" href="#groupe-' + x.id + '"><span><b>' + esc(gname(x)) + '</b></span><span class="num">' + esc(lieu(x.lieu)) + " · " + x.heure + " · " + x.allure + " " + T("kmh") + "</span></a>"; }).join("") +
+      "</section>";
+  }
+  function geLateHtml(g){
+    var t = Date.now(), st = geStart(g);
+    var others = g.late.filter(function(k){ return k.user_id !== S.uid; }).map(function(k){ return '<p class="ge-late-of">⏱ ' + esc(msgName(k.user_id)) + " : +" + k.minutes + " min</p>"; }).join("");
+    if (t < st - 3 * 3600e3 || t > st + 30 * 60e3) return others ? '<section class="card stack ge-late">' + others + "</section>" : "";
+    var mine = g.late.filter(function(k){ return k.user_id === S.uid; })[0];
+    return '<section class="card stack ge-late"><h2>' + GE("lateT") + "</h2>" +
+      (mine ? '<p class="hint">✓ ' + esc(GE("lateDone")(mine.minutes)) + "</p>"
+            : '<div class="row ge-late-btns">' + LATE_MIN.map(function(m){ return '<button type="button" class="btn btn-ghost" data-ge-late="' + m + '">+' + m + " min</button>"; }).join("") + "</div>" +
+              '<p class="hint">' + GE("lateHint") + "</p>") + others + "</section>";
+  }
+  var _vGroupeGe = vGroupe;
+  vGroupe = function(id){
+    var h = _vGroupeGe.apply(this, arguments), g = GROUPES.find(function(x){ return x.id === id; });
+    if (!g || !g.live || !S.uid) return h;
+    var add = "", isIn = joined.has(g.id), future = geStart(g) > Date.now();
+    if (g.orphan) h = h.split(' <span class="tag">' + T("starter") + "</span>").join("");
+    if (g.editedAt && !g.leaderMe && isIn && g.editFields.length)
+      add += '<p class="hint ge-edited">' + esc(GE("edited")(fmtDate(String(g.editedAt).slice(0, 10), {day:"numeric", month:"long"}), geFields(g.editFields))) + "</p>";
+    if (g.orphan && isIn && future) add += geOrphanHtml(g);
+    if (g.orphan && !isIn && g.oldLeader === S.uid) add += '<p class="hint">' + GE("oldMe") + "</p>";
+    if (isIn && !g.orphan) add += geLateHtml(g);
+    if (g.leaderMe && isIn && future) add += geEditHtml(g);
+    if (!add) return h;
+    var at = h.indexOf('<div class="lv-acts">'); if (at < 0) at = h.indexOf('<section class="card stack">');
+    return at >= 0 ? h.slice(0, at) + add + h.slice(at) : h + add;
+  };
+  var _rideTileGe = rideTile;
+  rideTile = function(g){
+    var h = _rideTileGe.apply(this, arguments);
+    if (!g.orphan) return h;
+    var at = h.indexOf('<div class="chips">'); if (at < 0) return h;
+    var end = h.indexOf("</div>", at); return h.slice(0, end) + '<span class="chip ge-chip">🚩 ' + esc(GE("orphanChip")) + "</span>" + h.slice(end);
+  };
+  var _nitGe = SG_NITEMS;
+  SG_NITEMS = function(){
+    var out = _nitGe.apply(this, arguments); if (!S.uid) return out;
+    GROUPES.filter(function(g){ return joined.has(g.id) && g.live; }).forEach(function(g){
+      if (g.orphan && geStart(g) > Date.now()) out.unshift({id:"o-" + g.id + "-" + g.oldLeader, ic:"slot", html:GE("nOrphan")(esc(gname(g))), go:"groupe-" + g.id, ago:""});
+      if (g.editedAt && !g.leaderMe && g.editFields.length && geStart(g) > Date.now())
+        out.unshift({id:"e-" + g.id + "-" + g.editedAt, ic:"slot", html:GE("nEdited")(esc(gname(g)), esc(geFields(g.editFields))), go:"groupe-" + g.id, ago:""});
+      g.late.forEach(function(k){ if (k.user_id !== S.uid && Date.now() < geStart(g) + 3600e3)
+        out.unshift({id:"l-" + g.id + "-" + k.user_id, ic:"slot", html:GE("nLate")(esc(msgName(k.user_id)), esc(gname(g)), k.minutes), go:"groupe-" + g.id, ago:""}); });
+    });
+    return out;
+  };
+  var _vConfGe = vConfiance;
+  vConfiance = function(){
+    var h = _vConfGe.apply(this, arguments); if (!S.uid) return h;
+    var card = '<section class="card stack ge-trust"><h2>' + GE("trustT") + '</h2><p class="num">' + esc(GE("trustLeave")(TRUST.lateLeave || 0)) + '</p><p class="num">' + esc(GE("trustLate")(TRUST.lateArr || 0)) +
+      '</p><p class="muted" style="font-size:13.5px">' + GE("trustRule") + "</p></section>";
+    var at = h.lastIndexOf('<section class="card stack">'); return at >= 0 ? h.slice(0, at) + card + h.slice(at) : h + card;
+  };
+  function geChat(id, body){ return sb.from("messages").insert({ride_id:id, user_id:S.uid, body:body}).then(chk); }
+  var _bindGe = bind;
+  bind = function(h){
+    _bindGe.apply(this, arguments);
+    if (h.indexOf("groupe-") !== 0) return;
+    var id = h.slice(7), g = GROUPES.find(function(x){ return x.id === id; }); if (!g) return;
+    var q = function(s){ return document.querySelector("#main " + s); };
+    var box = q("[data-ge-box]");
+    if (box) {
+      box.addEventListener("toggle", function(){ S.geOpen = box.open ? id : null; });
+      rebind(box.querySelector("[data-ge-save]"), function(){
+        var v = function(k){ var i = box.querySelector('[data-ge="' + k + '"]'); return i ? i.value.trim() : null; };
+        var lock = geLocked(g), patch = {}, num = function(x){ return parseFloat(String(x).replace(",", ".")); };
+        var want = {nom:v("nom"), max:parseInt(v("max"), 10)};
+        if (!lock) { want.jour = v("jour"); want.heure = v("heure"); want.allure = num(v("allure")); want.duree = num(v("duree")); if (!isVirt(g)) { want.rdv = v("rdv"); want.adr = v("adr"); } }
+        if (!isFinite(want.max) || want.max < Math.max(2, g.membres.length + 1) || want.max > 50 || (want.allure != null && !(want.allure >= 1 && want.allure <= 60))
+            || (want.duree != null && !(want.duree >= 0.5 && want.duree <= 12)) || (want.jour != null && !/^\d{4}-\d{2}-\d{2}$/.test(want.jour)) || (want.heure != null && !/^\d{2}:\d{2}$/.test(want.heure))) { toast(GE("bad")); return; }
+        var cur = {nom:typeof g.nom === "string" ? g.nom : "", max:g.max, jour:g.jour, heure:g.heure, allure:g.allure, duree:g.duree, rdv:g.rdv, adr:g.adr};
+        Object.keys(want).forEach(function(k){ if (want[k] != null && want[k] !== cur[k]) patch[k] = want[k]; });
+        if (!Object.keys(patch).length) { toast(GE("nothing")); return; }
+        if (patch.rdv != null || patch.adr != null) { patch.lat = null; patch.lng = null; }
+        var list = geFields(Object.keys(patch).filter(function(k){ return k !== "adr" && k !== "lat" && k !== "lng"; }).concat(patch.adr != null && patch.rdv == null ? ["rdv"] : []));
+        sb.from("rides").update(patch).eq("id", id).then(chk).then(function(){
+          S.geOpen = null; toast(g.membres.length ? GE("savedN") : GE("saved"));
+          return g.membres.length ? geChat(id, GE("chat")(list)).catch(function(){}) : null;
+        }).then(reload, fail);
+      });
+    }
+    rebind(q("[data-ge-take]"), function(){
+      sb.rpc("sg_take_lead", {p_ride:id}).then(chk).then(function(ok){
+        if (!ok) { toast(GE("tooLate")); return reload(); }
+        toast(GE("taken")); return geChat(id, GE("takenChat")).catch(function(){}).then(reload);
+      }, fail);
+    });
+    rebind(q("[data-ge-keep]"), function(){ sb.from("ride_keep").insert({ride_id:id, user_id:S.uid}).then(chk).then(function(){ toast(GE("kept")); return reload(); }, fail); });
+    rebind(q("[data-ge-quit]"), function(){ joined.delete(id); toast(LV("left")); rerender(); });
+    document.querySelectorAll("#main [data-ge-late]").forEach(function(b){ rebind(b, function(){
+      var m = +b.dataset.geLate;
+      sb.from("ride_late").insert({ride_id:id, user_id:S.uid, minutes:m}).then(chk).then(function(){ toast(GE("lateDone")(m)); return geChat(id, GE("lateChat")(m)).catch(function(){}); }).then(reload, fail);
+    }); });
+  };
+
+  /* ---------- Volet « Inviter des amis » : à la création (sur invitation) et sur la fiche du groupe (chef de file) ----------
+     Amis = favoris réciproques (sg_my_friends), puis mes favoris, puis les membres déjà croisés. Jamais les personnes évitées. */
+  var IVT = {
+  fr:{lab:"Invite tes amis", t:"✉ Inviter des amis", friends:"Mes amis (favoris réciproques)", favs:"Mes favoris", met:"Déjà croisés en sortie", search:"Chercher un prénom",
+    empty:"Personne à inviter pour l'instant : ajoute des favoris (★) dans tes groupes.", find:"Voir mes amis", send:"Envoyer les invitations", none:"Coche au moins une personne.",
+    sent:function(n){ return n > 1 ? n + " invitations envoyées." : "Invitation envoyée."; }, hintPriv:"Seuls les invités voient ce groupe.", hintPub:"Ils reçoivent une notification avec le lien du groupe.",
+    already:function(n){ return n + " déjà invité" + (n > 1 ? "s" : ""); }, nInv:function(who, g){ return "<b>" + who + "</b> t'invite à <b>" + g + "</b>"; }},
+  nl:{lab:"Nodig je vrienden uit", t:"✉ Vrienden uitnodigen", friends:"Mijn vrienden (wederzijdse favorieten)", favs:"Mijn favorieten", met:"Al eens samen gereden", search:"Zoek een voornaam",
+    empty:"Nog niemand om uit te nodigen: voeg favorieten (★) toe in je groepen.", find:"Mijn vrienden bekijken", send:"Uitnodigingen versturen", none:"Vink minstens één persoon aan.",
+    sent:function(n){ return n > 1 ? n + " uitnodigingen verstuurd." : "Uitnodiging verstuurd."; }, hintPriv:"Alleen genodigden zien deze groep.", hintPub:"Ze krijgen een melding met de link naar de groep.",
+    already:function(n){ return n + " al uitgenodigd"; }, nInv:function(who, g){ return "<b>" + who + "</b> nodigt je uit voor <b>" + g + "</b>"; }},
+  en:{lab:"Invite your friends", t:"✉ Invite friends", friends:"My friends (mutual favourites)", favs:"My favourites", met:"Met on a ride", search:"Search a first name",
+    empty:"Nobody to invite yet: add favourites (★) in your groups.", find:"See my friends", send:"Send invitations", none:"Tick at least one person.",
+    sent:function(n){ return n > 1 ? n + " invitations sent." : "Invitation sent."; }, hintPriv:"Only guests see this group.", hintPub:"They get a notification with the link to the group.",
+    already:function(n){ return n + " already invited"; }, nInv:function(who, g){ return "<b>" + who + "</b> invites you to <b>" + g + "</b>"; }},
+  de:{lab:"Lade deine Freunde ein", t:"✉ Freunde einladen", friends:"Meine Freunde (gegenseitige Favoriten)", favs:"Meine Favoriten", met:"Schon zusammen gefahren", search:"Vornamen suchen",
+    empty:"Noch niemand zum Einladen: füge in deinen Gruppen Favoriten (★) hinzu.", find:"Meine Freunde ansehen", send:"Einladungen senden", none:"Wähle mindestens eine Person.",
+    sent:function(n){ return n > 1 ? n + " Einladungen gesendet." : "Einladung gesendet."; }, hintPriv:"Nur Eingeladene sehen diese Gruppe.", hintPub:"Sie erhalten eine Benachrichtigung mit dem Link zur Gruppe.",
+    already:function(n){ return n + " schon eingeladen"; }, nInv:function(who, g){ return "<b>" + who + "</b> lädt dich zu <b>" + g + "</b> ein"; }}
+  };
+  function IV(k){ var t = IVT[LANG] || IVT.fr; return t[k] != null ? t[k] : IVT.fr[k]; }
+  function ivGroups(excl){
+    var out = {friends:[], favs:[], met:[]}, seen = new Set();
+    var add = function(id, kind){ if (!id || id === S.uid || seen.has(id) || (excl && excl.has(id))) return; var p = S.people.get(id); if (!p || blocked.has(p.key)) return; seen.add(id); out[kind].push(p); };
+    favs.forEach(function(_, k){ var id = idOfKey(k); if (S.friends.has(id)) add(id, "friends"); });
+    favs.forEach(function(_, k){ add(idOfKey(k), "favs"); });
+    S.past.concat(GROUPES.filter(function(g){ return joined.has(g.id); })).forEach(function(g){ g.membres.forEach(function(m){ add(m[4], "met"); }); });
+    var byName = function(a, b){ return String(a.key).localeCompare(String(b.key)); };
+    out.friends.sort(byName); out.favs.sort(byName); out.met.sort(byName);
+    return out;
+  }
+  function ivListHtml(attr, chosen, excl){
+    var G = ivGroups(excl), n = G.friends.length + G.favs.length + G.met.length;
+    if (!n) return '<p class="muted iv-empty">' + IV("empty") + ' <a href="#cyclos">' + IV("find") + " →</a></p>";
+    var sec = function(t, arr, star){ return arr.length ? '<p class="iv-h">' + t + "</p>" + arr.map(function(p){ var idq = "iv" + attr.length + "-" + String(p.id).slice(0, 8);
+      return '<label class="check iv-row" for="' + idq + '"><input type="checkbox" id="' + idq + '" ' + attr + '="' + esc(p.key) + '"' + (chosen.indexOf(p.key) >= 0 ? " checked" : "") + "><span>" + esc(p.key) +
+        (star ? ' <span class="iv-star">' + star + "</span>" : "") + "</span></label>"; }).join("") : ""; };
+    return (n > 8 ? '<input type="search" class="iv-q" aria-label="' + esc(IV("search")) + '" placeholder="' + esc(IV("search")) + '">' : "") +
+      '<div class="iv-list">' + sec(IV("friends"), G.friends, "★★") + sec(IV("favs"), G.favs, "★") + sec(IV("met"), G.met, "") + "</div>";
+  }
+  function ivSearch(root){ var qi = root && root.querySelector(".iv-q"); if (!qi) return;
+    qi.addEventListener("input", function(){ var v = qi.value.trim().toLowerCase(); root.querySelectorAll(".iv-row").forEach(function(r){ r.hidden = !!v && r.textContent.toLowerCase().indexOf(v) < 0; }); }); }
+  var _vGroupeIv = vGroupe;
+  vGroupe = function(id){
+    var h = _vGroupeIv.apply(this, arguments), g = GROUPES.find(function(x){ return x.id === id; });
+    if (!g || !g.live || !S.uid || !g.leaderMe || !joined.has(g.id) || g.event_id || brussels(g.jour, g.heure) <= Date.now()) return h;
+    var excl = new Set((g.invIds || []).concat(g.membres.map(function(m){ return m[4]; })));
+    var card = '<details class="card stack iv-card"' + (S.ivOpen === g.id ? " open" : "") + ' data-iv-box><summary>' + IV("t") + ((g.invIds || []).length ? ' <small class="muted">· ' + esc(IV("already")(g.invIds.length)) + "</small>" : "") + "</summary>" +
+      '<p class="hint">' + (g.vis === 1 ? IV("hintPriv") : IV("hintPub")) + "</p>" + ivListHtml("data-iv", [], excl) +
+      '<div class="row"><button type="button" class="btn btn-main" data-iv-send>' + IV("send") + "</button></div></details>";
+    var at = h.indexOf('<div class="lv-acts">'); if (at < 0) at = h.indexOf('<section class="card stack">');
+    return at >= 0 ? h.slice(0, at) + card + h.slice(at) : h + card;
+  };
+  var _nitIv = SG_NITEMS;
+  SG_NITEMS = function(){
+    var out = _nitIv.apply(this, arguments); if (!S.uid) return out;
+    GROUPES.filter(function(g){ return g.invitedMe && !joined.has(g.id) && brussels(g.jour, g.heure) > Date.now(); }).forEach(function(g){
+      var p = S.people.get(g.orphan ? null : g.leader);
+      out.unshift({id:"i-" + g.id, ic:"slot", html:IV("nInv")(esc(p ? p.key : "?"), esc(gname(g))), go:"groupe-" + g.id, ago:""}); });
+    return out;
+  };
+  var _bindIv = bind;
+  bind = function(h){
+    _bindIv.apply(this, arguments);
+    var q = function(s){ return document.querySelector("#main " + s); };
+    if (h === "publier" && S.uid) {
+      var ib = q("#inv-box");
+      if (ib && !ib.dataset.live) {
+        ib.dataset.live = "1"; ib.classList.add("iv-box");
+        ib.innerHTML = '<small class="muted">' + IV("lab") + "</small>" + ivListHtml("data-inv", (typeof leadForm !== "undefined" && leadForm.inv) || [], null) + '<span class="hint">' + T("invSub") + "</span>";
+        ivSearch(ib);
+      }
+    }
+    if (h.indexOf("groupe-") === 0) {
+      var box = q("[data-iv-box]"); if (!box) return;
+      var id = h.slice(7);
+      box.addEventListener("toggle", function(){ S.ivOpen = box.open ? id : null; });
+      ivSearch(box);
+      rebind(box.querySelector("[data-iv-send]"), function(){
+        var ids = Array.prototype.map.call(box.querySelectorAll("[data-iv]:checked"), function(c){ return idOfKey(c.dataset.iv); }).filter(Boolean);
+        if (!ids.length) { toast(IV("none")); return; }
+        sb.from("ride_invites").insert(ids.map(function(u){ return {ride_id:id, user_id:u}; })).then(chk).then(function(){ S.ivOpen = null; toast(IV("sent")(ids.length)); return reload(); }, fail);
+      });
+    }
+  };
 
   /* Rafraîchissement : messages et places, toutes les 30 s quand la page est visible */
   setInterval(function(){ if (document.visibilityState === "visible" && S.ready && !S.busy && !typing()) reload(); }, 30000);
