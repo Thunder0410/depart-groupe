@@ -163,7 +163,7 @@ var SG_INVCANDS = null;
   /* ---------- Connexion à la base ---------- */
   var sb = window.supabase.createClient(CFG.url, CFG.key, {auth:{flowType:"pkce", persistSession:true, autoRefreshToken:true, detectSessionInUrl:true}});
   SG_LV.sb = sb;
-  var S = {uid:null, user:null, prof:null, priv:null, acc:null, accJson:"", people:new Map(), byKey:new Map(), past:[], ready:false, snap:null, busy:0, photoUrl:{}, photoPath:{}, admin:null, adminRdv:[], adminClubs:[], form:{rdv:"", adr:""}, seen:{}};
+  var S = {uid:null, user:null, prof:null, priv:null, acc:null, accJson:"", people:new Map(), byKey:new Map(), past:[], ready:false, snap:null, busy:0, photoUrl:{}, photoPath:{}, admin:null, adminRdv:[], adminClubs:[], form:{rdv:"", adr:""}, seen:{}, mfa:null};
   SG_LV.S = S;
   /* Invitations : tes favoris et les membres déjà croisés en sortie (jamais les évités) */
   SG_INVCANDS = function(){ var out = Array.from(favs.keys());
@@ -475,7 +475,7 @@ var SG_INVCANDS = null;
   function toAcc(){
     var p = S.prof, v = S.priv || {}, st = v.settings || {};
     var a = {prenom:p.prenom, nom:v.nom || "", email:(S.user && S.user.email) || "", news:!!st.news, strava:false, sports:(p.sports || []).filter(function(k){ return SPORTS[k]; }),
-      levels:p.levels || {}, region:p.region, lang:p.lang, refs:st.refs || {}, refVis:st.refVis || 0, agenda:st.agenda || 0, suggest:st.suggest !== false,
+      levels:p.levels || {}, region:p.region, lang:p.lang, refs:st.refs || {}, refVis:st.refVis || 0, agenda:st.agendaFriends === true ? 0 : 1, suggest:st.suggest !== false,
       notifMail:!!st.notifMail, notifPush:st.notifPush !== false, notifFav:st.notifFav !== false, created:String(p.created_at).slice(0, 10)};
     if (!a.sports.length) a.sports = [SPORT_KEY];
     if (p.photo_path) a.photo = {src:S.photoUrl[S.uid] || "", vis:p.photo_vis, consent:true, path:p.photo_path};
@@ -494,7 +494,8 @@ var SG_INVCANDS = null;
     var prof = {prenom:a.prenom, sports:a.sports, levels:a.levels, region:a.region, lang:a.lang};
     if (JSON.stringify(prof) !== JSON.stringify({prenom:before.prenom, sports:before.sports, levels:before.levels, region:before.region, lang:before.lang}))
       jobs.push(sb.from("profiles").update(prof).eq("id", S.uid).then(chk));
-    var st = {refs:a.refs || {}, refVis:a.refVis || 0, agenda:a.agenda || 0, suggest:a.suggest !== false, notifMail:!!a.notifMail, notifPush:!!a.notifPush, notifFav:!!a.notifFav, news:!!a.news};
+    /* On garde les autres réglages (preuve d'acceptation, intro…) ; « Mon agenda » : 0 = mes amis (favoris réciproques), 1 = personne */
+    var st = Object.assign({}, (S.priv && S.priv.settings) || {}, {refs:a.refs || {}, refVis:a.refVis || 0, agenda:+a.agenda === 0 ? 0 : 1, agendaFriends:+a.agenda === 0, suggest:a.suggest !== false, notifMail:!!a.notifMail, notifPush:!!a.notifPush, notifFav:!!a.notifFav, news:!!a.news});
     if (a.nom !== before.nom || JSON.stringify(st) !== JSON.stringify((S.priv && S.priv.settings) || {}))
       jobs.push(sb.from("private_profiles").update({nom:a.nom || "", settings:st}).eq("id", S.uid).then(chk).then(function(){ if (S.priv) { S.priv.nom = a.nom; S.priv.settings = st; } }));
     if (a.email && S.user && a.email.toLowerCase() !== String(S.user.email).toLowerCase())
@@ -712,13 +713,14 @@ var SG_INVCANDS = null;
 
   /* ---------- Profil public : vraies données ---------- */
   MP_FIND = function(slug){
+    if (slug === "moi") return S.uid ? MP_ME() : null;
     var hit = null;
     S.people.forEach(function(p){ if (!hit && p.id !== S.uid && MP_SLUG(p.key) === slug) hit = p; });
     if (!hit) return null;
     return {k:hit.key, m:personArr(hit.id), groups:GROUPES.filter(function(g){ return g.leader === hit.id || g.membres.some(function(m){ return m[4] === hit.id; }); }), id:hit.id};
   };
   var _mpMe = MP_ME;
-  MP_ME = function(){ var e = _mpMe.apply(this, arguments); e.m[3] = S.past.length; return e; };
+  MP_ME = function(){ var e = _mpMe.apply(this, arguments); e.m[3] = S.past.length; e.id = S.uid; return e; };
   MP_SPORTS = function(e){
     if (e.me) { var a = SG_LOAD(); return a && a.sports && a.sports.length ? a.sports.filter(function(k){ return SPORTS[k]; }) : [SPORT_KEY]; }
     var p = S.people.get(e.id || idOfKey(e.k)); var s = p && p.sports && p.sports.length ? p.sports.filter(function(k){ return SPORTS[k]; }) : [];
@@ -885,7 +887,7 @@ var SG_INVCANDS = null;
       var row = a.closest(".member, .rate-row, .pod, li"), av = row && row.querySelector(".av"); if (!av || av.classList.contains("me")) return;
       av.style.backgroundImage = 'url("' + url + '")'; av.classList.add("ph-on");
     });
-    var mh = document.querySelector("#main .mp-av:not(.me)");
+    var mh = document.querySelector("#main .mp-av");
     if (mh && /^#membre-/.test(location.hash)) { var e = MP_FIND(location.hash.slice(8)), u = e && S.photoUrl[e.id]; if (u) { mh.style.backgroundImage = 'url("' + u + '")'; mh.classList.add("ph-on"); } }
   }
 
@@ -957,7 +959,7 @@ var SG_INVCANDS = null;
       var age = el.querySelector("#a-age").checked, terms = el.querySelector("#a-terms").checked, news = el.querySelector("#a-news").checked;
       if (!SG_ERR(el, !p ? A.errFirst : !sp.length ? A.errSports : !age ? A.errAge : !terms ? A.errTerms : "")) return;
       var ini = /^\p{Lu}$/u.test(n.charAt(0).toUpperCase()) ? n.charAt(0).toUpperCase() + "." : "";
-      var st = Object.assign({refVis:0, agenda:0, suggest:true, notifPush:true, notifFav:true}, (S.priv && S.priv.settings) || {},
+      var st = Object.assign({refVis:0, agenda:1, agendaFriends:false, suggest:true, notifPush:true, notifFav:true}, (S.priv && S.priv.settings) || {},
         {onboarded:true, news:news, notifMail:news});
       /* Preuve d'acceptation : même format que l'inscription par e-mail (cases cochées par la personne elle-même) */
       var tv = typeof SG_TERMS_VERSION !== "undefined" ? SG_TERMS_VERSION : "";
@@ -994,7 +996,7 @@ var SG_INVCANDS = null;
     var ref = refGet();
     nx.disabled = true;
     sb.auth.signUp({email:D.email.trim(), password:PWD, options:{emailRedirectTo:siteUrl(), data:{prenom:D.prenom, nom:D.nom || "", sports:D.sports, levels:D.levels, region:D.region, lang:D.lang, ref:ref,
-      settings:{refs:D.refs, refVis:0, agenda:0, suggest:true, notifMail:!!D.news, notifPush:true, notifFav:true, news:!!D.news,
+      settings:{refs:D.refs, refVis:0, agenda:1, agendaFriends:false, suggest:true, notifMail:!!D.news, notifPush:true, notifFav:true, news:!!D.news,
       /* preuve de l'acceptation (version des conditions, date, majorité déclarée) */
       accept:{terms:SG_TERMS_VERSION, privacy:SG_TERMS_VERSION, adult:true, at:new Date().toISOString()}}}}}).then(function(res){
       nx.disabled = false;
@@ -1715,7 +1717,7 @@ var SG_INVCANDS = null;
     if (!S.uid) { if (me) me.remove(); }
     else {
       if (!me) { me = document.createElement("button"); me.type = "button"; me.id = "sg-me-top"; me.className = "sg-me-top"; me.setAttribute("data-nofix", "");
-        me.addEventListener("click", function(){ SG_PROFILE(); }); var bell = top.querySelector(".sgn"); top.insertBefore(me, bell ? bell.nextSibling : null); }
+        me.addEventListener("click", function(){ SG_MY_PAGE(); }); var bell = top.querySelector(".sgn"); top.insertBefore(me, bell ? bell.nextSibling : null); }
       me.setAttribute("aria-label", IT("me")); me.title = IT("me");
       var key = (url || "") + "|" + ini; if (me.dataset.k !== key) { me.dataset.k = key; me.style.backgroundImage = url ? 'url("' + url + '")' : ""; me.textContent = url ? "" : ini; me.classList.toggle("ph-on", !!url); }
     }
@@ -1823,18 +1825,264 @@ var SG_INVCANDS = null;
       if (h1 && p && p.padel && p.padel.play && !document.querySelector("#main .pd-member")) { var d = document.createElement("p"); d.className = "pd-member"; d.innerHTML = padelLine(p.padel, true); h1.after(d); } }
   };
 
+  /* ---------- Double authentification (2FA, facultative) : code à 6 chiffres d'une application d'authentification ---------- */
+  var MF = {
+    fr:{t:"Double authentification", nudge:"Protège ton compte : un code à 6 chiffres en plus du mot de passe.", nudgeBtn:"Activer (2 min)", later:"Plus tard",
+      off:"Facultative. À chaque connexion, en plus du mot de passe, un code à 6 chiffres donné par une application sur ton téléphone. Même si quelqu'un trouve ton mot de passe, il ne peut pas entrer.",
+      on:"Active : un code t'est demandé à chaque connexion.", enable:"Activer la double authentification", disable:"Désactiver",
+      s1:"Installe une application d'authentification sur ton téléphone (par exemple Google Authenticator, Microsoft Authenticator, Aegis ou 2FAS).",
+      s2:"Dans l'application, ajoute un compte et scanne ce code :", manual:"Pas de scan possible ? Tape cette clé :",
+      s3:"Tape le code à 6 chiffres affiché par l'application :", code:"Code à 6 chiffres", confirm:"Confirmer", cancel:"Annuler",
+      done:"Double authentification activée.", offDone:"Double authentification désactivée.", bad:"Code incorrect ou expiré. Tape le code affiché maintenant.",
+      lost:"Téléphone perdu ? Écris-nous depuis la page Contact : après vérification de ton identité, nous retirons la double authentification.",
+      askT:"Code de connexion", ask:"Ton compte est protégé par la double authentification. Tape le code à 6 chiffres de ton application.", logout:"Se déconnecter",
+      hint:"Après l'inscription, tu pourras ajouter la double authentification (facultative) en un clic.", err:"Impossible pour le moment, réessaie dans un instant."},
+    nl:{t:"Tweestapsverificatie", nudge:"Bescherm je account: een code van 6 cijfers naast je wachtwoord.", nudgeBtn:"Inschakelen (2 min)", later:"Later",
+      off:"Optioneel. Bij elke aanmelding vraagt de site, naast je wachtwoord, een code van 6 cijfers uit een app op je telefoon. Ook wie je wachtwoord vindt, komt er niet in.",
+      on:"Actief: bij elke aanmelding wordt een code gevraagd.", enable:"Tweestapsverificatie inschakelen", disable:"Uitschakelen",
+      s1:"Installeer een authenticator-app op je telefoon (bijvoorbeeld Google Authenticator, Microsoft Authenticator, Aegis of 2FAS).",
+      s2:"Voeg in de app een account toe en scan deze code:", manual:"Scannen lukt niet? Typ deze sleutel:",
+      s3:"Typ de code van 6 cijfers die de app toont:", code:"Code van 6 cijfers", confirm:"Bevestigen", cancel:"Annuleren",
+      done:"Tweestapsverificatie ingeschakeld.", offDone:"Tweestapsverificatie uitgeschakeld.", bad:"Code onjuist of verlopen. Typ de code die nu wordt getoond.",
+      lost:"Telefoon kwijt? Schrijf ons via de pagina Contact: na controle van je identiteit schakelen we de tweestapsverificatie uit.",
+      askT:"Aanmeldcode", ask:"Je account is beschermd met tweestapsverificatie. Typ de code van 6 cijfers uit je app.", logout:"Afmelden",
+      hint:"Na je inschrijving kun je met één klik tweestapsverificatie toevoegen (optioneel).", err:"Nu niet mogelijk, probeer het zo opnieuw."},
+    en:{t:"Two-factor authentication", nudge:"Protect your account: a 6-digit code on top of your password.", nudgeBtn:"Turn on (2 min)", later:"Later",
+      off:"Optional. Each time you sign in, on top of your password, you type a 6-digit code from an app on your phone. Even someone who finds your password cannot get in.",
+      on:"On: a code is asked each time you sign in.", enable:"Turn on two-factor authentication", disable:"Turn off",
+      s1:"Install an authenticator app on your phone (for example Google Authenticator, Microsoft Authenticator, Aegis or 2FAS).",
+      s2:"In the app, add an account and scan this code:", manual:"Can't scan? Type this key:",
+      s3:"Type the 6-digit code shown by the app:", code:"6-digit code", confirm:"Confirm", cancel:"Cancel",
+      done:"Two-factor authentication is on.", offDone:"Two-factor authentication is off.", bad:"Wrong or expired code. Type the code shown now.",
+      lost:"Lost your phone? Write to us from the Contact page: once we have checked it is you, we remove two-factor authentication.",
+      askT:"Sign-in code", ask:"Your account is protected by two-factor authentication. Type the 6-digit code from your app.", logout:"Sign out",
+      hint:"After signing up, you can add two-factor authentication (optional) in one click.", err:"Not possible right now, try again in a moment."},
+    de:{t:"Zwei-Faktor-Authentifizierung", nudge:"Schütze dein Konto: ein 6-stelliger Code zusätzlich zum Passwort.", nudgeBtn:"Aktivieren (2 Min.)", later:"Später",
+      off:"Freiwillig. Bei jeder Anmeldung gibst du zusätzlich zum Passwort einen 6-stelligen Code aus einer App auf deinem Handy ein. Selbst wer dein Passwort findet, kommt nicht hinein.",
+      on:"Aktiv: Bei jeder Anmeldung wird ein Code abgefragt.", enable:"Zwei-Faktor-Authentifizierung aktivieren", disable:"Deaktivieren",
+      s1:"Installiere eine Authenticator-App auf deinem Handy (zum Beispiel Google Authenticator, Microsoft Authenticator, Aegis oder 2FAS).",
+      s2:"Füge in der App ein Konto hinzu und scanne diesen Code:", manual:"Scannen geht nicht? Gib diesen Schlüssel ein:",
+      s3:"Gib den 6-stelligen Code aus der App ein:", code:"6-stelliger Code", confirm:"Bestätigen", cancel:"Abbrechen",
+      done:"Zwei-Faktor-Authentifizierung aktiviert.", offDone:"Zwei-Faktor-Authentifizierung deaktiviert.", bad:"Code falsch oder abgelaufen. Gib den aktuell angezeigten Code ein.",
+      lost:"Handy verloren? Schreib uns über die Seite Kontakt: Nach Prüfung deiner Identität entfernen wir die Zwei-Faktor-Authentifizierung.",
+      askT:"Anmeldecode", ask:"Dein Konto ist mit Zwei-Faktor-Authentifizierung geschützt. Gib den 6-stelligen Code aus deiner App ein.", logout:"Abmelden",
+      hint:"Nach der Registrierung kannst du mit einem Klick die Zwei-Faktor-Authentifizierung hinzufügen (freiwillig).", err:"Gerade nicht möglich, versuch es gleich noch einmal."}};
+  function MFT(k){ var t = MF[LANG] || MF.fr; return t[k] != null ? t[k] : MF.fr[k]; }
+  function mfaLater(){ try { var o = JSON.parse(localStorage.getItem("sg-2fa") || "{}") || {}; return o.later && Date.now() - o.later < 30 * 864e5; } catch(e) { return false; } }
+  function mfaCodeField(id){ return SG_FIELD(id, MFT("code"), "text", "", "", 'inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="6" class="mf-code"'); }
+  function mfaCodeOf(el, id){ return (el.querySelector("#" + id).value || "").replace(/\D/g, ""); }
+  /* S.mfa : null = pas encore su, false = sans 2FA, {id} = 2FA active */
+  function mfaRefresh(){
+    if (!S.uid || !sb.auth.mfa) { S.mfa = null; return Promise.resolve(null); }
+    return sb.auth.mfa.listFactors().then(function(r){
+      var f = r && r.data && r.data.totp && r.data.totp[0], v = f ? {id:f.id} : false, ch = JSON.stringify(v) !== JSON.stringify(S.mfa);
+      S.mfa = v; if (ch) { mfaSecFill(); soft(); } return v; }, function(){ return null; });
+  }
+  function mfaNeeded(){
+    if (!sb.auth.mfa) return Promise.resolve(false);
+    return sb.auth.mfa.getAuthenticatorAssuranceLevel().then(function(r){ var d = r && r.data; return !!(d && d.currentLevel === "aal1" && d.nextLevel === "aal2"); }, function(){ return false; });
+  }
+  function mfaVerify(fid, code){
+    return sb.auth.mfa.challenge({factorId:fid}).then(function(r){ if (r.error) throw r.error; return sb.auth.mfa.verify({factorId:fid, challengeId:r.data.id, code:code}); })
+      .then(function(r){ if (r.error) throw r.error; return r.data; });
+  }
+  function mfaErr(e){ return e && /mfa_verification|invalid totp|challenge/i.test((e.code || "") + " " + (e.message || "")) ? MFT("bad") : MFT("err"); }
+  /* À la connexion : le mot de passe ne suffit plus, on demande le code */
+  function mfaAskPanel(){
+    var el = SG_PANEL(MFT("askT"), "<p>" + MFT("ask") + "</p>" + mfaCodeField("mf-login") + '<p class="sga-err" role="alert" hidden></p><div class="sga-actions"><button type="button" class="btn btn-ghost" data-mf-out>' + MFT("logout") + '</button><button type="button" class="btn btn-main" data-mf-go>' + MFT("confirm") + '</button></div><p class="sga-hint">' + MFT("lost") + "</p>");
+    el.classList.add("mf-ask");
+    var inp = el.querySelector("#mf-login"), go = el.querySelector("[data-mf-go]"); setTimeout(function(){ inp.focus(); }, 50);
+    var send = function(){
+      var code = mfaCodeOf(el, "mf-login"); if (!SG_ERR(el, code.length !== 6 ? MFT("bad") : "")) return;
+      go.disabled = true;
+      sb.auth.mfa.listFactors().then(function(r){ var f = r && r.data && r.data.totp && r.data.totp[0]; if (!f) throw new Error("no factor"); return mfaVerify(f.id, code); })
+        .then(function(){ go.disabled = false; el.hidden = true; el.classList.remove("mf-ask"); }, function(e){ go.disabled = false; inp.value = ""; inp.focus(); SG_ERR(el, mfaErr(e)); });
+    };
+    go.addEventListener("click", send);
+    inp.addEventListener("keydown", function(e){ if (e.key === "Enter") send(); });
+    inp.addEventListener("input", function(){ if (mfaCodeOf(el, "mf-login").length === 6) send(); });
+    el.querySelector("[data-mf-out]").addEventListener("click", function(){ el.hidden = true; el.classList.remove("mf-ask"); sb.auth.signOut(); });
+  }
+  /* Activer : QR code + clé, puis le premier code pour confirmer */
+  function mfaEnroll(){
+    if (!S.uid) return SG_LOGIN();
+    sb.auth.mfa.listFactors().then(function(r){
+      var old = ((r.data && r.data.all) || []).filter(function(f){ return f.status !== "verified"; });
+      return Promise.all(old.map(function(f){ return sb.auth.mfa.unenroll({factorId:f.id}); }));
+    }).then(function(){ return sb.auth.mfa.enroll({factorType:"totp", issuer:SPORT_BUILD.brand || "SportsGroup", friendlyName:"SportsGroup"}); }).then(function(r){
+      if (r.error) throw r.error;
+      var d = r.data, fid = d.id, qr = String(d.totp.qr_code || ""), m = qr.match(/^data:image\/svg\+xml;utf-8,([\s\S]*)$/);
+      if (m) qr = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(m[1]);
+      if (!/^data:image\//.test(qr)) qr = "";
+      var key = String(d.totp.secret || "").replace(/(.{4})/g, "$1 ").trim(), done = false;
+      var el = SG_PANEL("🔐 " + MFT("t"), '<ol class="mf-steps"><li>' + MFT("s1") + "</li><li>" + MFT("s2") + (qr ? '<div class="mf-qr"><img alt="QR code" width="180" height="180"></div>' : "") +
+        '<p class="sga-hint">' + MFT("manual") + ' <code class="mf-key">' + esc(key) + "</code></p></li><li>" + MFT("s3") + mfaCodeField("mf-new") + "</li></ol>" +
+        '<p class="sga-err" role="alert" hidden></p><div class="sga-actions"><button type="button" class="btn btn-ghost" data-mf-cancel>' + MFT("cancel") + '</button><button type="button" class="btn btn-main" data-mf-ok>' + MFT("confirm") + "</button></div>");
+      if (qr) el.querySelector(".mf-qr img").src = qr;
+      var ok = el.querySelector("[data-mf-ok]"), inp = el.querySelector("#mf-new");
+      var drop = function(){ if (!done) { done = true; sb.auth.mfa.unenroll({factorId:fid}).catch(function(){}); } };
+      var send = function(){
+        var code = mfaCodeOf(el, "mf-new"); if (!SG_ERR(el, code.length !== 6 ? MFT("bad") : "")) return;
+        ok.disabled = true;
+        mfaVerify(fid, code).then(function(){ done = true; ok.disabled = false; S.mfa = {id:fid}; el.hidden = true; toast("🔐 " + MFT("done")); soft(); },
+          function(e){ ok.disabled = false; inp.value = ""; inp.focus(); SG_ERR(el, mfaErr(e)); });
+      };
+      ok.addEventListener("click", send);
+      inp.addEventListener("keydown", function(e){ if (e.key === "Enter") send(); });
+      el.querySelector("[data-mf-cancel]").addEventListener("click", function(){ drop(); el.hidden = true; });
+      el.querySelector(".sgl-x").addEventListener("click", drop);
+    }).catch(function(e){ console.warn(e); toast(MFT("err")); });
+  }
+  function mfaDisable(btn){
+    if (!S.mfa || !S.mfa.id) return; btn.disabled = true;
+    sb.auth.mfa.unenroll({factorId:S.mfa.id}).then(function(r){ if (r && r.error) throw r.error; return sb.auth.refreshSession(); })
+      .then(function(){ S.mfa = false; mfaSecFill(); toast(MFT("offDone")); soft(); }, function(e){ btn.disabled = false; console.warn(e); toast(MFT("err")); });
+  }
+  /* Profil : une section « Double authentification » sous le mot de passe */
+  function mfaSecHtml(){
+    if (S.mfa === null) return '<p class="sga-hint">…</p>';
+    return S.mfa ? '<p class="mf-on">✓ ' + MFT("on") + '</p><button type="button" class="btn btn-ghost" data-mf-off>' + MFT("disable") + '</button><p class="sga-hint">' + MFT("lost") + "</p>"
+      : '<p class="sga-hint">' + MFT("off") + '</p><button type="button" class="btn btn-ghost" data-mf-on>🔐 ' + MFT("enable") + "</button>";
+  }
+  function mfaSecFill(){
+    var box = document.querySelector("#sglegal .mf-sec .mf-body"); if (!box) return;
+    box.innerHTML = mfaSecHtml();
+    var on = box.querySelector("[data-mf-on]"), off = box.querySelector("[data-mf-off]");
+    if (on) on.addEventListener("click", mfaEnroll);
+    if (off) off.addEventListener("click", function(){ mfaDisable(off); });
+  }
+  var _profile4 = SG_PROFILE;
+  SG_PROFILE = function(){
+    _profile4.apply(this, arguments);
+    if (!S.uid || !sb.auth.mfa) return;
+    var el = document.getElementById("sglegal"), pw = el && el.querySelector("[data-pwd]"), sec = pw && pw.closest(".sga-sec"); if (!sec || el.querySelector(".mf-sec")) return;
+    var d = document.createElement("section"); d.className = "sga-sec mf-sec"; d.innerHTML = "<h3>🔐 " + MFT("t") + '</h3><div class="mf-body"></div>'; sec.after(d);
+    mfaSecFill(); if (S.mfa === null) mfaRefresh();
+  };
+  /* Inscription : une ligne discrète sous le mot de passe pour l'annoncer */
+  var _signup2 = SG_SIGNUP;
+  SG_SIGNUP = function(step){
+    var r = _signup2.apply(this, arguments);
+    var el = document.getElementById("sglegal"), pw = step === 1 && el && el.querySelector("#a-pwd"), f = pw && pw.closest(".sga-f");
+    if (f && !el.querySelector(".mf-hint")) { var p = document.createElement("p"); p.className = "sga-hint mf-hint"; p.textContent = "🔐 " + MFT("hint"); f.after(p); }
+    return r;
+  };
+  /* Accueil : une ligne discrète tant que la 2FA n'est pas active (« Plus tard » la cache 30 jours) */
+  function mfaNudge(){
+    if (!S.uid || S.mfa !== false || mfaLater() || (typeof needsOnboard === "function" && needsOnboard())) return "";
+    return '<p class="mf-nudge"><span>🔐 ' + MFT("nudge") + '</span> <button type="button" class="lnk" data-mf-on>' + MFT("nudgeBtn") + '</button> <button type="button" class="lnk mf-later" data-mf-later>' + MFT("later") + "</button></p>";
+  }
+  var _vAccueil6 = vAccueil;
+  vAccueil = function(){ var h = _vAccueil6.apply(this, arguments), c = mfaNudge(); if (!c) return h; var at = h.indexOf("<section"); return at >= 0 ? h.slice(0, at) + c + h.slice(at) : h + c; };
+  var _finish5 = finish;
+  finish = function(){ _finish5();
+    var on = document.querySelector("#main .mf-nudge [data-mf-on]"); if (on && !on.dataset.b) { on.dataset.b = 1; on.addEventListener("click", mfaEnroll); }
+    var lt = document.querySelector("#main [data-mf-later]"); if (lt && !lt.dataset.b) { lt.dataset.b = 1; lt.addEventListener("click", function(){
+      try { localStorage.setItem("sg-2fa", JSON.stringify({later:Date.now()})); } catch(e) {} var n = lt.closest(".mf-nudge"); if (n) n.remove(); }); }
+  };
+
+  /* ---------- Mes amis : agenda partagé avec les favoris réciproques, amis dispos, accès facile ---------- */
+  var AF = {
+    fr:{t:"Mon agenda partagé", sub:"Tes amis, ce sont les personnes que tu as mises en favori ★ et qui t'ont aussi mis en favori. Si tu le veux, ils voient tes disponibilités (jour, créneau, commune), rien d'autre.",
+      who:"Mes disponibilités sont visibles par", friends:"Mes amis", nobody:"Personne", saved:"C'est noté.",
+      dispT:"Mes amis dispos (14 prochains jours)", none:"Aucun ami ne partage de disponibilité pour l'instant. Ajoute des favoris ★ depuis tes sorties ou la liste « Croisés récemment ».",
+      anon:"Dans tous les cas, tes disponibilités servent aussi, sans ton nom, à compter combien de personnes sont dispos par créneau (jamais affiché sous 3 personnes).", menu:"Mes amis", week:"Ma semaine"},
+    nl:{t:"Mijn gedeelde agenda", sub:"Je vrienden zijn mensen die jij als favoriet ★ hebt en die jou ook als favoriet hebben. Als je wilt, zien ze je beschikbaarheden (dag, tijdslot, gemeente), niets meer.",
+      who:"Mijn beschikbaarheden zijn zichtbaar voor", friends:"Mijn vrienden", nobody:"Niemand", saved:"Genoteerd.",
+      dispT:"Vrienden die vrij zijn (komende 14 dagen)", none:"Nog geen enkele vriend deelt zijn beschikbaarheden. Voeg favorieten ★ toe vanuit je ritten of de lijst « Onlangs ontmoet ».",
+      anon:"Hoe dan ook tellen je beschikbaarheden ook mee, zonder je naam, om te weten hoeveel mensen per tijdslot vrij zijn (nooit getoond onder 3 personen).", menu:"Mijn vrienden", week:"Mijn week"},
+    en:{t:"My shared schedule", sub:"Your friends are people you have added as a favourite ★ who have also added you. If you wish, they see your availability (day, time slot, town), nothing else.",
+      who:"My availability is visible to", friends:"My friends", nobody:"Nobody", saved:"Saved.",
+      dispT:"Friends who are free (next 14 days)", none:"No friend is sharing their availability yet. Add favourites ★ from your outings or the « Met recently » list.",
+      anon:"In any case, your availability is also used, without your name, to count how many people are free per time slot (never shown below 3 people).", menu:"My friends", week:"My week"},
+    de:{t:"Mein geteilter Kalender", sub:"Deine Freunde sind Personen, die du als Favorit ★ markiert hast und die dich auch markiert haben. Wenn du willst, sehen sie deine Verfügbarkeit (Tag, Zeitfenster, Gemeinde), sonst nichts.",
+      who:"Meine Verfügbarkeit sehen", friends:"Meine Freunde", nobody:"Niemand", saved:"Gespeichert.",
+      dispT:"Freunde, die Zeit haben (nächste 14 Tage)", none:"Noch teilt kein Freund seine Verfügbarkeit. Füge Favoriten ★ aus deinen Aktivitäten oder der Liste « Kürzlich getroffen » hinzu.",
+      anon:"In jedem Fall wird deine Verfügbarkeit auch ohne deinen Namen gezählt, um zu wissen, wie viele Personen pro Zeitfenster frei sind (nie unter 3 Personen angezeigt).", menu:"Meine Freunde", week:"Meine Woche"}};
+  function AFT(k){ var t = AF[LANG] || AF.fr; return t[k] != null ? t[k] : AF.fr[k]; }
+  /* « Ma semaine » : sous 3 personnes, on ne donne plus le nombre exact */
+  ["fr", "nl", "en", "de"].forEach(function(l){ var w = {fr:"Pas encore assez de monde sur ce créneau (il faut 3 personnes). On te prévient dès que le groupe se forme.",
+    nl:"Nog niet genoeg mensen in dit tijdslot (er zijn er 3 nodig). We verwittigen je zodra de groep er is.",
+    en:"Not enough people in this slot yet (3 needed). We'll let you know as soon as the group forms.",
+    de:"Noch nicht genug Leute in diesem Zeitfenster (3 nötig). Wir melden uns, sobald die Gruppe steht."}[l];
+    if (I18N[l]) I18N[l].waitingSlot = function(){ return w; }; });
+  S.friendDispos = null; S.friendAt = 0;
+  function loadFriendDispos(force){
+    if (!S.uid || (!force && Date.now() - S.friendAt < 60000)) return;
+    S.friendAt = Date.now();
+    var to = new Date(TODAY + "T12:00:00"); to.setDate(to.getDate() + 14);
+    sb.rpc("sg_friend_dispos", {p_sport:null, p_from:TODAY, p_to:to.toISOString().slice(0, 10)}).then(function(res){
+      var rows = chk(res) || [], ch = JSON.stringify(rows) !== JSON.stringify(S.friendDispos); S.friendDispos = rows; if (ch && location.hash === "#cyclos") soft();
+    }).catch(function(e){ console.warn(e); });
+  }
+  function afDay(d){ try { return new Date(d + "T12:00:00").toLocaleDateString(LANG + "-BE", {weekday:"short", day:"numeric", month:"short"}); } catch(e) { return d; } }
+  function afCard(){
+    if (!S.uid || !S.acc) return "";
+    var shared = +S.acc.agenda === 0, rows = S.friendDispos, sl = (I18N[LANG] || I18N.fr).slots || [];
+    var list = rows === null ? '<p class="muted">…</p>' : rows.length ? '<ul class="af-list">' + rows.map(function(r){
+        return "<li><b>" + esc(r.prenom) + " " + esc(r.initiale || "") + "</b><span>" + (SPORT_EMBLEM[r.sport] ? '<i class="af-sp" aria-hidden="true">' + SPORT_EMBLEM[r.sport] + "</i>" : "") + esc(afDay(r.jour)) + " · " + esc(sl[r.slot] || "") + " · " + esc(LIEUX[r.lieu] ? LIEUX[r.lieu].nom[LANG] : r.lieu) + "</span></li>"; }).join("") + "</ul>"
+      : '<p class="muted">' + AFT("none") + "</p>";
+    return '<section class="card stack af-card"><div><h2>📅 ' + AFT("t") + '</h2><p class="muted" style="font-size:13.5px">' + AFT("sub") + "</p></div>" +
+      '<fieldset class="af-seg"><legend>' + AFT("who") + "</legend>" +
+      '<label><input type="radio" name="af-vis" value="0"' + (shared ? " checked" : "") + "><span>★ " + AFT("friends") + "</span></label>" +
+      '<label><input type="radio" name="af-vis" value="1"' + (shared ? "" : " checked") + "><span>🔒 " + AFT("nobody") + "</span></label></fieldset>" +
+      "<h3>" + AFT("dispT") + "</h3>" + list + '<p class="sga-hint">' + AFT("anon") + ' <a href="#semaine">' + AFT("week") + " →</a></p></section>";
+  }
+  if (typeof vCyclos === "function") {
+    var _vCyclos = vCyclos;
+    vCyclos = function(){ var h = _vCyclos.apply(this, arguments), c = afCard(); loadFriendDispos(); if (!c) return h; var at = h.indexOf("<section"); return at >= 0 ? h.slice(0, at) + c + h.slice(at) : h + c; };
+  }
+  var _finish6 = finish;
+  finish = function(){ _finish6();
+    document.querySelectorAll('#main input[name="af-vis"]').forEach(function(r){ if (r.dataset.b) return; r.dataset.b = 1;
+      r.addEventListener("change", function(){ var a = SG_LOAD(); if (!a) return; a.agenda = +r.value; SG_STORE(a); toast(AFT("saved")); }); });
+    /* « Mes amis » à côté de mon profil (dans le menu sur téléphone) */
+    var me = document.querySelector(".demorow [data-acc='profile']"), lk = document.querySelector(".demorow .sgm-friends");
+    if (!S.uid) { if (lk) lk.remove(); }
+    else if (me && !lk) { lk = document.createElement("a"); lk.href = "#cyclos"; lk.className = "sgm-friends"; me.after(lk); }
+    if (lk) lk.textContent = "★ " + AFT("menu");
+  };
+  /* Équipe : disponibilités par créneau (des nombres, jamais de noms) pour piloter le service */
+  S.admDispos = null; S.admDisposAt = 0;
+  function loadAdmDispos(){
+    if (Date.now() - S.admDisposAt < 30000) return; S.admDisposAt = Date.now();
+    sb.rpc("sg_admin_dispos", {p_days:7}).then(function(res){ var rows = chk(res) || [], ch = JSON.stringify(rows) !== JSON.stringify(S.admDispos); S.admDispos = rows; if (ch && location.hash === "#admin") soft(); })
+      .catch(function(e){ console.warn(e); });
+  }
+  function admDisposHtml(){
+    var rows = S.admDispos, sl = (I18N.fr && I18N.fr.slots) || [];
+    var tot = function(k){ return (rows || []).reduce(function(t, r){ return t + (+r[k] || 0); }, 0); };
+    var body = rows === null ? '<p class="muted">…</p>' : !rows.length ? '<p class="muted">Aucune disponibilité encodée pour les 7 prochains jours.</p>' :
+      '<div class="adm-dispo-wrap"><table class="adm-dispo"><thead><tr><th>Jour</th><th>Créneau</th><th>Sport</th><th>Commune</th><th>Dispos</th><th>Sans groupe</th><th>Groupes</th><th>Créables</th></tr></thead><tbody>' +
+      rows.map(function(r){ return "<tr><td>" + esc(afDay(r.jour)) + "</td><td>" + esc(sl[r.slot] || r.slot) + "</td><td>" + (SPORT_EMBLEM[r.sport] ? '<i class="af-sp" aria-hidden="true">' + SPORT_EMBLEM[r.sport] + "</i>" : "") + esc(SPORTS[r.sport] ? SPORTS[r.sport].name.fr : r.sport) +
+        "</td><td>" + esc(LIEUX[r.lieu] ? LIEUX[r.lieu].nom.fr : r.lieu) + '</td><td class="num">' + r.dispos + '</td><td class="num">' + r.libres + '</td><td class="num">' + r.groupes + '</td><td class="num"><b>' + r.creables + "</b></td></tr>"; }).join("") + "</tbody></table></div>";
+    return '<section class="card stack adm-dispos"><h2>📊 Disponibilités des 7 prochains jours</h2><p class="hint">Nombres seulement, jamais de noms. « Créables » = personnes sans groupe ÷ taille minimale d\'un groupe (réglage « participants minimum » du bonus chef de file). Total : ' +
+      tot("dispos") + " dispos, " + tot("libres") + " sans groupe, " + tot("creables") + " groupe(s) créable(s).</p>" + body + "</section>";
+  }
+  var _vAdmin4 = vAdmin;
+  vAdmin = function(){ var h = _vAdmin4.apply(this, arguments); if (role !== "admin" || !S.admin) return h; setTimeout(loadAdmDispos, 0);
+    var at = h.indexOf('<section class="card stack lb-adm">'); return at >= 0 ? h.slice(0, at) + admDisposHtml() + h.slice(at) : h + admDisposHtml(); };
+
+  /* Profil : le lien « Gérer mes amis » ferme le panneau */
+  document.addEventListener("click", function(e){ var a = e.target.closest && e.target.closest("#sglegal [data-close-panel]"); if (a) document.getElementById("sglegal").hidden = true; });
+
   /* ---------- Session ---------- */
   function setUser(user){
     var id = user ? user.id : null, changed = id !== S.uid || !S.started; S.started = true;
     S.user = user || null; S.uid = id;
     if (changed) { S.people.clear(); S.byKey.clear(); S.photoUrl = {}; S.photoPath = {}; S.admin = null; S.adminRdv = []; S.adminClubs = []; S.ready = false; S.lieuSet = false; reload(); }
+    if (changed) { S.mfa = null; if (id) mfaRefresh(); }
   }
   sb.auth.onAuthStateChange(function(ev, session){
     if (ev === "PASSWORD_RECOVERY") setTimeout(newPasswordPanel, 0);
-    if (ev === "SIGNED_IN" || ev === "SIGNED_OUT" || ev === "INITIAL_SESSION" || ev === "USER_UPDATED") {
+    if (ev === "SIGNED_IN" || ev === "SIGNED_OUT" || ev === "INITIAL_SESSION" || ev === "USER_UPDATED" || ev === "MFA_CHALLENGE_VERIFIED") {
       setTimeout(function(){
-        var was = S.uid; setUser(session ? session.user : null);
-        if (ev === "SIGNED_IN" && !was && session) setTimeout(function(){ if (!needsOnboard()) toast(SG_A().hello(ME.prenom || "")); }, 600);
+        /* Double authentification active : tant que le code n'est pas donné, on reste comme déconnecté (la base ne montre rien non plus) */
+        (session ? mfaNeeded() : Promise.resolve(false)).then(function(need){
+          if (need) { setUser(null); var p = document.getElementById("sglegal"); if (!p || p.hidden || !p.classList.contains("mf-ask")) mfaAskPanel(); return; }
+          var was = S.uid; setUser(session ? session.user : null);
+          if (ev === "SIGNED_IN" && !was && session) setTimeout(function(){ if (!needsOnboard()) toast(SG_A().hello(ME.prenom || "")); }, 600);
+        });
       }, 0);
     }
   });

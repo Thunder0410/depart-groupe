@@ -76,3 +76,22 @@ Rappel juridique : pour le Grand Départ, SportsGroup est l'organisateur. Avant 
 ## Padel : classement officiel (décembre 2026)
 
 `profiles.padel` contient les points officiels (Elo), la catégorie officielle (P50 à P1000, ou « pas encore classé »), le lien vers la fiche officielle et la catégorie réellement jouée. Le lien est obligatoire pour un joueur classé, et seules les fiches de Padel Wallonie-Bruxelles (tppwb.be), de l'AFPadel et de Tennis en Padel Vlaanderen sont acceptées. La recherche de partenaires se base sur la catégorie jouée. Ces informations sont visibles des autres membres. Recolle `schema.sql` après la fusion.
+
+## Double authentification facultative (décembre 2026)
+
+- Rien à payer : la 2FA par application (TOTP) est gratuite et activée par défaut dans Supabase. Vérifier dans
+  **Authentication → Multi-Factor** (le nom exact du menu peut varier) que « TOTP (App Authenticator) » est activé.
+- Après avoir recollé `schema.sql` : une règle « sg 2fa » s'ajoute à chaque table. Un membre qui a activé la 2FA et ne s'est
+  connecté qu'avec son mot de passe ne voit ni ne modifie rien tant qu'il n'a pas tapé son code (droits d'admin compris).
+- Membre qui a perdu son téléphone : après avoir vérifié que c'est bien lui (réponse depuis l'adresse e-mail du compte),
+  **Authentication → Users → le membre → Multi-Factor Authentication → supprimer le facteur**. Il pourra la réactiver ensuite.
+- Conseil : active-la sur ton propre compte administrateur.
+
+## Agenda des disponibilités et amis (décembre 2026)
+
+- Pas d'agenda public. « Mon agenda est visible par » : « Mes amis » (favoris réciproques) ou « Personne », **« Personne » par défaut**.
+- Les disponibilités sont comptées sans nom par créneau ; un membre ne voit un nombre qu'à partir de 3 personnes.
+- Admin → « Disponibilités des 7 prochains jours » : par jour, créneau, sport et commune, le nombre de dispos, combien n'ont pas
+  encore de groupe et combien de groupes on pourrait créer (sans groupe ÷ « participants minimum » du bonus chef de file).
+- Correction : enregistrer son profil n'efface plus la preuve d'acceptation des conditions (la base la protège désormais).
+

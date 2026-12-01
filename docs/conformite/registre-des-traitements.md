@@ -1,7 +1,7 @@
 # Registre des traitements (art. 30 RGPD)
 
 Copie durable du registre tenu dans le dossier Claude (https://claude.ai/artifact/146dYx3S5xhMJ5ys7Vd5h6).
-Mise à jour : 01/12/2026. Responsable du traitement : l'exploitant de SportsGroup (voir `SG_ORG`).
+Mise à jour : 01/12/2026 (agenda partagé, 2FA). Responsable du traitement : l'exploitant de SportsGroup (voir `SG_ORG`).
 Toute nouvelle donnée ou nouveau prestataire s'ajoute ici **et** dans `sports/legal/confidentialite.html`.
 
 | N° | Traitement | Finalité | Base légale | Données | Destinataires | Durée | Sécurité |
@@ -11,7 +11,7 @@ Toute nouvelle donnée ou nouveau prestataire s'ajoute ici **et** dans `sports/l
 | 3 | Photo de profil | Être reconnu au départ | Consentement | Image 320 px sans métadonnées, réglage de visibilité | Supabase (stockage privé) | Jusqu'à suppression + 30 j | Espace privé, liens temporaires d'une heure |
 | 4 | Sorties et participation | Faire fonctionner les groupes | Contrat | Sorties, inscriptions, peut-être, invitations, réponses aux RDV, lieux | Supabase ; membres concernés | Point de RDV effacé 30 j après ; historique : durée du compte | RLS, sorties privées visibles des seuls invités |
 | 5 | Messages de groupe | Organisation entre participants | Contrat | Texte, auteur, date | Participants | 30 j après la sortie | RLS (membres de la sortie) |
-| 6 | Disponibilités | Former des groupes | Contrat | Jour, créneau, commune, allure | Aucun (nombres seulement) | Effacées le lendemain | RLS, agrégats sans noms |
+| 6 | Disponibilités | Former des groupes ; compter les personnes dispos par créneau (pilotage, groupes créables) ; partage choisi avec les amis | Contrat ; comptage : intérêt légitime ; partage : choix du membre (« Personne » par défaut) | Jour, créneau, commune, allure ; réglage agendaFriends | Membres : nombres seulement, jamais sous 3 personnes ; amis (favoris réciproques) si le membre l'a choisi : jour, créneau, commune ; équipe : nombres par créneau et commune (`sg_admin_dispos`) | Effacées le lendemain | RLS, agrégats sans noms avec seuil de 3 (`sg_slot_counts`, `sg_leader_outlook`), `sg_friend_dispos` vérifie l'amitié réciproque et le choix |
 | 7 | Favoris et évités | Préférences et sécurité | Contrat ; intérêt légitime pour la personne listée | Paire de membres, type | Aucun | Jusqu'au retrait | Lisible par le seul propriétaire |
 | 8 | Avis et note de confiance (profilage) | Sécurité de la communauté | Intérêt légitime | Motifs signalés, auteur, cible, sortie | Aucun (niveau seul visible) | Avis : 90 j | Avis anonymes, seuil de 2 personnes, réexamen humain |
 | 9 | Signalements et modération | Traiter contenus et comportements illicites | Obligation légale (DSA) ; intérêt légitime | Auteur, cible, motif, décision | Équipe ; autorités si danger | Jusqu'au traitement + 12 mois | Lisible par l'équipe et l'auteur |
@@ -28,6 +28,7 @@ Toute nouvelle donnée ou nouveau prestataire s'ajoute ici **et** dans `sports/l
 | 20 | Grand Départ (événement mensuel) | Organiser l'événement, répartir en vagues de moins de 50 | Contrat ; intérêt légitime (sécurité) | Inscription, vague, chef de file de vague | Équipe, chefs de vague ; autorités locales si nécessaire (sans liste nominative sauf obligation) | Comme les sorties | RLS ; événements créés par l'équipe seulement |
 | 21 | Semaines de Plus gagnées (bonus chef de file, défi) | Attribuer les avantages des CGV | Contrat | Semaines, motif, date ; indice offre/demande par sortie (nombres, sans nom) | Aucun | Durée du compte | Calculé côté serveur (tâche de nuit), non modifiable par le membre |
 | 22 | Classement padel | Mise en relation par niveau | Contrat (donnée facultative saisie par le membre) | Catégorie officielle ou NC, points, lien vers la fiche fédérale, catégorie jouée | Membres connectés | Jusqu'à modification ou suppression du compte | Lien sortant seulement, aucune donnée envoyée à la fédération |
+| 23 | Double authentification (facultative) | Protéger le compte (code à 6 chiffres en plus du mot de passe) | Contrat (à la demande du membre, désactivée par défaut) | Clé secrète TOTP, statut et date du facteur, niveau de connexion (aal) dans le jeton | Supabase Auth (aucun autre tiers : l'application d'authentification calcule le code sur le téléphone, hors ligne) | Jusqu'à désactivation ou suppression du compte ; activation non confirmée effacée après 1 jour (`sg_purge`) | Clé jamais renvoyée après l'activation ; sans le code, la base ne montre rien (règle restrictive « sg 2fa » sur chaque table, droits d'équipe et suppression du compte compris) |
 
 ## Sous-traitants et tiers
 

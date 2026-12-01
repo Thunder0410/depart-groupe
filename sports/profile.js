@@ -17,9 +17,9 @@ fr:{eyebrow:"Profil public", meTitle:"Ton profil public", meLead:"Voici ce que l
   upT:"Ses prochaines sorties", meUpT:"Tes prochaines sorties", upNone:"Aucune sortie prévue pour l'instant.", alsoYou:"✓ toi aussi", upHidden:"Tant que tu l'évites, ces groupes ne te sont plus proposés.",
   trustTxt:function(k){ return "Niveau donné par les avis anonymes des cyclos qui ont roulé avec " + k.replace(/\.$/, "") + ". Le score exact n'est jamais affiché."; },
   meTrust:"Les autres voient ton niveau, jamais ton score.", critOk:"RAS", critWork:"en progrès", critNew:"Pas encore assez d'avis pour un détail.", critLocked:"Le détail par critère est réservé à Plus.",
-  priv:function(k){ return "🔒 Jamais affiché : son poids, son score exact, les avis reçus un par un et ses propres listes. " + k + " ne sait pas si tu l'as mis dans tes favoris ou tes évités."; },
+  priv:function(k){ return "🔒 Jamais affiché : son poids, son score exact, les avis reçus un par un et ses propres listes. " + k + " ne sait pas si tu l'as mis dans tes favoris ou tes évités (sauf si vous êtes favoris l'un de l'autre et que tu partages ton agenda avec tes amis)."; },
   mePriv:"🔒 Jamais affiché : ton poids, ton score exact, les avis reçus un par un, tes favoris et tes évités.",
-  edit:"Modifier mon profil", notFound:"Ce profil n'est plus disponible.", report:"Signaler ce profil (photo, comportement)", reported:"Merci. L'équipe vérifie sous 24 h, la personne n'est pas prévenue.", see:function(k){ return "Voir le profil de " + k; }},
+  visT:"Ce que les autres voient de toi", visLead:"Ta vitrine : c'est cette page que voient les membres qui touchent ta photo ou ton nom. Pour changer un réglage, touche « Modifier mon profil ».", vPhoto:"Ta photo", vNoPhoto:"Pas de photo : ton initiale", vAgenda:"Ton agenda de disponibilités", vRefs:"Tes références de niveau", vStory:"Toi sur les stories des autres", yes:"Oui", no:"Non (silhouette grise)", edit:"Modifier mon profil", notFound:"Ce profil n'est plus disponible.", report:"Signaler ce profil (photo, comportement)", reported:"Merci. L'équipe vérifie sous 24 h, la personne n'est pas prévenue.", see:function(k){ return "Voir le profil de " + k; }},
 nl:{eyebrow:"Openbaar profiel", meTitle:"Je openbaar profiel", meLead:"Dit zien anderen wanneer ze op je foto of je naam tikken.",
   since:"Lid sinds", area:"Vaste vertrekplaatsen", sportsT:"Sporten", refT:"Niveaureferentie", refNote:"afgeronde waarde", ambT:"Favoriete sfeer",
   target:"doel", groupRides:"groepsritten", together:"samen",
@@ -29,9 +29,9 @@ nl:{eyebrow:"Openbaar profiel", meTitle:"Je openbaar profiel", meLead:"Dit zien 
   upT:"Volgende ritten", meUpT:"Je volgende ritten", upNone:"Nog geen rit gepland.", alsoYou:"✓ jij ook", upHidden:"Zolang je deze persoon vermijdt, worden deze groepen je niet meer voorgesteld.",
   trustTxt:function(k){ return "Niveau op basis van de anonieme beoordelingen van wie met " + k + " heeft gereden. De exacte score wordt nooit getoond."; },
   meTrust:"Anderen zien je niveau, nooit je score.", critOk:"OK", critWork:"in opbouw", critNew:"Nog niet genoeg beoordelingen voor details.", critLocked:"Details per criterium zijn voorbehouden aan Plus.",
-  priv:function(k){ return "🔒 Nooit getoond: gewicht, exacte score, afzonderlijke beoordelingen en eigen lijsten. " + k + " weet niet of je hem of haar bij je favorieten of vermeden personen hebt gezet."; },
+  priv:function(k){ return "🔒 Nooit getoond: gewicht, exacte score, afzonderlijke beoordelingen en eigen lijsten. " + k + " weet niet of je hem of haar bij je favorieten of vermeden personen hebt gezet (behalve als jullie elkaars favoriet zijn en je je agenda met je vrienden deelt)."; },
   mePriv:"🔒 Nooit getoond: je gewicht, je exacte score, afzonderlijke beoordelingen, je favorieten en vermeden personen.",
-  edit:"Mijn profiel bewerken", notFound:"Dit profiel is niet meer beschikbaar.", report:"Dit profiel melden (foto, gedrag)", reported:"Bedankt. Het team controleert binnen 24 u, de persoon krijgt geen melding.", see:function(k){ return "Profiel van " + k + " bekijken"; }},
+  visT:"Wat anderen van je zien", visLead:"Je etalage: deze pagina zien leden die op je foto of naam tikken. Om een instelling te wijzigen, tik op « Mijn profiel bewerken ».", vPhoto:"Je foto", vNoPhoto:"Geen foto: je initiaal", vAgenda:"Je beschikbaarheden", vRefs:"Je niveaureferenties", vStory:"Jij op de stories van anderen", yes:"Ja", no:"Nee (grijs silhouet)", edit:"Mijn profiel bewerken", notFound:"Dit profiel is niet meer beschikbaar.", report:"Dit profiel melden (foto, gedrag)", reported:"Bedankt. Het team controleert binnen 24 u, de persoon krijgt geen melding.", see:function(k){ return "Profiel van " + k + " bekijken"; }},
 en:{eyebrow:"Public profile", meTitle:"Your public profile", meLead:"This is what others see when they tap your photo or your name.",
   since:"Member since", area:"Usual starts", sportsT:"Sports", refT:"Level benchmark", refNote:"rounded value", ambT:"Favourite vibe",
   target:"target", groupRides:"group rides", together:"together",
@@ -41,9 +41,9 @@ en:{eyebrow:"Public profile", meTitle:"Your public profile", meLead:"This is wha
   upT:"Upcoming rides", meUpT:"Your upcoming rides", upNone:"No ride planned yet.", alsoYou:"✓ you too", upHidden:"While you avoid them, these groups are no longer suggested to you.",
   trustTxt:function(k){ return "Level based on anonymous reviews from riders who rode with " + k.replace(/\.$/, "") + ". The exact score is never shown."; },
   meTrust:"Others see your level, never your score.", critOk:"All good", critWork:"improving", critNew:"Not enough reviews yet for details.", critLocked:"The per-criterion detail is a Plus feature.",
-  priv:function(k){ return "🔒 Never shown: their weight, exact score, individual reviews and their own lists. " + k + " doesn't know whether you added them to your favourites or avoided list."; },
+  priv:function(k){ return "🔒 Never shown: their weight, exact score, individual reviews and their own lists. " + k + " doesn't know whether you added them to your favourites or avoided list (unless you are each other's favourites and you share your schedule with your friends)."; },
   mePriv:"🔒 Never shown: your weight, your exact score, individual reviews, your favourites and avoided list.",
-  edit:"Edit my profile", notFound:"This profile is no longer available.", report:"Report this profile (photo, behaviour)", reported:"Thanks. The team checks within 24 h; the person isn't notified.", see:function(k){ return "See " + k + "'s profile"; }},
+  visT:"What others see of you", visLead:"Your showcase: this is the page members see when they tap your photo or name. To change a setting, tap « Edit my profile ».", vPhoto:"Your photo", vNoPhoto:"No photo: your initial", vAgenda:"Your availability", vRefs:"Your level benchmarks", vStory:"You on other people's stories", yes:"Yes", no:"No (grey silhouette)", edit:"Edit my profile", notFound:"This profile is no longer available.", report:"Report this profile (photo, behaviour)", reported:"Thanks. The team checks within 24 h; the person isn't notified.", see:function(k){ return "See " + k + "'s profile"; }},
 de:{eyebrow:"Öffentliches Profil", meTitle:"Dein öffentliches Profil", meLead:"Das sehen andere, wenn sie auf dein Foto oder deinen Namen tippen.",
   since:"Mitglied seit", area:"Übliche Startorte", sportsT:"Sportarten", refT:"Leistungsreferenz", refNote:"gerundeter Wert", ambT:"Bevorzugte Stimmung",
   target:"Ziel", groupRides:"Gruppenfahrten", together:"zusammen",
@@ -53,9 +53,9 @@ de:{eyebrow:"Öffentliches Profil", meTitle:"Dein öffentliches Profil", meLead:
   upT:"Nächste Ausfahrten", meUpT:"Deine nächsten Ausfahrten", upNone:"Noch keine Ausfahrt geplant.", alsoYou:"✓ du auch", upHidden:"Solange du diese Person meidest, werden dir diese Gruppen nicht mehr vorgeschlagen.",
   trustTxt:function(k){ return "Stufe aus den anonymen Bewertungen derer, die mit " + k + " gefahren sind. Der genaue Wert wird nie angezeigt."; },
   meTrust:"Andere sehen deine Stufe, nie deinen Wert.", critOk:"OK", critWork:"im Aufbau", critNew:"Noch nicht genug Bewertungen für Details.", critLocked:"Die Details pro Kriterium gibt es mit Plus.",
-  priv:function(k){ return "🔒 Nie angezeigt: Gewicht, genauer Wert, einzelne Bewertungen und eigene Listen. " + k + " weiß nicht, ob du die Person zu deinen Favoriten oder Gemiedenen hinzugefügt hast."; },
+  priv:function(k){ return "🔒 Nie angezeigt: Gewicht, genauer Wert, einzelne Bewertungen und eigene Listen. " + k + " weiß nicht, ob du die Person zu deinen Favoriten oder Gemiedenen hinzugefügt hast (außer ihr seid gegenseitig Favoriten und du teilst deinen Kalender mit deinen Freunden)."; },
   mePriv:"🔒 Nie angezeigt: dein Gewicht, dein genauer Wert, einzelne Bewertungen, deine Favoriten und Gemiedenen.",
-  edit:"Mein Profil bearbeiten", notFound:"Dieses Profil ist nicht mehr verfügbar.", report:"Dieses Profil melden (Foto, Verhalten)", reported:"Danke. Das Team prüft innerhalb von 24 Std., die Person wird nicht benachrichtigt.", see:function(k){ return "Profil von " + k + " ansehen"; }}
+  visT:"Was andere von dir sehen", visLead:"Dein Schaufenster: Diese Seite sehen Mitglieder, die auf dein Foto oder deinen Namen tippen. Um eine Einstellung zu ändern, tippe auf « Mein Profil bearbeiten ».", vPhoto:"Dein Foto", vNoPhoto:"Kein Foto: deine Initiale", vAgenda:"Deine Verfügbarkeit", vRefs:"Deine Referenzwerte", vStory:"Du in den Stories anderer", yes:"Ja", no:"Nein (graue Silhouette)", edit:"Mein Profil bearbeiten", notFound:"Dieses Profil ist nicht mehr verfügbar.", report:"Dieses Profil melden (Foto, Verhalten)", reported:"Danke. Das Team prüft innerhalb von 24 Std., die Person wird nicht benachrichtigt.", see:function(k){ return "Profil von " + k + " ansehen"; }}
 };
 function MP_T(){ return MP_L[LANG] || MP_L.fr; }
 function MP_SLUG(k){ return String(k).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); }
@@ -132,11 +132,13 @@ function SG_MEMBER_VIEW(slug){
   var head = '<button class="back" data-back>' + T("back") + "</button>" +
     '<div class="mp-head"><span class="av mp-av' + (e.me ? " me" : "") + (f ? " mp-fav" : "") + '" aria-hidden="true">' + esc(m[0][0]) + "</span>" +
     '<div class="stack" style="gap:4px;min-width:0"><span class="eyebrow">' + (e.me ? M.meTitle : M.eyebrow) + "</span><h1>" + esc(k) + "</h1>" +
-    '<div class="mp-badges">' + tBadge(lvl) + (e.me && plus ? ' <span class="plusb">Plus</span>' : "") + tags + "</div></div></div>";
+    '<div class="mp-badges">' + tBadge(lvl) + (e.me && plus ? ' <span class="plusb">Plus</span>' : "") + tags + "</div>" +
+    (e.me && typeof SG_PROFILE === "function" ? '<button class="btn btn-main mp-edit-top" data-mp-edit>✎ ' + M.edit + "</button>" : "") + "</div></div>";
   var facts = '<div class="facts num mp-facts"><div><b>' + SPORT_NUM(m[2]) + "</b><small>" + M.target + " · " + SPORT_UNIT() + "</small></div>" +
     "<div><b>" + m[3] + "</b><small>" + M.groupRides + "</small></div>" +
     (C ? "<div><b>" + C.n + "</b><small>" + M.together + "</small></div>" : "") + "</div>";
-  var about = '<section class="card stack mp-about">' + (e.me ? '<p class="muted" style="font-size:14px">' + M.meLead + "</p>" : "") +
+  var vis = e.me ? MP_VIS() : "";
+  var about = '<section class="card stack mp-about">' + (e.me && !vis ? '<p class="muted" style="font-size:14px">' + M.meLead + "</p>" : "") +
     '<div class="mp-sports" aria-label="' + M.sportsT + '">' + MP_SPORTS(e).map(function(s){ return '<span class="chip mp-sp' + (s === SPORT_KEY ? " on" : "") + '">' + (SPORT_EMBLEM[s] || "") + SPORTS[s].name[LANG] + "</span>"; }).join("") + "</div>" +
     kv(M.refT, ref ? esc(ref) + ' <small class="muted">· ' + M.refNote + "</small>" : "") + kv(M.area, esc(area)) + kv(M.ambT, amb) + kv(M.since, MP_SINCE(e)) + "</section>";
 
@@ -179,8 +181,22 @@ function SG_MEMBER_VIEW(slug){
       '<ul class="mp-crit">' + crit.map(function(c, i){ return "<li><span>" + c + '</span><b class="' + (i === weak ? "w" : "ok") + '">' + (i === weak ? M.critWork : "✓ " + M.critOk) + "</b></li>"; }).join("") + "</ul>"
       : '<p class="hint">' + M.critLocked + ' <a href="#plus" style="color:var(--brand)">' + T("seePlus") + " →</a></p>") + "</section>";
   var priv = '<p class="hint mp-priv">' + (e.me ? M.mePriv : esc(M.priv(k))) + "</p>" + (e.me ? "" : '<button type="button" class="mp-report" data-mp-report>⚑ ' + M.report + "</button>");
-  return head + facts + about + common + upcoming + lists + trust + priv + (e.me && typeof supportBox === "function" ? supportBox() : "");
+  return head + facts + vis + about + common + upcoming + lists + trust + priv + (e.me && typeof supportBox === "function" ? supportBox() : "");
 }
+
+/* Ma vitrine : résumé de ce que voient les autres, selon mes réglages (on change tout dans « Modifier mon profil ») */
+function MP_VIS(){
+  var M = MP_T(), a = (typeof SG_LOGGED === "function" && SG_LOGGED()) ? SG_LOAD() : null; if (!a) return "";
+  var A = SG_A(), row = function(l, v){ return '<div class="kv"><span class="muted">' + l + "</span><b>" + v + "</b></div>"; };
+  var ph = typeof PH_T === "function" ? PH_T() : null, rt = typeof REF_T === "function" ? REF_T() : null;
+  var lv = typeof SG_LV !== "undefined" && SG_LV.S && SG_LV.S.prof ? SG_LV.S.prof : null;
+  return '<section class="card stack mp-vis"><div><h2>👁 ' + M.visT + '</h2><p class="muted" style="font-size:13.5px">' + M.visLead + "</p></div>" +
+    (ph ? row(M.vPhoto, a.photo ? esc(ph.visOpts[+a.photo.vis || 0]) : esc(M.vNoPhoto)) : "") +
+    (A.agendaOpts ? row(M.vAgenda, esc(A.agendaOpts[+a.agenda === 0 ? 0 : 1])) : "") +
+    (rt ? row(M.vRefs, esc(rt.visOpts[+a.refVis || 0] || rt.visOpts[0])) : "") +
+    (lv ? row(M.vStory, lv.story_ok ? M.yes : M.no) : "") + "</section>";
+}
+function SG_MY_PAGE(){ if (location.hash === "#membre-moi") { if (typeof rerender === "function") rerender(); } else location.hash = "membre-moi"; }
 
 /* Photo et nom cliquables partout */
 var MP_NAMES = ".member .who > b:first-child, .rate-row .who > b:first-child, .pod .nm, .sg-bn, .lb:not(.blur) .lb-row > span:nth-child(2), .msg > b";
@@ -216,6 +232,6 @@ var _renderMember = render;
 render = function(){
   _renderMember.apply(this, arguments);
   MP_LINK(document);
-  var ed = document.querySelector("[data-mp-edit]"); if (ed) ed.addEventListener("click", function(){ SG_PROFILE(); });
+  document.querySelectorAll("[data-mp-edit]").forEach(function(ed){ ed.addEventListener("click", function(){ SG_PROFILE(); }); });
   var rp = document.querySelector("[data-mp-report]"); if (rp) rp.addEventListener("click", function(){ rp.disabled = true; toast(MP_T().reported); });
 };

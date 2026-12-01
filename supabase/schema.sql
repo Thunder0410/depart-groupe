@@ -41,9 +41,23 @@ create table if not exists public.private_profiles (
   check (pg_column_size(settings) < 8000)
 );
 
+-- ---------- Double authentification (2FA, facultative) ---------------------------------
+-- Le membre peut ajouter un code à 6 chiffres (application d'authentification, TOTP) : Supabase Auth
+-- garde le secret (auth.mfa_factors). Si le membre a une double authentification active, une session
+-- ouverte avec le seul mot de passe (aal1) ne lit ni ne modifie rien tant que le code n'est pas donné (aal2).
+create or replace function public.sg_aal_ok() returns boolean
+language sql stable security definer set search_path = public, auth as $$
+  select auth.uid() is null
+      or coalesce(auth.jwt()->>'aal', 'aal1') = 'aal2'
+      or not exists (select 1 from auth.mfa_factors f where f.user_id = auth.uid() and f.status::text = 'verified')
+$$;
+revoke all on function public.sg_aal_ok() from public;
+grant execute on function public.sg_aal_ok() to anon, authenticated;
+
+-- L'équipe aussi : pas de droits d'admin sans le code quand la 2FA est active
 create or replace function public.is_admin() returns boolean
 language sql stable security definer set search_path = public as $$
-  select coalesce((select is_admin from public.profiles where id = auth.uid()), false)
+  select coalesce((select is_admin from public.profiles where id = auth.uid()), false) and public.sg_aal_ok()
 $$;
 
 create or replace function public.sg_today() returns date
@@ -101,6 +115,8 @@ begin
   new.id := old.id;
   -- Le parrain est fixé à l'inscription ; seule exception : sg_set_referrer (inscription par Google), une fois, si aucun parrain
   if not (old.referred_by is null and current_setting('sg.set_ref', true) = '1') then new.referred_by := old.referred_by; end if;
+  -- La preuve d'acceptation des conditions (date, version, majorité déclarée) ne peut plus être effacée ni réécrite
+  if old.settings ? 'accept' then new.settings := jsonb_set(coalesce(new.settings, '{}'::jsonb), '{accept}', old.settings->'accept'); end if;
   update public.profiles
      set initiale = case when upper(left(trim(new.nom), 1)) ~ '^[[:upper:]]$' then upper(left(trim(new.nom), 1)) || '.' else '' end
    where id = new.id;
@@ -576,7 +592,7 @@ end $$;
 revoke all on function public.sg_trust_raw(uuid) from public, anon, authenticated;
 
 create or replace function public.sg_my_trust() returns jsonb
-language sql stable security definer set search_path = public as $$ select public.sg_trust_raw(auth.uid()) $$;
+language sql stable security definer set search_path = public as $$ select case when public.sg_aal_ok() then public.sg_trust_raw(auth.uid()) end $$;
 
 -- Pour les autres : seulement le niveau et le nombre de sorties, jamais le score
 create or replace function public.sg_member_stats(p_ids uuid[])
@@ -603,7 +619,8 @@ language sql stable security definer set search_path = public as $$
    where m.ride_id = any(p_ids[1:500])
 $$;
 
--- Ma semaine : combien de membres sont dispos par jour et créneau, à moins de 30 km (des nombres, jamais des noms)
+-- Ma semaine : combien de membres sont dispos par jour et créneau, à moins de 30 km (des nombres, jamais des noms).
+-- Un créneau n'est montré qu'à partir de 3 personnes : en dessous, on ne pourrait pas deviner qui.
 create or replace function public.sg_slot_counts(p_sport text, p_lat double precision, p_lng double precision, p_from date, p_to date)
 returns table (jour date, slot smallint, n int)
 language sql stable security definer set search_path = public as $$
@@ -616,6 +633,7 @@ language sql stable security definer set search_path = public as $$
      and not exists (select 1 from public.lists l where l.kind = 'block'
                       and ((l.owner = d.user_id and l.target = auth.uid()) or (l.owner = auth.uid() and l.target = d.user_id)))
    group by d.jour, d.slot
+  having count(distinct d.user_id) >= 3
 $$;
 
 -- Répartition des allures cibles des membres pour un sport (nombres seulement)
@@ -655,7 +673,7 @@ language sql stable security definer set search_path = public as $$
          (select count(*) from public.ride_members m join public.rides r on r.id = m.ride_id
            where m.user_id = p.id and not r.cancelled and public.sg_ride_end(r) < now())::int
     from public.private_profiles f join public.profiles p on p.id = f.id
-   where f.referred_by = auth.uid()
+   where f.referred_by = auth.uid() and public.sg_aal_ok()
 $$;
 
 -- Tableau de bord de l'équipe (admin seulement)
@@ -697,6 +715,7 @@ create or replace function public.sg_delete_me() returns void
 language plpgsql security definer set search_path = public, auth as $$
 begin
   if auth.uid() is null then raise exception 'Non connecté'; end if;
+  if not public.sg_aal_ok() then raise exception 'Code de double authentification requis' using errcode = 'insufficient_privilege'; end if;
   delete from auth.users where id = auth.uid();
 end $$;
 
@@ -734,7 +753,7 @@ create or replace function public.sg_set_referrer(p_code text) returns boolean
 language plpgsql security definer set search_path = public as $$
 declare v uuid; n int;
 begin
-  if auth.uid() is null then return false; end if;
+  if auth.uid() is null or not public.sg_aal_ok() then return false; end if;
   select id into v from public.profiles where ref_code = p_code and id <> auth.uid();
   if v is null then return false; end if;
   if not exists (select 1 from public.profiles where id = auth.uid() and created_at > now() - interval '1 day') then return false; end if;
@@ -819,7 +838,11 @@ create trigger sg_ride_supply before insert or update on public.rides
 create or replace function public.sg_leader_outlook(p_sport text, p_jour date, p_heure time, p_lat double precision, p_lng double precision,
                                                     p_lieu text, p_allure numeric)
 returns jsonb language sql stable security definer set search_path = public as $$
-  select case when auth.uid() is null then null else public.sg_supply(p_sport, p_jour, p_heure, p_lat, p_lng, p_lieu, p_allure, auth.uid(), true) end $$;
+  -- moins de 3 personnes dispos : on affiche 0 (et le rapport qui va avec) pour ne laisser deviner personne
+  select case when auth.uid() is null then null else (
+    select o || jsonb_build_object('avail', m, 'ratio', round(m::numeric / greatest((o->>'groups')::int, 1), 2))
+      from (select o, case when (o->>'avail')::int < 3 then 0 else (o->>'avail')::int end as m
+              from (select public.sg_supply(p_sport, p_jour, p_heure, p_lat, p_lng, p_lieu, p_allure, auth.uid(), true) as o) a) b) end $$;
 
 -- Semaines de Plus gagnées (appliquées quand Plus deviendra payant ; offert à tous pendant la phase de test)
 create table if not exists public.plus_credits (
@@ -1101,6 +1124,65 @@ alter table public.profiles add constraint profiles_padel_check check (padel is 
   and (coalesce(padel->>'cat', 'NC') = 'NC' or (char_length(padel->>'url') <= 200 and padel->>'url' ~
        '^https://([a-z0-9-]+\.)*(tppwb\.be|tennispadelwalloniebruxelles\.be|afpadel\.be|aftnet\.be|tennisenpadelvlaanderen\.be|tennisvlaanderen\.be)/[^\s<>"'']+$'))));
 
+-- ---------- Agenda partagé avec mes amis, et disponibilités pour piloter le service ------
+-- « Mes amis » = favoris réciproques (chacun a mis l'autre en favori). Un membre ne partage son agenda que s'il l'a choisi
+-- (réglage « agendaFriends », sur « Personne » par défaut) ; ses amis voient le jour, le créneau et la commune, rien d'autre.
+create or replace function public.sg_friend_dispos(p_sport text, p_from date, p_to date)
+returns table (user_id uuid, prenom text, initiale text, sport text, jour date, slot smallint, lieu text)
+language sql stable security definer set search_path = public as $$
+  select d.user_id, p.prenom, p.initiale, d.sport, d.jour, d.slot, d.lieu
+    from public.dispos d join public.profiles p on p.id = d.user_id join public.private_profiles pp on pp.id = d.user_id
+   where auth.uid() is not null and public.sg_aal_ok() and d.user_id <> auth.uid()
+     and coalesce(pp.settings->>'agendaFriends', 'false') = 'true'
+     and exists (select 1 from public.lists a where a.owner = d.user_id and a.target = auth.uid() and a.kind = 'fav')
+     and exists (select 1 from public.lists b where b.owner = auth.uid() and b.target = d.user_id and b.kind = 'fav')
+     and (p_sport is null or d.sport = p_sport)
+     and d.jour between greatest(p_from, public.sg_today()) and least(p_to, p_from + 14)
+   order by d.jour, d.slot, p.prenom
+$$;
+revoke all on function public.sg_friend_dispos(text, date, date) from public, anon;
+grant execute on function public.sg_friend_dispos(text, date, date) to authenticated;
+
+-- Pour l'équipe : combien de personnes sont dispos par sport, jour, créneau et commune, combien n'ont pas encore de groupe,
+-- combien de groupes existent et combien on pourrait en créer (libres ÷ taille minimale d'un groupe). Des nombres, jamais de noms.
+create or replace function public.sg_admin_dispos(p_days int default 7)
+returns table (sport text, jour date, slot smallint, lieu text, dispos int, libres int, groupes int, creables int)
+language plpgsql stable security definer set search_path = public as $$
+#variable_conflict use_column
+declare v_min int := greatest(public.sg_setting('leader_bonus', 'min_riders', 3)::int, 1);
+begin
+  if not public.is_admin() then raise exception 'Réservé à l''équipe' using errcode = 'insufficient_privilege'; end if;
+  return query
+    with d as (
+      select x.sport, x.jour, x.slot, x.lieu, x.user_id,
+             exists (select 1 from public.ride_members m join public.rides r on r.id = m.ride_id
+                      where m.user_id = x.user_id and r.jour = x.jour and r.sport = x.sport and not r.cancelled) as pris
+        from public.dispos x
+       where x.jour between public.sg_today() and public.sg_today() + least(greatest(coalesce(p_days, 7), 1), 14))
+    select d.sport, d.jour, d.slot, d.lieu, count(*)::int, (count(*) filter (where not d.pris))::int,
+           (select count(*)::int from public.rides r where r.sport = d.sport and r.jour = d.jour and r.lieu = d.lieu
+                                                       and not r.cancelled and public.sg_slot_of(r.heure) = d.slot),
+           ((count(*) filter (where not d.pris)) / v_min)::int
+      from d group by d.sport, d.jour, d.slot, d.lieu
+     order by 2, 3, 1, 4;
+end $$;
+revoke all on function public.sg_admin_dispos(int) from public, anon;
+grant execute on function public.sg_admin_dispos(int) to authenticated;
+
+-- ---------- Double authentification : chaque table (voir sg_aal_ok en haut du fichier) ----
+-- Une règle « restrictive » sur chaque table : elle s'ajoute aux autres règles, elle n'ouvre rien
+do $$ declare t record; begin
+  for t in select c.relname from pg_class c join pg_namespace n on n.oid = c.relnamespace
+            where n.nspname = 'public' and c.relkind = 'r' and c.relrowsecurity loop
+    execute format('drop policy if exists "sg 2fa" on public.%I', t.relname);
+    execute format('create policy "sg 2fa" on public.%I as restrictive for all to authenticated using ((select public.sg_aal_ok())) with check ((select public.sg_aal_ok()))', t.relname);
+  end loop;
+end $$;
+drop policy if exists "sg 2fa" on storage.objects;
+create policy "sg 2fa" on storage.objects as restrictive for all to authenticated
+  using (bucket_id not in ('avatars', 'contest') or (select public.sg_aal_ok()))
+  with check (bucket_id not in ('avatars', 'contest') or (select public.sg_aal_ok()));
+
 -- ---------- Durées de conservation (politique de confidentialité, art. 5.1.e RGPD) ------
 -- Exécutée chaque nuit par pg_cron. Les durées ici doivent rester identiques à celles du site.
 create or replace function public.sg_purge() returns jsonb
@@ -1134,6 +1216,8 @@ begin
   delete from public.photo_contest
    where (to_date(month || '-01', 'YYYY-MM-DD') + interval '1 month') < now() - case when winner then interval '12 months' else interval '3 months' end;
   get diagnostics n_photo = row_count;
+  -- double authentification commencée mais jamais confirmée : effacée après 1 jour (le secret part avec)
+  delete from auth.mfa_factors where status::text = 'unverified' and created_at < now() - interval '1 day';
   -- comptes sans connexion depuis 3 ans (la photo éventuelle est à effacer du stockage par l'équipe)
   if exists (select 1 from information_schema.columns where table_schema = 'auth' and table_name = 'users' and column_name = 'last_sign_in_at') then
     execute $q$delete from auth.users u where coalesce(u.last_sign_in_at, u.created_at) < now() - interval '3 years'

@@ -9,14 +9,23 @@ const pool = new Pool({ host: "/tmp/pgsg", port: 5499, user: "postgres", databas
 const users = new Map(); // email -> {id, password, confirmed}
 const files = new Map(); // path -> Buffer
 const b64 = o => Buffer.from(JSON.stringify(o)).toString("base64url");
-function jwt(u) { const now = Math.floor(Date.now() / 1000); return b64({ alg: "HS256", typ: "JWT" }) + "." + b64({ sub: u.id, email: u.email, role: "authenticated", aud: "authenticated", exp: now + 3600, iat: now }) + ".sig"; }
-function userObj(u) { return { id: u.id, aud: "authenticated", role: "authenticated", email: u.email, email_confirmed_at: u.confirmed ? new Date().toISOString() : null, user_metadata: u.meta || {}, app_metadata: { provider: u.provider || "email" }, identities: [{ id: u.id, provider: "email" }], created_at: u.created }; }
-function session(u) { return { access_token: jwt(u), token_type: "bearer", expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600, refresh_token: "r-" + u.id, user: userObj(u) }; }
-function uidOf(req) { const a = req.headers.authorization || ""; const t = a.replace(/^Bearer /, "").split("."); if (t.length !== 3) return null; try { const p = JSON.parse(Buffer.from(t[1], "base64url")); return p.sub || null; } catch (e) { return null; } }
+function jwt(u, aal) { const now = Math.floor(Date.now() / 1000); aal = aal || "aal1"; return b64({ alg: "HS256", typ: "JWT" }) + "." + b64({ sub: u.id, email: u.email, role: "authenticated", aud: "authenticated", exp: now + 3600, iat: now, aal, amr: [{ method: "password", timestamp: now }].concat(aal === "aal2" ? [{ method: "totp", timestamp: now }] : []) }) + ".sig"; }
+const pubFactor = f => ({ id: f.id, friendly_name: f.friendly_name || "", factor_type: "totp", status: f.status, created_at: f.created_at, updated_at: f.created_at });
+function userObj(u) { return { id: u.id, aud: "authenticated", role: "authenticated", email: u.email, email_confirmed_at: u.confirmed ? new Date().toISOString() : null, user_metadata: u.meta || {}, app_metadata: { provider: u.provider || "email" }, identities: [{ id: u.id, provider: "email" }], factors: (u.factors || []).map(pubFactor), created_at: u.created }; }
+function session(u, aal) { return { access_token: jwt(u, aal), token_type: "bearer", expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600, refresh_token: "r-" + u.id + "." + (aal || "aal1"), user: userObj(u) }; }
+function claimsOf(req) { const a = req.headers.authorization || ""; const t = a.replace(/^Bearer /, "").split("."); if (t.length !== 3) return null; try { return JSON.parse(Buffer.from(t[1], "base64url")); } catch (e) { return null; } }
+function uidOf(req) { const p = claimsOf(req); return (p && p.sub) || null; }
+const { AsyncLocalStorage } = require("async_hooks"), ALS = new AsyncLocalStorage(); // niveau de connexion (aal) de la requête en cours
+// Code TOTP (RFC 6238, 30 s, 6 chiffres, SHA-1) à partir d'un secret en base32
+const B32 = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+function b32dec(s) { let bits = "", out = []; for (const ch of s.replace(/=+$/, "")) bits += B32.indexOf(ch).toString(2).padStart(5, "0"); for (let i = 0; i + 8 <= bits.length; i += 8) out.push(parseInt(bits.slice(i, i + 8), 2)); return Buffer.from(out); }
+function totp(secret, t) { const c = Buffer.alloc(8); c.writeBigUInt64BE(BigInt(Math.floor((t || Date.now()) / 30000))); const h = crypto.createHmac("sha1", b32dec(secret)).update(c).digest(), o = h[19] & 15;
+  return String(((h.readUInt32BE(o) & 0x7fffffff) % 1e6)).padStart(6, "0"); }
 function send(res, code, body, headers) { res.writeHead(code, Object.assign({ "content-type": "application/json", "access-control-allow-origin": "*" }, headers || {})); res.end(body === undefined ? "" : typeof body === "string" ? body : JSON.stringify(body)); }
 async function asUser(uid, fn) {
-  const c = await pool.connect();
+  const c = await pool.connect(), aal = (ALS.getStore() || {}).aal || "aal1";
   try { await c.query("begin"); await c.query(uid ? "set local role authenticated" : "set local role anon"); await c.query("select set_config('request.jwt.claim.sub', $1, true)", [uid || ""]);
+    await c.query("select set_config('request.jwt.claims', $1, true)", [uid ? JSON.stringify({ sub: uid, role: "authenticated", aal }) : ""]);
     const r = await fn(c); await c.query("commit"); return r; } catch (e) { await c.query("rollback").catch(() => {}); throw e; } finally { c.release(); }
 }
 const ident = s => { if (!/^[a-z_][a-z0-9_]*$/i.test(s)) throw new Error("bad ident " + s); return '"' + s + '"'; };
@@ -94,8 +103,29 @@ async function auth(req, res, u) {
     if (!x.confirmed) return send(res, 400, { error_code: "email_not_confirmed", msg: "Email not confirmed" });
     return send(res, 200, session(x));
   }
-  if (p === "/token") { const id = (d.refresh_token || "").slice(2); const x = [...users.values()].find(y => y.id === id); return x ? send(res, 200, session(x)) : send(res, 400, { msg: "Invalid Refresh Token" }); }
-  const id = uidOf(req), x = [...users.values()].find(y => y.id === id);
+  if (p === "/token") { const [id, aal] = (d.refresh_token || "").slice(2).split("."); const x = [...users.values()].find(y => y.id === id); return x ? send(res, 200, session(x, aal === "aal2" && (x.factors || []).some(f => f.status === "verified") ? "aal2" : "aal1")) : send(res, 400, { msg: "Invalid Refresh Token" }); }
+  const id = uidOf(req), x = [...users.values()].find(y => y.id === id), cl = claimsOf(req) || {};
+  // Double authentification (TOTP), comme l'API Supabase : /factors, /factors/:id/challenge, /factors/:id/verify, DELETE /factors/:id
+  let mf;
+  if (p === "/factors" && req.method === "POST") { if (!x) return send(res, 401, {});
+    if ((x.factors || []).some(f => f.status === "verified") && cl.aal !== "aal2") return send(res, 403, { code: 403, error_code: "insufficient_aal", msg: "AAL2 required to enroll a new factor" });
+    const secret = Array.from(crypto.randomBytes(20)).map(b => B32[b & 31]).join(""), fid = crypto.randomUUID(), now = new Date().toISOString();
+    const f = { id: fid, secret, status: "unverified", friendly_name: d.friendly_name || "", created_at: now }; (x.factors = x.factors || []).push(f);
+    await pool.query("insert into auth.mfa_factors(id,user_id,status,secret) values ($1,$2,'unverified',$3)", [fid, x.id, secret]);
+    const uri = "otpauth://totp/" + encodeURIComponent((d.issuer || "app") + ":" + x.email) + "?secret=" + secret + "&issuer=" + encodeURIComponent(d.issuer || "app");
+    return send(res, 200, { id: fid, type: "totp", friendly_name: f.friendly_name, totp: { qr_code: '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"><rect width="40" height="40" fill="#000"/></svg>', secret, uri } }); }
+  if ((mf = p.match(/^\/factors\/([0-9a-f-]+)\/challenge$/)) && req.method === "POST") { const f = x && (x.factors || []).find(y => y.id === mf[1]); if (!f) return send(res, 404, { error_code: "mfa_factor_not_found", msg: "Factor not found" });
+    const ch = crypto.randomUUID(); f.challenge = ch; return send(res, 200, { id: ch, type: "totp", expires_at: Math.floor(Date.now() / 1000) + 300 }); }
+  if ((mf = p.match(/^\/factors\/([0-9a-f-]+)\/verify$/)) && req.method === "POST") { const f = x && (x.factors || []).find(y => y.id === mf[1]); if (!f) return send(res, 404, { error_code: "mfa_factor_not_found", msg: "Factor not found" });
+    if (!f.challenge || f.challenge !== d.challenge_id) return send(res, 422, { error_code: "mfa_challenge_expired", msg: "Challenge expired" });
+    const ok = [-30000, 0, 30000].some(dt => totp(f.secret, Date.now() + dt) === String(d.code || ""));
+    if (!ok) return send(res, 422, { code: 422, error_code: "mfa_verification_failed", msg: "Invalid TOTP code entered" });
+    f.challenge = null; if (f.status !== "verified") { f.status = "verified"; await pool.query("update auth.mfa_factors set status='verified' where id=$1", [f.id]); }
+    return send(res, 200, session(x, "aal2")); }
+  if ((mf = p.match(/^\/factors\/([0-9a-f-]+)$/)) && req.method === "DELETE") { if (!x) return send(res, 401, {});
+    const f = (x.factors || []).find(y => y.id === mf[1]); if (!f) return send(res, 404, { error_code: "mfa_factor_not_found", msg: "Factor not found" });
+    if (f.status === "verified" && cl.aal !== "aal2") return send(res, 403, { code: 403, error_code: "insufficient_aal", msg: "AAL2 required to unenroll verified factor" });
+    x.factors = x.factors.filter(y => y.id !== f.id); await pool.query("delete from auth.mfa_factors where id=$1", [f.id]); return send(res, 200, { id: f.id }); }
   if (p === "/user" && req.method === "GET") return x ? send(res, 200, userObj(x)) : send(res, 401, { msg: "no user" });
   if (p === "/user" && req.method === "PUT") { if (!x) return send(res, 401, {}); if (d.password) x.password = d.password; if (d.email) x.newEmail = d.email; return send(res, 200, userObj(x)); }
   if (p === "/logout") return send(res, 204);
@@ -126,7 +156,9 @@ const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".
 http.createServer(async (req, res) => {
   const u = new URL(req.url, "http://x");
   if (req.method === "OPTIONS") return send(res, 204, undefined, { "access-control-allow-headers": "*", "access-control-allow-methods": "*" });
-  try {
+  if (u.pathname === "/__totp") { const x = users.get(u.searchParams.get("email")), f = x && (x.factors || []).slice(-1)[0]; return send(res, 200, { code: f ? totp(f.secret) : null }); }
+  const cl = claimsOf(req);
+  return ALS.run({ aal: (cl && cl.aal) || "aal1" }, async () => { try {
     if (u.pathname.startsWith("/sb/rest/v1")) return await rest(req, res, u);
     if (u.pathname.startsWith("/sb/auth/v1")) return await auth(req, res, u);
     if (u.pathname.startsWith("/sb/storage/v1")) return await storage(req, res, u);
@@ -134,5 +166,5 @@ http.createServer(async (req, res) => {
     let f = path.join(ROOT, decodeURIComponent(u.pathname)); if (f.endsWith("/")) f += "index.html";
     if (!f.startsWith(ROOT) || !fs.existsSync(f)) return send(res, 404, "not found");
     res.writeHead(200, { "content-type": MIME[path.extname(f)] || "application/octet-stream" }); fs.createReadStream(f).pipe(res);
-  } catch (e) { console.error(req.method, req.url, e.message); send(res, 400, { message: e.message, code: e.code || "", details: e.detail || "", hint: null }); }
+  } catch (e) { console.error(req.method, req.url, e.message); send(res, 400, { message: e.message, code: e.code || "", details: e.detail || "", hint: null }); } });
 }).listen(PORT, () => console.log("ok " + PORT));
