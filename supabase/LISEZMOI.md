@@ -76,3 +76,14 @@ Rappel juridique : pour le Grand Départ, SportsGroup est l'organisateur. Avant 
 ## Padel : classement officiel (décembre 2026)
 
 `profiles.padel` contient les points officiels (Elo), la catégorie officielle (P50 à P1000, ou « pas encore classé »), le lien vers la fiche officielle et la catégorie réellement jouée. Le lien est obligatoire pour un joueur classé, et seules les fiches de Padel Wallonie-Bruxelles (tppwb.be), de l'AFPadel et de Tennis en Padel Vlaanderen sont acceptées. La recherche de partenaires se base sur la catégorie jouée. Ces informations sont visibles des autres membres. Recolle `schema.sql` après la fusion.
+
+## Double authentification facultative (décembre 2026)
+
+- Rien à payer : la 2FA par application (TOTP) est gratuite et activée par défaut dans Supabase. Vérifier dans
+  **Authentication → Multi-Factor** (le nom exact du menu peut varier) que « TOTP (App Authenticator) » est activé.
+- Après avoir recollé `schema.sql` : une règle « sg 2fa » s'ajoute à chaque table. Un membre qui a activé la 2FA et ne s'est
+  connecté qu'avec son mot de passe ne voit ni ne modifie rien tant qu'il n'a pas tapé son code (droits d'admin compris).
+- Membre qui a perdu son téléphone : après avoir vérifié que c'est bien lui (réponse depuis l'adresse e-mail du compte),
+  **Authentication → Users → le membre → Multi-Factor Authentication → supprimer le facteur**. Il pourra la réactiver ensuite.
+- Conseil : active-la sur ton propre compte administrateur.
+

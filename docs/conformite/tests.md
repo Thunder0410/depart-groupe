@@ -37,6 +37,7 @@ Base de test : `bootstrap.sql` puis `supabase/schema.sql` (voir `outils/test-mod
 | 4. Toutes les tables publiques sous RLS | — | OK |
 | 5. Purge : photo du défi de 5 mois effacée, photo du mois gardée, compte inactif 4 ans effacé | pas de purge | OK |
 | 5c-5d. Fichiers orphelins listés pour l'équipe, refusés aux membres | — | OK |
+| 6. Compte avec 2FA ouvert avec le seul mot de passe (aal1) : lecture, modification, droits d'équipe, suppression du compte, note de confiance ; avec le code (aal2) ; membre sans 2FA ; purge des 2FA non confirmées | — | OK (rien sans le code, tout avec ; sans 2FA inchangé ; essai de 2 jours effacé) |
 
 ## 3. Scénarios dans un vrai navigateur (Playwright)
 
@@ -48,12 +49,17 @@ avec `SG_LIVE_URL=http://localhost:8787/sb python3 sports/build.py`. Base remise
 | `e2e-legal-securite.js` | 7 pages × 4 langues complètes, liens internes, 8 liens de pied de page, « Club identifié », aucune requête vers Google, polices locales, cases 18 ans et conditions obligatoires (e-mail et Strava), preuve d'acceptation enregistrée, données piégées (`<img onerror>`) affichées comme du texte |
 | `e2e-google.js` | Inscription Google : cases obligatoires, preuve `via: "google"`, photo Google jamais importée |
 | `e2e.js`, `e2e-v23.js` | Parcours complet, sorties sur invitation, lieu précis réservé aux inscrits |
+| `e2e-2fa.js` | Double authentification facultative : annoncée à l'inscription, proposée sans insister (« Plus tard » 30 jours), activation par QR code local, base muette sans le code, désactivation en un clic |
 | `e2e-parrainage.js`, `e2e-chef-de-file.js`, `e2e-plus.js`, `e2e-grand-depart.js` | Parrainage, semaines de Plus, maillot, stories, défi photo, parcours GPX, Grand Départ |
 
 ## Derniers résultats
 
 | Date | Test | Résultat |
 |---|---|---|
+| 01/12/2026 | `test-conformite.py` (2FA) | ✓ aucun écart (16 clés de stockage dont `sg-2fa`, 18 tables, 6 pages) |
+| 01/12/2026 | `test-securite-rls.sql` (2FA) | ✓ 13 contrôles OK (6 à 6h ajoutés) |
+| 01/12/2026 | `e2e-2fa.js` | 15/15 |
+| 01/12/2026 | `e2e-legal-securite.js`, `e2e.js`, `e2e-v23.js` (après 2FA : connexion modifiée) | 24/24, aucun échec, aucun échec |
 | 01/12/2026 | `test-conformite.py` | ✓ aucun écart (15 clés de stockage, 18 tables, 6 pages) |
 | 01/12/2026 | `test-securite-rls.sql` | ✓ 9 contrôles OK ; sur le schéma du 29/11, arrêt sur « FAILLE 1 » et `sg_met` répond à un anonyme |
 | 01/12/2026 | `e2e.js` | 40/40 |

@@ -114,4 +114,51 @@ do $$ begin
   begin perform public.sg_orphan_files(); raise exception 'FAILLE 5d : liste des fichiers ouverte à un membre';
   exception when insufficient_privilege then raise notice 'OK 5d : liste des fichiers réservée à l''équipe'; end;
 end $$;
+
+-- ---------- 6. Double authentification : le mot de passe seul ne suffit plus (ajouté le 01/12/2026) ----------
+reset role;
+insert into auth.mfa_factors(id,user_id,status,secret) values
+ ('c0000000-0000-0000-0000-000000000001','a0000000-0000-0000-0000-000000000001','verified','JBSWY3DPEHPK3PXP');
+insert into auth.mfa_factors(id,user_id,status,secret,created_at) values
+ ('c0000000-0000-0000-0000-000000000003','a0000000-0000-0000-0000-000000000003','unverified','JBSWY3DPEHPK3PXQ', now() - interval '2 days');
+set local role authenticated;
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000001',true);
+select set_config('request.jwt.claims','{"sub":"a0000000-0000-0000-0000-000000000001","aal":"aal1"}',true);
+do $$ declare n int; begin
+  if exists (select 1 from public.profiles) or exists (select 1 from public.private_profiles) or exists (select 1 from public.rides) then
+    raise exception 'FAILLE 6 : compte protégé par la 2FA lu avec le seul mot de passe';
+  end if;
+  update public.profiles set prenom = 'Pirate' where id = auth.uid(); get diagnostics n = row_count;
+  if n > 0 then raise exception 'FAILLE 6b : profil modifié sans le code'; end if;
+  begin perform public.sg_orphan_files(); raise exception 'FAILLE 6c : droits d''équipe sans le code';
+  exception when insufficient_privilege then null; end;
+  begin perform public.sg_delete_me(); raise exception 'FAILLE 6d : compte supprimé sans le code';
+  exception when insufficient_privilege then null; end;
+  if public.sg_my_trust() is not null then raise exception 'FAILLE 6e : note de confiance lue sans le code'; end if;
+  raise notice 'OK 6 : sans le code, un compte protégé ne lit ni ne modifie rien (ni droits d''équipe, ni suppression)';
+end $$;
+select set_config('request.jwt.claims','{"sub":"a0000000-0000-0000-0000-000000000001","aal":"aal2"}',true);
+do $$ begin
+  if not exists (select 1 from public.profiles where id = auth.uid()) or not exists (select 1 from public.rides) then
+    raise exception 'FAILLE 6f : le code donné, le compte reste bloqué';
+  end if;
+  perform public.sg_orphan_files();
+  raise notice 'OK 6f : avec le code, tout fonctionne (droits d''équipe compris)';
+end $$;
+-- un membre sans 2FA n'est pas gêné
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000002',true);
+select set_config('request.jwt.claims','{"sub":"a0000000-0000-0000-0000-000000000002","aal":"aal1"}',true);
+do $$ begin
+  if not exists (select 1 from public.profiles where id = auth.uid()) then raise exception 'FAILLE 6g : membre sans 2FA bloqué'; end if;
+  raise notice 'OK 6g : membre sans 2FA inchangé';
+end $$;
+reset role;
+do $$ begin
+  perform public.sg_purge();
+  if exists (select 1 from auth.mfa_factors where id = 'c0000000-0000-0000-0000-000000000003')
+     or not exists (select 1 from auth.mfa_factors where id = 'c0000000-0000-0000-0000-000000000001') then
+    raise exception 'FAILLE 6h : purge des 2FA jamais confirmées incorrecte';
+  end if;
+  raise notice 'OK 6h : 2FA commencée mais jamais confirmée effacée après 1 jour';
+end $$;
 rollback;

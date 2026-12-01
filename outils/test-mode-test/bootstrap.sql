@@ -15,3 +15,8 @@ create or replace function storage.foldername(name text) returns text[] language
 alter table storage.objects enable row level security;
 grant usage on schema storage to anon, authenticated;
 grant select, insert, update, delete on storage.objects to authenticated;
+-- Double authentification (comme Supabase Auth) : jeton complet et facteurs TOTP
+create or replace function auth.jwt() returns jsonb language sql stable as $$ select coalesce(nullif(current_setting('request.jwt.claims', true), ''), '{}')::jsonb $$;
+grant execute on function auth.jwt() to anon, authenticated;
+create table if not exists auth.mfa_factors (id uuid primary key, user_id uuid not null references auth.users(id) on delete cascade, friendly_name text, factor_type text default 'totp',
+  status text not null default 'unverified', secret text, created_at timestamptz default now(), updated_at timestamptz default now());
