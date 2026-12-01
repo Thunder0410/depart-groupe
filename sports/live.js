@@ -475,7 +475,7 @@ var SG_INVCANDS = null;
   function toAcc(){
     var p = S.prof, v = S.priv || {}, st = v.settings || {};
     var a = {prenom:p.prenom, nom:v.nom || "", email:(S.user && S.user.email) || "", news:!!st.news, strava:false, sports:(p.sports || []).filter(function(k){ return SPORTS[k]; }),
-      levels:p.levels || {}, region:p.region, lang:p.lang, refs:st.refs || {}, refVis:st.refVis || 0, agenda:st.agenda || 0, suggest:st.suggest !== false,
+      levels:p.levels || {}, region:p.region, lang:p.lang, refs:st.refs || {}, refVis:st.refVis || 0, agenda:st.agendaFriends === true ? 0 : 1, suggest:st.suggest !== false,
       notifMail:!!st.notifMail, notifPush:st.notifPush !== false, notifFav:st.notifFav !== false, created:String(p.created_at).slice(0, 10)};
     if (!a.sports.length) a.sports = [SPORT_KEY];
     if (p.photo_path) a.photo = {src:S.photoUrl[S.uid] || "", vis:p.photo_vis, consent:true, path:p.photo_path};
@@ -494,7 +494,8 @@ var SG_INVCANDS = null;
     var prof = {prenom:a.prenom, sports:a.sports, levels:a.levels, region:a.region, lang:a.lang};
     if (JSON.stringify(prof) !== JSON.stringify({prenom:before.prenom, sports:before.sports, levels:before.levels, region:before.region, lang:before.lang}))
       jobs.push(sb.from("profiles").update(prof).eq("id", S.uid).then(chk));
-    var st = {refs:a.refs || {}, refVis:a.refVis || 0, agenda:a.agenda || 0, suggest:a.suggest !== false, notifMail:!!a.notifMail, notifPush:!!a.notifPush, notifFav:!!a.notifFav, news:!!a.news};
+    /* On garde les autres réglages (preuve d'acceptation, intro…) ; « Mon agenda » : 0 = mes amis (favoris réciproques), 1 = personne */
+    var st = Object.assign({}, (S.priv && S.priv.settings) || {}, {refs:a.refs || {}, refVis:a.refVis || 0, agenda:+a.agenda === 0 ? 0 : 1, agendaFriends:+a.agenda === 0, suggest:a.suggest !== false, notifMail:!!a.notifMail, notifPush:!!a.notifPush, notifFav:!!a.notifFav, news:!!a.news});
     if (a.nom !== before.nom || JSON.stringify(st) !== JSON.stringify((S.priv && S.priv.settings) || {}))
       jobs.push(sb.from("private_profiles").update({nom:a.nom || "", settings:st}).eq("id", S.uid).then(chk).then(function(){ if (S.priv) { S.priv.nom = a.nom; S.priv.settings = st; } }));
     if (a.email && S.user && a.email.toLowerCase() !== String(S.user.email).toLowerCase())
@@ -957,7 +958,7 @@ var SG_INVCANDS = null;
       var age = el.querySelector("#a-age").checked, terms = el.querySelector("#a-terms").checked, news = el.querySelector("#a-news").checked;
       if (!SG_ERR(el, !p ? A.errFirst : !sp.length ? A.errSports : !age ? A.errAge : !terms ? A.errTerms : "")) return;
       var ini = /^\p{Lu}$/u.test(n.charAt(0).toUpperCase()) ? n.charAt(0).toUpperCase() + "." : "";
-      var st = Object.assign({refVis:0, agenda:0, suggest:true, notifPush:true, notifFav:true}, (S.priv && S.priv.settings) || {},
+      var st = Object.assign({refVis:0, agenda:1, agendaFriends:false, suggest:true, notifPush:true, notifFav:true}, (S.priv && S.priv.settings) || {},
         {onboarded:true, news:news, notifMail:news});
       /* Preuve d'acceptation : même format que l'inscription par e-mail (cases cochées par la personne elle-même) */
       var tv = typeof SG_TERMS_VERSION !== "undefined" ? SG_TERMS_VERSION : "";
@@ -994,7 +995,7 @@ var SG_INVCANDS = null;
     var ref = refGet();
     nx.disabled = true;
     sb.auth.signUp({email:D.email.trim(), password:PWD, options:{emailRedirectTo:siteUrl(), data:{prenom:D.prenom, nom:D.nom || "", sports:D.sports, levels:D.levels, region:D.region, lang:D.lang, ref:ref,
-      settings:{refs:D.refs, refVis:0, agenda:0, suggest:true, notifMail:!!D.news, notifPush:true, notifFav:true, news:!!D.news,
+      settings:{refs:D.refs, refVis:0, agenda:1, agendaFriends:false, suggest:true, notifMail:!!D.news, notifPush:true, notifFav:true, news:!!D.news,
       /* preuve de l'acceptation (version des conditions, date, majorité déclarée) */
       accept:{terms:SG_TERMS_VERSION, privacy:SG_TERMS_VERSION, adult:true, at:new Date().toISOString()}}}}}).then(function(res){
       nx.disabled = false;
@@ -1978,6 +1979,91 @@ var SG_INVCANDS = null;
     var lt = document.querySelector("#main [data-mf-later]"); if (lt && !lt.dataset.b) { lt.dataset.b = 1; lt.addEventListener("click", function(){
       try { localStorage.setItem("sg-2fa", JSON.stringify({later:Date.now()})); } catch(e) {} var n = lt.closest(".mf-nudge"); if (n) n.remove(); }); }
   };
+
+  /* ---------- Mes amis : agenda partagé avec les favoris réciproques, amis dispos, accès facile ---------- */
+  var AF = {
+    fr:{t:"Mon agenda partagé", sub:"Tes amis, ce sont les personnes que tu as mises en favori ★ et qui t'ont aussi mis en favori. Si tu le veux, ils voient tes disponibilités (jour, créneau, commune), rien d'autre.",
+      who:"Mes disponibilités sont visibles par", friends:"Mes amis", nobody:"Personne", saved:"C'est noté.",
+      dispT:"Mes amis dispos (14 prochains jours)", none:"Aucun ami ne partage de disponibilité pour l'instant. Ajoute des favoris ★ depuis tes sorties ou la liste « Croisés récemment ».",
+      anon:"Dans tous les cas, tes disponibilités servent aussi, sans ton nom, à compter combien de personnes sont dispos par créneau (jamais affiché sous 3 personnes).", menu:"Mes amis", week:"Ma semaine"},
+    nl:{t:"Mijn gedeelde agenda", sub:"Je vrienden zijn mensen die jij als favoriet ★ hebt en die jou ook als favoriet hebben. Als je wilt, zien ze je beschikbaarheden (dag, tijdslot, gemeente), niets meer.",
+      who:"Mijn beschikbaarheden zijn zichtbaar voor", friends:"Mijn vrienden", nobody:"Niemand", saved:"Genoteerd.",
+      dispT:"Vrienden die vrij zijn (komende 14 dagen)", none:"Nog geen enkele vriend deelt zijn beschikbaarheden. Voeg favorieten ★ toe vanuit je ritten of de lijst « Onlangs ontmoet ».",
+      anon:"Hoe dan ook tellen je beschikbaarheden ook mee, zonder je naam, om te weten hoeveel mensen per tijdslot vrij zijn (nooit getoond onder 3 personen).", menu:"Mijn vrienden", week:"Mijn week"},
+    en:{t:"My shared schedule", sub:"Your friends are people you have added as a favourite ★ who have also added you. If you wish, they see your availability (day, time slot, town), nothing else.",
+      who:"My availability is visible to", friends:"My friends", nobody:"Nobody", saved:"Saved.",
+      dispT:"Friends who are free (next 14 days)", none:"No friend is sharing their availability yet. Add favourites ★ from your outings or the « Met recently » list.",
+      anon:"In any case, your availability is also used, without your name, to count how many people are free per time slot (never shown below 3 people).", menu:"My friends", week:"My week"},
+    de:{t:"Mein geteilter Kalender", sub:"Deine Freunde sind Personen, die du als Favorit ★ markiert hast und die dich auch markiert haben. Wenn du willst, sehen sie deine Verfügbarkeit (Tag, Zeitfenster, Gemeinde), sonst nichts.",
+      who:"Meine Verfügbarkeit sehen", friends:"Meine Freunde", nobody:"Niemand", saved:"Gespeichert.",
+      dispT:"Freunde, die Zeit haben (nächste 14 Tage)", none:"Noch teilt kein Freund seine Verfügbarkeit. Füge Favoriten ★ aus deinen Aktivitäten oder der Liste « Kürzlich getroffen » hinzu.",
+      anon:"In jedem Fall wird deine Verfügbarkeit auch ohne deinen Namen gezählt, um zu wissen, wie viele Personen pro Zeitfenster frei sind (nie unter 3 Personen angezeigt).", menu:"Meine Freunde", week:"Meine Woche"}};
+  function AFT(k){ var t = AF[LANG] || AF.fr; return t[k] != null ? t[k] : AF.fr[k]; }
+  /* « Ma semaine » : sous 3 personnes, on ne donne plus le nombre exact */
+  ["fr", "nl", "en", "de"].forEach(function(l){ var w = {fr:"Pas encore assez de monde sur ce créneau (il faut 3 personnes). On te prévient dès que le groupe se forme.",
+    nl:"Nog niet genoeg mensen in dit tijdslot (er zijn er 3 nodig). We verwittigen je zodra de groep er is.",
+    en:"Not enough people in this slot yet (3 needed). We'll let you know as soon as the group forms.",
+    de:"Noch nicht genug Leute in diesem Zeitfenster (3 nötig). Wir melden uns, sobald die Gruppe steht."}[l];
+    if (I18N[l]) I18N[l].waitingSlot = function(){ return w; }; });
+  S.friendDispos = null; S.friendAt = 0;
+  function loadFriendDispos(force){
+    if (!S.uid || (!force && Date.now() - S.friendAt < 60000)) return;
+    S.friendAt = Date.now();
+    var to = new Date(TODAY + "T12:00:00"); to.setDate(to.getDate() + 14);
+    sb.rpc("sg_friend_dispos", {p_sport:null, p_from:TODAY, p_to:to.toISOString().slice(0, 10)}).then(function(res){
+      var rows = chk(res) || [], ch = JSON.stringify(rows) !== JSON.stringify(S.friendDispos); S.friendDispos = rows; if (ch && location.hash === "#cyclos") soft();
+    }).catch(function(e){ console.warn(e); });
+  }
+  function afDay(d){ try { return new Date(d + "T12:00:00").toLocaleDateString(LANG + "-BE", {weekday:"short", day:"numeric", month:"short"}); } catch(e) { return d; } }
+  function afCard(){
+    if (!S.uid || !S.acc) return "";
+    var shared = +S.acc.agenda === 0, rows = S.friendDispos, sl = (I18N[LANG] || I18N.fr).slots || [];
+    var list = rows === null ? '<p class="muted">…</p>' : rows.length ? '<ul class="af-list">' + rows.map(function(r){
+        return "<li><b>" + esc(r.prenom) + " " + esc(r.initiale || "") + "</b><span>" + (SPORT_EMBLEM[r.sport] ? '<i class="af-sp" aria-hidden="true">' + SPORT_EMBLEM[r.sport] + "</i>" : "") + esc(afDay(r.jour)) + " · " + esc(sl[r.slot] || "") + " · " + esc(LIEUX[r.lieu] ? LIEUX[r.lieu].nom[LANG] : r.lieu) + "</span></li>"; }).join("") + "</ul>"
+      : '<p class="muted">' + AFT("none") + "</p>";
+    return '<section class="card stack af-card"><div><h2>📅 ' + AFT("t") + '</h2><p class="muted" style="font-size:13.5px">' + AFT("sub") + "</p></div>" +
+      '<fieldset class="af-seg"><legend>' + AFT("who") + "</legend>" +
+      '<label><input type="radio" name="af-vis" value="0"' + (shared ? " checked" : "") + "><span>★ " + AFT("friends") + "</span></label>" +
+      '<label><input type="radio" name="af-vis" value="1"' + (shared ? "" : " checked") + "><span>🔒 " + AFT("nobody") + "</span></label></fieldset>" +
+      "<h3>" + AFT("dispT") + "</h3>" + list + '<p class="sga-hint">' + AFT("anon") + ' <a href="#semaine">' + AFT("week") + " →</a></p></section>";
+  }
+  if (typeof vCyclos === "function") {
+    var _vCyclos = vCyclos;
+    vCyclos = function(){ var h = _vCyclos.apply(this, arguments), c = afCard(); loadFriendDispos(); if (!c) return h; var at = h.indexOf("<section"); return at >= 0 ? h.slice(0, at) + c + h.slice(at) : h + c; };
+  }
+  var _finish6 = finish;
+  finish = function(){ _finish6();
+    document.querySelectorAll('#main input[name="af-vis"]').forEach(function(r){ if (r.dataset.b) return; r.dataset.b = 1;
+      r.addEventListener("change", function(){ var a = SG_LOAD(); if (!a) return; a.agenda = +r.value; SG_STORE(a); toast(AFT("saved")); }); });
+    /* « Mes amis » à côté de mon profil (dans le menu sur téléphone) */
+    var me = document.querySelector(".demorow [data-acc='profile']"), lk = document.querySelector(".demorow .sgm-friends");
+    if (!S.uid) { if (lk) lk.remove(); }
+    else if (me && !lk) { lk = document.createElement("a"); lk.href = "#cyclos"; lk.className = "sgm-friends"; me.after(lk); }
+    if (lk) lk.textContent = "★ " + AFT("menu");
+  };
+  /* Équipe : disponibilités par créneau (des nombres, jamais de noms) pour piloter le service */
+  S.admDispos = null; S.admDisposAt = 0;
+  function loadAdmDispos(){
+    if (Date.now() - S.admDisposAt < 30000) return; S.admDisposAt = Date.now();
+    sb.rpc("sg_admin_dispos", {p_days:7}).then(function(res){ var rows = chk(res) || [], ch = JSON.stringify(rows) !== JSON.stringify(S.admDispos); S.admDispos = rows; if (ch && location.hash === "#admin") soft(); })
+      .catch(function(e){ console.warn(e); });
+  }
+  function admDisposHtml(){
+    var rows = S.admDispos, sl = (I18N.fr && I18N.fr.slots) || [];
+    var tot = function(k){ return (rows || []).reduce(function(t, r){ return t + (+r[k] || 0); }, 0); };
+    var body = rows === null ? '<p class="muted">…</p>' : !rows.length ? '<p class="muted">Aucune disponibilité encodée pour les 7 prochains jours.</p>' :
+      '<div class="adm-dispo-wrap"><table class="adm-dispo"><thead><tr><th>Jour</th><th>Créneau</th><th>Sport</th><th>Commune</th><th>Dispos</th><th>Sans groupe</th><th>Groupes</th><th>Créables</th></tr></thead><tbody>' +
+      rows.map(function(r){ return "<tr><td>" + esc(afDay(r.jour)) + "</td><td>" + esc(sl[r.slot] || r.slot) + "</td><td>" + (SPORT_EMBLEM[r.sport] ? '<i class="af-sp" aria-hidden="true">' + SPORT_EMBLEM[r.sport] + "</i>" : "") + esc(SPORTS[r.sport] ? SPORTS[r.sport].name.fr : r.sport) +
+        "</td><td>" + esc(LIEUX[r.lieu] ? LIEUX[r.lieu].nom.fr : r.lieu) + '</td><td class="num">' + r.dispos + '</td><td class="num">' + r.libres + '</td><td class="num">' + r.groupes + '</td><td class="num"><b>' + r.creables + "</b></td></tr>"; }).join("") + "</tbody></table></div>";
+    return '<section class="card stack adm-dispos"><h2>📊 Disponibilités des 7 prochains jours</h2><p class="hint">Nombres seulement, jamais de noms. « Créables » = personnes sans groupe ÷ taille minimale d\'un groupe (réglage « participants minimum » du bonus chef de file). Total : ' +
+      tot("dispos") + " dispos, " + tot("libres") + " sans groupe, " + tot("creables") + " groupe(s) créable(s).</p>" + body + "</section>";
+  }
+  var _vAdmin4 = vAdmin;
+  vAdmin = function(){ var h = _vAdmin4.apply(this, arguments); if (role !== "admin" || !S.admin) return h; setTimeout(loadAdmDispos, 0);
+    var at = h.indexOf('<section class="card stack lb-adm">'); return at >= 0 ? h.slice(0, at) + admDisposHtml() + h.slice(at) : h + admDisposHtml(); };
+
+  /* Profil : le lien « Gérer mes amis » ferme le panneau */
+  document.addEventListener("click", function(e){ var a = e.target.closest && e.target.closest("#sglegal [data-close-panel]"); if (a) document.getElementById("sglegal").hidden = true; });
 
   /* ---------- Session ---------- */
   function setUser(user){

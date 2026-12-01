@@ -87,3 +87,11 @@ Rappel juridique : pour le Grand Départ, SportsGroup est l'organisateur. Avant 
   **Authentication → Users → le membre → Multi-Factor Authentication → supprimer le facteur**. Il pourra la réactiver ensuite.
 - Conseil : active-la sur ton propre compte administrateur.
 
+## Agenda des disponibilités et amis (décembre 2026)
+
+- Pas d'agenda public. « Mon agenda est visible par » : « Mes amis » (favoris réciproques) ou « Personne », **« Personne » par défaut**.
+- Les disponibilités sont comptées sans nom par créneau ; un membre ne voit un nombre qu'à partir de 3 personnes.
+- Admin → « Disponibilités des 7 prochains jours » : par jour, créneau, sport et commune, le nombre de dispos, combien n'ont pas
+  encore de groupe et combien de groupes on pourrait créer (sans groupe ÷ « participants minimum » du bonus chef de file).
+- Correction : enregistrer son profil n'efface plus la preuve d'acceptation des conditions (la base la protège désormais).
+

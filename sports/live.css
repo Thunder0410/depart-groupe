@@ -122,3 +122,20 @@ h1 .sg-jer{margin-left:8px}
 .mf-key{font-family:var(--mono,ui-monospace,monospace);user-select:all;word-break:break-all;background:var(--soft,#f1f4f6);padding:2px 6px;border-radius:6px}
 input.mf-code{font-size:1.4rem;letter-spacing:.3em;font-variant-numeric:tabular-nums;max-width:11em}
 .mf-hint{margin:-4px 0 8px;font-size:.82rem}
+/* Mes amis : agenda partagé, amis dispos ; menu ; tableau des dispos de l'équipe */
+.af-seg{display:flex;flex-wrap:wrap;gap:8px;border:0;padding:0;margin:0}
+.af-seg legend{font-weight:600;margin-bottom:6px;padding:0}
+.af-seg label{display:flex;flex-direction:row;align-items:center;gap:8px;padding:8px 14px;border:1px solid var(--line,#d6dbe0);border-radius:999px;cursor:pointer;min-height:40px}
+.af-seg label:has(input:checked){border-color:var(--brand,#1f8a70);background:color-mix(in srgb,var(--brand,#1f8a70) 12%,transparent);font-weight:600}
+.af-seg input{accent-color:var(--brand,#1f8a70);margin:0;width:auto}
+.af-card .sga-hint a,.sga-friends{color:var(--brand,#1f8a70);font-weight:600}
+.af-list{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.af-list li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;padding:8px 0;border-bottom:1px solid var(--line,#e3e7ea)}
+.af-list li span{color:var(--muted,#5b6670);display:flex;align-items:center;gap:6px}
+.af-sp svg{width:18px;height:18px;vertical-align:middle}
+.sgm-friends{display:block;margin:6px 0 0;padding:10px 12px;border-radius:10px;font-weight:600;color:var(--brand,#1f8a70);text-decoration:none}
+.sgm-friends:hover{background:var(--soft,#f1f4f6)}
+.adm-dispo-wrap{overflow-x:auto}
+.adm-dispo{border-collapse:collapse;width:100%;font-size:.9rem}
+.adm-dispo th,.adm-dispo td{padding:6px 8px;border-bottom:1px solid var(--line,#e3e7ea);text-align:left;white-space:nowrap}
+.adm-dispo td.num{text-align:right;font-variant-numeric:tabular-nums}
