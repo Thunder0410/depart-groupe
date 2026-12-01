@@ -120,3 +120,17 @@ SPORT_VOCAB.padel = {
     mods:["Platzmiete geteilt","Teams wechseln jeden Satz","Neue Bälle","10 Min. Aufwärmen","Leihschläger"],
     tiles:{}, infoText:"Für die Organisation am Tag: Verspätung, gebuchter Platz, Absagen."}
 };
+
+/* ---------- Padel : catégories officielles (P50 à P1000) au lieu des niveaux 1 à 5 ----------
+   Échelle interne du site (celle des allures) : chaque catégorie a une valeur, la recherche compare ces valeurs. */
+var PADEL_CATS = [["P50",16],["P100",19],["P200",22],["P300",25],["P400",28],["P500",30],["P700",32],["P1000",34]];
+function PADEL_CAT(v){ v = +v; var best = PADEL_CATS[0]; PADEL_CATS.forEach(function(c){ if (Math.abs(c[1] - v) < Math.abs(best[1] - v)) best = c; }); return best[0]; }
+function PADEL_VAL(cat){ var c = PADEL_CATS.filter(function(x){ return x[0] === cat; })[0]; return c ? c[1] : null; }
+if (SPORT_KEY === "padel") {
+  LEVEL_WORD = {fr:"catégorie", nl:"categorie", en:"category", de:"Kategorie"};
+  SPORT_LEVEL = function(v){ return PADEL_CAT(v); };
+  SPORT_NUM = function(v){ return PADEL_CAT(v); };
+  SPORT_DELTA = function(){ return {fr:"1 catégorie", nl:"1 categorie", en:"1 category", de:"1 Kategorie"}[LANG] || "1 catégorie"; };
+  var _padelFix = SPORT_FIX;
+  SPORT_FIX = function(s){ var t = _padelFix(s); return t ? t.replace(/(P\d{2,4})\/5/g, "$1").replace(/\b(catégorie|categorie|category|Kategorie)\s(P\d{2,4})/g, "$2") : t; };
+}
