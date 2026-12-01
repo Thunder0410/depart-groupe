@@ -63,6 +63,11 @@ const traces = p => p.evaluate(sels => sels.filter(s => [...document.querySelect
   await p2.selectOption("#hq-day", day); await p2.fill("#hq-time", "09:00"); await p2.selectOption("#hq-from", "tournai");
   await p2.click("#sg-hq button[type=submit]"); await sleep(900);
   ok(await p2.evaluate(() => { const r = document.querySelector(".sg-hq-res"); return !!r && /Boucle du test/.test(r.textContent) && !r.querySelector(".sg-hq-lead"); }), "accueil : le groupe de Martin est proposé, sans « Lance ton groupe »");
+  await sleep(9000);
+  ok(await p2.evaluate(() => { const c = document.getElementById("sg-fr"); return !!c && /Première fois sur « Quand veux-tu rouler/.test(c.textContent) && c.querySelectorAll("[data-fr-s]").length === 5; }), "avis des testeurs : carte discrète à la découverte de l'accueil (1 à 5)");
+  await p2.click('#sg-fr [data-fr-s="4"]'); await p2.fill("#sg-fr textarea", "Simple et rapide"); await p2.click("#sg-fr [data-fr-send]"); await sleep(1200);
+  const fr = (await db.query("select feature, stage, score, comment from feature_ratings")).rows;
+  ok(fr.length === 1 && fr[0].feature === "accueil" && fr[0].stage === "decouverte" && fr[0].score === 4 && fr[0].comment === "Simple et rapide" && !(await p2.$("#sg-fr")), "avis des testeurs : note enregistrée, carte fermée");
   await p2.selectOption("#hq-day", await p2.evaluate(() => WEEK[5])); await p2.click("#sg-hq button[type=submit]"); await sleep(900);
   ok(await p2.evaluate(() => !!document.querySelector(".sg-hq-res .sg-hq-lead [data-go=publier]")), "accueil : un autre jour, rien ne colle → « Lance ton propre groupe » en dernier recours");
   ok(await p2.evaluate(() => !!document.querySelector(".sg-hq-nudge [data-hq-prof]")), "accueil : rappel « pour qu'on te reconnaisse » (ni photo ni phrase)");
@@ -91,6 +96,7 @@ const traces = p => p.evaluate(sels => sels.filter(s => [...document.querySelect
   await p.evaluate(() => { location.hash = "accueil"; }); await sleep(300); await p.evaluate(() => { location.hash = "admin"; }); await sleep(2500);
   ok(await p.evaluate(() => { const k = document.querySelector(".adm-kpi"); return !!k && k.querySelectorAll("[data-kpi]").length === 2 && /48 h/.test(k.textContent) && k.querySelectorAll("tbody tr").length === 4; }), "admin : indicateurs du test par cercle (vélo / padel), 4 semaines");
   ok(await p.evaluate(() => /\(1\/2\)/.test(document.querySelector(".adm-kpi tbody tr:last-child").textContent)), "admin : 2 demandes de Sophie, 1 suivie d'un groupe le jour demandé en 48 h (1/2)");
+  ok(await p.evaluate(() => { const f = document.querySelector(".adm-fr"); return !!f && /Quand veux-tu rouler/.test(f.textContent) && /4 \/ 5/.test(f.textContent) && /Simple et rapide/.test(f.textContent); }), "admin : avis des testeurs par cercle, sans nom");
   await p.click('.adm-kpi [data-kpi="padel"]'); await sleep(1500);
   ok(await p.evaluate(() => document.querySelector('.adm-kpi [data-kpi="padel"]').getAttribute("aria-selected") === "true"), "admin : onglet padel");
   await db.query("update app_settings set value = '{}' where key = 'features'");

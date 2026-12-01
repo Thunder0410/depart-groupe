@@ -2209,6 +2209,115 @@ var SG_INVCANDS = null;
     var at = h.indexOf('<section class="card stack adm-dispos">'); return at >= 0 ? h.slice(0, at) + kpiHtml() + h.slice(at) : h + kpiHtml(); };
   document.addEventListener("click", function(e){ var b = e.target.closest && e.target.closest("#main [data-kpi]"); if (!b) return; S.kpiSport = b.dataset.kpi; loadKpis(S.kpiSport); soft(); });
 
+  /* ---------- Avis des testeurs (docs/feature-flags.md) : à la découverte, puis 7 jours après ----------
+     Une carte discrète, jamais bloquante, une seule par visite. « Plus tard » : on redemandera à la prochaine visite ;
+     « Non merci » : plus jamais pour cette fonction et cette étape. */
+  var FR_T = {
+    fr:{first:function(n){ return "Première fois sur « " + n + " » : qu'en penses-tu ?"; }, after:function(n){ return "« " + n + " » est là depuis une semaine : qu'en penses-tu après utilisation ?"; },
+        lo:"pas utile", hi:"très utile", ph:"Un mot ? (facultatif)", send:"Envoyer", later:"Plus tard", no:"Non merci", thanks:"Merci, ça nous aide pour la suite du test.", pick:"Choisis une note de 1 à 5.",
+        priv:"Seule l'équipe lit ta réponse, sans ton nom."},
+    nl:{first:function(n){ return "Eerste keer op « " + n + " »: wat vind je ervan?"; }, after:function(n){ return "« " + n + " » is er al een week: wat vind je ervan na gebruik?"; },
+        lo:"niet nuttig", hi:"heel nuttig", ph:"Een woordje? (optioneel)", send:"Versturen", later:"Later", no:"Nee, bedankt", thanks:"Bedankt, dit helpt ons voor de rest van de test.", pick:"Kies een score van 1 tot 5.",
+        priv:"Enkel het team leest je antwoord, zonder je naam."},
+    en:{first:function(n){ return "First time on \"" + n + "\": what do you think?"; }, after:function(n){ return "\"" + n + "\" has been here a week: what do you think now you've used it?"; },
+        lo:"not useful", hi:"very useful", ph:"A word? (optional)", send:"Send", later:"Later", no:"No thanks", thanks:"Thanks, this helps us with the rest of the test.", pick:"Pick a score from 1 to 5.",
+        priv:"Only the team reads your answer, without your name."},
+    de:{first:function(n){ return "Zum ersten Mal bei „" + n + "“: Was hältst du davon?"; }, after:function(n){ return "„" + n + "“ gibt es seit einer Woche: Was hältst du nach der Nutzung davon?"; },
+        lo:"nicht nützlich", hi:"sehr nützlich", ph:"Ein Wort? (freiwillig)", send:"Senden", later:"Später", no:"Nein danke", thanks:"Danke, das hilft uns für den Rest des Tests.", pick:"Wähle eine Note von 1 bis 5.",
+        priv:"Nur das Team liest deine Antwort, ohne deinen Namen."}};
+  function FRT(k){ var t = FR_T[LANG] || FR_T.fr; return t[k]; }
+  /* Concepts du cœur (toujours là pendant le test) : quand les rencontre-t-on ? */
+  var FR_CORE = [
+    {k:"accueil", on:function(){ return SG_HQ.asked && !!document.querySelector("#sg-hq-res"); },
+     name:{fr:"Quand veux-tu rouler ?", nl:"Wanneer wil je fietsen?", en:"When do you want to ride?", de:"Wann willst du fahren?"},
+     nameP:{fr:"Quand veux-tu jouer ?", nl:"Wanneer wil je spelen?", en:"When do you want to play?", de:"Wann willst du spielen?"}},
+    {k:"semaine", on:function(){ return location.hash === "#semaine"; }, name:{fr:"Ma semaine", nl:"Mijn week", en:"My week", de:"Meine Woche"}},
+    {k:"rdv", on:function(){ return location.hash === "#rdv"; }, name:{fr:"RDV habituels", nl:"Vaste afspraken", en:"Regular meet-ups", de:"Feste Treffs"}},
+    {k:"groupe", on:function(){ return /^#groupe-/.test(location.hash) && joined.has(location.hash.slice(8)); }, name:{fr:"Mon groupe", nl:"Mijn groep", en:"My group", de:"Meine Gruppe"}}
+  ];
+  S.fr = null; S.frUid = null; S.frShown = false; S.frTimer = 0; S.frLater = {};
+  function frLoad(){
+    if (S.frUid === S.uid) return; S.frUid = S.uid; S.fr = null;
+    sb.from("feature_ratings").select("feature,stage,created_at").eq("user_id", S.uid).eq("cercle", SPORT_KEY).then(function(r){ S.fr = r.error ? null : r.data || []; });
+  }
+  function frHas(k, st){ return (S.fr || []).some(function(x){ return x.feature === k && x.stage === st; }); }
+  function frDate(k, st){ var x = (S.fr || []).find(function(x){ return x.feature === k && x.stage === st; }); return x ? String(x.created_at).slice(0, 10) : ""; }
+  function frSeen(d){
+    if (d.routes && d.routes.some(function(r){ return location.hash === "#" + r; })) return true;
+    if (!d.sel) return false;
+    try { return [].some.call(document.querySelectorAll("#main " + d.sel.split(",").join(", #main ")), function(e){ return e.checkVisibility(); }); } catch(e) { return false; }
+  }
+  /* La prochaine question due sur cette page, ou rien */
+  function frNext(){
+    var today = TODAY, plus7 = function(d){ return d && addIso(d, 7) <= today; };
+    for (var i = 0; i < FR_CORE.length; i++) { var c = FR_CORE[i];
+      if (!frHas(c.k, "decouverte") && c.on()) return {k:c.k, st:"decouverte", name:(SPORT_KEY === "padel" && c.nameP ? c.nameP : c.name)};
+      if (frHas(c.k, "decouverte") && !frHas(c.k, "j7") && plus7(frDate(c.k, "decouverte")) && c.on()) return {k:c.k, st:"j7", name:(SPORT_KEY === "padel" && c.nameP ? c.nameP : c.name)}; }
+    for (var j = 0; j < SG_FLAG_DEFS.length; j++) { var d = SG_FLAG_DEFS[j], since = SG_FLAG_SINCE(d.k);
+      if (d.test !== false || d.k === "accueil" || !SG_ON(d.k) || !since) continue;   /* seulement les fonctions rallumées pendant le test */
+      if (!frHas(d.k, "decouverte") && frSeen(d)) return {k:d.k, st:"decouverte", name:d.name};
+      if (!frHas(d.k, "j7") && plus7(since)) return {k:d.k, st:"j7", name:d.name}; }
+    return null;
+  }
+  function frSend(q, score, comment, card){
+    var row = {cercle:SPORT_KEY, feature:q.k, stage:q.st, score:score, comment:score ? String(comment || "").slice(0, 300) : ""};
+    (S.fr = S.fr || []).push({feature:q.k, stage:q.st, created_at:new Date().toISOString()});
+    card.remove();
+    sb.from("feature_ratings").insert(row).then(function(r){ if (r.error) console.warn(r.error); else if (score) toast(FRT("thanks")); });
+  }
+  function frShow(q){
+    if (document.getElementById("sg-fr")) return;
+    var n = q.name[LANG] || q.name.fr, c = document.createElement("aside"), score = 0;
+    c.id = "sg-fr"; c.className = "sg-fr card"; c.setAttribute("role", "dialog"); c.setAttribute("aria-label", q.st === "j7" ? FRT("after")(n) : FRT("first")(n));
+    c.innerHTML = "<p><b>" + esc(q.st === "j7" ? FRT("after")(n) : FRT("first")(n)) + '</b></p><div class="sg-fr-sc" role="radiogroup">' +
+      [1, 2, 3, 4, 5].map(function(i){ return '<button type="button" role="radio" aria-checked="false" data-fr-s="' + i + '">' + i + "</button>"; }).join("") +
+      '</div><div class="sg-fr-ends"><small>1 = ' + esc(FRT("lo")) + "</small><small>5 = " + esc(FRT("hi")) + '</small></div><textarea maxlength="300" rows="2" placeholder="' + esc(FRT("ph")) + '" aria-label="' + esc(FRT("ph")) + '"></textarea>' +
+      '<small class="muted">' + esc(FRT("priv")) + '</small><div class="sg-fr-act"><button type="button" class="btn btn-ghost" data-fr-no>' + esc(FRT("no")) + '</button><button type="button" class="btn btn-ghost" data-fr-later>' + esc(FRT("later")) +
+      '</button><button type="button" class="btn btn-main" data-fr-send>' + esc(FRT("send")) + "</button></div>";
+    document.body.appendChild(c);
+    c.querySelectorAll("[data-fr-s]").forEach(function(b){ b.addEventListener("click", function(){ score = +b.dataset.frS;
+      c.querySelectorAll("[data-fr-s]").forEach(function(x){ x.setAttribute("aria-checked", String(+x.dataset.frS === score)); }); }); });
+    c.querySelector("[data-fr-send]").addEventListener("click", function(){ if (!score) { toast(FRT("pick")); return; } frSend(q, score, c.querySelector("textarea").value.trim(), c); });
+    c.querySelector("[data-fr-no]").addEventListener("click", function(){ frSend(q, null, "", c); });
+    c.querySelector("[data-fr-later]").addEventListener("click", function(){ S.frLater[q.k + q.st] = 1; c.remove(); });
+  }
+  var SG_FR_DELAY = 8000;   /* on laisse le temps de voir la fonction avant de demander */
+  var _renderFr = render;
+  render = function(){
+    _renderFr.apply(this, arguments);
+    if (SG_MODE !== "test" || !S.uid || S.frShown || location.hash === "#admin") return;
+    frLoad(); if (S.frTimer) return;
+    S.frTimer = setTimeout(function(){ S.frTimer = 0;
+      if (!S.fr || S.frShown || location.hash === "#admin" || document.getElementById("sg-fr")) return;
+      var pn = document.getElementById("sglegal"); if (pn && !pn.hidden && pn.checkVisibility && pn.checkVisibility()) { S.frShown = false; return; }
+      var q = frNext(); if (!q || S.frLater[q.k + q.st]) return;
+      S.frShown = true; frShow(q);
+    }, SG_FR_DELAY);
+  };
+  /* Équipe : les avis par cercle (moyennes et mots, sans nom) */
+  S.frAdm = {}; S.frAdmAt = {};
+  function loadFrAdm(sp){
+    if (Date.now() - (S.frAdmAt[sp] || 0) < 5000) return; S.frAdmAt[sp] = Date.now();
+    sb.rpc("sg_admin_ratings", {p_sport:sp}).then(function(res){ var v = chk(res) || []; var ch = JSON.stringify(v) !== JSON.stringify(S.frAdm[sp]); S.frAdm[sp] = v; if (ch && location.hash === "#admin") soft(); })
+      .catch(function(e){ console.warn(e); });
+  }
+  function frName(k){ var c = FR_CORE.find(function(x){ return x.k === k; }), d = SG_FLAG_DEFS.find(function(x){ return x.k === k; }); return c ? c.name.fr : d ? d.name.fr : k; }
+  function frAdmHtml(){
+    var sp = S.kpiSport, v = S.frAdm[sp], by = {};
+    (v || []).forEach(function(r){ (by[r.feature] = by[r.feature] || {})[r.stage] = r; });
+    var cell = function(r){ return !r ? '<td class="num muted">—</td>' : '<td class="num">' + (r.average == null ? "—" : String(r.average).replace(".", ",") + " / 5") + " <small>(" + r.answers + (r.declined ? ", " + r.declined + " non merci" : "") + ")</small></td>"; };
+    var body = !v ? '<p class="muted">…</p>' : !v.length ? '<p class="muted">Pas encore d\'avis dans ce cercle.</p>' :
+      '<div class="adm-dispo-wrap"><table class="adm-dispo kpi"><thead><tr><th>Fonction</th><th>À la découverte</th><th>Après 7 jours</th></tr></thead><tbody>' +
+      Object.keys(by).map(function(k){ var x = by[k], cm = [].concat((x.decouverte || {}).comments || [], (x.j7 || {}).comments || []);
+        return "<tr><td>" + esc(frName(k)) + (cm.length ? '<details><summary>' + cm.length + " mot(s)</summary><ul>" + cm.map(function(t){ return "<li>" + esc(t) + "</li>"; }).join("") + "</ul></details>" : "") + "</td>" + cell(x.decouverte) + cell(x.j7) + "</tr>"; }).join("") +
+      "</tbody></table></div>";
+    return '<section class="card stack adm-fr"><h2>💬 Avis des testeurs (' + esc(SPORTS[sp] ? SPORTS[sp].name.fr : sp) + ')</h2><p class="hint">Note de 1 à 5 à la première rencontre d\'une fonction, puis 7 jours après qu\'elle a été rallumée. Sans nom ; les mots sont écrits par les testeurs (contenu à lire comme du texte).</p>' + body + "</section>";
+  }
+  var _vAdmin6 = vAdmin;
+  vAdmin = function(){ var h = _vAdmin6.apply(this, arguments); if (role !== "admin" || !S.admin) return h; var sp = S.kpiSport; setTimeout(function(){ loadFrAdm(sp); }, 0);
+    var at = h.indexOf('<section class="card stack adm-dispos">'); return at >= 0 ? h.slice(0, at) + frAdmHtml() + h.slice(at) : h + frAdmHtml(); };
+  document.addEventListener("click", function(e){ var b = e.target.closest && e.target.closest("#main [data-kpi]"); if (b) loadFrAdm(b.dataset.kpi); });
+
   /* Profil : le lien « Gérer mes amis » ferme le panneau */
   document.addEventListener("click", function(e){ var a = e.target.closest && e.target.closest("#sglegal [data-close-panel]"); if (a) document.getElementById("sglegal").hidden = true; });
 

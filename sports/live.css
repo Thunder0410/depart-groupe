@@ -194,3 +194,11 @@ input.mf-code{font-size:1.4rem;letter-spacing:.3em;font-variant-numeric:tabular-
 .adm-dispo.kpi td small{color:var(--muted);font-weight:400}
 .kpi-ok{color:var(--ok, #1e8a5a);font-weight:700}
 .kpi-ko{color:var(--warn, #b5531b);font-weight:700}
+.sg-fr{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:60;max-width:440px;margin:0 auto;display:flex;flex-direction:column;gap:8px;box-shadow:0 10px 30px rgba(0,0,0,.18);font-size:14.5px}
+.sg-fr-sc{display:flex;gap:6px}
+.sg-fr-sc button{flex:1;min-height:44px;border-radius:10px;border:1px solid var(--line, #ccd);background:var(--card, #fff);font:inherit;font-weight:700;cursor:pointer}
+.sg-fr-sc button[aria-checked="true"]{background:var(--accent, #2a6);color:#fff;border-color:transparent}
+.sg-fr-ends{display:flex;justify-content:space-between;color:var(--muted)}
+.sg-fr textarea{width:100%;font:inherit;padding:8px;border-radius:10px;border:1px solid var(--line, #ccd)}
+.sg-fr-act{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+@media (min-width:900px){.sg-fr{bottom:20px;left:auto;right:20px}}

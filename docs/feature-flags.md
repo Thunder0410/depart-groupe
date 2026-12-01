@@ -50,6 +50,19 @@ Les règles de sécurité restent dans `supabase/schema.sql`.
 
 La réservation de terrain de padel n'existe pas dans le code : aucun drapeau n'est nécessaire.
 
+## Avis des testeurs
+
+En mode `test`, une carte discrète (jamais bloquante, une seule par visite) demande une note de 1 à 5 et un mot facultatif :
+
+- **à la découverte** : la première fois qu'un testeur rencontre un concept du cœur (accueil « Quand veux-tu rouler ? » après sa
+  première demande, Ma semaine, RDV habituels, son groupe) ou une fonction rallumée par l'admin (sa page ou ses éléments visibles) ;
+- **7 jours après** : pour une fonction rallumée, 7 jours après sa date d'allumage (`SG_FLAG_SINCE`) ; pour un concept du cœur,
+  7 jours après la première réponse. Question : « … qu'en penses-tu après utilisation ? ».
+
+« Plus tard » redemande à la prochaine visite, « Non merci » ne redemande plus (réponse sans note). Rien sur la page Admin.
+Les réponses vont dans `feature_ratings` (6 mois) ; l'espace Admin montre, par cercle, la moyenne à la découverte et après 7 jours,
+le nombre de réponses et les mots, sans nom (`sg_admin_ratings`).
+
 ## Ajouter un drapeau
 
 1. Une ligne dans `SG_FLAG_DEFS` (`sports/flags.js`) : clé, valeur en mode test, routes, sélecteurs, nom et phrase dans les 4 langues.

@@ -536,4 +536,30 @@ do $$ declare k jsonb; begin
   raise notice 'OK 14e : l''équipe voit les indicateurs (groupe parti compté)';
 end $$;
 reset role;
+-- 15. Avis des testeurs : écrits par soi-même, lus par soi-même et l'équipe ; moyennes réservées à l'équipe
+set local role authenticated;
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000006',true);
+select set_config('request.jwt.claims','{"sub":"a0000000-0000-0000-0000-000000000006","aal":"aal1"}',true);
+insert into public.feature_ratings(user_id,cercle,feature,stage,score,comment) values ('a0000000-0000-0000-0000-000000000003','velo','accueil','decouverte',5,'  bien  ');
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000003',true);
+select set_config('request.jwt.claims','{"sub":"a0000000-0000-0000-0000-000000000003","aal":"aal1"}',true);
+do $$ begin
+  if exists (select 1 from public.feature_ratings) then raise exception 'FAILLE 15 : avis d''un autre membre lisible (ou écrit à son nom)'; end if;
+  raise notice 'OK 15 : un avis est toujours au nom de qui l''écrit et invisible des autres membres';
+  begin
+    insert into public.feature_ratings(cercle,feature,stage,score) values ('velo','accueil','decouverte',9);
+    raise exception 'FAILLE 15b : note hors de 1 à 5';
+  exception when check_violation then null; end;
+  raise notice 'OK 15b : note limitée de 1 à 5';
+  begin perform public.sg_admin_ratings('velo'); raise exception 'FAILLE 15c : moyennes ouvertes à un membre';
+  exception when insufficient_privilege then raise notice 'OK 15c : moyennes réservées à l''équipe'; end;
+end $$;
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000001',true);
+select set_config('request.jwt.claims','{"sub":"a0000000-0000-0000-0000-000000000001","aal":"aal2"}',true);
+do $$ begin
+  if not exists (select 1 from public.sg_admin_ratings('velo') where feature = 'accueil' and answers = 1 and average = 5 and comments = array['bien']) then
+    raise exception 'FAILLE 15d : moyennes fausses pour l''équipe'; end if;
+  raise notice 'OK 15d : l''équipe voit la moyenne et le mot, sans nom';
+end $$;
+reset role;
 rollback;

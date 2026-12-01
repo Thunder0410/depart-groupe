@@ -1478,6 +1478,8 @@ begin
   -- indicateurs du test : sorties voulues et présences au départ, 6 mois
   delete from public.ride_wishes where created_at < now() - interval '6 months';
   delete from public.ride_presence where created_at < now() - interval '6 months';
+  -- avis des testeurs sur les fonctions : 6 mois
+  delete from public.feature_ratings where created_at < now() - interval '6 months';
   -- défi photo : 3 mois après la fin du mois, photo gagnante 12 mois (les votes partent avec, en cascade).
   -- Le fichier reste dans le bucket « contest » : la liste des fichiers orphelins est donnée par sg_orphan_files(),
   -- à effacer par l'API Storage ou le tableau de bord (jamais en SQL).
@@ -1654,6 +1656,55 @@ begin
 end $$;
 revoke all on function public.sg_admin_kpis(text, int) from public, anon;
 grant execute on function public.sg_admin_kpis(text, int) to authenticated;
+
+-- ---------- Avis des testeurs sur chaque fonction (test entre amis, idée de Martin du 01/12/2026) ----------
+-- À la découverte d'une fonction (ou d'un concept : accueil, Ma semaine, RDV, groupe), puis 7 jours après qu'une
+-- fonction a été rallumée : une note de 1 à 5 et un mot facultatif. score vide = « Non merci » (on ne redemande plus).
+-- Facultatif, jamais montré aux autres membres ; l'équipe voit des moyennes par cercle et les mots, sans nom. 6 mois.
+create table if not exists public.feature_ratings (
+  user_id    uuid not null references public.profiles on delete cascade default auth.uid(),
+  cercle     text not null check (cercle in ('velo','course','natation','rando','muscu','padel')),
+  feature    text not null check (feature ~ '^[a-z0-9-]{1,30}$'),
+  stage      text not null check (stage in ('decouverte','j7')),
+  score      smallint check (score between 1 and 5),
+  comment    text not null default '' check (char_length(comment) <= 300),
+  created_at timestamptz not null default now(),
+  primary key (user_id, cercle, feature, stage)
+);
+alter table public.feature_ratings enable row level security;
+revoke all on public.feature_ratings from anon, authenticated;
+grant select, insert on public.feature_ratings to authenticated;
+drop policy if exists "sg avis fonction ajouter" on public.feature_ratings;
+create policy "sg avis fonction ajouter" on public.feature_ratings for insert to authenticated with check (user_id = auth.uid() and public.sg_aal_ok());
+drop policy if exists "sg avis fonction lire" on public.feature_ratings;
+create policy "sg avis fonction lire" on public.feature_ratings for select to authenticated using (user_id = auth.uid() or public.is_admin());
+create or replace function public.sg_check_rating() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is null then raise exception 'Connexion requise' using errcode = 'insufficient_privilege'; end if;
+  new.user_id := auth.uid(); new.created_at := now(); new.comment := left(trim(coalesce(new.comment, '')), 300);
+  if new.score is null then new.comment := ''; end if;
+  return new;
+end $$;
+drop trigger if exists sg_check_rating on public.feature_ratings;
+create trigger sg_check_rating before insert on public.feature_ratings for each row execute function public.sg_check_rating();
+
+create or replace function public.sg_admin_ratings(p_sport text)
+returns table (feature text, stage text, answers int, declined int, average numeric, comments text[])
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if auth.uid() is null or not public.is_admin() or not public.sg_aal_ok() then
+    raise exception 'Réservé à l''équipe' using errcode = 'insufficient_privilege'; end if;
+  return query
+    select f.feature, f.stage, count(f.score)::int, count(*) filter (where f.score is null)::int, round(avg(f.score), 1),
+           coalesce(array_agg(f.comment order by f.created_at desc) filter (where f.comment <> ''), '{}')
+      from public.feature_ratings f
+     where f.cercle = p_sport and not public.sg_is_demo(f.user_id)
+     group by f.feature, f.stage
+     order by f.feature, f.stage;
+end $$;
+revoke all on function public.sg_admin_ratings(text) from public, anon;
+grant execute on function public.sg_admin_ratings(text) to authenticated;
 
 -- ---------- Ambiance arrêtée à « Nerveux » (décision du 01/12/2026, docs/strategie-test.md) ----------
 -- Les sorties encore à 4 (« C'est la guerre ») passent à 3 (« Nerveux »), puis la contrainte n'accepte plus que 0 à 3.
