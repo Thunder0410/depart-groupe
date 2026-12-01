@@ -164,7 +164,7 @@ function SG_DESIGN(){
   if (!SG_DA_ON()) return;
   var view = document.querySelector("#main .view"); if (!view) return;
   view.setAttribute("data-v", key);
-  if (key === "accueil") SG_HOME(view); else SG_PAGE(view, key);
+  if (key === "accueil") { if (SG_ON("accueil")) SG_HOME(view); else view.classList.add("sg-home-q"); } else SG_PAGE(view, key);
 }
 var _renderDesign = render;
 render = function(){ _renderDesign.apply(this, arguments); SG_DESIGN(); };

@@ -52,6 +52,19 @@ const traces = p => p.evaluate(sels => sels.filter(s => [...document.querySelect
   await signup(p2, "Sophie", "sophie.flags@test.be");
   await p2.evaluate(() => { location.hash = "plus"; }); await sleep(800);
   ok(await p2.evaluate(() => location.hash === "#plus" && SG_ON("plus") && !SG_ON("competition")), "un autre membre voit Plus, la compétition reste éteinte");
+  // Accueil à une seule question : un groupe de Martin le même jour, Sophie le trouve en une question
+  const day = await p2.evaluate(() => WEEK[2]);
+  { const c = await db.connect(); await c.query("set session_replication_role = replica");
+    await c.query("insert into rides(sport,leader,lieu,nom,jour,heure,duree,allure,max) select 'velo',id,'tournai','Boucle du test',$1,'09:00',2,27,8 from auth.users where email = 'martin.flags@test.be'", [day]);
+    await c.query("insert into ride_members(ride_id,user_id) select r.id, r.leader from rides r where r.nom = 'Boucle du test'");
+    await c.query("set session_replication_role = origin"); c.release(); }
+  await p2.reload(); await sleep(2500); await p2.evaluate(() => { const i = document.getElementById("intro"); if (i) i.hidden = true; location.hash = "accueil"; }); await sleep(800);
+  ok(await p2.evaluate(() => !!document.querySelector("#sg-hq #hq-day") && !document.querySelector(".sg-hq-res")), "accueil : une seule question (jour, heure, lieu, allure), pas encore de liste");
+  await p2.selectOption("#hq-day", day); await p2.fill("#hq-time", "09:00"); await p2.selectOption("#hq-from", "tournai");
+  await p2.click("#sg-hq button[type=submit]"); await sleep(900);
+  ok(await p2.evaluate(() => { const r = document.querySelector(".sg-hq-res"); return !!r && /Boucle du test/.test(r.textContent) && !r.querySelector(".sg-hq-lead"); }), "accueil : le groupe de Martin est proposé, sans « Lance ton groupe »");
+  await p2.selectOption("#hq-day", await p2.evaluate(() => WEEK[5])); await p2.click("#sg-hq button[type=submit]"); await sleep(900);
+  ok(await p2.evaluate(() => !!document.querySelector(".sg-hq-res .sg-hq-lead [data-go=publier]")), "accueil : un autre jour, rien ne colle → « Lance ton propre groupe » en dernier recours");
   await db.query("update app_settings set value = '{}' where key = 'features'");
   console.log("ERREURS JS :", errors.length ? "\n" + errors.join("\n") : "aucune");
   await browser.close(); await db.end();

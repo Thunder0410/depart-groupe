@@ -178,6 +178,7 @@ def build(src, sport, mode, depth):
     html = patch(html, '`${isEv(g)?"":`<p class="hint">${T("joinTrust")', '`${isEv(g)||!SG_ON("confiance")?"":`<p class="hint">${T("joinTrust")', "drapeau : confiance à l'inscription", required=True)
     html = patch(html, "if(g.membres.some(m=>SENS[key(m)]===TRUST.lowCrit))", 'if(SG_ON("confiance")&&g.membres.some(m=>SENS[key(m)]===TRUST.lowCrit))', "drapeau : tri par sensibilités", required=True)
     html = patch(html, "const low=profLow(d);", 'const low=SG_ON("confiance")?profLow(d):0;', "drapeau : profil de roulage", required=True)
+    html = patch(html, "const dd=Math.abs(g.duree-d.duree); s-=dd*14;\n  why.push(", "const dd=d.anyDur?0:Math.abs(g.duree-d.duree); s-=dd*14;\n  if(!d.anyDur)why.push(", "accueil à une question : durée libre", required=True)
     html = patch(html, "if(!!d.virt!==isVirt(g)) return null;", 'if(!!d.virt!==isVirt(g)) return null;\n  if(isVirt(g)&&!SG_ON("virtuel")) return null;', "drapeau : virtuel dans la recherche", required=True)
 
     # 3. Styles : couleurs par sport + photo d'accueil (photo si présente, sinon illustration)
@@ -227,6 +228,7 @@ def build(src, sport, mode, depth):
              + (HERE / "legal.js").read_text() + "\n" + (HERE / "account.js").read_text() + "\n" + (HERE / "refs.js").read_text() + "\n" + (HERE / "finance.js").read_text() + "\n" + (HERE / "design.js").read_text()
              + "\n" + (HERE / "profile.js").read_text() + "\n" + (HERE / "photo.js").read_text()
              + "\n" + live_cfg + (HERE / "live.js").read_text()
+             + "\n" + (HERE / "accueil.js").read_text()
              + "\nSG_FLAGS_INSTALL();\n")
     html = patch(html, 'window.addEventListener("hashchange",render);',
                  layer + '\nwindow.addEventListener("hashchange",render);', "injection", required=True)

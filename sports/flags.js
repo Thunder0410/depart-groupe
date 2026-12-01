@@ -13,6 +13,8 @@ var SG_FROZEN_SPORTS = ["course", "rando", "natation", "muscu"];   /* gelés pen
    css : éléments seulement cachés (champs de formulaire que le code relit : les retirer casserait l'enregistrement)
    soon : phrase de la section « Bientôt sur SportsGroup » (aucune = pas annoncée) */
 var SG_FLAG_DEFS = [
+  {k:"accueil", test:false, routes:[], sel:"",
+   name:{fr:"Ancien accueil (tableau de bord)", nl:"Oude startpagina (dashboard)", en:"Former home page (dashboard)", de:"Alte Startseite (Übersicht)"}},
   {k:"confiance", test:false, routes:["confiance"],
    sel:'a[href="#confiance"], .member .tb, .rate-row .tb, .mp-crit, .ge-trust, [data-blk="trust"]',
    name:{fr:"Confiance détaillée", nl:"Gedetailleerd vertrouwen", en:"Detailed trust", de:"Detailliertes Vertrauen"},
