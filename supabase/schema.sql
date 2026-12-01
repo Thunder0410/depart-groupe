@@ -156,7 +156,7 @@ create table if not exists public.rides (
   allure      numeric(4,1) not null check (allure between 1 and 60),
   max         smallint not null check (max between 2 and 50),
   velo        text not null default 'route' check (char_length(velo) <= 20),
-  nerv        smallint not null default 2 check (nerv between 0 and 4),
+  nerv        smallint not null default 2 check (nerv between 0 and 3),   -- 0 cool … 3 nerveux (« C'est la guerre » retiré le 01/12/2026)
   deniv       integer not null default 0 check (deniv between 0 and 10000),
   meteo       boolean not null default false,
   virtuel     jsonb check (virtuel is null or pg_column_size(virtuel) < 1000),
@@ -1503,6 +1503,20 @@ do $$ begin
 exception when others then
   raise notice 'pg_cron indisponible (%). Active-le dans Database > Extensions puis relance ce script.', sqlerrm;
 end $$;
+
+-- ---------- Ambiance arrêtée à « Nerveux » (décision du 01/12/2026, docs/strategie-test.md) ----------
+-- Les sorties encore à 4 (« C'est la guerre ») passent à 3 (« Nerveux »), puis la contrainte n'accepte plus que 0 à 3.
+-- Les déclencheurs de « rides » sont suspendus le temps de la mise à jour : sinon ils traiteraient ce changement
+-- comme une modification faite par un membre (badge du club retiré, verrou des 24 h).
+do $$ begin
+  if exists (select 1 from public.rides where nerv > 3) then
+    alter table public.rides disable trigger user;
+    update public.rides set nerv = 3 where nerv > 3;
+    alter table public.rides enable trigger user;
+  end if;
+end $$;
+alter table public.rides drop constraint if exists rides_nerv_check;
+alter table public.rides add constraint rides_nerv_check check (nerv between 0 and 3);
 
 -- ---------- Toi, administrateur ---------------------------------------------------------
 -- Après t'être inscrit sur le site, relance seulement cette ligne en remplaçant l'adresse :

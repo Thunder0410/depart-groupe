@@ -421,4 +421,16 @@ do $$ begin
   raise notice 'OK 10b : réglage des fonctions lisible sans compte';
 end $$;
 reset role;
+-- 11. Ambiance : « C'est la guerre » (4) n'existe plus
+set local role authenticated;
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000006',true);
+select set_config('request.jwt.claims','{"sub":"a0000000-0000-0000-0000-000000000006","aal":"aal1"}',true);
+do $$ begin
+  begin
+    insert into public.rides(sport,lieu,jour,heure,duree,allure,max,nerv) values ('velo','namur',current_date+2,'09:00',2,28,10,4);
+    raise exception 'FAILLE 11 : sortie publiée avec l''ambiance « C''est la guerre »';
+  exception when check_violation then null; end;
+  raise notice 'OK 11 : ambiance limitée à « Nerveux »';
+end $$;
+reset role;
 rollback;
