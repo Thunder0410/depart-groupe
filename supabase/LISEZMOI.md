@@ -72,3 +72,7 @@ Recolle encore tout `schema.sql` après la fusion. Il ajoute :
 - `events` et `rides.event_id` : le Grand Départ mensuel. Tu le crées dans Admin, avec une sortie par vague (49 places au plus, art. 43 bis du code de la route). Tu es chef de file de chaque vague au départ, puis tu nommes un membre inscrit pour chaque vague (`sg_wave_leader`).
 
 Rappel juridique : pour le Grand Départ, SportsGroup est l'organisateur. Avant le premier, vérifie l'assurance responsabilité civile d'organisateur et demande à la commune s'il faut la prévenir.
+
+## Padel : classement officiel (décembre 2026)
+
+`profiles.padel` contient les points officiels (Elo), la catégorie officielle (P50 à P1000, ou « pas encore classé »), le lien vers la fiche officielle et la catégorie réellement jouée. Le lien est obligatoire pour un joueur classé, et seules les fiches de Padel Wallonie-Bruxelles (tppwb.be), de l'AFPadel et de Tennis en Padel Vlaanderen sont acceptées. La recherche de partenaires se base sur la catégorie jouée. Ces informations sont visibles des autres membres. Recolle `schema.sql` après la fusion.

@@ -1090,6 +1090,17 @@ end $$;
 revoke all on function public.sg_wave_leader(uuid, uuid) from public, anon;
 grant execute on function public.sg_wave_leader(uuid, uuid) to authenticated;
 
+-- ---------- Padel : classement officiel (points Elo, catégorie, fiche) et catégorie réellement jouée ----------
+-- Les points sous-estiment souvent le niveau (un joueur classé P200 peut jouer en P300) : la recherche utilise la catégorie jouée.
+alter table public.profiles add column if not exists padel jsonb;
+alter table public.profiles drop constraint if exists profiles_padel_check;
+alter table public.profiles add constraint profiles_padel_check check (padel is null or (pg_column_size(padel) < 600
+  and coalesce(padel->>'play', '') in ('P50','P100','P200','P300','P400','P500','P700','P1000')
+  and coalesce(padel->>'cat', 'NC') in ('NC','P50','P100','P200','P300','P400','P500','P700','P1000')
+  and (padel->>'pts' is null or (padel->>'pts') ~ '^[0-9]{1,4}$')
+  and (coalesce(padel->>'cat', 'NC') = 'NC' or (char_length(padel->>'url') <= 200 and padel->>'url' ~
+       '^https://([a-z0-9-]+\.)*(tppwb\.be|tennispadelwalloniebruxelles\.be|afpadel\.be|aftnet\.be|tennisenpadelvlaanderen\.be|tennisvlaanderen\.be)/[^\s<>"'']+$'))));
+
 -- ---------- Durées de conservation (politique de confidentialité, art. 5.1.e RGPD) ------
 -- Exécutée chaque nuit par pg_cron. Les durées ici doivent rester identiques à celles du site.
 create or replace function public.sg_purge() returns jsonb

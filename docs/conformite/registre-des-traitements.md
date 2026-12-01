@@ -27,6 +27,7 @@ Toute nouvelle donnée ou nouveau prestataire s'ajoute ici **et** dans `sports/l
 | 19 | Défi photo du mois | Organiser le défi, récompenser la gagnante | Contrat (participation volontaire) ; accord des personnes reconnaissables recueilli par l'auteur | Photo, légende, sport, mois, votes | Membres (après validation) | 3 mois après la fin du mois ; gagnante 12 mois | Stockage privé, validation par l'équipe, votes anonymes, purge automatique |
 | 20 | Grand Départ (événement mensuel) | Organiser l'événement, répartir en vagues de moins de 50 | Contrat ; intérêt légitime (sécurité) | Inscription, vague, chef de file de vague | Équipe, chefs de vague ; autorités locales si nécessaire (sans liste nominative sauf obligation) | Comme les sorties | RLS ; événements créés par l'équipe seulement |
 | 21 | Semaines de Plus gagnées (bonus chef de file, défi) | Attribuer les avantages des CGV | Contrat | Semaines, motif, date ; indice offre/demande par sortie (nombres, sans nom) | Aucun | Durée du compte | Calculé côté serveur (tâche de nuit), non modifiable par le membre |
+| 22 | Classement padel | Mise en relation par niveau | Contrat (donnée facultative saisie par le membre) | Catégorie officielle ou NC, points, lien vers la fiche fédérale, catégorie jouée | Membres connectés | Jusqu'à modification ou suppression du compte | Lien sortant seulement, aucune donnée envoyée à la fédération |
 
 ## Sous-traitants et tiers
 
