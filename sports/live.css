@@ -51,3 +51,43 @@ h1 .sg-jer{margin-left:8px}
 .sg-contest .chk{display:flex;gap:8px;align-items:flex-start}
 .linkbtn{background:none;border:0;padding:0;color:inherit;text-decoration:underline;cursor:pointer;font:inherit}
 .sg-prof-story{display:flex;gap:8px;align-items:flex-start;margin-top:12px}
+/* Parcours */
+.rt-map{width:100%;max-width:420px;height:auto;aspect-ratio:16/10;display:block;border-radius:12px;background:color-mix(in srgb,currentColor 5%,transparent)}
+.rt-click{cursor:crosshair}
+.rt-prof{width:100%;max-width:420px;height:60px;display:block}
+.rt-stats{display:flex;flex-wrap:wrap;gap:14px;align-items:center;font-size:14px}
+.rt-diff{display:inline-flex;gap:3px;vertical-align:middle}
+.rt-diff i{width:9px;height:9px;border-radius:50%;background:color-mix(in srgb,currentColor 18%,transparent)}
+.rt-diff i.on{background:#d08a1a}
+.rt-times{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:6px}
+.rt-times th,.rt-times td{text-align:left;padding:4px 6px;border-bottom:1px solid var(--line,#ddd)}
+.rt-box{padding:12px;border:1px dashed var(--line,#ccc);border-radius:12px}
+.rt-file input{font-size:13px}
+.chip.sup{white-space:nowrap}
+.sup-box{border:0;padding:0;margin:0}
+.sup-box legend{font-weight:600;font-size:14px;margin-bottom:6px}
+.sup-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.sup-opt{display:block;cursor:pointer}
+.sup-opt input{position:absolute;opacity:0;pointer-events:none}
+.sup-opt span{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;border:1.5px solid var(--line,#ddd);border-radius:12px;font-size:13px;text-align:center}
+.sup-opt span b{font-size:22px}
+.sup-opt input:checked+span{border-color:var(--brand,#1f8a70);background:color-mix(in srgb,var(--brand,#1f8a70) 10%,transparent)}
+.sup-opt input:focus-visible+span{outline:2px solid var(--brand,#1f8a70);outline-offset:2px}
+/* Publier simplifié */
+.lv-more{border:1px solid var(--line,#ddd);border-radius:14px;padding:12px 14px}
+.lv-more>summary{cursor:pointer;display:flex;flex-direction:column;gap:2px;list-style:none}
+.lv-more>summary::-webkit-details-marker{display:none}
+.lv-more>summary b::before{content:"▸ ";display:inline-block;transition:transform .15s}
+.lv-more[open]>summary b::before{transform:rotate(90deg)}
+.lv-more-in{margin-top:14px}
+.lv-redo{align-self:flex-start}
+/* Grand Départ */
+.gd-card{border:2px solid var(--brand,#1f8a70)}
+.gd-waves{display:flex;flex-direction:column;gap:8px}
+.gd-wave{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,currentColor 5%,transparent)}
+.gd-wave>div{display:flex;flex-direction:column;gap:2px}
+.gd-badge{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.03em;color:var(--brand,#1f8a70);margin-bottom:2px}
+.gd-adm textarea{width:100%}
+.gd-wave>div{flex:1;min-width:0}
+.gd-wave .btn{flex:none;width:auto;white-space:nowrap;padding-inline:14px}
+.gd-wave .btn::after{content:none}

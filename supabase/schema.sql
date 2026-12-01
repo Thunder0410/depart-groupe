@@ -1015,6 +1015,81 @@ create policy "sg défi ajouter" on storage.objects for insert to authenticated
 create policy "sg défi supprimer" on storage.objects for delete to authenticated
   using (bucket_id = 'contest' and ((storage.foldername(name))[1] = auth.uid()::text or public.is_admin()));
 
+-- ---------- Parcours, accompagnement et Grand Départ mensuel ------------------------------
+-- Parcours facultatif, visible avant le départ : lien Strava / Komoot / RideWithGPS, ou tracé simplifié tiré du .gpx (300 points max).
+alter table public.rides add column if not exists route jsonb;
+alter table public.rides drop constraint if exists rides_route_check;
+alter table public.rides add constraint rides_route_check check (route is null or (pg_column_size(route) < 24000 and jsonb_typeof(route) = 'object'));
+-- « Accompagné de » : voiture balai, ravitaillement, mécano
+alter table public.rides add column if not exists support text[] not null default '{}';
+alter table public.rides drop constraint if exists rides_support_check;
+alter table public.rides add constraint rides_support_check check (support <@ array['balai','ravito','meca']::text[] and cardinality(support) <= 3);
+
+-- Grand Départ : un rendez-vous SportsGroup par mois, un parcours commun, plusieurs vagues d'allure (une sortie par vague).
+-- Chaque vague reste sous 50 (code de la route, art. 43 bis : au-delà, capitaines de route et voitures obligatoires).
+create table if not exists public.events (
+  id         uuid primary key default gen_random_uuid(),
+  sport      text not null check (char_length(sport) <= 20),
+  nom        text not null check (char_length(nom) between 1 and 80),
+  jour       date not null,
+  lieu       text not null check (char_length(lieu) between 1 and 40),
+  rdv        text not null default '' check (char_length(rdv) <= 120),
+  note       text not null default '' check (char_length(note) <= 500),
+  cancelled  boolean not null default false,
+  created_by uuid references public.profiles on delete set null,
+  created_at timestamptz not null default now()
+);
+alter table public.events enable row level security;
+drop policy if exists "événements visibles" on public.events;
+drop policy if exists "événements : équipe" on public.events;
+create policy "événements visibles" on public.events for select to anon, authenticated using (true);
+create policy "événements : équipe" on public.events for all to authenticated using (public.is_admin()) with check (public.is_admin());
+grant select on public.events to anon, authenticated;
+grant insert, update, delete on public.events to authenticated;
+alter table public.rides add column if not exists event_id uuid references public.events on delete set null;
+create index if not exists rides_event on public.rides (event_id) where event_id is not null;
+
+-- Contrôles en plus de sg_check_ride (déclenché après lui : ordre alphabétique des noms)
+create or replace function public.sg_check_ride_more() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare r jsonb := new.route;
+begin
+  if tg_op = 'UPDATE' and new.event_id is distinct from old.event_id and not public.is_admin() then new.event_id := old.event_id; end if;
+  if tg_op = 'INSERT' and new.event_id is not null and not public.is_admin() then raise exception 'Seule l''équipe crée les vagues du Grand Départ'; end if;
+  if new.event_id is not null and new.max > 49 then new.max := 49; end if;
+  -- Chef de file d'une vague : seule l'équipe le désigne (sg_wave_leader)
+  if tg_op = 'UPDATE' and current_setting('sg.wave_leader', true) is not null and current_setting('sg.wave_leader', true) <> '' and public.is_admin() then
+    new.leader := current_setting('sg.wave_leader', true)::uuid;
+  end if;
+  if r is not null then
+    if coalesce(r->>'src', '') not in ('gpx','link','same') then raise exception 'Parcours invalide'; end if;
+    if r ? 'url' and r->>'url' is not null and (char_length(r->>'url') > 300 or r->>'url' !~ '^https://([a-z0-9-]+\.)*(strava\.com|komoot\.com|komoot\.de|ridewithgps\.com)/[^\s<>"'']+$') then
+      raise exception 'Lien de parcours non accepté (Strava, Komoot ou RideWithGPS)'; end if;
+    if coalesce((r->>'km')::numeric, 0) not between 0 and 400 or coalesce((r->>'dplus')::numeric, 0) not between 0 and 10000
+       or coalesce((r->>'diff')::numeric, 1) not between 1 and 5 then raise exception 'Parcours invalide'; end if;
+    if r ? 'pts' and (jsonb_typeof(r->'pts') <> 'array' or jsonb_array_length(r->'pts') > 300) then raise exception 'Parcours trop détaillé'; end if;
+    new.route := jsonb_strip_nulls(jsonb_build_object('src', r->'src', 'url', r->'url', 'name', left(r->>'name', 80), 'km', r->'km', 'dplus', r->'dplus',
+                                                      'diff', r->'diff', 'pts', r->'pts', 'cut', r->'cut'));
+  end if;
+  return new;
+end $$;
+drop trigger if exists sg_check_ride_more on public.rides;
+create trigger sg_check_ride_more before insert or update on public.rides for each row execute function public.sg_check_ride_more();
+
+create or replace function public.sg_wave_leader(p_ride uuid, p_user uuid) returns boolean
+language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_admin() then raise exception 'Réservé à l''équipe'; end if;
+  if not exists (select 1 from public.rides where id = p_ride and event_id is not null) then return false; end if;
+  if not exists (select 1 from public.ride_members where ride_id = p_ride and user_id = p_user) then return false; end if;
+  perform set_config('sg.wave_leader', p_user::text, true);
+  update public.rides set leader = p_user where id = p_ride;
+  perform set_config('sg.wave_leader', '', true);
+  return true;
+end $$;
+revoke all on function public.sg_wave_leader(uuid, uuid) from public, anon;
+grant execute on function public.sg_wave_leader(uuid, uuid) to authenticated;
+
 -- ---------- Durées de conservation (politique de confidentialité, art. 5.1.e RGPD) ------
 -- Exécutée chaque nuit par pg_cron. Les durées ici doivent rester identiques à celles du site.
 create or replace function public.sg_purge() returns jsonb

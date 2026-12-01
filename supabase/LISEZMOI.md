@@ -59,3 +59,13 @@ Après la mise à jour du site, recolle **tout** `schema.sql` dans le SQL Editor
 - `photo_contest`, `photo_votes` et le stockage privé `contest` : le défi photo du mois. Chaque photo est vérifiée dans l'espace Admin avant d'être visible.
 
 Quand Plus deviendra payant, il faudra passer `PLUS_FOR_ALL` à `false` dans `sports/live.js`. Les maillots repasseront alors en gris et le carnet sera flouté pour les non-abonnés.
+
+## Parcours, accompagnement et Grand Départ (décembre 2026)
+
+Recolle encore tout `schema.sql` après la fusion. Il ajoute :
+
+- `rides.route` : le parcours facultatif. Il contient un lien Strava, Komoot ou RideWithGPS (aucun autre site n'est accepté), et/ou un tracé simplifié tiré du .gpx (300 points au plus), avec la distance, le dénivelé, la difficulté et le raccourci. Le fichier .gpx lui-même n'est jamais envoyé : le site en garde seulement le tracé simplifié.
+- `rides.support` : « Accompagné de » (voiture balai, ravitaillement, mécano).
+- `events` et `rides.event_id` : le Grand Départ mensuel. Tu le crées dans Admin, avec une sortie par vague (49 places au plus, art. 43 bis du code de la route). Tu es chef de file de chaque vague au départ, puis tu nommes un membre inscrit pour chaque vague (`sg_wave_leader`).
+
+Rappel juridique : pour le Grand Départ, SportsGroup est l'organisateur. Avant le premier, vérifie l'assurance responsabilité civile d'organisateur et demande à la commune s'il faut la prévenir.

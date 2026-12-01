@@ -215,7 +215,7 @@ var SG_INVCANDS = null;
   function idOfKey(k){ return S.byKey.get(k) || null; }
 
   /* ---------- Sorties : ligne de la base → objet de la démo ---------- */
-  var RIDE_COLS = "id,sport,leader,vis,nom,lieu,rdv,adr,lat,lng,jour,heure,duree,allure,max,velo,nerv,deniv,meteo,virtuel,org,mods,fav_first,slot,cancelled,created_at";
+  var RIDE_COLS = "id,sport,leader,vis,nom,lieu,rdv,adr,lat,lng,jour,heure,duree,allure,max,velo,nerv,deniv,meteo,virtuel,org,mods,fav_first,slot,cancelled,created_at,route,support,event_id";
   function toG(r, members){
     var leader = S.people.get(r.leader), me = S.uid;
     var others = members.filter(function(id){ return id !== me; });
@@ -223,7 +223,7 @@ var SG_INVCANDS = null;
     var g = {id:r.id, lieu:LIEUX[r.lieu] ? r.lieu : Object.keys(LIEUX)[0], jour:r.jour, heure:String(r.heure).slice(0, 5), duree:+r.duree, allure:+r.allure, max:r.max,
       velo:r.velo, deniv:r.deniv || 0, temp:"", nerv:r.nerv, meteo:!!r.meteo, virtuel:r.virtuel || null, org:r.org || null, favFirst:r.fav_first,
       leaderMe:!!me && r.leader === me, leader:r.leader, slot:r.slot, rdv:r.rdv || "", adr:r.adr || "", lat:r.lat, lng:r.lng,
-      membres:others.map(function(id){ return personArr(id, r.sport); }).filter(Boolean), msgs:[], live:true};
+      membres:others.map(function(id){ return personArr(id, r.sport); }).filter(Boolean), msgs:[], live:true, route:r.route || null, support:r.support || [], event_id:r.event_id || null};
     if (r.slot == null) g.mods = (r.mods || []).slice();
     g.vis = r.vis || 0;
     var lp = leader ? leader.prenom : "";
@@ -238,6 +238,7 @@ var SG_INVCANDS = null;
 
   async function load(){
     TODAY = isoToday();
+    loadEvents();
     var end = addIso(TODAY, 6), sport = SPORT_KEY;
     var ridesQ = sb.from("rides").select(RIDE_COLS).eq("sport", sport).gte("jour", TODAY).lte("jour", end).eq("cancelled", false).order("jour").order("heure");
     var rdvQ = sb.from("rdv_spots").select("*").eq("sport", sport).order("created_at");
@@ -555,7 +556,9 @@ var SG_INVCANDS = null;
     GROUPES.filter(function(g){ return !o.gids.has(g.id) && !isUuid(g.id); }).forEach(function(g){
       if (!g.live) { var rowP = {sport:SPORT_KEY, leader:S.uid, nom:typeof g.nom === "string" ? g.nom.slice(0, 80) : "", lieu:g.lieu, rdv:(S.form.rdv || "").slice(0, 120), adr:(S.form.adr || "").slice(0, 160),
         jour:g.jour, heure:g.heure, duree:g.duree, allure:g.allure, max:Math.max(2, Math.min(50, g.max)), velo:g.velo || "route", nerv:g.nerv == null ? 2 : g.nerv, deniv:g.deniv || 0, meteo:!!g.meteo,
-        virtuel:g.virtuel || null, org:g.org || null, mods:g.mods || [], fav_first:g.favFirst !== false, slot:g.slot == null ? null : g.slot, vis:g.invite && g.invite.length ? 1 : 0};
+        virtuel:g.virtuel || null, org:g.org || null, mods:g.mods || [], fav_first:g.favFirst !== false, slot:g.slot == null ? null : g.slot, vis:g.invite && g.invite.length ? 1 : 0,
+          route:g.slot == null && S.form.route && (S.form.route.pts || S.form.route.url || S.form.route.km) ? S.form.route : null, support:g.slot == null ? (S.form.support || []) : []};
+        if (rowP.route && rowP.route.dplus) rowP.deniv = Math.min(10000, rowP.route.dplus);
         // Lieu précis choisi dans les suggestions : ses coordonnées (carte, itinéraire) et son nom si l'adresse est vide
         var pl = g.slot == null && demande.place ? geo(demande.place) : null;
         if (pl && pl.lat != null) { rowP.lat = pl.lat; rowP.lng = pl.lng; if (!rowP.adr) rowP.adr = pname(demande.place).slice(0, 160); }
@@ -565,7 +568,7 @@ var SG_INVCANDS = null;
           var old = g.id; g.id = r.id; g.live = true; joined.delete(old); joined.add(r.id);
           Object.keys(formed).forEach(function(k){ if (formed[k] === old) formed[k] = r.id; });
           if (location.hash === "#groupe-" + old) history.replaceState(null, "", "#groupe-" + r.id);
-          S.form.rdv = ""; S.form.adr = ""; demande.place = null;
+          S.form.rdv = ""; S.form.adr = ""; S.form.route = null; S.form.support = null; S.form.prefilled = false; demande.place = null;
           if (invIds.length) return sb.from("ride_invites").insert(invIds.map(function(u){ return {ride_id:r.id, user_id:u}; })).then(chk);
         })); }
     });
@@ -1388,6 +1391,306 @@ var SG_INVCANDS = null;
       act("[data-ct-no]", function(id){ var e = S.contestAdm.entries.find(function(x){ return x.id === id; }); if (!e || !confirm("Refuser et supprimer cette photo ?")) return;
         sb.from("photo_contest").delete().eq("id", id).then(chk).then(function(){ return sb.storage.from("contest").remove([e.path]); }).then(again, fail); });
       act("[data-ct-win]", function(id){ if (!confirm(PF.fr.admWin + " ?")) return; sb.rpc("sg_contest_win", {p_entry:id}).then(chk).then(function(ok){ toast(ok ? PF.fr.admWon : "Déjà une gagnante ce mois-ci."); return again(); }, fail); });
+    }
+  };
+
+  /* ---------- Parcours (GPX ou lien), accompagnement, publication simplifiée, Grand Départ mensuel ---------- */
+  var RT = {
+    fr:{priv:"Ton parcours sera visible par toutes les personnes qui voient la sortie. Fais-le partir du point de rendez-vous, jamais de chez toi. Pour un .gpx, les 500 premiers et derniers mètres sont retirés automatiquement, sauf près du point de rendez-vous.", route:"Parcours (facultatif)", none:"Pas de parcours", reuse:"Reprendre un parcours", link:"Lien Strava, Komoot ou RideWithGPS", linkPh:"https://www.komoot.com/tour/…", gpx:"ou déposer un fichier .gpx",
+      km:"Distance (km)", dplus:"Dénivelé (m)", badLink:"Lien non reconnu : colle un lien Strava, Komoot ou RideWithGPS.", badGpx:"Ce fichier .gpx n'a pas pu être lu.", cutHint:"Touche le tracé pour marquer un raccourci (où on peut couper).",
+      cut:function(k){ return "Raccourci possible au km " + k; }, cutClear:"Retirer le raccourci", diff:"Difficulté", diffL:["Facile","Accessible","Moyen","Exigeant","Très exigeant"], see:"Voir le parcours",
+      dl:"Télécharger le .gpx", pass:"Passages estimés", start:"Départ", finish:"Arrivée", atCut:"Raccourci", sup:"Accompagné de", supL:{balai:"Voiture balai", ravito:"Ravitaillement", meca:"Mécano"},
+      more:"Plus de détails", moreHint:"Nom, ambiance, taille du groupe, parcours, accompagnement…", redo:"Refaire ma dernière sortie", redoAsk:function(d, h, l){ return "Publier la même sortie " + d + " à " + h + " (" + l + ") ?"; },
+      redoNone:"Pas encore de sortie à refaire.", gd:"Grand Départ SportsGroup", gdSub:"Un parcours pour tous, plusieurs vagues d'allure. Les plus lents partent en premier : tout le monde se retrouve à l'arrivée.",
+      wave:function(a){ return "Vague " + a + " km/h"; }, waveJoin:"Rejoindre cette vague", waveIn:"Tu es inscrit·e", waveFull:"Complet", waveN:function(n, m){ return n + " / " + m + " inscrits"; }, waveLeader:"Chef de file",
+      waves:"Les vagues", otherWaves:"Les autres vagues du Grand Départ", joined:"Inscription enregistrée. À bientôt au départ !", gdSafety:"Moins de 50 par vague, comme le veut le code de la route."},
+    nl:{priv:"Je parcours is zichtbaar voor iedereen die de rit ziet. Laat het vertrekken aan het verzamelpunt, nooit bij jou thuis. Bij een .gpx worden de eerste en laatste 500 meter automatisch verwijderd, behalve vlak bij het verzamelpunt.", route:"Parcours (optioneel)", none:"Geen parcours", reuse:"Een parcours hergebruiken", link:"Link van Strava, Komoot of RideWithGPS", linkPh:"https://www.komoot.com/tour/…", gpx:"of een .gpx-bestand toevoegen",
+      km:"Afstand (km)", dplus:"Hoogtemeters", badLink:"Link niet herkend: plak een link van Strava, Komoot of RideWithGPS.", badGpx:"Dit .gpx-bestand kon niet gelezen worden.", cutHint:"Tik op het parcours om een afsnijpunt te markeren.",
+      cut:function(k){ return "Afsnijden mogelijk bij km " + k; }, cutClear:"Afsnijpunt wissen", diff:"Moeilijkheid", diffL:["Makkelijk","Toegankelijk","Gemiddeld","Zwaar","Zeer zwaar"], see:"Parcours bekijken",
+      dl:".gpx downloaden", pass:"Geschatte doorkomst", start:"Vertrek", finish:"Aankomst", atCut:"Afsnijpunt", sup:"Begeleid door", supL:{balai:"Bezemwagen", ravito:"Bevoorrading", meca:"Mecanicien"},
+      more:"Meer details", moreHint:"Naam, sfeer, groepsgrootte, parcours, begeleiding…", redo:"Mijn laatste rit opnieuw", redoAsk:function(d, h, l){ return "Dezelfde rit publiceren op " + d + " om " + h + " (" + l + ")?"; },
+      redoNone:"Nog geen rit om te herhalen.", gd:"SportsGroup Grand Départ", gdSub:"Eén parcours voor iedereen, meerdere snelheidsgroepen. De traagsten vertrekken eerst: iedereen komt samen aan.",
+      wave:function(a){ return "Groep " + a + " km/u"; }, waveJoin:"Bij deze groep", waveIn:"Je bent ingeschreven", waveFull:"Volzet", waveN:function(n, m){ return n + " / " + m + " ingeschreven"; }, waveLeader:"Kopman",
+      waves:"De groepen", otherWaves:"De andere groepen van de Grand Départ", joined:"Inschrijving bewaard. Tot aan de start!", gdSafety:"Minder dan 50 per groep, zoals de wegcode het wil."},
+    en:{priv:"Your route will be visible to everyone who can see the ride. Start it at the meeting point, never at your home. For a .gpx, the first and last 500 metres are removed automatically, except near the meeting point.", route:"Route (optional)", none:"No route", reuse:"Reuse a route", link:"Strava, Komoot or RideWithGPS link", linkPh:"https://www.komoot.com/tour/…", gpx:"or drop a .gpx file",
+      km:"Distance (km)", dplus:"Elevation (m)", badLink:"Link not recognised: paste a Strava, Komoot or RideWithGPS link.", badGpx:"This .gpx file could not be read.", cutHint:"Tap the route to mark a shortcut (where you can cut).",
+      cut:function(k){ return "Shortcut possible at km " + k; }, cutClear:"Remove shortcut", diff:"Difficulty", diffL:["Easy","Accessible","Moderate","Hard","Very hard"], see:"See the route",
+      dl:"Download .gpx", pass:"Estimated times", start:"Start", finish:"Finish", atCut:"Shortcut", sup:"Accompanied by", supL:{balai:"Sag wagon", ravito:"Feed station", meca:"Mechanic"},
+      more:"More details", moreHint:"Name, mood, group size, route, support…", redo:"Repeat my last ride", redoAsk:function(d, h, l){ return "Publish the same ride on " + d + " at " + h + " (" + l + ")?"; },
+      redoNone:"No ride to repeat yet.", gd:"SportsGroup Grand Départ", gdSub:"One route for everyone, several pace waves. The slowest start first so everyone meets at the finish.",
+      wave:function(a){ return "Wave " + a + " km/h"; }, waveJoin:"Join this wave", waveIn:"You're in", waveFull:"Full", waveN:function(n, m){ return n + " / " + m + " registered"; }, waveLeader:"Ride leader",
+      waves:"The waves", otherWaves:"The other Grand Départ waves", joined:"You're registered. See you at the start!", gdSafety:"Under 50 per wave, as the highway code requires."},
+    de:{priv:"Deine Strecke ist für alle sichtbar, die die Ausfahrt sehen. Lass sie am Treffpunkt beginnen, nie bei dir zu Hause. Bei einer .gpx werden die ersten und letzten 500 Meter automatisch entfernt, außer in der Nähe des Treffpunkts.", route:"Strecke (optional)", none:"Keine Strecke", reuse:"Strecke wiederverwenden", link:"Link von Strava, Komoot oder RideWithGPS", linkPh:"https://www.komoot.com/tour/…", gpx:"oder eine .gpx-Datei ablegen",
+      km:"Distanz (km)", dplus:"Höhenmeter", badLink:"Link nicht erkannt: Füge einen Link von Strava, Komoot oder RideWithGPS ein.", badGpx:"Diese .gpx-Datei konnte nicht gelesen werden.", cutHint:"Tippe auf die Strecke, um eine Abkürzung zu markieren.",
+      cut:function(k){ return "Abkürzung möglich bei km " + k; }, cutClear:"Abkürzung entfernen", diff:"Schwierigkeit", diffL:["Leicht","Zugänglich","Mittel","Anspruchsvoll","Sehr anspruchsvoll"], see:"Strecke ansehen",
+      dl:".gpx herunterladen", pass:"Geschätzte Zeiten", start:"Start", finish:"Ziel", atCut:"Abkürzung", sup:"Begleitet von", supL:{balai:"Besenwagen", ravito:"Verpflegung", meca:"Mechaniker"},
+      more:"Mehr Details", moreHint:"Name, Stimmung, Gruppengröße, Strecke, Begleitung…", redo:"Meine letzte Ausfahrt wiederholen", redoAsk:function(d, h, l){ return "Dieselbe Ausfahrt am " + d + " um " + h + " (" + l + ") veröffentlichen?"; },
+      redoNone:"Noch keine Ausfahrt zum Wiederholen.", gd:"SportsGroup Grand Départ", gdSub:"Eine Strecke für alle, mehrere Tempogruppen. Die Langsamsten starten zuerst, alle treffen sich im Ziel.",
+      wave:function(a){ return "Gruppe " + a + " km/h"; }, waveJoin:"Dieser Gruppe beitreten", waveIn:"Du bist dabei", waveFull:"Voll", waveN:function(n, m){ return n + " / " + m + " angemeldet"; }, waveLeader:"Gruppenleiter",
+      waves:"Die Gruppen", otherWaves:"Die anderen Gruppen des Grand Départ", joined:"Anmeldung gespeichert. Bis zum Start!", gdSafety:"Unter 50 pro Gruppe, wie es die Straßenverkehrsordnung verlangt."}
+  };
+  function RTT(k){ var t = RT[LANG] || RT.fr; return t[k] != null ? t[k] : RT.fr[k]; }
+  var SUP_IC = {balai:"🚐", ravito:"🥤", meca:"🔧"};
+
+  /* GPX → tracé simplifié, distance, dénivelé, difficulté */
+  function hav(a, b){ var R = 6371, dLa = (b[0] - a[0]) * Math.PI / 180, dLo = (b[1] - a[1]) * Math.PI / 180;
+    var x = Math.sin(dLa / 2) * Math.sin(dLa / 2) + Math.cos(a[0] * Math.PI / 180) * Math.cos(b[0] * Math.PI / 180) * Math.sin(dLo / 2) * Math.sin(dLo / 2); return 2 * R * Math.asin(Math.sqrt(x)); }
+  function routeDiff(km, dp){ var s = km / 25 + dp / 400; return s < 2 ? 1 : s < 3.5 ? 2 : s < 5 ? 3 : s < 7 ? 4 : 5; }
+  /* Zone de confidentialité (comme Strava) : on retire les 500 premiers et derniers mètres, sauf s'ils sont à moins de 200 m du point de rendez-vous */
+  function privacyTrim(pts, rdv){
+    if (pts.length < 3) return pts;
+    var c = [0]; for (var i = 1; i < pts.length; i++) c.push(c[i - 1] + hav(pts[i - 1], pts[i]));
+    var tot = c[c.length - 1]; if (tot < 1.5) return pts;
+    var near = function(p){ return rdv && rdv[0] != null && hav(p, rdv) < 0.2; };
+    var a = 0, b = pts.length - 1;
+    if (!near(pts[0])) while (a < b && c[a] < 0.5) a++;
+    if (!near(pts[pts.length - 1])) while (b > a && tot - c[b] < 0.5) b--;
+    return pts.slice(a, b + 1);
+  }
+  function parseGpx(text, rdv){
+    var x = new DOMParser().parseFromString(text, "application/xml"); if (x.getElementsByTagName("parsererror").length) return null;
+    var nodes = Array.from(x.getElementsByTagName("trkpt")); if (!nodes.length) nodes = Array.from(x.getElementsByTagName("rtept"));
+    var pts = nodes.map(function(n){ var e = n.getElementsByTagName("ele")[0]; return [+n.getAttribute("lat"), +n.getAttribute("lon"), e ? +e.textContent : null]; })
+      .filter(function(p){ return isFinite(p[0]) && isFinite(p[1]) && Math.abs(p[0]) <= 90 && Math.abs(p[1]) <= 180; });
+    if (pts.length < 2) return null;
+    pts = privacyTrim(pts, rdv); if (pts.length < 2) return null;
+    var km = 0, dp = 0, anchor = pts[0][2];
+    for (var i = 1; i < pts.length; i++) { km += hav(pts[i - 1], pts[i]); var e = pts[i][2];
+      if (e != null && anchor != null) { if (e - anchor > 4) { dp += e - anchor; anchor = e; } else if (anchor - e > 4) anchor = e; } else if (e != null) anchor = e; }
+    var step = Math.max(1, Math.ceil(pts.length / 280)), out = [];
+    for (var j = 0; j < pts.length; j += step) out.push(pts[j]); if (out[out.length - 1] !== pts[pts.length - 1]) out.push(pts[pts.length - 1]);
+    out = out.map(function(p){ return [Math.round(p[0] * 1e5) / 1e5, Math.round(p[1] * 1e5) / 1e5, p[2] == null ? null : Math.round(p[2])]; });
+    var nm = x.getElementsByTagName("name")[0];
+    km = Math.round(km * 10) / 10; dp = Math.round(dp);
+    return {src:"gpx", name:nm ? nm.textContent.trim().slice(0, 80) : "", km:km, dplus:dp, diff:routeDiff(km, dp), pts:out};
+  }
+  function linkOk(u){ return /^https:\/\/([a-z0-9-]+\.)*(strava\.com|komoot\.com|komoot\.de|ridewithgps\.com)\/[^\s<>"']{1,300}$/i.test(u); }
+  function cumKm(pts){ var c = [0]; for (var i = 1; i < pts.length; i++) c.push(c[i - 1] + hav(pts[i - 1], pts[i])); return c; }
+  /* Dessin : tracé vu du dessus et profil, sans fond de carte (aucun service extérieur) */
+  function routeSvg(r, clickable){
+    if (!r || !r.pts || r.pts.length < 2) return "";
+    var P = r.pts, la = P.map(function(p){ return p[0]; }), lo = P.map(function(p){ return p[1]; });
+    var mla = Math.min.apply(null, la), Mla = Math.max.apply(null, la), mlo = Math.min.apply(null, lo), Mlo = Math.max.apply(null, lo), k = Math.cos((mla + Mla) / 2 * Math.PI / 180);
+    var w = (Mlo - mlo) * k || 1e-4, h = (Mla - mla) || 1e-4, s = Math.min(300 / w, 180 / h), ox = (320 - w * s) / 2, oy = (200 - h * s) / 2;
+    var xy = P.map(function(p){ return [ox + (p[1] - mlo) * k * s, oy + (Mla - p[0]) * s]; });
+    var d = xy.map(function(q, i){ return (i ? "L" : "M") + q[0].toFixed(1) + " " + q[1].toFixed(1); }).join("");
+    var cut = r.cut != null && xy[r.cut] ? '<circle cx="' + xy[r.cut][0].toFixed(1) + '" cy="' + xy[r.cut][1].toFixed(1) + '" r="7" fill="#d08a1a" stroke="#fff" stroke-width="2"/>' : "";
+    var map = '<svg class="rt-map' + (clickable ? " rt-click" : "") + '" viewBox="0 0 320 200" role="img" aria-label="' + esc(RTT("route")) + '" data-rt-xy=\'' + JSON.stringify(xy.map(function(q){ return [Math.round(q[0]), Math.round(q[1])]; })) + '\'>' +
+      '<path d="' + d + '" fill="none" stroke="currentColor" stroke-opacity=".25" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="' + d + '" fill="none" stroke="var(--brand,#1f8a70)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<circle cx="' + xy[0][0].toFixed(1) + '" cy="' + xy[0][1].toFixed(1) + '" r="6" fill="#2e9d5b" stroke="#fff" stroke-width="2"/>' + cut + "</svg>";
+    var el = P.map(function(p){ return p[2]; }).filter(function(e){ return e != null; }), prof = "";
+    if (el.length > 5) { var c = cumKm(P), tot = c[c.length - 1] || 1, me = Math.min.apply(null, el), Me = Math.max.apply(null, el), rg = Math.max(30, Me - me);
+      var pd = P.map(function(p, i){ var e = p[2] == null ? me : p[2]; return (i ? "L" : "M") + (c[i] / tot * 320).toFixed(1) + " " + (56 - (e - me) / rg * 50).toFixed(1); }).join("");
+      prof = '<svg class="rt-prof" viewBox="0 0 320 60" preserveAspectRatio="none" aria-hidden="true"><path d="' + pd + 'L320 60L0 60Z" fill="var(--brand,#1f8a70)" fill-opacity=".18"/><path d="' + pd + '" fill="none" stroke="var(--brand,#1f8a70)" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>'; }
+    return map + prof;
+  }
+  function cutKm(r){ if (!r || r.cut == null || !r.pts) return null; var c = cumKm(r.pts); return Math.round(c[Math.min(r.cut, c.length - 1)]); }
+  function diffDots(n){ var s = ""; for (var i = 1; i <= 5; i++) s += '<i class="' + (i <= n ? "on" : "") + '"></i>'; return '<span class="rt-diff" aria-label="' + esc(RTT("diffL")[n - 1] || "") + '">' + s + "</span>"; }
+  function gpxOut(r){ return '<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="SportsGroup" xmlns="http://www.topografix.com/GPX/1/1"><trk><name>' + esc(r.name || "SportsGroup") + "</name><trkseg>" +
+    r.pts.map(function(p){ return '<trkpt lat="' + p[0] + '" lon="' + p[1] + '">' + (p[2] != null ? "<ele>" + p[2] + "</ele>" : "") + "</trkpt>"; }).join("") + "</trkseg></trk></gpx>"; }
+  function supChips(sup){ return (sup || []).map(function(k){ return SUP_IC[k] ? '<span class="chip sup" title="' + esc(RTT("supL")[k]) + '">' + SUP_IC[k] + " " + esc(RTT("supL")[k]) + "</span>" : ""; }).join(""); }
+
+  /* Fiche parcours sur la page d'un groupe */
+  function routeCard(g){
+    var r = g.route; if (!r) return "";
+    var km = r.km || 0, ck = cutKm(r), times = "";
+    var waves = g.event_id ? (S.evRides || []).filter(function(x){ return x.event_id === g.event_id; }).sort(function(a, b){ return a.heure < b.heure ? -1 : 1; }) : [g];
+    if (km) { var col = function(w){ var sp = typeof SPORT_KMH === "function" ? SPORT_KMH(+w.allure) : +w.allure, h0 = String(w.heure).slice(0, 5);
+        return "<tr><td>" + (g.event_id ? esc(RTT("wave")(+w.allure)) : "") + '</td><td class="num">' + h0 + "</td>" + (ck != null ? '<td class="num">' + addMin(h0, Math.round(ck / sp * 60)) + "</td>" : "") + '<td class="num">' + addMin(h0, Math.round(km / sp * 60)) + "</td></tr>"; };
+      times = '<table class="rt-times"><thead><tr><th></th><th>' + RTT("start") + "</th>" + (ck != null ? "<th>" + RTT("atCut") + " (km " + ck + ")</th>" : "") + "<th>" + RTT("finish") + "</th></tr></thead><tbody>" + waves.map(col).join("") + "</tbody></table>"; }
+    return '<section class="card stack rt-card"><h2>🗺 ' + RTT("route") .replace(/\s*\(.*\)/, "") + (r.name ? " · " + esc(r.name) : "") + "</h2>" + routeSvg(r, false) +
+      '<div class="rt-stats num">' + (km ? "<span><b>" + fmtN(km, 0) + "</b> km</span>" : "") + (r.dplus ? "<span><b>" + fmtN(r.dplus) + "</b> m D+</span>" : "") + (r.diff ? "<span>" + diffDots(r.diff) + " " + esc(RTT("diffL")[r.diff - 1]) + "</span>" : "") + "</div>" +
+      (ck != null ? '<p class="hint">✂ ' + esc(RTT("cut")(ck)) + "</p>" : "") + (times ? "<div><b>" + RTT("pass") + "</b>" + times + "</div>" : "") +
+      '<div class="row">' + (r.url ? '<a class="btn btn-ghost" href="' + esc(r.url) + '" target="_blank" rel="noopener noreferrer">' + RTT("see") + " ↗</a>" : "") + (r.pts && r.pts.length > 1 ? '<button type="button" class="btn btn-ghost" data-rt-dl>' + RTT("dl") + "</button>" : "") + "</div></section>";
+  }
+
+  /* Formulaire « Publier » : 4 choses visibles, le reste replié */
+  function knownRoutes(){ var seen = {}, out = [];
+    (S.past || []).concat(GROUPES.filter(function(g){ return g.leaderMe; })).concat(S.evRides || []).forEach(function(g){ var r = g.route; if (!r || (!r.pts && !r.url)) return;
+      var k = (r.name || "") + "|" + (r.km || 0) + "|" + (r.url || ""); if (seen[k]) return; seen[k] = 1; out.push(r); }); return out.slice(0, 12); }
+  function routeBoxHtml(){
+    var r = S.form.route, kr = knownRoutes();
+    return '<div class="stack rt-box" style="gap:8px"><b>' + RTT("route") + "</b>" +
+      (kr.length ? '<label>' + RTT("reuse") + '<select data-rt-reuse><option value="">—</option>' + kr.map(function(x, i){ return '<option value="' + i + '">' + esc((x.name || "?") + (x.km ? " · " + x.km + " km" : "")) + "</option>"; }).join("") + "</select></label>" : "") +
+      '<label>' + RTT("link") + '<input type="url" inputmode="url" data-rt-link placeholder="' + RTT("linkPh") + '" value="' + esc(r && r.url || "") + '"></label>' +
+      '<p class="hint rt-priv">🔒 ' + RTT("priv") + "</p>" + '<label class="rt-file">' + RTT("gpx") + '<input type="file" accept=".gpx,application/gpx+xml,application/xml,text/xml" data-rt-gpx></label>' +
+      '<div class="two"><label>' + RTT("km") + '<input type="number" min="0" max="400" step="any" data-rt-km value="' + esc(r && r.km || "") + '"></label><label>' + RTT("dplus") + '<input type="number" min="0" max="10000" step="any" data-rt-dp value="' + esc(r && r.dplus || "") + '"></label></div>' +
+      '<div class="rt-prev">' + (r && r.pts ? routeSvg(r, true) + '<p class="hint">' + (r.cut != null ? "✂ " + esc(RTT("cut")(cutKm(r))) + ' · <button type="button" class="linkbtn" data-rt-cutx>' + RTT("cutClear") + "</button>" : RTT("cutHint")) + "</p>" : "") + "</div>" +
+      (r ? '<button type="button" class="linkbtn" data-rt-none>' + RTT("none") + "</button>" : "") + "</div>";
+  }
+  function supBoxHtml(){ var s = S.form.support || [];
+    return '<fieldset class="sup-box"><legend>' + RTT("sup") + '</legend><div class="sup-row">' + ["balai","ravito","meca"].map(function(k){
+      return '<label class="sup-opt"><input type="checkbox" data-sup="' + k + '"' + (s.indexOf(k) >= 0 ? " checked" : "") + '><span><b aria-hidden="true">' + SUP_IC[k] + "</b>" + esc(RTT("supL")[k]) + "</span></label>"; }).join("") + "</div></fieldset>"; }
+  function lastLed(){ return (S.past || []).concat(GROUPES.filter(function(g){ return g.leaderMe && isUuid(g.id); })).filter(function(g){ return !g.event_id && (g.leader === S.uid || g.leaderMe); })
+    .sort(function(a, b){ return (b.jour + b.heure) > (a.jour + a.heure) ? 1 : -1; })[0] || null; }
+  function formEnhance(q){
+    var f = q("#f"); if (!f || f.dataset.mode !== "lead" || f.querySelector(".lv-more")) return;
+    if (!S.form.prefilled) { S.form.prefilled = true; var L0 = lastLed(); if (L0) { if (S.form.support == null) S.form.support = (L0.support || []).slice(); } }
+    var det = document.createElement("details"); det.className = "lv-more"; if (S.form.moreOpen) det.open = true;
+    det.innerHTML = "<summary><b>" + RTT("more") + '</b><small class="muted">' + RTT("moreHint") + '</small></summary><div class="stack lv-more-in" style="gap:14px"></div>';
+    var inner = det.querySelector(".lv-more-in"), sub = f.querySelector("button[type=submit]");
+    var move = function(el){ if (el && el.parentNode === f) inner.appendChild(el); };
+    move(f.querySelector("label[for=ride-name]"));
+    var nerv = f.querySelector("input[name=nerv]"); move(nerv && nerv.closest("fieldset"));
+    move(f.querySelector("label[for=max]"));
+    var velo = f.querySelector("input[name=velo]"); move(velo && velo.closest("fieldset"));
+    var rb = document.createElement("div"); rb.innerHTML = routeBoxHtml(); inner.appendChild(rb.firstChild);
+    var sbx = document.createElement("div"); sbx.innerHTML = supBoxHtml(); inner.appendChild(sbx.firstChild);
+    Array.from(f.children).filter(function(el){ return el !== sub && el !== det && (el.querySelector("[data-mod], #fav-first, input[name=vis], #meteo-opt, input[name=org]") || el.matches("label.check")); }).forEach(move);
+    f.insertBefore(det, sub);
+    det.addEventListener("toggle", function(){ S.form.moreOpen = det.open; });
+    var redo = document.createElement("button"); redo.type = "button"; redo.className = "btn btn-ghost lv-redo"; redo.textContent = "↻ " + RTT("redo"); f.insertBefore(redo, f.firstChild);
+    redo.addEventListener("click", function(){ redoLast(f); });
+    bindRouteBox(det);
+  }
+  function bindRouteBox(root){
+    var box = root.querySelector(".rt-box"); if (!box) return;
+    var redraw = function(){ var n = document.createElement("div"); n.innerHTML = routeBoxHtml(); box.replaceWith(n.firstChild); bindRouteBox(root); };
+    var r = function(){ return S.form.route || (S.form.route = {src:"link"}); };
+    var sel = box.querySelector("[data-rt-reuse]"); if (sel) sel.addEventListener("change", function(){ var x = knownRoutes()[+sel.value]; if (!x) return; S.form.route = JSON.parse(JSON.stringify(x)); S.form.route.src = "same"; redraw(); });
+    box.querySelector("[data-rt-link]").addEventListener("change", function(e){ var v = e.target.value.trim();
+      if (!v) { if (S.form.route) { delete S.form.route.url; if (!S.form.route.pts && !S.form.route.km) S.form.route = null; } return; }
+      if (!linkOk(v)) { toast(RTT("badLink")); e.target.value = ""; return; } r().url = v; if (!S.form.route.pts) S.form.route.src = "link"; });
+    box.querySelector("[data-rt-gpx]").addEventListener("change", function(e){ var file = e.target.files && e.target.files[0]; if (!file) return;
+      if (file.size > 15e6) { toast(RTT("badGpx")); return; }
+      var pl = demande.place && typeof geo === "function" ? geo(demande.place) : null, rdvPt = pl && pl.lat != null ? [pl.lat, pl.lng] : null;
+      file.text().then(function(t){ var p = parseGpx(t, rdvPt); if (!p) { toast(RTT("badGpx")); return; } var url = S.form.route && S.form.route.url; S.form.route = p; if (url) p.url = url; redraw(); }, function(){ toast(RTT("badGpx")); }); });
+    var num = function(sel_, key, max){ box.querySelector(sel_).addEventListener("change", function(e){ var v = Math.max(0, Math.min(max, Math.round(+e.target.value || 0)));
+      if (!v && !S.form.route) return; r()[key] = v || undefined; var R = S.form.route; R.diff = routeDiff(R.km || 0, R.dplus || 0); }); };
+    num("[data-rt-km]", "km", 400); num("[data-rt-dp]", "dplus", 10000);
+    var none = box.querySelector("[data-rt-none]"); if (none) none.addEventListener("click", function(){ S.form.route = null; redraw(); });
+    var cx = box.querySelector("[data-rt-cutx]"); if (cx) cx.addEventListener("click", function(){ delete S.form.route.cut; redraw(); });
+    var svg = box.querySelector(".rt-click"); if (svg) svg.addEventListener("click", function(e){
+      var xy = JSON.parse(svg.dataset.rtXy), rc = svg.getBoundingClientRect(), x = (e.clientX - rc.left) / rc.width * 320, y = (e.clientY - rc.top) / rc.height * 200, best = 0, bd = 1e9;
+      xy.forEach(function(q, i){ var d = (q[0] - x) * (q[0] - x) + (q[1] - y) * (q[1] - y); if (d < bd) { bd = d; best = i; } });
+      if (best > 0 && best < xy.length - 1) { S.form.route.cut = best; redraw(); } });
+    root.querySelectorAll("[data-sup]").forEach(function(c){ c.addEventListener("change", function(){
+      S.form.support = Array.from(root.querySelectorAll("[data-sup]:checked")).map(function(x){ return x.dataset.sup; }); }); });
+  }
+  function redoLast(f){
+    var L = lastLed(); if (!L) { toast(RTT("redoNone")); return; }
+    var wd = new Date(L.jour + "T12:00:00Z").getUTCDay(), days = Object.keys(JOURS).sort(), d = null;
+    for (var i = 0; i < days.length; i++) { var dd = days[i]; if (new Date(dd + "T12:00:00Z").getUTCDay() === wd && brussels(dd, L.heure) > new Date()) { d = dd; break; } }
+    if (!d) d = days.filter(function(x){ return brussels(x, L.heure) > new Date(); })[0] || days[days.length - 1];
+    if (!confirm(RTT("redoAsk")(jour(d), L.heure, isVirt(L) ? "🖥" : lieu(L.lieu)))) return;
+    demande.jour = d; demande.heure = L.heure; demande.duree = L.duree; demande.allure = L.allure; demande.lieu = L.lieu; demande.velo = L.velo || demande.velo; demande.nerv = L.nerv == null ? demande.nerv : L.nerv;
+    demande.max = L.max; demande.virt = isVirt(L) ? 1 : 0; demande.place = null;
+    leadForm.nom = typeof L.nom === "string" ? L.nom : ""; leadForm.mods = (L.mods || []).slice(); leadForm.favFirst = L.favFirst !== false; leadForm.vis = 0; leadForm.inv = []; leadForm.meteo = !!L.meteo;
+    S.form.rdv = L.rdv || ""; S.form.adr = L.adr || ""; S.form.route = L.route ? JSON.parse(JSON.stringify(L.route)) : null; if (S.form.route) S.form.route.src = "same"; S.form.support = (L.support || []).slice();
+    rerender();
+    setTimeout(function(){ var f2 = document.querySelector("#main #f"); if (f2) { var b = f2.querySelector("button[type=submit]"); if (f2.requestSubmit) f2.requestSubmit(b); else b.click(); } }, 150);
+  }
+
+  /* Grand Départ : chargement, carte sur l'accueil, page de vague, création dans Admin */
+  S.events = []; S.evRides = []; S.evCounts = {};
+  function loadEvents(){
+    return sb.from("events").select("*").eq("sport", SPORT_KEY).gte("jour", TODAY).eq("cancelled", false).order("jour").then(function(res){
+      var ev = res.data || []; if (!ev.length) { var ch0 = S.events.length; S.events = []; S.evRides = []; if (ch0) soft(); return; }
+      return sb.from("rides").select(RIDE_COLS).in("event_id", ev.map(function(e){ return e.id; })).eq("cancelled", false).order("heure").then(function(r2){
+        var rides = r2.data || [];
+        return (rides.length ? sb.rpc("sg_ride_counts", {p_ids:rides.map(function(r){ return r.id; })}) : Promise.resolve({data:[]})).then(function(c){
+          var cm = {}; (c.data || []).forEach(function(x){ cm[x.ride_id] = x.n; });
+          var mine = S.uid ? sb.from("ride_members").select("ride_id").eq("user_id", S.uid).in("ride_id", rides.map(function(r){ return r.id; })) : Promise.resolve({data:[]});
+          return mine.then(function(m){
+            var sig = JSON.stringify([ev, rides, cm, m.data]); if (sig === S.evSig) return; S.evSig = sig;
+            S.events = ev; S.evRides = rides.map(function(r){ var lp = S.people.get(r.leader); return Object.assign({}, r, {heure:String(r.heure).slice(0, 5), allure:+r.allure, leaderName:lp ? lp.prenom + " " + (lp.init || "") : ""}); });
+            S.evCounts = cm; S.evMine = new Set((m.data || []).map(function(x){ return x.ride_id; })); soft(); }); }); }); }).catch(function(e){ console.warn("SportsGroup events", e); });
+  }
+  function eventCard(e){
+    var w = S.evRides.filter(function(r){ return r.event_id === e.id; });
+    return '<section class="card stack gd-card"><div><span class="eyebrow">🏁 ' + RTT("gd") + "</span><h2>" + esc(e.nom) + '</h2><p class="muted" style="font-size:14px">' + jour(e.jour) + " · " + esc(lieu(e.lieu)) + (e.rdv ? " · " + esc(e.rdv) : "") + "</p></div>" +
+      '<p style="font-size:14px">' + RTT("gdSub") + "</p>" + (e.note ? '<p class="muted" style="font-size:14px">' + esc(e.note) + "</p>" : "") +
+      (w[0] && w[0].route ? '<div class="gd-route">' + routeSvg(w[0].route, false) + '<div class="rt-stats num">' + (w[0].route.km ? "<span><b>" + w[0].route.km + "</b> km</span>" : "") + (w[0].route.dplus ? "<span><b>" + fmtN(w[0].route.dplus) + "</b> m D+</span>" : "") + (w[0].route.diff ? "<span>" + diffDots(w[0].route.diff) + "</span>" : "") + "</div></div>" : "") +
+      '<div class="gd-waves">' + w.map(function(r){ var n = S.evCounts[r.id] || 0, inn = S.evMine && S.evMine.has(r.id), full = n >= r.max;
+        return '<div class="gd-wave"><div><b>' + esc(RTT("wave")(r.allure)) + '</b><small class="muted num">' + r.heure + " · " + RTT("waveN")(n, r.max) + (r.leaderName ? " · " + RTT("waveLeader") + " : " + esc(r.leaderName) : "") + "</small>" +
+          (r.support && r.support.length ? '<span class="gd-sup">' + r.support.map(function(k){ return SUP_IC[k] || ""; }).join(" ") + "</span>" : "") + "</div>" +
+          (inn ? '<a class="btn btn-ghost" href="#groupe-' + r.id + '">✓ ' + RTT("waveIn") + "</a>" : full ? '<span class="tb">' + RTT("waveFull") + "</span>" : '<button class="btn btn-main" data-gd-join="' + r.id + '">' + RTT("waveJoin") + "</button>") + "</div>"; }).join("") + "</div>" +
+      '<p class="hint">' + RTT("gdSafety") + "</p></section>";
+  }
+  function gdAdminHtml(){
+    var days = []; for (var i = 1; i <= 30; i++) days.push(addIso(TODAY, i));
+    return '<section class="card stack gd-adm"><h2>🏁 Grand Départ du mois</h2><p class="hint">Un parcours commun, une sortie par vague (49 places max chacune), départs décalés de 10 min, les plus lents d\'abord. Tu es chef de file de chaque vague au départ : nomme ensuite un membre inscrit par vague.</p>' +
+      '<label>Nom<input data-gd="nom" maxlength="80" value="Grand Départ de ' + esc(new Intl.DateTimeFormat("fr-BE", {month:"long"}).format(new Date(addIso(TODAY, 7) + "T12:00:00Z"))) + '"></label>' +
+      '<div class="two"><label>Date<select data-gd="jour">' + days.map(function(d){ return '<option value="' + d + '">' + esc(fmtDate(d, {weekday:"short", day:"numeric", month:"short"})) + "</option>"; }).join("") + '</select></label>' +
+      '<label>Lieu<select data-gd="lieu">' + Object.keys(LIEUX).map(function(k){ return '<option value="' + k + '"' + (k === demande.lieu ? " selected" : "") + ">" + esc(lieu(k)) + "</option>"; }).join("") + "</select></label></div>" +
+      '<label>Point de rendez-vous<input data-gd="rdv" maxlength="120" placeholder="Parking de la gare, côté cafétéria"></label>' +
+      '<label>Mot d\'accueil (facultatif)<textarea data-gd="note" maxlength="500" rows="2"></textarea></label>' +
+      '<div class="two"><label>Allures (km/h, séparées par des virgules)<input data-gd="allures" value="25, 28, 31"></label><label>Premier départ<input type="time" data-gd="heure" value="09:00" step="300"></label></div>' +
+      '<label>Durée (h)<input type="number" data-gd="duree" min="1" max="8" step="0.5" value="3"></label>' +
+      '<div class="gd-adm-route">' + routeBoxHtml() + supBoxHtml() + "</div>" +
+      '<button class="btn btn-main" data-gd-create>Créer le Grand Départ</button>' + gdLeadersHtml() + "</section>";
+  }
+  function gdLeadersHtml(){
+    var w = S.evRides.filter(function(r){ return r.leader === S.uid; }); if (!w.length) return "";
+    return '<div class="stack" style="gap:8px"><b>Nommer les chefs de file</b>' + w.map(function(r){ var mem = (S.gdMembers || {})[r.id] || [];
+      return '<div class="q-row"><div><b>' + esc(RTT("wave")(r.allure)) + '</b><br><small class="muted">' + fmtDate(r.jour, {day:"numeric", month:"short"}) + " · " + r.heure + "</small></div>" +
+        '<div class="row"><select data-gd-lead-sel="' + r.id + '"><option value="">—</option>' + mem.filter(function(m){ return m.id !== S.uid; }).map(function(m){ return '<option value="' + m.id + '">' + esc(m.name) + "</option>"; }).join("") + "</select>" +
+        '<button class="btn btn-ghost" data-gd-lead="' + r.id + '">Nommer</button></div></div>'; }).join("") + "</div>";
+  }
+  function loadGdMembers(){
+    var w = S.evRides.filter(function(r){ return r.leader === S.uid; }); if (!w.length) return;
+    sb.from("ride_members").select("ride_id,user_id").in("ride_id", w.map(function(r){ return r.id; })).then(function(res){
+      var rows = res.data || [], ids = Array.from(new Set(rows.map(function(x){ return x.user_id; })));
+      return (ids.length ? sb.from("profiles").select("id,prenom,initiale").in("id", ids) : Promise.resolve({data:[]})).then(function(p){
+        var nm = {}; (p.data || []).forEach(function(x){ nm[x.id] = x.prenom + " " + (x.initiale || ""); });
+        var out = {}; rows.forEach(function(x){ (out[x.ride_id] = out[x.ride_id] || []).push({id:x.user_id, name:nm[x.user_id] || "?"}); });
+        var sig = JSON.stringify(out); if (sig === S.gdMemSig) return; S.gdMemSig = sig; S.gdMembers = out; soft(); }); }).catch(function(){});
+  }
+
+  /* Branchements */
+  var _rideTile = rideTile;
+  rideTile = function(g){
+    var h = _rideTile.apply(this, arguments), add = "";
+    if (g.route && (g.route.km || g.route.pts)) add += '<span class="chip num">🗺 ' + (g.route.km ? g.route.km + " km" : "") + (g.route.dplus ? " · " + fmtN(g.route.dplus) + " m D+" : "") + "</span>";
+    (g.support || []).forEach(function(k){ if (SUP_IC[k]) add += '<span class="chip sup" title="' + esc(RTT("supL")[k]) + '">' + SUP_IC[k] + "</span>"; });
+    if (g.event_id) h = h.replace("<h3>", '<span class="gd-badge">🏁 ' + RTT("gd") + "</span><h3>");
+    if (add) { var at = h.indexOf('<div class="chips">'); if (at >= 0) { var end = h.indexOf("</div>", at); h = h.slice(0, end) + add + h.slice(end); } }
+    return h;
+  };
+  var _vGroupe3 = vGroupe;
+  vGroupe = function(id){
+    var h = _vGroupe3.apply(this, arguments), g = GROUPES.find(function(x){ return x.id === id; }); if (!g) return h;
+    if (g.support && g.support.length) { var at = h.indexOf('<div class="chips">'); if (at >= 0) { var end = h.indexOf("</div>", at); h = h.slice(0, end) + supChips(g.support) + h.slice(end); } }
+    if (g.event_id) { var e = S.events.find(function(x){ return x.id === g.event_id; }); if (e) h = h.replace("<h1>", '<span class="gd-badge">🏁 ' + RTT("gd") + " · " + esc(e.nom) + "</span><h1>"); }
+    var rc = routeCard(g); if (rc) { var m = h.indexOf('<section class="map">'); if (m < 0) m = h.indexOf('<section class="card stack virtcard">'); if (m >= 0) h = h.slice(0, m) + rc + h.slice(m); else h += rc; }
+    if (g.event_id) { var others = S.evRides.filter(function(r){ return r.event_id === g.event_id && r.id !== g.id; });
+      if (others.length) h += '<section class="card stack"><h2>' + RTT("otherWaves") + "</h2>" + others.map(function(r){ return '<a class="kv frow" href="#groupe-' + r.id + '"><span><b>' + esc(RTT("wave")(r.allure)) + '</b></span><span class="num">' + r.heure + " · " + RTT("waveN")(S.evCounts[r.id] || 0, r.max) + "</span></a>"; }).join("") + "</section>"; }
+    return h;
+  };
+  var _vAccueil3 = vAccueil;
+  vAccueil = function(){ var h = _vAccueil3.apply(this, arguments); if (!S.events.length) return h;
+    var cards = S.events.slice(0, 2).map(eventCard).join(""), at = h.indexOf("<section"); return at >= 0 ? h.slice(0, at) + cards + h.slice(at) : h + cards; };
+  var _vAdmin3 = vAdmin;
+  vAdmin = function(){ var h = _vAdmin3.apply(this, arguments); if (role !== "admin" || !S.admin) return h; setTimeout(loadGdMembers, 0);
+    var at = h.indexOf('<section class="card stack lb-adm">'); return at >= 0 ? h.slice(0, at) + gdAdminHtml() + h.slice(at) : h + gdAdminHtml(); };
+  var _bind3 = bind;
+  bind = function(h){
+    _bind3.apply(this, arguments);
+    var q = function(s){ return document.querySelector("#main " + s); };
+    if (h === "publier") formEnhance(q);
+    if (h.indexOf("groupe-") === 0) { var dl = q("[data-rt-dl]"); if (dl) rebind(dl, function(){ var g = GROUPES.find(function(x){ return x.id === h.slice(7); }); if (!g || !g.route) return;
+      var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([gpxOut(g.route)], {type:"application/gpx+xml"})); a.download = (g.route.name || "parcours-sportsgroup").replace(/[^\w\- ]+/g, "").slice(0, 40) + ".gpx";
+      document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1000); }); }
+    document.querySelectorAll("#main [data-gd-join]").forEach(function(b){ rebind(b, function(){
+      if (!S.uid) { toast(LV("needAcc")); SG_SIGNUP(1); return; } b.disabled = true;
+      sb.from("ride_members").insert({ride_id:b.dataset.gdJoin, user_id:S.uid}).then(chk).then(function(){ toast(RTT("joined")); S.evSig = null; loadEvents(); reload(); }, function(e){ b.disabled = false; fail(e); }); }); });
+    if (h === "admin" && q(".gd-adm")) {
+      var adm = q(".gd-adm"); bindRouteBox(adm);
+      rebind(adm.querySelector("[data-gd-create]"), function(){
+        var v = function(k){ return adm.querySelector('[data-gd="' + k + '"]').value.trim(); };
+        var paces = v("allures").split(/[,; ]+/).map(Number).filter(function(a){ return a >= 5 && a <= 60; }).sort(function(a, b){ return a - b; }).slice(0, 6);
+        if (!v("nom") || !paces.length || !v("heure")) { toast("Il faut un nom, une heure et au moins une allure."); return; }
+        var route = S.form.route, sup = S.form.support || [], btn = adm.querySelector("[data-gd-create]"); btn.disabled = true;
+        sb.from("events").insert({sport:SPORT_KEY, nom:v("nom").slice(0, 80), jour:v("jour"), lieu:v("lieu"), rdv:v("rdv").slice(0, 120), note:v("note").slice(0, 500), created_by:S.uid}).select("id").single().then(chk).then(function(ev){
+          var L = LIEUX[v("lieu")] || {};
+          var rows = paces.map(function(a, i){ return {sport:SPORT_KEY, leader:S.uid, event_id:ev.id, nom:(v("nom") + " · " + a + " km/h").slice(0, 80), lieu:v("lieu"), rdv:v("rdv").slice(0, 120) || (L.rdv || v("lieu")), adr:L.adr || "",
+            lat:L.lat == null ? null : L.lat, lng:L.lng == null ? null : L.lng, jour:v("jour"), heure:addMin(v("heure"), i * 10), duree:Math.max(1, Math.min(8, +v("duree") || 3)), allure:a, max:49, velo:"route", nerv:1,
+            deniv:route && route.dplus || 0, route:route || null, support:sup, fav_first:false, mods:[]}; });
+          return sb.from("rides").insert(rows).then(chk);
+        }).then(function(){ toast("Grand Départ créé : " + paces.length + " vague(s)."); S.form.route = null; S.form.support = []; S.evSig = null; loadEvents(); reload(); }, function(e){ btn.disabled = false; fail(e); });
+      });
+      document.querySelectorAll("#main [data-gd-lead]").forEach(function(b){ rebind(b, function(){ var sel = q('[data-gd-lead-sel="' + b.dataset.gdLead + '"]'); if (!sel || !sel.value) return;
+        sb.rpc("sg_wave_leader", {p_ride:b.dataset.gdLead, p_user:sel.value}).then(chk).then(function(ok){ toast(ok ? "Chef de file nommé." : "Ce membre n'est pas inscrit dans cette vague."); S.evSig = null; S.gdMemSig = null; loadEvents(); }, fail); }); });
     }
   };
 
