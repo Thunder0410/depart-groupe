@@ -162,6 +162,14 @@ def build(src, sport, mode, depth):
     html = patch(html, 'cnt=Math.floor((n-1)/2)+(x===0?(n-1)%2:0)+(sp===x?1:0)', 'cnt=(r.splitN?r.splitN[x]:Math.floor((n-1)/2)+(x===0?(n-1)%2:0))+(sp===x?1:0)', "test : vrais groupes A/B", required=True)
     html = patch(html, "const slotCount=(k,i)=>{", 'const slotCount=(k,i)=>{const v=SG_SLOTS(k,i);if(v!=null)return v;', "test : créneaux réels", required=True)
     html = patch(html, '${n>=6?` · <b style="color:var(--warn)">${T("formedFav")("Sophie L.")}', '${n>=6&&!SG_LIVE_ON?` · <b style="color:var(--warn)">${T("formedFav")("Sophie L.")}', "test : favori fictif")
+    # Revue du 02/12/2026 : l'avatar « moi » d'un groupe montrait « M » (Martin, démo) au lieu de l'initiale du membre
+    html = patch(html, '<span class="av me">M</span>', '<span class="av me">${esc((ME.prenom||"?").charAt(0).toUpperCase())}</span>', "avatar moi", required=True)
+    # Météo : en mode test (vrais membres), jamais de prévision inventée ; sans vraie prévision, rien n'est affiché
+    html = patch(html, "const b=WXDEMO[i];if(!b)return null;", "if(SG_LIVE_ON)return null;const b=WXDEMO[i];if(!b)return null;", "météo réelle seulement", required=True)
+    html = patch(html, 'const wxSrc=lk=>WX[lk]&&WX[lk].src==="api"?T("wxApi"):T("wxDemo");', 'const wxSrc=lk=>WX[lk]&&WX[lk].src==="api"?T("wxApi"):SG_LIVE_ON?"":T("wxDemo");', "météo : pas de « démo »", required=True)
+    html = patch(html, "${T(\"mySlotsCount\")(dispos.size)} · ${wxSrc(lk)}</span>", "${T(\"mySlotsCount\")(dispos.size)}${wxSrc(lk)?\" · \"+wxSrc(lk):\"\"}</span>", "météo : séparateur", required=True)
+    html = patch(html, '<span class="chip num">${gWx(g)}</span>', '${gWx(g)?`<span class="chip num">${gWx(g)}</span>`:""}', "météo : pas de puce vide", required=True)
+    html = patch(html, " · ${gWx(g)}`}", '${gWx(g)?" · "+gWx(g):""}`}', "météo : pas de séparateur vide", required=True)
     html = patch(html, "start_date=${JOURS.lun30}&end_date=${JOURS.dim6}", "start_date=${JOURS[WEEK[0]]}&end_date=${JOURS[WEEK[WEEK.length-1]]}", "test : météo de la semaine", required=True)
     html = patch(html, 'const jour = (k,part) => { const d=new Date(JOURS[k]+"T12:00:00");', 'const jour = (k,part) => { const d=new Date((JOURS[k]||k)+"T12:00:00");', "test : dates", required=True)
     html = patch(html, "const L=LIEUX[g.lieu], n=nbMembres(g)", "const L=SG_LIEU(g), n=nbMembres(g)", "test : lieu fiche", required=True)
@@ -229,6 +237,7 @@ def build(src, sport, mode, depth):
              + "\n" + (HERE / "profile.js").read_text() + "\n" + (HERE / "photo.js").read_text()
              + "\n" + live_cfg + (HERE / "live.js").read_text()
              + "\n" + (HERE / "accueil.js").read_text()
+             + "\n" + (HERE / "guide.js").read_text()
              + "\nSG_FLAGS_INSTALL();\n")
     html = patch(html, 'window.addEventListener("hashchange",render);',
                  layer + '\nwindow.addEventListener("hashchange",render);', "injection", required=True)

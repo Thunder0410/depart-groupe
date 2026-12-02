@@ -1,0 +1,277 @@
+/* ---------- Mode d'emploi intégré et finitions du test entre amis ----------
+   Injecté par sports/build.py après sports/accueil.js (et avant SG_FLAGS_INSTALL).
+   • Mode d'emploi : un panneau court qui explique chaque écran et ses boutons, ouvert depuis le menu ☰,
+     l'accueil (« Mode d'emploi ») et à côté de « Revoir l'intro ». Écrit en vocabulaire vélo : SPORT_FIX
+     (sports/layer.js) l'adapte au padel ; les lignes propres au padel sont marquées p:1, celles du vélo v:1.
+     Aucune donnée enregistrée, aucune clé de stockage.
+   • Finitions relevées pendant la revue du 2 décembre 2026 (outils/test-mode-test/e2e-revue.js) :
+     présentation sans fonctions éteintes, « 1 créneau coché », carte d'avis qui ne suit plus d'une page à l'autre,
+     pas de mention de Plus quand Plus est éteint. */
+var SG_GUIDE = {
+  fr:{btn:"Mode d'emploi", t:"Mode d'emploi", close:"Fermer",
+      lead:"SportsGroup forme des groupes pour partir ensemble. Voici chaque écran et ses boutons, en bref.",
+      s:[
+    {h:"🏠 Accueil : « Quand veux-tu rouler ? »", i:[
+      ["Le jour, l'heure, d'où tu pars et ton allure", "Décris la sortie que tu as en tête."],
+      ["Voir mes propositions", "Le site te montre, dans une seule liste, les groupes en formation, les RDV habituels et les sorties de club qui collent, du plus adapté au moins adapté. Le pourcentage dit à quel point ça colle."],
+      ["Lance ton propre groupe", "N'apparaît que si rien ne colle : tu crées le groupe et les autres le trouvent à leur tour."],
+      ["📅 Ma semaine · 📍 RDV habituels", "Deux autres façons de trouver du monde (voir plus bas)."]]},
+    {h:"👥 Fiche d'un groupe", i:[
+      ["Rejoindre le groupe", "Tu fais partie du groupe : le point de rendez-vous précis et la discussion s'ouvrent."],
+      ["Peut-être", "Tu montres ton intérêt sans t'engager."],
+      ["Je ne viens plus", "Tu te retires. Préviens le groupe dans la discussion si c'est proche du départ."],
+      ["Google Agenda · Apple, Outlook (.ics)", "Ajoute la sortie à ton agenda."],
+      ["★ · ⊘ · ⚑ à côté d'un membre", "★ favori : ses groupes passent en tête de tes propositions. ⊘ éviter : vous ne vous retrouvez plus dans les mêmes groupes, sans qu'il le sache. ⚑ signaler : prévient l'équipe de modération."],
+      ["Infos pratiques", "Messages au groupe pour la logistique du jour. Boutons rapides : « 5 min de retard », « Je confirme », « J'annule »."],
+      ["Si tu as lancé le groupe", "« Modifier le groupe » (jour, heure, lieu et allure jusqu'à 24 h avant le départ ; les membres sont prévenus), « Annuler la sortie » ou « Me retirer du groupe » : un autre membre peut alors reprendre le rôle de chef de file."]]},
+    {h:"➕ Rouler : lancer mon groupe", i:[
+      ["Le formulaire", "Jour, heure, commune, point de rendez-vous précis (un lieu public : parking, église, café…), allure et durée, puis « Publier ».", "v"],
+      ["Le formulaire", "Jour, heure, club ou salle, niveau et durée, puis « Publier ». Le site complète la partie jusqu'à 4 joueurs.", "p"],
+      ["Refaire ma dernière sortie", "Remplit le formulaire avec ta sortie précédente : il ne reste qu'à choisir le jour."]]},
+    {h:"📅 Ma semaine", i:[
+      ["Matin · Midi · Après-midi · Soir", "Coche les moments où tu es libre cette semaine. Rien n'est publié à ton nom."],
+      ["Sous réserve de météo", "Pour ne compter que s'il fait beau.", "v"],
+      ["Je roule avec eux", "Dès que 3 personnes sont libres au même moment près de chez toi, le site propose le groupe : un appui et tu en fais partie."],
+      ["Padel", "Le site forme des parties de 4 joueurs de niveau proche. La réservation du terrain se fait comme d'habitude, auprès du club.", "p"]]},
+    {h:"📍 RDV habituels", i:[
+      ["Les rendez-vous connus du coin", "Des rendez-vous réguliers sans organisateur. Lis d'abord les conseils de prudence, puis « J'ai compris, afficher les RDV »."],
+      ["Je participe · Peut-être · Je ne viens pas", "Ta réponse pour la prochaine date. La jauge montre combien de personnes viennent."]]},
+    {h:"🗓 Mes sorties", i:[
+      ["Tes sorties", "À venir et passées, avec un lien pour les mettre toutes dans ton agenda (.ics)."],
+      ["Ma vitesse cible", "L'allure affichée dans les groupes, pour que chacun sache à quoi s'attendre.", "v"],
+      ["Après une sortie", "« RAS » ou « Signaler » pour chaque membre. C'est anonyme et ça ne compte que si au moins deux personnes signalent la même chose."]]},
+    {h:"⭐ Mes cyclos (favoris et évités)", i:[
+      ["Tes listes", "Visibles par toi seul : personne n'est prévenu quand tu l'ajoutes ou le retires."],
+      ["Mon agenda partagé", "Tes amis (favoris réciproques) peuvent voir tes disponibilités si tu le veux. Réglage par défaut : personne."]]},
+    {h:"☰ Menu, cloche et ton initiale", i:[
+      ["☰ Menu", "Langue, sport (vélo ou padel), les pages et ce mode d'emploi."],
+      ["🔔 Cloche", "Ce qui a changé dans tes groupes."],
+      ["Ton initiale (en haut à droite) · Mon profil", "Photo, « Comment me reconnaître » (seuls les membres de tes sorties le voient), mot de passe, double authentification, exporter mes données, supprimer mon compte, se déconnecter."]]},
+    {h:"🔑 Se connecter", i:[
+      ["Adresse e-mail et mot de passe", "Ceux choisis à l'inscription."],
+      ["Code à 6 chiffres", "Seulement si tu as activé la double authentification : après le mot de passe, tape le code affiché pour SportsGroup dans ton appli d'authentification."],
+      ["Mot de passe oublié", "Un lien arrive par e-mail. Ouvre-le sur le même appareil et dans le même navigateur, dans l'heure. Pas d'e-mail ? Regarde dans les indésirables."]]},
+    {h:"✅ Bon à savoir", i:[
+      ["Réservé aux 18 ans et plus", "Ton e-mail n'est jamais montré aux autres membres."],
+      ["Chacun roule sous sa propre responsabilité", "SportsGroup met les sportifs en relation, il n'organise pas les sorties. Code de la route, casque et prudence : ce n'est jamais une course."],
+      ["Un souci ?", "Bouton ⚑ « Signaler » ou la page Contact en bas du site."]]}]},
+  nl:{btn:"Handleiding", t:"Handleiding", close:"Sluiten",
+      lead:"SportsGroup vormt groepen om samen te vertrekken. Hier elk scherm en zijn knoppen, in het kort.",
+      s:[
+    {h:"🏠 Home: « Wanneer wil je fietsen? »", i:[
+      ["De dag, het uur, je vertrekpunt en je tempo", "Beschrijf de rit die je in gedachten hebt."],
+      ["Toon mijn voorstellen", "De site toont in één lijst de groepen in vorming, de vaste afspraken en de clubritten die passen, van best tot minst passend. Het percentage zegt hoe goed het past."],
+      ["Start je eigen groep", "Verschijnt alleen als niets past: jij maakt de groep, de anderen vinden hem op hun beurt."],
+      ["📅 Mijn week · 📍 Vaste afspraken", "Twee andere manieren om mensen te vinden (zie verder)."]]},
+    {h:"👥 Fiche van een groep", i:[
+      ["Meerijden", "Je hoort bij de groep: het precieze afspraakpunt en het gesprek gaan open."],
+      ["Misschien", "Je toont interesse zonder je te verbinden."],
+      ["Ik kom niet meer", "Je trekt je terug. Verwittig de groep in het gesprek als het vertrek dichtbij is."],
+      ["Google Agenda · Apple, Outlook (.ics)", "Zet de rit in je agenda."],
+      ["★ · ⊘ · ⚑ naast een lid", "★ favoriet: zijn groepen komen bovenaan je voorstellen. ⊘ vermijden: jullie komen niet meer in dezelfde groepen, zonder dat hij het weet. ⚑ melden: verwittigt het moderatieteam."],
+      ["Praktische info", "Berichten aan de groep voor de logistiek van de dag. Snelknoppen: « 5 min te laat », « Ik bevestig », « Ik zeg af »."],
+      ["Als jij de groep startte", "« Groep aanpassen » (dag, uur, plek en tempo tot 24 u voor het vertrek; de leden worden verwittigd), « Rit annuleren » of je terugtrekken: een ander lid kan dan de rol van kopman overnemen."]]},
+    {h:"➕ Rijden: mijn groep starten", i:[
+      ["Het formulier", "Dag, uur, gemeente, precies afspraakpunt (een openbare plek: parking, kerk, café…), tempo en duur, dan « Publiceren ».", "v"],
+      ["Het formulier", "Dag, uur, club of zaal, niveau en duur, dan « Publiceren ». De site vult de match aan tot 4 spelers.", "p"],
+      ["Mijn laatste rit opnieuw", "Vult het formulier in met je vorige rit: je kiest alleen nog de dag."]]},
+    {h:"📅 Mijn week", i:[
+      ["Ochtend · Middag · Namiddag · Avond", "Vink de momenten aan waarop je deze week vrij bent. Er wordt niets op jouw naam gepubliceerd."],
+      ["Onder voorbehoud van het weer", "Telt alleen mee bij mooi weer.", "v"],
+      ["Ik rijd mee", "Zodra 3 mensen op hetzelfde moment vrij zijn in je buurt, stelt de site de groep voor: één tik en je bent erbij."],
+      ["Padel", "De site vormt matchen van 4 spelers van een gelijkaardig niveau. Het terrein reserveer je zoals gewoonlijk bij de club.", "p"]]},
+    {h:"📍 Vaste afspraken", i:[
+      ["Gekende afspraken in de buurt", "Regelmatige afspraken zonder organisator. Lees eerst de veiligheidstips, dan « Begrepen, toon de afspraken »."],
+      ["Ik doe mee · Misschien · Ik kom niet", "Je antwoord voor de volgende datum. De meter toont hoeveel mensen komen."]]},
+    {h:"🗓 Mijn ritten", i:[
+      ["Je ritten", "Komende en voorbije, met een link om ze allemaal in je agenda te zetten (.ics)."],
+      ["Mijn doelsnelheid", "Het tempo dat in de groepen getoond wordt, zodat iedereen weet wat te verwachten.", "v"],
+      ["Na een rit", "« Oké » of « Melden » voor elk lid. Anoniem, en het telt pas als minstens twee mensen hetzelfde melden."]]},
+    {h:"⭐ Mijn fietsers (favorieten en vermeden)", i:[
+      ["Je lijsten", "Alleen zichtbaar voor jou: niemand wordt verwittigd als je hem toevoegt of verwijdert."],
+      ["Mijn gedeelde agenda", "Je vrienden (wederzijdse favorieten) kunnen je beschikbaarheid zien als je dat wilt. Standaard: niemand."]]},
+    {h:"☰ Menu, bel en je initiaal", i:[
+      ["☰ Menu", "Taal, sport (fietsen of padel), de pagina's en deze handleiding."],
+      ["🔔 Bel", "Wat er veranderd is in je groepen."],
+      ["Je initiaal (rechtsboven) · Mijn profiel", "Foto, « Hoe herken je mij » (alleen de leden van je ritten zien het), wachtwoord, tweestapsverificatie, mijn gegevens exporteren, mijn account verwijderen, afmelden."]]},
+    {h:"🔑 Aanmelden", i:[
+      ["E-mailadres en wachtwoord", "Die je koos bij de inschrijving."],
+      ["Code van 6 cijfers", "Alleen als je tweestapsverificatie hebt aangezet: na het wachtwoord typ je de code voor SportsGroup uit je authenticatie-app."],
+      ["Wachtwoord vergeten", "Je krijgt een link per e-mail. Open hem op hetzelfde toestel en in dezelfde browser, binnen het uur. Geen e-mail? Kijk bij ongewenste berichten."]]},
+    {h:"✅ Goed om te weten", i:[
+      ["Alleen voor 18 jaar en ouder", "Je e-mailadres wordt nooit aan andere leden getoond."],
+      ["Iedereen rijdt op eigen verantwoordelijkheid", "SportsGroup brengt sporters in contact, het organiseert de ritten niet. Verkeersregels, helm en voorzichtigheid: het is nooit een wedstrijd."],
+      ["Een probleem?", "Knop ⚑ « Melden » of de pagina Contact onderaan de site."]]}]},
+  en:{btn:"How it works", t:"How it works", close:"Close",
+      lead:"SportsGroup forms groups so you can head out together. Here is each screen and its buttons, in short.",
+      s:[
+    {h:"🏠 Home: \"When do you want to ride?\"", i:[
+      ["The day, the time, where you start from and your pace", "Describe the ride you have in mind."],
+      ["See my suggestions", "The site shows, in one list, the groups forming, the regular meet-ups and the club rides that fit, best match first. The percentage says how well it fits."],
+      ["Start your own group", "Only appears when nothing fits: you create the group and others find it in turn."],
+      ["📅 My week · 📍 Regular meet-ups", "Two more ways to find people (see below)."]]},
+    {h:"👥 A group's page", i:[
+      ["Join the group", "You're in: the exact meeting point and the chat open up."],
+      ["Maybe", "You show interest without committing."],
+      ["I can't come any more", "You drop out. Tell the group in the chat if the start is close."],
+      ["Google Calendar · Apple, Outlook (.ics)", "Add the ride to your calendar."],
+      ["★ · ⊘ · ⚑ next to a member", "★ favourite: their groups come first in your suggestions. ⊘ avoid: you won't end up in the same groups, without them knowing. ⚑ flag: alerts the moderation team."],
+      ["Practical info", "Messages to the group for the day's logistics. Quick buttons: \"5 min late\", \"I confirm\", \"I'm out\"."],
+      ["If you started the group", "\"Edit the group\" (day, time, place and pace up to 24 h before the start; members are told), \"Cancel the ride\" or step down: another member can then take over as ride leader."]]},
+    {h:"➕ Ride: start my group", i:[
+      ["The form", "Day, time, town, exact meeting point (a public place: car park, church, café…), pace and duration, then \"Publish\".", "v"],
+      ["The form", "Day, time, club or venue, level and duration, then \"Publish\". The site fills the match up to 4 players.", "p"],
+      ["Redo my last ride", "Fills the form with your previous ride: you only pick the day."]]},
+    {h:"📅 My week", i:[
+      ["Morning · Midday · Afternoon · Evening", "Tick the times you're free this week. Nothing is published under your name."],
+      ["Weather permitting", "Only counts if the weather is good.", "v"],
+      ["Ride with them", "As soon as 3 people are free at the same time near you, the site suggests the group: one tap and you're in."],
+      ["Padel", "The site forms matches of 4 players of a similar level. You book the court as usual, with the club.", "p"]]},
+    {h:"📍 Regular meet-ups", i:[
+      ["Well-known local meet-ups", "Regular meet-ups with no organiser. Read the safety tips first, then \"Got it, show the meetups\"."],
+      ["I'm in · Maybe · Can't make it", "Your answer for the next date. The gauge shows how many people are coming."]]},
+    {h:"🗓 My rides", i:[
+      ["Your rides", "Upcoming and past, with a link to add them all to your calendar (.ics)."],
+      ["My target speed", "The pace shown in groups, so everyone knows what to expect.", "v"],
+      ["After a ride", "\"All good\" or \"Flag\" for each member. It's anonymous and only counts if at least two people flag the same thing."]]},
+    {h:"⭐ My riders (favourites and avoided)", i:[
+      ["Your lists", "Only you see them: nobody is told when you add or remove them."],
+      ["My shared calendar", "Your friends (mutual favourites) can see your availability if you want. Default: nobody."]]},
+    {h:"☰ Menu, bell and your initial", i:[
+      ["☰ Menu", "Language, sport (cycling or padel), the pages and this guide."],
+      ["🔔 Bell", "What changed in your groups."],
+      ["Your initial (top right) · My profile", "Photo, \"How to recognise me\" (only members of your rides see it), password, two-factor authentication, export my data, delete my account, log out."]]},
+    {h:"🔑 Logging in", i:[
+      ["Email address and password", "The ones you chose when signing up."],
+      ["6-digit code", "Only if you turned on two-factor authentication: after the password, type the code shown for SportsGroup in your authenticator app."],
+      ["Forgot your password", "A link arrives by email. Open it on the same device and in the same browser, within the hour. No email? Check your spam."]]},
+    {h:"✅ Good to know", i:[
+      ["For people aged 18 and over", "Your email is never shown to other members."],
+      ["Everyone rides at their own risk", "SportsGroup puts people in touch; it doesn't organise the rides. Highway code, helmet and care: it's never a race."],
+      ["A problem?", "The ⚑ \"Flag\" button or the Contact page at the bottom of the site."]]}]},
+  de:{btn:"Anleitung", t:"Anleitung", close:"Schließen",
+      lead:"SportsGroup bildet Gruppen, damit ihr zusammen startet. Hier jeder Bildschirm und seine Knöpfe, kurz erklärt.",
+      s:[
+    {h:"🏠 Start: „Wann willst du fahren?“", i:[
+      ["Der Tag, die Uhrzeit, dein Startort und dein Tempo", "Beschreibe die Ausfahrt, die du im Kopf hast."],
+      ["Meine Vorschläge anzeigen", "Die Seite zeigt in einer einzigen Liste die Gruppen, die sich bilden, die festen Treffs und die Clubausfahrten, die passen, am besten passend zuerst. Der Prozentsatz sagt, wie gut es passt."],
+      ["Eigene Gruppe starten", "Erscheint nur, wenn nichts passt: Du legst die Gruppe an, die anderen finden sie dann."],
+      ["📅 Meine Woche · 📍 Feste Treffs", "Zwei weitere Wege, Leute zu finden (siehe unten)."]]},
+    {h:"👥 Seite einer Gruppe", i:[
+      ["Mitfahren", "Du gehörst zur Gruppe: der genaue Treffpunkt und der Chat werden sichtbar."],
+      ["Vielleicht", "Du zeigst Interesse, ohne dich festzulegen."],
+      ["Ich komme nicht mehr", "Du trittst zurück. Sag der Gruppe im Chat Bescheid, wenn der Start nah ist."],
+      ["Google Kalender · Apple, Outlook (.ics)", "Trag die Ausfahrt in deinen Kalender ein."],
+      ["★ · ⊘ · ⚑ neben einem Mitglied", "★ Favorit: seine Gruppen stehen oben in deinen Vorschlägen. ⊘ meiden: ihr landet nicht mehr in denselben Gruppen, ohne dass er es erfährt. ⚑ melden: benachrichtigt das Moderationsteam."],
+      ["Praktische Infos", "Nachrichten an die Gruppe für die Organisation des Tages. Schnellknöpfe: „5 Min. später“, „Ich bestätige“, „Ich sage ab“."],
+      ["Wenn du die Gruppe gestartet hast", "„Gruppe bearbeiten“ (Tag, Uhrzeit, Ort und Tempo bis 24 Std. vor dem Start; die Mitglieder werden benachrichtigt), „Ausfahrt absagen“ oder zurücktreten: ein anderes Mitglied kann dann die Rolle des Gruppenleiters übernehmen."]]},
+    {h:"➕ Fahren: meine Gruppe starten", i:[
+      ["Das Formular", "Tag, Uhrzeit, Gemeinde, genauer Treffpunkt (ein öffentlicher Ort: Parkplatz, Kirche, Café…), Tempo und Dauer, dann „Veröffentlichen“.", "v"],
+      ["Das Formular", "Tag, Uhrzeit, Verein oder Halle, Niveau und Dauer, dann „Veröffentlichen“. Die Seite füllt das Spiel bis zu 4 Spielern auf.", "p"],
+      ["Meine letzte Ausfahrt wiederholen", "Füllt das Formular mit deiner vorigen Ausfahrt: du wählst nur noch den Tag."]]},
+    {h:"📅 Meine Woche", i:[
+      ["Morgen · Mittag · Nachmittag · Abend", "Hake die Zeiten an, an denen du diese Woche frei bist. Nichts wird unter deinem Namen veröffentlicht."],
+      ["Wetterabhängig", "Zählt nur bei schönem Wetter.", "v"],
+      ["Mit ihnen fahren", "Sobald 3 Personen in deiner Nähe zur gleichen Zeit frei sind, schlägt die Seite die Gruppe vor: ein Tipp und du bist dabei."],
+      ["Padel", "Die Seite bildet Spiele mit 4 Spielern ähnlichen Niveaus. Den Platz reservierst du wie gewohnt beim Verein.", "p"]]},
+    {h:"📍 Feste Treffs", i:[
+      ["Bekannte Treffs in der Gegend", "Regelmäßige Treffs ohne Veranstalter. Lies zuerst die Sicherheitstipps, dann „Verstanden, Treffs anzeigen“."],
+      ["Ich bin dabei · Vielleicht · Ich komme nicht", "Deine Antwort für den nächsten Termin. Die Anzeige zeigt, wie viele kommen."]]},
+    {h:"🗓 Meine Ausfahrten", i:[
+      ["Deine Ausfahrten", "Kommende und vergangene, mit einem Link, um alle in deinen Kalender zu übernehmen (.ics)."],
+      ["Mein Zieltempo", "Das Tempo, das in den Gruppen angezeigt wird, damit jeder weiß, was ihn erwartet.", "v"],
+      ["Nach einer Ausfahrt", "„Alles gut“ oder „Melden“ für jedes Mitglied. Anonym, und es zählt nur, wenn mindestens zwei Personen dasselbe melden."]]},
+    {h:"⭐ Meine Radfahrer (Favoriten und Gemiedene)", i:[
+      ["Deine Listen", "Nur für dich sichtbar: niemand wird benachrichtigt, wenn du ihn hinzufügst oder entfernst."],
+      ["Mein geteilter Kalender", "Deine Freunde (gegenseitige Favoriten) können deine Verfügbarkeiten sehen, wenn du willst. Standard: niemand."]]},
+    {h:"☰ Menü, Glocke und dein Anfangsbuchstabe", i:[
+      ["☰ Menü", "Sprache, Sportart (Rad oder Padel), die Seiten und diese Anleitung."],
+      ["🔔 Glocke", "Was sich in deinen Gruppen geändert hat."],
+      ["Dein Anfangsbuchstabe (oben rechts) · Mein Profil", "Foto, „Woran man mich erkennt“ (nur Mitglieder deiner Ausfahrten sehen es), Passwort, Zwei-Faktor-Authentifizierung, meine Daten exportieren, mein Konto löschen, abmelden."]]},
+    {h:"🔑 Anmelden", i:[
+      ["E-Mail-Adresse und Passwort", "Die du bei der Registrierung gewählt hast."],
+      ["6-stelliger Code", "Nur wenn du die Zwei-Faktor-Authentifizierung aktiviert hast: nach dem Passwort den Code für SportsGroup aus deiner Authenticator-App eingeben."],
+      ["Passwort vergessen", "Ein Link kommt per E-Mail. Öffne ihn auf demselben Gerät und im selben Browser, innerhalb einer Stunde. Keine E-Mail? Schau im Spam-Ordner nach."]]},
+    {h:"✅ Gut zu wissen", i:[
+      ["Nur ab 18 Jahren", "Deine E-Mail-Adresse wird anderen Mitgliedern nie gezeigt."],
+      ["Jeder fährt auf eigene Verantwortung", "SportsGroup bringt Sportler zusammen, organisiert die Ausfahrten aber nicht. Verkehrsregeln, Helm und Vorsicht: es ist nie ein Rennen."],
+      ["Ein Problem?", "Der Knopf ⚑ „Melden“ oder die Seite Kontakt unten auf der Website."]]}]}
+};
+function SG_GUIDE_TX(){ return SG_GUIDE[typeof LANG !== "undefined" ? LANG : "fr"] || SG_GUIDE.fr; }
+function SG_GUIDE_HTML(){
+  var G = SG_GUIDE_TX(), padel = SPORT_KEY === "padel";
+  return '<div class="sg-gd-card" role="document"><div class="sg-gd-head"><h2 id="sg-gd-t">📖 ' + esc(G.t) + '</h2><button type="button" class="sg-gd-x" data-gd-close aria-label="' + esc(G.close) + '">×</button></div>' +
+    '<p class="muted">' + esc(G.lead) + "</p>" +
+    G.s.map(function(sec, n){
+      var items = sec.i.filter(function(it){ return !it[2] || (it[2] === "p") === padel; });
+      return "<details" + (n === 0 ? " open" : "") + '><summary>' + esc(sec.h) + "</summary><dl>" +
+        items.map(function(it){ return "<dt>" + esc(it[0]) + "</dt><dd>" + esc(it[1]) + "</dd>"; }).join("") + "</dl></details>";
+    }).join("") +
+    '<button type="button" class="btn btn-main" data-gd-close>' + esc(G.close) + "</button></div>";
+}
+var SG_GUIDE_BACK = null;
+function SG_GUIDE_OPEN(){
+  var box = document.getElementById("sg-guide");
+  if (!box) {
+    box = document.createElement("div"); box.id = "sg-guide"; box.className = "sg-gd"; box.setAttribute("role", "dialog");
+    box.setAttribute("aria-modal", "true"); box.setAttribute("aria-labelledby", "sg-gd-t");
+    document.body.appendChild(box);
+    box.addEventListener("click", function(e){ if (e.target === box || (e.target.closest && e.target.closest("[data-gd-close]"))) SG_GUIDE_CLOSE(); });
+    document.addEventListener("keydown", function(e){ if (e.key === "Escape" && !box.hidden) SG_GUIDE_CLOSE(); });
+  }
+  SG_GUIDE_BACK = document.activeElement;
+  box.innerHTML = SG_GUIDE_HTML(); box.hidden = false;
+  document.documentElement.classList.add("sg-gd-open");
+  var x = box.querySelector(".sg-gd-x"); if (x) x.focus();
+}
+function SG_GUIDE_CLOSE(){
+  var box = document.getElementById("sg-guide"); if (!box || box.hidden) return;
+  box.hidden = true; document.documentElement.classList.remove("sg-gd-open");
+  if (SG_GUIDE_BACK && SG_GUIDE_BACK.isConnected && SG_GUIDE_BACK.focus) SG_GUIDE_BACK.focus();
+}
+/* Points d'entrée : menu ☰, accueil, à côté de « Revoir l'intro » */
+function SG_GUIDE_WIRE(){
+  var G = SG_GUIDE_TX();
+  var card = document.querySelector("#sgm-sheet .sgm-card");
+  if (card) {
+    var b = card.querySelector("[data-gd-open]");
+    if (!b) { b = document.createElement("button"); b.type = "button"; b.className = "sgm-guide"; b.setAttribute("data-gd-open", ""); b.setAttribute("data-close-menu", "");
+      var h = card.querySelector(".sgm-h"); if (h) h.after(b); else card.prepend(b); }
+    b.textContent = "📖 " + G.btn;
+  }
+  var alt = document.querySelector("#main .sg-hq-alt");
+  if (alt && !alt.querySelector("[data-gd-open]")) alt.insertAdjacentHTML("beforeend", '<button type="button" class="sg-hq-guide" data-gd-open>📖 ' + esc(G.btn) + "</button>");
+  document.querySelectorAll("#main [data-intro]").forEach(function(r){
+    var n = r.nextElementSibling; if (n && n.hasAttribute("data-gd-open")) return;
+    r.insertAdjacentHTML("afterend", '<button type="button" class="back" data-gd-open>📖 ' + esc(G.btn) + "</button>");
+  });
+}
+document.addEventListener("click", function(e){ var t = e.target.closest && e.target.closest("[data-gd-open]"); if (t) { e.preventDefault(); SG_GUIDE_OPEN(); } });
+
+/* ---------- Finitions ---------- */
+(function(){
+  /* « 1 créneau coché » (et non « 1 créneaux ») */
+  var SLOTS = {fr:function(n){ return n + (n > 1 ? " créneaux cochés" : " créneau coché"); }, nl:function(n){ return n + (n === 1 ? " tijdslot aangevinkt" : " tijdsloten aangevinkt"); },
+    en:function(n){ return n + (n === 1 ? " slot ticked" : " slots ticked"); }, de:function(n){ return n + (n === 1 ? " Zeitfenster angehakt" : " Zeitfenster angehakt"); }};
+  Object.keys(SLOTS).forEach(function(l){ if (I18N[l]) I18N[l].mySlotsCount = SLOTS[l]; });
+  /* Présentation : pendant le test, ne pas annoncer la note de confiance ni les défis (fonctions éteintes) */
+  var IN3 = {fr:["Roule en confiance","Mets en favori ceux avec qui tu aimes rouler, évite discrètement les autres. Après chaque sortie, tu peux signaler un souci, anonymement."],
+    nl:["Rij met vertrouwen","Zet wie je graag meeneemt bij je favorieten en vermijd anderen discreet. Na elke rit kun je anoniem een probleem melden."],
+    en:["Ride with confidence","Favourite the people you like riding with, quietly avoid others. After each ride you can flag a problem, anonymously."],
+    de:["Fahr mit Vertrauen","Markiere Leute, mit denen du gern fährst, als Favoriten und meide andere diskret. Nach jeder Ausfahrt kannst du anonym ein Problem melden."]};
+  var IN4 = {fr:["Ta semaine et les RDV du coin","Coche tes moments libres dans « Ma semaine » : dès que 3 personnes sont dispos ensemble, le site propose un groupe. Et retrouve les départs habituels du coin."],
+    nl:["Je week en de afspraken in de buurt","Vink je vrije momenten aan in « Mijn week »: zodra 3 mensen samen beschikbaar zijn, stelt de site een groep voor. En vind de vaste vertrekken in de buurt."],
+    en:["Your week and local meet-ups","Tick your free times in \"My week\": as soon as 3 people are free together, the site suggests a group. And find the regular local departures."],
+    de:["Deine Woche und die Treffs in der Nähe","Hake deine freien Zeiten in „Meine Woche“ an: sobald 3 Personen gleichzeitig frei sind, schlägt die Seite eine Gruppe vor. Und finde die festen Starts in der Gegend."]};
+  Object.keys(IN3).forEach(function(l){ var t = I18N[l]; if (!t || !t.intro || t.intro.length < 4) return;
+    t.intro = t.intro.slice();
+    if (!SG_ON("confiance")) t.intro[2] = IN3[l];
+    if (!SG_ON("competition")) t.intro[3] = IN4[l]; });
+  /* Plus éteint : pas de « Alertes illimitées avec Plus » */
+  if (!SG_ON("plus")) Object.keys(I18N).forEach(function(l){ if (I18N[l].alertUnl) I18N[l].alertUnl = ""; });
+})();
+/* La carte « qu'en penses-tu ? » parle de l'écran où elle est apparue : elle ne suit pas sur la page suivante */
+window.addEventListener("hashchange", function(){ var c = document.getElementById("sg-fr"); if (c) c.remove(); });
+
+var _renderGuide = render;
+render = function(){ _renderGuide.apply(this, arguments); try { SG_GUIDE_WIRE(); } catch(e) { console.warn("SportsGroup guide", e); } };
