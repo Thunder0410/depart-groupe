@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://sportsgroup.be/</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-02</lastmod>
     <priority>1.0</priority>
     <xhtml:link rel="alternate" hreflang="fr" href="https://sportsgroup.be/"/>
     <xhtml:link rel="alternate" hreflang="nl" href="https://sportsgroup.be/?lang=nl"/>
@@ -12,7 +12,7 @@
   </url>
   <url>
     <loc>https://sportsgroup.be/?lang=nl</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-02</lastmod>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="fr" href="https://sportsgroup.be/"/>
     <xhtml:link rel="alternate" hreflang="nl" href="https://sportsgroup.be/?lang=nl"/>
@@ -22,7 +22,7 @@
   </url>
   <url>
     <loc>https://sportsgroup.be/?lang=en</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-02</lastmod>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="fr" href="https://sportsgroup.be/"/>
     <xhtml:link rel="alternate" hreflang="nl" href="https://sportsgroup.be/?lang=nl"/>
@@ -32,7 +32,7 @@
   </url>
   <url>
     <loc>https://sportsgroup.be/?lang=de</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-02</lastmod>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="fr" href="https://sportsgroup.be/"/>
     <xhtml:link rel="alternate" hreflang="nl" href="https://sportsgroup.be/?lang=nl"/>
@@ -42,7 +42,7 @@
   </url>
   <url>
     <loc>https://sportsgroup.be/padel/</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-02</lastmod>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="fr" href="https://sportsgroup.be/padel/"/>
     <xhtml:link rel="alternate" hreflang="nl" href="https://sportsgroup.be/padel/?lang=nl"/>
@@ -52,7 +52,7 @@
   </url>
   <url>
     <loc>https://sportsgroup.be/padel/?lang=nl</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-02</lastmod>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="fr" href="https://sportsgroup.be/padel/"/>
     <xhtml:link rel="alternate" hreflang="nl" href="https://sportsgroup.be/padel/?lang=nl"/>
@@ -62,7 +62,7 @@
   </url>
   <url>
     <loc>https://sportsgroup.be/padel/?lang=en</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-02</lastmod>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="fr" href="https://sportsgroup.be/padel/"/>
     <xhtml:link rel="alternate" hreflang="nl" href="https://sportsgroup.be/padel/?lang=nl"/>
@@ -72,7 +72,7 @@
   </url>
   <url>
     <loc>https://sportsgroup.be/padel/?lang=de</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-02</lastmod>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="fr" href="https://sportsgroup.be/padel/"/>
     <xhtml:link rel="alternate" hreflang="nl" href="https://sportsgroup.be/padel/?lang=nl"/>

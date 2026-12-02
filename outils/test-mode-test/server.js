@@ -127,7 +127,10 @@ async function auth(req, res, u) {
     if (f.status === "verified" && cl.aal !== "aal2") return send(res, 403, { code: 403, error_code: "insufficient_aal", msg: "AAL2 required to unenroll verified factor" });
     x.factors = x.factors.filter(y => y.id !== f.id); await pool.query("delete from auth.mfa_factors where id=$1", [f.id]); return send(res, 200, { id: f.id }); }
   if (p === "/user" && req.method === "GET") return x ? send(res, 200, userObj(x)) : send(res, 401, { msg: "no user" });
-  if (p === "/user" && req.method === "PUT") { if (!x) return send(res, 401, {}); if (d.password) x.password = d.password; if (d.email) x.newEmail = d.email; return send(res, 200, userObj(x)); }
+  if (p === "/user" && req.method === "PUT") { if (!x) return send(res, 401, {});
+    // Comme Supabase Auth : avec la 2FA active, changer le mot de passe ou l'e-mail exige une session AAL2 (même après un lien « mot de passe oublié »)
+    if ((d.password || d.email) && (x.factors || []).some(f => f.status === "verified") && cl.aal !== "aal2") return send(res, 403, { code: 403, error_code: "insufficient_aal", msg: "AAL2 session is required to update email or password when MFA is enabled." });
+    if (d.password) x.password = d.password; if (d.email) x.newEmail = d.email; return send(res, 200, userObj(x)); }
   if (p === "/logout") return send(res, 204);
   if (p === "/recover") return send(res, 200, {});
   return send(res, 404, { msg: "auth " + p });
