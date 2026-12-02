@@ -1824,6 +1824,151 @@ end $$;
 revoke all on function public.sg_admin_members() from public, anon;
 grant execute on function public.sg_admin_members() to authenticated;
 
+-- ---------- Regrouper sans chef de file et appel aux chefs de file volontaires (02/12/2026) ----------
+-- Deux leviers pour équilibrer les groupes et les cyclos qui ont mis leurs dispos, ÉTEINTS par défaut :
+-- l'équipe les allume dans l'espace Admin selon ce que montrent les chiffres (tableau des dispos).
+--  * auto_groups : dans « Ma semaine », « Je roule avec eux » forme un groupe SANS chef de file (le site regroupe les dispos
+--    compatibles, même jour, créneau, zone et allure). Tant que personne n'a pris le rôle, un membre peut cliquer
+--    « Je veux être chef de file et proposer le parcours » (sg_take_lead). Sinon, comme un groupe dont le chef s'est retiré :
+--    chacun dit « je maintiens », et à 2 ou plus la sortie a lieu.
+--  * leader_calls : les membres qui ont déjà mené au moins min_led sortie(s) voient « N cyclos dispos sans groupe près
+--    de chez toi, tu lances le groupe ? » quand il manque des groupes sur un créneau où ils sont eux-mêmes dispos.
+--    « Ne plus me proposer » : réglage leadCall = false dans private_profiles.settings (retirable dans Mon profil).
+-- Aucune nouvelle donnée personnelle : on réutilise les dispos, les listes d'évités et l'historique des sorties.
+-- Seuils : min_riders (taille mini d'un groupe formé, jamais sous 3), ratio_call (dispos sans groupe ÷ groupes à partir
+-- duquel on appelle les chefs de file), radius_km, pace_tol, min_led.
+insert into public.app_settings (key, value) values ('matching',
+  '{"auto_groups":false,"leader_calls":false,"min_riders":3,"ratio_call":4,"radius_km":30,"pace_tol":3,"min_led":1}'::jsonb)
+on conflict (key) do nothing;
+create or replace function public.sg_matching_on(p_field text) returns boolean
+language sql stable security definer set search_path = public as $$
+  select coalesce((select (value->>p_field)::boolean from public.app_settings where key = 'matching'), false) $$;
+
+-- Groupe formé par le site, sans chef de file au départ (tenu par le serveur, jamais par le membre)
+alter table public.rides add column if not exists open_start boolean not null default false;
+create or replace function public.sg_protect_open_start() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if coalesce(current_setting('sg.sys', true), '') = '1' then return new; end if;
+  if tg_op = 'INSERT' then new.open_start := false; new.orphan_since := null;
+  else new.open_start := old.open_start; end if;
+  return new;
+end $$;
+drop trigger if exists sg_protect_open_start on public.rides;
+create trigger sg_protect_open_start before insert or update on public.rides
+  for each row execute function public.sg_protect_open_start();
+
+-- Distance en km entre deux points (formule de haversine, comme ailleurs dans ce fichier)
+create or replace function public.sg_km(a_lat double precision, a_lng double precision, b_lat double precision, b_lng double precision)
+returns double precision language sql immutable as $$
+  select 6371 * 2 * asin(sqrt(power(sin(radians(b_lat - a_lat) / 2), 2) + cos(radians(a_lat)) * cos(radians(b_lat)) * power(sin(radians(b_lng - a_lng) / 2), 2))) $$;
+
+-- « Je roule avec eux » (Ma semaine, vélo) quand auto_groups est allumé.
+-- Rejoint un groupe ouvert compatible ; sinon forme un groupe sans chef de file si au moins min_riders personnes
+-- dispos et libres (dont soi, sans personne qu'on évite ou qui nous évite) ; sinon on attend.
+-- Réponse : {status: 'off' | 'joined' | 'opened' | 'wait', ride}
+create or replace function public.sg_form_open(p_sport text, p_jour date, p_slot smallint)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare
+  me uuid := auth.uid(); d public.dispos; r_id uuid; n int;
+  v_min int := greatest(public.sg_setting('matching', 'min_riders', 3)::int, 3);
+  v_rad numeric := public.sg_setting('matching', 'radius_km', 30);
+  v_tol numeric := public.sg_setting('matching', 'pace_tol', 3);
+begin
+  if me is null or not public.sg_aal_ok() then raise exception 'Connexion requise'; end if;
+  if not public.sg_matching_on('auto_groups') or p_sport = 'padel' then return jsonb_build_object('status', 'off'); end if;
+  if p_jour < public.sg_today() or p_jour > public.sg_today() + 14 then raise exception 'Date hors de la période autorisée' using errcode = 'check_violation'; end if;
+  select * into d from public.dispos where user_id = me and sport = p_sport and jour = p_jour and slot = p_slot;
+  if d.user_id is null or d.lat is null then raise exception 'Coche d''abord ce créneau dans Ma semaine' using errcode = 'check_violation'; end if;
+  -- déjà dans un groupe ce jour-là
+  select r.id into r_id from public.ride_members m join public.rides r on r.id = m.ride_id
+   where m.user_id = me and r.sport = p_sport and r.jour = p_jour and not r.cancelled limit 1;
+  if r_id is not null then return jsonb_build_object('status', 'joined', 'ride', r_id); end if;
+  -- un groupe ouvert compatible (même créneau, zone, allure, pas complet, sans personne évitée)
+  select r.id into r_id from public.rides r
+   where r.sport = p_sport and r.jour = p_jour and not r.cancelled and r.vis = 0 and public.sg_slot_of(r.heure) = p_slot
+     and (r.jour + r.heure) at time zone 'Europe/Brussels' > now()
+     and r.lat is not null and public.sg_km(d.lat, d.lng, r.lat, r.lng) <= v_rad
+     and (d.allure is null or abs(r.allure - d.allure) <= v_tol)
+     and (select count(*) from public.ride_members m where m.ride_id = r.id) < r.max
+     and not exists (select 1 from public.ride_members m join public.lists l on l.kind = 'block'
+                      and ((l.owner = m.user_id and l.target = me) or (l.owner = me and l.target = m.user_id)) where m.ride_id = r.id)
+   order by r.open_start desc, public.sg_km(d.lat, d.lng, r.lat, r.lng) limit 1;
+  if r_id is not null then
+    insert into public.ride_members (ride_id, user_id) values (r_id, me) on conflict do nothing;
+    return jsonb_build_object('status', 'joined', 'ride', r_id);
+  end if;
+  -- assez de monde dispo et libre pour former un groupe ?
+  select count(*) + 1 into n from public.dispos x
+   where x.sport = p_sport and x.jour = p_jour and x.slot = p_slot and x.user_id <> me and x.lat is not null
+     and not public.sg_demo_hide(x.user_id)
+     and public.sg_km(d.lat, d.lng, x.lat, x.lng) <= v_rad
+     and (d.allure is null or x.allure is null or abs(x.allure - d.allure) <= v_tol)
+     and not exists (select 1 from public.lists l where l.kind = 'block'
+                      and ((l.owner = x.user_id and l.target = me) or (l.owner = me and l.target = x.user_id)))
+     and not exists (select 1 from public.ride_members m join public.rides r on r.id = m.ride_id
+                      where m.user_id = x.user_id and r.jour = p_jour and r.sport = p_sport and not r.cancelled);
+  if n < v_min then return jsonb_build_object('status', 'wait'); end if;
+  perform set_config('sg.sys', '1', true);
+  insert into public.rides (sport, lieu, lat, lng, jour, heure, duree, allure, max, velo, nerv, slot, fav_first, orphan_since, open_start)
+  values (p_sport, d.lieu, d.lat, d.lng, p_jour, (array['09:00','12:00','13:30','18:30']::time[])[p_slot + 1], 2.5,
+          coalesce(d.allure, 25), least(greatest(8, n + 2), 20), 'route', 2, p_slot, false, now(), true)
+  returning id into r_id;
+  perform set_config('sg.sys', '', true);
+  return jsonb_build_object('status', 'opened', 'ride', r_id);
+end $$;
+revoke all on function public.sg_form_open(text, date, smallint) from public, anon;
+grant execute on function public.sg_form_open(text, date, smallint) to authenticated;
+
+-- Appel aux chefs de file volontaires (leader_calls allumé) : créneaux de la semaine où je suis dispos et libre,
+-- où au moins min_riders personnes (dont moi) sont dispos sans groupe et où il manque des groupes
+-- (aucun groupe ouvert, ou dispos sans groupe ÷ groupes ouverts ≥ ratio_call). Seulement si j'ai déjà mené min_led sortie(s) et pas dit « Ne plus me proposer ».
+-- Des nombres seulement, jamais de noms, jamais sous 3.
+create or replace function public.sg_lead_calls(p_sport text)
+returns table (jour date, slot smallint, n int, groupes int)
+language plpgsql stable security definer set search_path = public as $$
+#variable_conflict use_column
+declare
+  me uuid := auth.uid();
+  v_min int := greatest(public.sg_setting('matching', 'min_riders', 3)::int, 3);
+  v_rad numeric := public.sg_setting('matching', 'radius_km', 30);
+  v_tol numeric := public.sg_setting('matching', 'pace_tol', 3);
+  v_ratio numeric := public.sg_setting('matching', 'ratio_call', 4);
+  v_led int := greatest(public.sg_setting('matching', 'min_led', 1)::int, 1);
+begin
+  if me is null or not public.sg_aal_ok() or not public.sg_matching_on('leader_calls') then return; end if;
+  if coalesce((select settings->>'leadCall' from public.private_profiles where id = me), 'true') = 'false' then return; end if;
+  if (select count(*) from public.rides r where r.leader = me and not r.cancelled and r.orphan_since is null
+        and public.sg_ride_end(r) < now()) < v_led then return; end if;
+  return query
+    with mine as (
+      select d.* from public.dispos d
+       where d.user_id = me and d.sport = p_sport and d.lat is not null
+         and d.jour between public.sg_today() and public.sg_today() + 6
+         and not exists (select 1 from public.ride_members m join public.rides r on r.id = m.ride_id
+                          where m.user_id = me and r.jour = d.jour and r.sport = p_sport and not r.cancelled)),
+    c as (
+      select d.jour, d.slot,
+        (select count(*) from public.dispos x
+          where x.sport = p_sport and x.jour = d.jour and x.slot = d.slot and x.lat is not null and not public.sg_demo_hide(x.user_id)
+            and public.sg_km(d.lat, d.lng, x.lat, x.lng) <= v_rad
+            and (d.allure is null or x.allure is null or abs(x.allure - d.allure) <= v_tol)
+            and not exists (select 1 from public.lists l where l.kind = 'block'
+                             and ((l.owner = x.user_id and l.target = me) or (l.owner = me and l.target = x.user_id)))
+            and not exists (select 1 from public.ride_members m join public.rides r on r.id = m.ride_id
+                             where m.user_id = x.user_id and r.jour = d.jour and r.sport = p_sport and not r.cancelled))::int as n,
+        (select count(*) from public.rides r
+          where r.sport = p_sport and r.jour = d.jour and not r.cancelled and public.sg_slot_of(r.heure) = d.slot
+            and r.lat is not null and public.sg_km(d.lat, d.lng, r.lat, r.lng) <= v_rad
+            and (d.allure is null or abs(r.allure - d.allure) <= v_tol))::int as g
+        from mine d)
+    select c.jour, c.slot, c.n, c.g from c
+     where c.n >= v_min and (c.g = 0 or c.n::numeric / c.g >= v_ratio)
+     order by c.jour, c.slot;
+end $$;
+revoke all on function public.sg_lead_calls(text) from public, anon;
+grant execute on function public.sg_lead_calls(text) to authenticated;
+
 -- ---------- Toi, administrateur ---------------------------------------------------------
 -- Après t'être inscrit sur le site, relance seulement cette ligne en remplaçant l'adresse :
 -- update public.profiles set is_admin = true where id = (select id from auth.users where email = 'ton-adresse@exemple.be');

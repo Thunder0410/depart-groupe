@@ -655,4 +655,123 @@ do $$ begin
   exception when insufficient_privilege then raise notice 'OK 17d : rien sans compte'; end;
 end $$;
 reset role;
+-- 18. Regrouper sans chef de file et appel aux chefs de file (02/12/2026) : leviers éteints par défaut, colonnes tenues
+--     par le serveur, évités jamais regroupés, appel réservé à qui a déjà mené une sortie et n'a pas dit « Ne plus me proposer ».
+insert into auth.users(id,email,raw_user_meta_data,last_sign_in_at) values
+ ('a0000000-0000-0000-0000-000000000021','rg1@t.be','{"prenom":"Rg1"}', now()),
+ ('a0000000-0000-0000-0000-000000000022','rg2@t.be','{"prenom":"Rg2"}', now()),
+ ('a0000000-0000-0000-0000-000000000023','rg3@t.be','{"prenom":"Rg3"}', now()),
+ ('a0000000-0000-0000-0000-000000000024','rg4@t.be','{"prenom":"Rg4"}', now()),
+ ('a0000000-0000-0000-0000-000000000025','rg5@t.be','{"prenom":"Rg5"}', now());
+insert into public.profiles(id,prenom) select id, raw_user_meta_data->>'prenom' from auth.users where email like 'rg%@t.be' on conflict do nothing;
+insert into public.dispos(user_id,sport,jour,slot,lieu,lat,lng,allure) values
+ ('a0000000-0000-0000-0000-000000000021','velo',current_date+9,0,'tournai',50.60,3.39,27),
+ ('a0000000-0000-0000-0000-000000000022','velo',current_date+9,0,'tournai',50.61,3.40,28),
+ ('a0000000-0000-0000-0000-000000000023','velo',current_date+9,0,'tournai',50.58,3.41,26),
+ ('a0000000-0000-0000-0000-000000000024','velo',current_date+9,0,'tournai',50.60,3.38,27);
+set local role authenticated;
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000021',true);
+select set_config('request.jwt.claims','{"sub":"a0000000-0000-0000-0000-000000000021","aal":"aal1"}',true);
+do $$ begin
+  if public.sg_form_open('velo', current_date+9, 0::smallint)->>'status' <> 'off' then raise exception 'FAILLE 18 : groupe formé alors que le levier est éteint'; end if;
+  if exists (select 1 from public.sg_lead_calls('velo')) then raise exception 'FAILLE 18a : appel aux chefs de file alors que le levier est éteint'; end if;
+  raise notice 'OK 18 : les deux leviers sont éteints par défaut';
+  begin update public.app_settings set value = '{"auto_groups":true,"leader_calls":true}' where key = 'matching';
+    if found then raise exception 'FAILLE 18b : un membre allume un levier'; end if;
+  exception when insufficient_privilege then null; end;
+  raise notice 'OK 18b : seul l''admin allume les leviers';
+end $$;
+reset role;
+update public.app_settings set value = value || '{"auto_groups":true,"leader_calls":true}'::jsonb where key = 'matching';
+set local role authenticated;
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000025',true);
+select set_config('request.jwt.claims','{"sub":"a0000000-0000-0000-0000-000000000025","aal":"aal1"}',true);
+do $$ begin
+  begin perform public.sg_form_open('velo', current_date+9, 0::smallint); raise exception 'FAILLE 18c : groupe formé sans avoir coché le créneau';
+  exception when check_violation then raise notice 'OK 18c : il faut avoir coché ce créneau dans Ma semaine'; end;
+end $$;
+-- 24 évite 21 : ils ne seront jamais dans le même groupe
+reset role;
+insert into public.lists(owner,target,kind) values ('a0000000-0000-0000-0000-000000000024','a0000000-0000-0000-0000-000000000021','block');
+set local role authenticated;
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000021',true);
+select set_config('request.jwt.claims','{"sub":"a0000000-0000-0000-0000-000000000021","aal":"aal1"}',true);
+do $$ declare v jsonb; r public.rides; n int; begin
+  v := public.sg_form_open('velo', current_date+9, 0::smallint);
+  if v->>'status' <> 'opened' then raise exception 'FAILLE 18d : groupe non formé avec 3 cyclos compatibles (%)', v; end if;
+  select * into r from public.rides where id = (v->>'ride')::uuid;
+  select count(*) into n from public.ride_members where ride_id = r.id;
+  if not r.open_start or r.orphan_since is null or n <> 1 or r.slot <> 0 or r.heure <> '09:00' then
+    raise exception 'FAILLE 18d2 : groupe mal formé % (% membre)', r, n; end if;
+  raise notice 'OK 18d : groupe formé sans chef de file, seul le demandeur inscrit';
+  begin update public.rides set open_start = false where id = r.id; exception when check_violation then null; end;
+  if (select open_start from public.rides where id = r.id) is not true then raise exception 'FAILLE 18e : un membre change open_start'; end if;
+  raise notice 'OK 18e : open_start est tenu par le serveur';
+end $$;
+do $$ declare i uuid; r public.rides; begin
+  insert into public.rides(sport,leader,lieu,jour,heure,duree,allure,max,open_start,orphan_since)
+  values ('velo','a0000000-0000-0000-0000-000000000021','tournai',current_date+10,'09:00',2,27,8,true,now()) returning id into i;
+  select * into r from public.rides where id = i;
+  if r.open_start or r.orphan_since is not null then raise exception 'FAILLE 18f : un membre crée un groupe « sans chef de file » à la main'; end if;
+  raise notice 'OK 18f : impossible de créer soi-même un groupe sans chef de file';
+  delete from public.rides where id = i;
+end $$;
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000024',true);
+select set_config('request.jwt.claims','{"sub":"a0000000-0000-0000-0000-000000000024","aal":"aal1"}',true);
+do $$ declare v jsonb; begin
+  v := public.sg_form_open('velo', current_date+9, 0::smallint);
+  if v->>'status' = 'joined' or exists (select 1 from public.ride_members where ride_id = (v->>'ride')::uuid and user_id = 'a0000000-0000-0000-0000-000000000021') then
+    raise exception 'FAILLE 18g : regroupé avec quelqu''un qu''on évite (%)', v; end if;
+  raise notice 'OK 18g : jamais dans le groupe d''une personne évitée (un autre groupe se forme avec les cyclos restants)';
+end $$;
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000022',true);
+select set_config('request.jwt.claims','{"sub":"a0000000-0000-0000-0000-000000000022","aal":"aal1"}',true);
+do $$ declare v jsonb; i uuid; begin
+  v := public.sg_form_open('velo', current_date+9, 0::smallint);
+  i := (v->>'ride')::uuid;
+  if v->>'status' <> 'joined' or not exists (select 1 from public.rides r where r.id = i and r.open_start) then raise exception 'FAILLE 18h : le 2e cyclo n''a pas rejoint le groupe formé (%)', v; end if;
+  if not public.sg_take_lead(i) then raise exception 'FAILLE 18h2 : « Je veux être chef de file » refusé'; end if;
+  if (select leader from public.rides where id = i) <> 'a0000000-0000-0000-0000-000000000022' or (select orphan_since from public.rides where id = i) is not null then
+    raise exception 'FAILLE 18h3 : rôle de chef de file mal repris'; end if;
+  if public.sg_take_lead(i) then raise exception 'FAILLE 18h4 : rôle repris deux fois'; end if;
+  raise notice 'OK 18h : le 2e cyclo rejoint, devient chef de file, une seule fois';
+end $$;
+-- Appel aux chefs de file : 23 n'a jamais mené ; 22 a mené une sortie passée
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000023',true);
+select set_config('request.jwt.claims','{"sub":"a0000000-0000-0000-0000-000000000023","aal":"aal1"}',true);
+reset role;
+insert into public.dispos(user_id,sport,jour,slot,lieu,lat,lng,allure) values
+ ('a0000000-0000-0000-0000-000000000022','velo',current_date+3,2,'tournai',50.61,3.40,28),
+ ('a0000000-0000-0000-0000-000000000023','velo',current_date+3,2,'tournai',50.58,3.41,26),
+ ('a0000000-0000-0000-0000-000000000025','velo',current_date+3,2,'tournai',50.60,3.40,27);
+set local session_replication_role = replica;
+insert into public.rides(sport,leader,lieu,jour,heure,duree,allure,max) values ('velo','a0000000-0000-0000-0000-000000000022','tournai',current_date-5,'09:00',2,27,8);
+set local session_replication_role = origin;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000023',true);
+select set_config('request.jwt.claims','{"sub":"a0000000-0000-0000-0000-000000000023","aal":"aal1"}',true);
+do $$ begin
+  if exists (select 1 from public.sg_lead_calls('velo')) then raise exception 'FAILLE 18i : appel envoyé à quelqu''un qui n''a jamais mené'; end if;
+  raise notice 'OK 18i : pas d''appel sans sortie déjà menée';
+end $$;
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000022',true);
+select set_config('request.jwt.claims','{"sub":"a0000000-0000-0000-0000-000000000022","aal":"aal1"}',true);
+do $$ declare r record; begin
+  select * into r from public.sg_lead_calls('velo') limit 1;
+  if r.jour is distinct from current_date+3 or r.slot <> 2 or r.n <> 3 or r.groupes <> 0 then raise exception 'FAILLE 18j : appel attendu (3 dispos, 0 groupe) %', r; end if;
+  raise notice 'OK 18j : l''ancien chef de file voit « 3 cyclos dispos sans groupe »';
+  update public.private_profiles set settings = settings || '{"leadCall":false}'::jsonb where id = 'a0000000-0000-0000-0000-000000000022';
+  if exists (select 1 from public.sg_lead_calls('velo')) then raise exception 'FAILLE 18k : appel malgré « Ne plus me proposer »'; end if;
+  raise notice 'OK 18k : « Ne plus me proposer » est respecté';
+end $$;
+reset role;
+set local role anon;
+do $$ begin
+  begin perform public.sg_lead_calls('velo'); raise exception 'FAILLE 18l : appel lisible sans compte';
+  exception when insufficient_privilege then null; end;
+  begin perform public.sg_form_open('velo', current_date+9, 0::smallint); raise exception 'FAILLE 18l2 : groupe formé sans compte';
+  exception when insufficient_privilege then null; end;
+  raise notice 'OK 18l : rien sans compte';
+end $$;
+reset role;
 rollback;
