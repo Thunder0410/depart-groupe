@@ -1,6 +1,8 @@
 /* Sélecteur d'identité visuelle (outil de test). Injecté par sports/build.py quand DA_SWITCH = True.
    Le choix est gardé dans le navigateur (sg-da) et vaut pour tous les sites des sports.
-   Lien direct vers une identité : ?da=teal, ?da=indigo, ?da=mineral ou ?da=orig. */
+   Lien direct vers une identité : ?da=teal, ?da=indigo, ?da=mineral ou ?da=orig.
+   Le bouton flottant n'est montré qu'à l'équipe (admin) : pour les testeurs invités, il cachait une partie de l'écran
+   et ressemblait à une fonction du site. Le lien ?da=… marche pour tout le monde. */
 (function(){
   var IDS = [
     {k:"teal", n:"Deep Teal", d:"Pétrole et menthe, sportif et équilibré", c:["#123b43","#72d6b0","#f4f5f0"]},
@@ -48,6 +50,9 @@
       box.querySelectorAll("[data-th]").forEach(function(b){ b.onclick = function(){ set("sg-theme", b.dataset.th); applyTheme(b.dataset.th); draw(); box.querySelector('[data-th="' + b.dataset.th + '"]').focus(); }; });
     }
     draw();
+    var shown = function(){ var adm = typeof role !== "undefined" && role === "admin"; box.hidden = !adm; if (!adm && open) { open = false; draw(); } };
+    shown();
+    if (typeof render === "function") { var _renderDa = render; render = function(){ _renderDa.apply(this, arguments); shown(); }; }
     document.addEventListener("keydown", function(e){ if (e.key === "Escape" && open) { open = false; draw(); box.querySelector(".dasw-btn").focus(); } });
     document.addEventListener("click", function(e){ if (open && e.target.isConnected && !box.contains(e.target)) { open = false; draw(); } });
   }
