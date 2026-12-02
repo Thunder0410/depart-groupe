@@ -121,7 +121,12 @@ function SG_HQ_WIRE(){
   });
 }
 var _vAccueilHQ = vAccueil;
-vAccueil = function(){ return SG_ON("accueil") ? _vAccueilHQ.apply(this, arguments) : SG_HQ_VIEW(); };
+/* window.SG_HQ_TOP (mode test, sports/live.js) : encart prioritaire sous la question, par exemple « compte en pause » */
+vAccueil = function(){
+  if (SG_ON("accueil")) return _vAccueilHQ.apply(this, arguments);
+  var h = SG_HQ_VIEW(), top = typeof window.SG_HQ_TOP === "function" ? window.SG_HQ_TOP() : "", at = h.indexOf("</section>");
+  return top ? (at >= 0 ? h.slice(0, at + 10) + top + h.slice(at + 10) : top + h) : h;
+};
 var _renderHQ = render;
 render = function(){ _renderHQ.apply(this, arguments); if (!SG_ON("accueil") && (!location.hash || location.hash === "#accueil")) SG_HQ_WIRE(); };
 /* Pendant le test entre amis, la région par défaut (visiteur sans compte) est Tournai ; le profil du membre l'emporte ensuite */

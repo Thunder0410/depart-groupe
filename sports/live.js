@@ -1152,9 +1152,9 @@ var SG_INVCANDS = null;
         sb.from("lists").select("*").eq("owner", u), sb.from("reviews").select("*").eq("author", u),
         sb.from("reports").select("*").eq("reporter", u), sb.from("rdv_spots").select("*").eq("author", u),
         sb.from("rdv_responses").select("*").eq("user_id", u), sb.from("ride_maybe").select("*").eq("user_id", u),
-        sb.from("ride_invites").select("*").eq("user_id", u), sb.rpc("sg_my_trust")]);
+        sb.from("ride_invites").select("*").eq("user_id", u), sb.rpc("sg_my_trust"), sb.from("account_holds").select("reason,note,created_at").eq("user_id", u)]);
       var names = ["profil", "donnees_privees", "sorties_lancees", "inscriptions", "messages", "disponibilites", "listes", "avis_donnes", "signalements", "rdv_proposes",
-        "reponses_rdv", "peut_etre", "invitations_recues", "note_de_confiance"], data = {};
+        "reponses_rdv", "peut_etre", "invitations_recues", "note_de_confiance", "pause_du_compte"], data = {};
       all.forEach(function(r, i){ data[names[i]] = chk(r); });
       var blob = new Blob([JSON.stringify(Object.assign({exported:new Date().toISOString(), service:SPORT_BUILD.brand, email:S.user && S.user.email}, data), null, 2)], {type:"application/json"});
       var url = URL.createObjectURL(blob), x = document.createElement("a"); x.href = url; x.download = "sportsgroup-mes-donnees.json"; document.body.appendChild(x); x.click(); x.remove(); setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
@@ -2377,7 +2377,7 @@ var SG_INVCANDS = null;
     else if (rows === null) body = '<p class="muted">…</p>';
     else if (!rows.length) body = '<p class="muted">Aucun membre.</p>';
     else body = '<label class="adm-mem-q">Chercher <input type="search" data-adm-mem-q value="' + esc(S.admMemQ) + '" placeholder="prénom, nom ou e-mail" autocomplete="off"></label>' +
-      '<div class="adm-dispo-wrap"><table class="adm-dispo adm-mem"><thead><tr><th>Membre</th><th>E-mail</th><th>Inscrit le</th><th>Dernière connexion</th><th>Sports</th><th>Parrain</th><th>Sorties<br><small>dont menées</small></th><th>Dernière sortie</th><th>Semaines Plus</th></tr></thead><tbody>' +
+      '<div class="adm-dispo-wrap"><table class="adm-dispo adm-mem"><thead><tr><th>Membre</th><th>E-mail</th><th>Inscrit le</th><th>Dernière connexion</th><th>Sports</th><th>Parrain</th><th>Sorties<br><small>dont menées</small></th><th>Dernière sortie</th><th>Semaines Plus</th><th>Compte</th></tr></thead><tbody>' +
       rows.map(function(r){
         var hi = r.historique || {}, so = hi.sorties || [], pl = hi.plus || [];
         var hist = (so.length ? "<b>10 dernières sorties</b><ul>" + so.map(function(x){ return "<li>" + esc(admD(x.jour)) + " · " + esc(admSp(x.sport)) + " · " + esc(admLieu(x.lieu)) + (x.chef ? " · chef de file" : "") + "</li>"; }).join("") + "</ul>" : "<p>Pas encore de sortie terminée.</p>") +
@@ -2386,10 +2386,10 @@ var SG_INVCANDS = null;
         return '<tr data-adm-mem="' + esc(key) + '"><td><details><summary><b>' + esc(r.prenom) + " " + esc(r.nom) + "</b>" + (r.fictif ? ' <small class="muted">(fictif)</small>' : "") + "</summary>" + hist + "</details></td>" +
           "<td>" + esc(r.email || "—") + (r.via === "google" ? ' <small class="muted">(Google)</small>' : "") + "</td><td>" + esc(admD(r.inscrit)) + "</td><td>" + esc(admD(r.derniere_connexion)) + "</td>" +
           "<td>" + esc((r.sports || []).map(admSp).join(", ")) + "</td><td>" + esc(r.parrain || "—") + (r.filleuls ? " <small>(" + r.filleuls + " filleul" + (r.filleuls > 1 ? "s" : "") + ")</small>" : "") + "</td>" +
-          '<td class="num">' + (+r.sorties || 0) + " <small>(" + (+r.menees || 0) + ")</small></td><td>" + esc(admD(r.derniere_sortie)) + '</td><td class="num">' + (+r.semaines_plus || 0) + "</td></tr>";
+          '<td class="num">' + (+r.sorties || 0) + " <small>(" + (+r.menees || 0) + ")</small></td><td>" + esc(admD(r.derniere_sortie)) + '</td><td class="num">' + (+r.semaines_plus || 0) + "</td><td>" + abAccountCell(r) + "</td></tr>";
       }).join("") + "</tbody></table></div>";
     return '<section class="card stack adm-mem-card"><details data-adm-mem-open' + (S.admMemOpen ? " open" : "") + '><summary><h2>👥 Membres inscrits' + (rows ? " (" + rows.length + ")" : "") + "</h2></summary>" +
-      '<p class="hint">Réservé à l\'équipe : nom complet et e-mail pour vérifier que les inscrits font partie du test, répondre au support et attribuer les avantages (parrainage, semaines de Plus, fidélité). Ne jamais copier ces données ailleurs ni les montrer à un membre. Cliquer sur un nom pour son historique.</p>' + body + "</details></section>";
+      '<p class="hint">Réservé à l\'équipe : nom complet et e-mail pour vérifier que les inscrits font partie du test, répondre au support et attribuer les avantages (parrainage, semaines de Plus, fidélité). Ne jamais copier ces données ailleurs ni les montrer à un membre. Cliquer sur un nom pour son historique.</p>' + (S.admMemOpen ? abSettingsHtml() : "") + body + "</details></section>";
   }
   function admMemFilter(){
     var v = S.admMemQ.trim().toLowerCase();
@@ -2400,8 +2400,134 @@ var SG_INVCANDS = null;
     var at = h.indexOf('<section class="card stack adm-kpi">'); return at >= 0 ? h.slice(0, at) + admMembersHtml() + h.slice(at) : h + admMembersHtml(); };
   document.addEventListener("toggle", function(e){ var d = e.target; if (!d.matches || !d.matches("#main [data-adm-mem-open]")) return;
     if (d.open === S.admMemOpen) return;  /* un nouveau rendu d'un volet déjà ouvert déclenche aussi « toggle » */
-    S.admMemOpen = d.open; if (d.open) { S.admMemAt = 0; loadAdmMembers(true); } else S.admMem = null; soft(); }, true);
+    S.admMemOpen = d.open; if (d.open) { S.admMemAt = 0; loadAdmMembers(true); abLoadSettings(); } else S.admMem = null; soft(); }, true);
   document.addEventListener("input", function(e){ if (!e.target.matches || !e.target.matches("#main [data-adm-mem-q]")) return; S.admMemQ = e.target.value; admMemFilter(); });
+
+
+  /* ---------- Anti-robots et faux profils (02/12/2026) ----------
+     La base refuse (sg_guard dans supabase/schema.sql) : e-mail non confirmé, compte en pause, plafonds d'un compte neuf.
+     Ici : les messages clairs pour ces refus, l'encart « compte en pause » (avec la raison, DSA art. 17),
+     un champ piège à l'inscription (rien n'est gardé), et les outils de l'équipe. */
+  var ABT = {
+    fr:{mail:"Confirme d'abord ton adresse e-mail : clique sur le lien reçu à l'inscription.", hold:"Ton compte est en pause : tu ne peux ni publier ni rejoindre de groupe pour le moment.",
+      newL:"Nouveau compte : le nombre de groupes que tu publies est limité jusqu'à ta première sortie avec d'autres. Ça protège le site contre les faux profils.",
+      lead:"Tu as déjà beaucoup de groupes à venir. Attends qu'une de tes sorties soit passée pour en publier un autre.", day:"Tu as publié beaucoup de groupes en 24 h. Réessaie demain.",
+      newJ:"Nouveau compte : le nombre de groupes que tu rejoins est limité jusqu'à ta première sortie avec d'autres. Ça protège le site contre les faux profils.",
+      join:"Tu as déjà rejoint beaucoup de groupes à venir. Quitte-en un pour en rejoindre un autre.", holdT:"Ton compte est en pause",
+      why:{wave:"Beaucoup de comptes ont été créés en peu de temps : l'équipe vérifie chaque nouveau compte avant de l'ouvrir.", review:"Pendant le test, l'équipe vérifie chaque nouveau compte avant de l'ouvrir.",
+        ghost:"Des membres t'ont noté absent au départ de deux sorties, sans prévenir. Une personne de l'équipe va regarder ce qui s'est passé.", admin:"L'équipe a mis ton compte en pause."},
+      note:"Message de l'équipe : ", how:function(m){ return "Tu peux toujours consulter le site. Pendant la pause, tu ne peux ni publier ni rejoindre de groupe. Une erreur ? Écris à " + m + " : une personne de l'équipe te répond."; }},
+    nl:{mail:"Bevestig eerst je e-mailadres: klik op de link die je bij de inschrijving kreeg.", hold:"Je account is gepauzeerd: je kunt voorlopig geen groep publiceren of er een vervoegen.",
+      newL:"Nieuw account: het aantal groepen dat je publiceert is beperkt tot je eerste rit met anderen. Zo beschermen we de site tegen nepprofielen.",
+      lead:"Je hebt al veel komende groepen. Wacht tot een van je ritten voorbij is om een nieuwe te publiceren.", day:"Je hebt in 24 uur veel groepen gepubliceerd. Probeer het morgen opnieuw.",
+      newJ:"Nieuw account: het aantal groepen dat je vervoegt is beperkt tot je eerste rit met anderen. Zo beschermen we de site tegen nepprofielen.",
+      join:"Je hebt al veel komende groepen vervoegd. Verlaat er een om een andere te vervoegen.", holdT:"Je account is gepauzeerd",
+      why:{wave:"Er zijn in korte tijd veel accounts aangemaakt: het team controleert elk nieuw account voor het wordt geopend.", review:"Tijdens de test controleert het team elk nieuw account voor het wordt geopend.",
+        ghost:"Leden hebben je bij twee ritten als afwezig aan de start gemeld, zonder verwittiging. Iemand van het team bekijkt wat er gebeurd is.", admin:"Het team heeft je account gepauzeerd."},
+      note:"Bericht van het team: ", how:function(m){ return "Je kunt de site nog steeds bekijken. Tijdens de pauze kun je geen groep publiceren of vervoegen. Een vergissing? Schrijf naar " + m + ": iemand van het team antwoordt je."; }},
+    en:{mail:"Please confirm your email address first: click the link you received when signing up.", hold:"Your account is paused: you can't publish or join a group for now.",
+      newL:"New account: the number of groups you can publish is limited until your first ride with others. This protects the site against fake profiles.",
+      lead:"You already have many upcoming groups. Wait until one of your rides is over to publish another.", day:"You've published many groups in 24 hours. Try again tomorrow.",
+      newJ:"New account: the number of groups you can join is limited until your first ride with others. This protects the site against fake profiles.",
+      join:"You've already joined many upcoming groups. Leave one to join another.", holdT:"Your account is paused",
+      why:{wave:"Many accounts were created in a short time: the team checks each new account before opening it.", review:"During the test, the team checks each new account before opening it.",
+        ghost:"Members marked you absent at the start of two rides, without notice. Someone from the team will look at what happened.", admin:"The team has paused your account."},
+      note:"Message from the team: ", how:function(m){ return "You can still browse the site. While paused, you can't publish or join a group. A mistake? Write to " + m + ": a person from the team will reply."; }},
+    de:{mail:"Bestätige zuerst deine E-Mail-Adresse: Klicke auf den Link, den du bei der Anmeldung erhalten hast.", hold:"Dein Konto ist pausiert: Du kannst vorerst keine Gruppe veröffentlichen oder ihr beitreten.",
+      newL:"Neues Konto: Die Zahl der Gruppen, die du veröffentlichst, ist bis zu deiner ersten Ausfahrt mit anderen begrenzt. Das schützt die Seite vor Fake-Profilen.",
+      lead:"Du hast schon viele kommende Gruppen. Warte, bis eine deiner Ausfahrten vorbei ist, bevor du eine neue veröffentlichst.", day:"Du hast in 24 Stunden viele Gruppen veröffentlicht. Versuche es morgen wieder.",
+      newJ:"Neues Konto: Die Zahl der Gruppen, denen du beitrittst, ist bis zu deiner ersten Ausfahrt mit anderen begrenzt. Das schützt die Seite vor Fake-Profilen.",
+      join:"Du bist schon vielen kommenden Gruppen beigetreten. Verlasse eine, um einer anderen beizutreten.", holdT:"Dein Konto ist pausiert",
+      why:{wave:"In kurzer Zeit wurden viele Konten erstellt: Das Team prüft jedes neue Konto, bevor es freigeschaltet wird.", review:"Während des Tests prüft das Team jedes neue Konto, bevor es freigeschaltet wird.",
+        ghost:"Mitglieder haben dich bei zwei Ausfahrten am Start als abwesend gemeldet, ohne Absage. Jemand aus dem Team schaut sich an, was passiert ist.", admin:"Das Team hat dein Konto pausiert."},
+      note:"Nachricht des Teams: ", how:function(m){ return "Du kannst die Seite weiterhin ansehen. Während der Pause kannst du keine Gruppe veröffentlichen oder ihr beitreten. Ein Irrtum? Schreib an " + m + ": Eine Person aus dem Team antwortet dir."; }}
+  };
+  function ABX(k){ var t = ABT[LANG] || ABT.fr; return t[k] != null ? t[k] : ABT.fr[k]; }
+  var AB_CODES = {SG_MAIL:"mail", SG_HOLD:"hold", SG_LIMIT_NEW:"newL", SG_LIMIT_LEAD:"lead", SG_LIMIT_DAY:"day", SG_LIMIT_NEWJ:"newJ", SG_LIMIT_JOIN:"join"};
+  function abErr(e){ var m = String((e && (e.message || e.error_description)) || ""), c = m.match(/SG_(MAIL|HOLD|LIMIT_[A-Z]+)/); return c && AB_CODES[c[0]] ? ABX(AB_CODES[c[0]]) : ""; }
+  var _errTextAb = errText;
+  SG_LV.errText = function(e){ return errText(e); };   /* pour les scénarios de test (e2e-anti-robots.js) */
+  errText = function(e){ var t = abErr(e); if (t) { if (/SG_HOLD/.test(String(e && e.message))) { S.abAt = 0; abLoad(); } return t; } return _errTextAb(e); };
+
+  /* Mon compte en pause ? (ligne lisible par moi seul, rechargée au plus toutes les 60 s) */
+  S.abHold = null; S.abAt = 0; S.abUid = null;
+  function abLoad(){
+    if (!S.uid) { S.abHold = null; return; }
+    if (S.abUid === S.uid && Date.now() - S.abAt < 60000) return; S.abAt = Date.now(); S.abUid = S.uid;
+    sb.from("account_holds").select("reason,note,created_at").eq("user_id", S.uid).maybeSingle().then(function(res){
+      var v = res && !res.error ? res.data : null, ch = JSON.stringify(v) !== JSON.stringify(S.abHold); S.abHold = v; if (ch) soft(); }, function(){});
+  }
+  function abHoldCard(){
+    if (!S.uid) return ""; setTimeout(abLoad, 0); var h = S.abHold; if (!h || S.abUid !== S.uid) return "";
+    var why = ABX("why")[h.reason] || ABX("why").admin, mail = (typeof SG_ORG !== "undefined" && SG_ORG.EMAIL) || "contact@sportsgroup.be";
+    return '<section class="card stack sg-hold" role="status"><h2>⏸ ' + esc(ABX("holdT")) + "</h2><p>" + esc(why) + "</p>" + (h.note ? "<p><b>" + esc(ABX("note")) + "</b>" + esc(h.note) + "</p>" : "") +
+      '<p class="hint">' + esc(ABX("how")(mail)) + "</p></section>";
+  }
+  window.SG_HQ_TOP = abHoldCard;   /* accueil « Quand veux-tu rouler ? » (sports/accueil.js) */
+  var _vAccueilAb = vAccueil;
+  vAccueil = function(){ var h = _vAccueilAb.apply(this, arguments), c = abHoldCard(); if (!c) return h; var at = h.indexOf("<section"); return at >= 0 ? h.slice(0, at) + c + h.slice(at) : h + c; };
+
+  /* Inscription : champ piège (invisible, jamais rempli par une personne). Un robot qui remplit le piège reçoit le même écran « vérifie ta boîte » sans qu'aucun compte soit créé. Rien n'est enregistré. */
+  var AB_TRAP = false, _signupAb = SG_SIGNUP;
+  SG_SIGNUP = function(step){
+    _signupAb.apply(this, arguments);
+    var el = document.getElementById("sglegal"); if (!el) return;
+    if ((step || 1) === 1) {
+      var em = el.querySelector("#a-email");
+      if (em && !el.querySelector("#a-site")) {
+        var w = document.createElement("div"); w.className = "sg-trap"; w.setAttribute("aria-hidden", "true");
+        w.innerHTML = '<label for="a-site">Ne pas remplir</label><input id="a-site" name="a-site" type="text" tabindex="-1" autocomplete="off">';
+        (em.closest(".sga-f") || em).after(w);
+      }
+    }
+  };
+  /* sur window (phase de capture) : passe avant l'envoi de l'inscription, branché plus haut sur document */
+  window.addEventListener("click", function(ev){
+    var nx = ev.target && ev.target.closest && ev.target.closest("#sglegal [data-next]"); if (!nx) return;
+    var el = document.getElementById("sglegal"), trap = el && el.querySelector("#a-site");
+    if (SG_STEP === 1 && trap && trap.value) AB_TRAP = true;
+    if (SG_STEP !== 3) return;
+    if (AB_TRAP) { ev.stopImmediatePropagation(); ev.preventDefault(); var em0 = (SG_DRAFT && SG_DRAFT.email) || ""; SG_DRAFT = {}; SG_PANEL(SG_A().signup, '<p class="sga-ok">' + esc(LV("checkMail")(em0)) + "</p>"); return; }
+  }, true);
+
+  /* Équipe : état du compte dans la liste des membres, pause / levée, réglages anti-robots */
+  var AB_WHY_ADM = {wave:"vague d'inscriptions", review:"à valider", ghost:"absences répétées", admin:"suspendu par l'équipe"};
+  function abAccountCell(r){
+    var mail = r.email_ok === false ? '<span class="ab-bad">✉ non confirmé</span>' : '<span class="muted">✉ confirmé</span>';
+    if (r.pause) return mail + '<br><b class="ab-bad">⏸ ' + esc(AB_WHY_ADM[r.pause] || r.pause) + "</b>" + (r.pause_note ? "<br><small>" + esc(r.pause_note) + "</small>" : "") +
+      '<br><button type="button" class="btn btn-ghost btn-sm" data-ab-free="' + esc(r.id) + '">' + (r.pause === "review" || r.pause === "wave" ? "Valider le compte" : "Lever la pause") + "</button>";
+    if (r.id === S.uid) return mail;
+    return mail + '<br><button type="button" class="btn btn-ghost btn-sm" data-ab-hold="' + esc(r.id) + '">Suspendre…</button>';
+  }
+  S.abSet = null;
+  function abLoadSettings(){ sb.from("app_settings").select("value").eq("key", "anti_bot").maybeSingle().then(function(res){ var v = res && !res.error && res.data ? res.data.value : null; var ch = JSON.stringify(v) !== JSON.stringify(S.abSet); S.abSet = v; if (ch) soft(); }, function(){}); }
+  function abSettingsHtml(){
+    var v = S.abSet; if (!v) { setTimeout(abLoadSettings, 0); return ""; }
+    return '<div class="ab-set"><label><input type="checkbox" data-ab-review' + (v.review_all ? " checked" : "") + "> Valider moi-même chaque nouveau compte (il ne publie et ne rejoint rien avant)</label>" +
+      '<label>Au-delà de <input type="number" min="3" max="500" value="' + (+v.hour_max || 20) + '" data-ab-hour style="width:5em"> inscriptions en une heure, les suivantes attendent ma validation</label>' +
+      '<p class="hint">Compte neuf (aucune sortie faite avec d\'autres) : ' + (+v.new_led || 2) + " groupes publiés à venir et " + (+v.new_joined || 4) + " rejoints au plus. Ensuite : " + (+v.open_led || 8) + " et " + (+v.open_joined || 12) + ", et " + (+v.day_led || 4) +
+      " publications par 24 h. Pause automatique si un membre est noté absent par les autres sur " + (+v.ghost_rides || 2) + " sorties en 90 jours. Chaque pause est revue ici, par toi.</p></div>";
+  }
+  function abSaveSettings(patch){
+    var v = Object.assign({}, S.abSet || {}, patch);
+    sb.from("app_settings").update({value:v, updated_at:new Date().toISOString()}).eq("key", "anti_bot").then(chk).then(function(){ S.abSet = v; toast("Réglage enregistré."); soft(); }, fail);
+  }
+  document.addEventListener("change", function(e){
+    var t = e.target; if (!t.matches) return;
+    if (t.matches("#main [data-ab-review]")) abSaveSettings({review_all:t.checked});
+    else if (t.matches("#main [data-ab-hour]")) { var n = Math.round(+t.value); if (n >= 3 && n <= 500) abSaveSettings({hour_max:n}); }
+  });
+  document.addEventListener("click", function(e){
+    var b = e.target.closest && e.target.closest("#main [data-ab-free], #main [data-ab-hold]"); if (!b) return;
+    var id = b.dataset.abFree || b.dataset.abHold, hold = !!b.dataset.abHold, note = "", cancel = false;
+    if (hold) {
+      note = prompt("Suspendre ce compte. Message montré au membre (la raison, obligatoire) :", "Compte suspendu : faux profil ou sorties publiées sans venir."); if (note === null || !note.trim()) return;
+      cancel = confirm("Annuler aussi ses groupes à venir et le retirer des groupes qu'il a rejoints ?");
+    }
+    b.disabled = true;
+    sb.rpc("sg_admin_hold", {p_user:id, p_hold:hold, p_note:note.trim().slice(0, 300), p_cancel:cancel}).then(chk).then(function(n){
+      toast(hold ? "Compte suspendu" + (cancel ? " · " + (+n || 0) + " groupe(s) annulé(s)" : "") + "." : "Compte ouvert."); S.admMemAt = 0; loadAdmMembers(true); }, function(err){ b.disabled = false; fail(err); });
+  });
 
   /* ---------- Session ---------- */
   function setUser(user){
