@@ -144,6 +144,12 @@ def build(src, sport, mode, depth):
     html = patch(html, 'const key=h.startsWith("groupe-")?"groupe":(h||"accueil");',
                  'const key=h.startsWith("groupe-")?"groupe":h.startsWith("membre-")?"membre":(h||"accueil");', "colonnes profil membre")
 
+    # Propositions permissives (sports/accueil.js, SG_PROPOSE) : « Trouver mon groupe » garde au moins une proposition et dit chaque écart
+    html = patch(html, "const all=GROUPES.map(g=>compat(g,d)).filter(Boolean);", "const all=GROUPES.map(g=>compat(g,d)).filter(Boolean), PR=SG_PROPOSE(d);", "propositions : liste", required=True)
+    html = patch(html, "const res=all.filter(r=>!r.hidden&&!r.profHidden).sort((a,b)=>b.score-a.score);", "const res=PR.list;", "propositions : tri", required=True)
+    html = patch(html, '<ul class="why">${r.why.map(w=>`<li class="${w.ok?"":"off"}" ${w.fav?\'style="color:var(--warn);font-weight:600"\':""}>${esc(w.t)}</li>`).join("")}</ul>', "${SG_PR_DIFF(r,true)}", "propositions : écarts", required=True)
+    html = patch(html, '${res.length>1?`<p class="muted" style="font-size:14px">${T("sortNote")}</p>`:""}</div>', '${res.length>1?`<p class="muted" style="font-size:14px">${T("sortNote")}</p>`:""}${PR.widened?`<p class="sg-pr-wider">${SG_PR_TX("wider")}</p>`:""}</div>', "propositions : élargi", required=True)
+
     # Mode test (sports/live.js) : petits points d'accroche, sans effet sur la démo
     html = patch(html, "const nbMembres = g => g.membres.length + (joined.has(g.id)?1:0);",
                  "const nbMembres = g => (g.nAnon||0) + g.membres.length + (joined.has(g.id)?1:0);", "test : inscrits visiteurs", required=True)
