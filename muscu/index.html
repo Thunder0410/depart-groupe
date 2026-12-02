@@ -892,6 +892,17 @@ input.mf-code{font-size:1.4rem;letter-spacing:.3em;font-variant-numeric:tabular-
 .score.lo{background:var(--line, #e3e6ea);color:var(--muted)}
 .sg-hq-rdv{text-decoration:none;color:inherit}
 .sg-hq-see{font-size:13.5px;font-weight:600;color:var(--brand)}
+/* Propositions permissives : écarts avec le filtre (sports/accueil.js, SG_PR_DIFF) */
+.why li.tol::before{content:"≈ ";color:var(--muted)}
+.why li.off::before{content:"≠ ";color:var(--warn)}
+.sg-pr-why{padding:2px 4px 0}
+.why li.sg-pr-bike{color:#b3261e;font-weight:600;background:#fdecea;border:1px solid #f3b8b2;border-radius:10px;padding:8px 10px;margin-top:4px}
+.why li.sg-pr-bike::before{content:"⚠ ";color:#b3261e}
+.sg-pr-ask{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.sg-pr-ask .btn{padding:6px 12px;font-size:13.5px;min-height:36px}
+.sg-pr-wider{font-size:13.5px;color:var(--warn);background:var(--warn-soft);border-radius:10px;padding:8px 10px;margin:6px 0 0}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .why li.sg-pr-bike{background:#3b1714;border-color:#7a2a22;color:#ffb4ab}:root:not([data-theme="light"]) .why li.sg-pr-bike::before{color:#ffb4ab}}
+:root[data-theme="dark"] .why li.sg-pr-bike{background:#3b1714;border-color:#7a2a22;color:#ffb4ab}
 .sg-hq-alt{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;font-size:14.5px}
 .sg-hq-alt a{color:var(--brand);font-weight:600;text-decoration:none}
 .sg-look{color:var(--muted);font-size:13px}
@@ -2779,15 +2790,15 @@ function vPublier(mode){
 
 function vGroupes(){
   const d=demande;
-  const all=GROUPES.map(g=>compat(g,d)).filter(Boolean);
+  const all=GROUPES.map(g=>compat(g,d)).filter(Boolean), PR=SG_PROPOSE(d);
   const masques=all.filter(r=>r.hidden).length, profM=all.filter(r=>r.profHidden).length;
-  const res=all.filter(r=>!r.hidden&&!r.profHidden).sort((a,b)=>b.score-a.score);
+  const res=PR.list;
   return `<button class="back" data-go="trouver">${T("editSearch")}</button>
-  <div class="stack" style="gap:4px"><span class="eyebrow">${T("step")(2)}</span><h1>${res.length?T("groupsFor")(res.length):T("noGroup")}</h1>${res.length>1?`<p class="muted" style="font-size:14px">${T("sortNote")}</p>`:""}</div>
+  <div class="stack" style="gap:4px"><span class="eyebrow">${T("step")(2)}</span><h1>${res.length?T("groupsFor")(res.length):T("noGroup")}</h1>${res.length>1?`<p class="muted" style="font-size:14px">${T("sortNote")}</p>`:""}${PR.widened?`<p class="sg-pr-wider">${SG_PR_TX("wider")}</p>`:""}</div>
   <div class="summary num">${jour(d.jour)} · ${d.heure} · ${lieu(d.lieu)} · ${fmtDuree(d.duree)} · ${d.allure!==ME.cible?T("dayTag")(d.allure,ME.cible).replace(/km\/h/g,T("kmh")):kmh(d.allure)} · ${T("bikes")[d.velo]} · ${T("nerv")[d.nerv??2]}</div>
   ${res.map(r=>{const g=r.g,n=nbMembres(g);return `<article class="card match">
     <div class="match-head"><div class="stack" style="gap:4px">${orgBadge(g)}<h3>${esc(gname(g))}</h3><p class="muted" style="font-size:14px">${isVirt(g)?`🖥 ${esc(g.virtuel.app)}`:`${esc(SG_LIEU(g).rdv)}${gWx(g)?" · "+gWx(g):""}`}</p></div><span class="score ${r.score>=75?"hi":"mid"} num">${r.score}%</span></div>
-    <ul class="why">${r.why.map(w=>`<li class="${w.ok?"":"off"}" ${w.fav?'style="color:var(--warn);font-weight:600"':""}>${esc(w.t)}</li>`).join("")}</ul>
+    ${SG_PR_DIFF(r,true)}
     <div class="fill num">${isEv(g)?"":`<span class="bar ${r.full?"full":""}"><i style="width:${n/g.max*100}%"></i></span>`}${isEv(g)?T("registered")(g.inscrits):r.full?T("fullWait"):T("ridersPlaces")(n,g.max,g.max-n)}</div>
     <button class="btn ${r.score>=75&&!r.full?"btn-main":"btn-ghost"}" data-go="groupe-${g.id}">${T("seeGroup")}</button>
   </article>`}).join("")}
@@ -8878,6 +8889,100 @@ var SG_HQ_T = {
       sort:"Am besten passend zuerst.", forming:"Gruppe bildet sich", club:"Clubausfahrt", rdv:"Fester Treff", rdvSee:"Treff ansehen",
       every:function(d){ return "Jeden " + d; }, near:"Nah an deinem Zeitfenster", alt:"Andere Wege zu fahren", week:"Meine Woche", rdvAll:"Feste Treffs", edit:"Ändern",
       nudge:"Damit man dich am Start erkennt: füge ein Foto oder einen Satz hinzu („rotes Trikot, graues Rad“). Nur Mitglieder deiner Ausfahrten sehen es.", nudgeGo:"Profil ergänzen"}};
+/* ---------- Propositions permissives (Martin, 02/12/2026) ----------
+   Toujours au moins une proposition ; idéalement trois ; jusqu'à dix quand cinq sorties ou plus collent au filtre.
+   Le filtre est souple : ±2 km/h d'allure (±2 crans de niveau au padel), ±30 min, ambiance à un cran près, départ
+   à moins de 15 km. Chaque proposition dit ce qui s'écarte du filtre. Un autre type de vélo reste proposé, mais
+   en rouge, avec la question « ça te va ? » (Non = la proposition disparaît pour cette visite, rien n'est enregistré).
+   Quand trop peu de sorties collent, on élargit : jours voisins (3 jours max) et 80 km, puis toute la semaine.
+   Les RDV habituels du même jour à ±1 h de l'heure cherchée sont toujours ajoutés, avec leurs écarts. */
+var SG_TOL = {pace:2, min:30, kmOk:5, kmTol:15, near:30, far:80, days:3, want:3, many:5, max:10, rdvNear:60};
+var SG_PR_T = {
+  fr:{fit:"Colle à ton filtre", otherDay:function(d){ return "Autre jour : " + d; }, ask:"Ce n'est pas le type que tu as choisi. Ça te va ?",
+      yes:"Oui, ça me va", no:"Non, merci", wider:"Pas assez de sorties pile dans ton filtre : on a élargi un peu. Chaque écart est indiqué.", type:"Quel type ?"},
+  nl:{fit:"Past bij je filter", otherDay:function(d){ return "Andere dag: " + d; }, ask:"Dit is niet het type dat je koos. Is dat oké?",
+      yes:"Ja, dat is oké", no:"Nee, bedankt", wider:"Niet genoeg ritten precies binnen je filter: we hebben wat verruimd. Elk verschil staat erbij.", type:"Welk type?"},
+  en:{fit:"Fits your filter", otherDay:function(d){ return "Other day: " + d; }, ask:"This isn't the type you chose. Is that OK?",
+      yes:"Yes, that's fine", no:"No, thanks", wider:"Not enough outings right inside your filter, so we widened it a little. Each difference is shown.", type:"What type?"},
+  de:{fit:"Passt zu deinem Filter", otherDay:function(d){ return "Anderer Tag: " + d; }, ask:"Das ist nicht der Typ, den du gewählt hast. Passt dir das?",
+      yes:"Ja, passt", no:"Nein, danke", wider:"Nicht genug Termine genau in deinem Filter: Wir haben etwas erweitert. Jede Abweichung wird angezeigt.", type:"Welcher Typ?"}};
+function SG_PR_TX(k){ var t = SG_PR_T[LANG] || SG_PR_T.fr; return t[k]; }
+var SG_PR_NO = new Set();      /* propositions refusées (« Non, merci ») : mémoire de la page seulement */
+function SG_PR_DAYS(a, b){ var i = WEEK.indexOf(a), j = WEEK.indexOf(b); return a === b ? 0 : i < 0 || j < 0 ? 99 : Math.abs(i - j); }
+/* Écart d'un critère : ok = identique, tol = petit écart toléré (compte comme « dans le filtre »), sinon hors filtre */
+function SG_PR_ITEM(diff, tol, t){ return {ok:diff === 0, tol:diff > 0 && diff <= tol, t:t}; }
+
+/* Score de compatibilité (remplace compat() de la démo, mêmes poids). o.wide : 1 = jours voisins et 80 km, 2 = toute la semaine, sans limite de distance */
+compat = function(g, d, o){
+  var wide = (o && o.wide) || 0, dd = SG_PR_DAYS(g.jour, d.jour);
+  if (dd && (!wide || (wide === 1 && dd > SG_TOL.days) || dd === 99)) return null;
+  if (hasBlocked(g)) return {hidden:true};
+  if (!!d.virt !== isVirt(g)) return null;
+  var km = isVirt(g) ? 0 : distKm(g.lieu, d.lieu);
+  if (km > (wide === 2 ? Infinity : wide ? SG_TOL.far : SG_TOL.near)) return null;
+  var why = [], s = 100;
+  if (dd) { s -= 18 * dd; why.push({ok:false, t:SG_PR_TX("otherDay")(jour(g.jour))}); }
+  var dt = Math.abs(mins(g.heure) - mins(d.heure)); s -= dt / 3;
+  why.push(SG_PR_ITEM(dt, SG_TOL.min, dt === 0 ? T("sameTime")(g.heure) : T("diffTime")(g.heure, dt)));
+  s -= km * 1.2;
+  why.push(isVirt(g) ? {ok:true, t:T("virtSame")(g.virtuel.app)} : {ok:km < SG_TOL.kmOk, tol:km >= SG_TOL.kmOk && km <= SG_TOL.kmTol, t:km < SG_TOL.kmOk ? T("samePlace")(lieu(g.lieu)) : T("farPlace")(Math.round(km))});
+  if (!d.anyDur) { var du = Math.abs(g.duree - d.duree); s -= du * 14;
+    why.push(SG_PR_ITEM(du, .5, du === 0 ? T("sameDur")(fmtDuree(g.duree)) : T("diffDur")(fmtDuree(g.duree), fmtDuree(d.duree)))); }
+  var da = Math.abs(g.allure - d.allure); s -= da * 4;
+  why.push(SG_PR_ITEM(da, SG_TOL.pace, da === 0 ? T("samePace")(g.allure) : T("diffPace")(g.allure, d.allure)));
+  if (!isEv(g)) { var gn = nervOf(g), dn = d.nerv == null ? 2 : d.nerv, dv = gn - dn; s -= Math.abs(dv) * (PROFILE.rythme > .4 && dv === 1 ? 4 : 10);
+    why.push(SG_PR_ITEM(Math.abs(dv), 1, dv === 0 ? T("nervSame")(T("nerv")[gn]) : T("nervDiff")(T("nerv")[gn], T("nerv")[dn]))); }
+  if (g.membres.some(function(m){ return SENS[key(m)] === TRUST.lowCrit; })) { s -= 12; why.push({ok:false, t:T("sensWhy")(T("crit")[TRUST.lowCrit])}); }
+  var low = profLow(d);
+  if (low && !isEv(g) && g.allure < low) return {profHidden:true};
+  if (Math.abs(PROFILE.rythme) > .3 && d.allure >= ME.cible && g.allure !== d.allure) { var up = g.allure > d.allure; s += PROFILE.rythme * (g.allure - d.allure) * 2.5;
+    if (up && g.allure - d.allure <= 2) why.push({ok:true, t:T("profFit")}); else if (!up) why.push({ok:false, tol:g.allure >= d.allure - SG_TOL.pace, t:T("profSlow")}); }
+  var bike = !isVirt(g) && g.velo !== d.velo;
+  if (bike) { var proche = (g.velo + d.velo).match(/route.*gravel|gravel.*route/); s -= proche ? 15 : 35; why.push({ok:false, bike:true, t:T("diffBike")(T("bikes")[g.velo], T("bikes")[d.velo])}); }
+  var fv = favsIn(g);
+  if (fv.length) { s += 8; why.unshift({ok:true, fav:true, t:T("favGoes")(fv.join(", "), fv.length)}); }
+  var full = nbMembres(g) >= g.max;
+  return {g:g, score:Math.max(0, Math.min(100, Math.round(s))), why:why, full:full, wide:!!dd || km > SG_TOL.near,
+          fit:!full && why.every(function(w){ return w.ok || w.tol; })};
+};
+
+/* Choix des propositions. extra : propositions déjà notées (RDV habituels). Renvoie {list, fits, widened}. */
+function SG_PROPOSE(d, opt){
+  opt = opt || {};
+  var ok = function(r){ return r && !r.hidden && !r.profHidden && !(r.g && SG_PR_NO.has(r.g.id)); };
+  var byScore = function(a, b){ return b.score - a.score; };
+  var pool = GROUPES.filter(function(g){ return !(opt.skipJoined && joined.has(g.id)); });
+  var strict = (opt.extra || []).slice(), rest = [];
+  pool.forEach(function(g){ var r = compat(g, d); if (ok(r)) strict.push(r); else if (!r) rest.push(g); });
+  strict.sort(byScore);
+  var fits = strict.filter(function(r){ return r.fit; }), list, widened = false;
+  if (fits.length >= SG_TOL.many) list = fits.slice(0, SG_TOL.max);
+  else {
+    list = strict.slice(0, SG_TOL.max);
+    for (var w = 1; w <= 2 && list.length < SG_TOL.want; w++) {
+      var add = rest.map(function(g){ return compat(g, d, {wide:w}); }).filter(function(r){ return ok(r) && list.every(function(x){ return x.g !== r.g; }); }).sort(byScore);
+      add = add.slice(0, SG_TOL.want - list.length);
+      if (add.length) { list = list.concat(add); widened = true; }
+    }
+  }
+  /* RDV habituels proches de l'heure cherchée (±1 h) : toujours montrés, ils font vivre le côté unique du site (Martin, 02/12) */
+  (opt.extra || []).forEach(function(x){ if (x.rdv && x.near && list.indexOf(x) < 0) list.push(x); });
+  return {list:list, fits:fits.length, widened:widened};
+}
+/* Les écarts d'une proposition avec le filtre (seulement ce qui change, plus les favoris) */
+function SG_PR_DIFF(x, all){
+  var why = x.why || [], diffs = why.filter(function(w){ return all || w.fav || !w.ok; }), id = x.g ? x.g.id : "";
+  if (!all && !diffs.some(function(w){ return !w.ok; })) diffs.push({ok:true, fitLine:true, t:SG_PR_TX("fit")});
+  return '<ul class="why sg-pr-why">' + diffs.map(function(w){
+    if (w.bike) return '<li class="off sg-pr-bike">' + esc(w.t) + "<br><b>" + SG_PR_TX("ask") + "</b>" +
+      (id ? '<span class="sg-pr-ask"><button type="button" class="btn btn-ghost" data-go="groupe-' + esc(id) + '">' + SG_PR_TX("yes") + '</button><button type="button" class="btn btn-ghost" data-pr-no="' + esc(id) + '">' + SG_PR_TX("no") + "</button></span>" : "") + "</li>";
+    return '<li class="' + (w.ok ? "" : w.tol ? "tol" : "off") + '"' + (w.fav ? ' style="color:var(--warn);font-weight:600"' : "") + ">" + esc(w.t) + "</li>";
+  }).join("") + "</ul>";
+}
+document.addEventListener("click", function(e){
+  var b = e.target.closest && e.target.closest("[data-pr-no]"); if (!b) return;
+  SG_PR_NO.add(b.getAttribute("data-pr-no")); rerender();
+});
 var SG_HQ = {asked:false};
 var SG_HQ_MIN = 60;            /* en dessous de ce score, rien ne « convient » : on propose de lancer son groupe */
 var SG_HQ_ONASK = typeof SG_HQ_ONASK === "function" ? SG_HQ_ONASK : null;        /* branché par sports/live.js : enregistre la sortie voulue (indicateurs du test) */
@@ -8888,28 +8993,29 @@ function SG_HQ_PADEL(){ return SPORT_KEY === "padel"; }
 function SG_HQ_RDV(r, d){
   var dt0 = new Date((JOURS[d.jour] || d.jour) + "T12:00:00"); if (isNaN(dt0)) return null;
   if (r.wd !== dt0.getDay()) return null;
-  var s = 95, dt = Math.abs(mins(r.h) - mins(d.heure)); s -= dt / 3;
+  var s = 95, why = [], dt = Math.abs(mins(r.h) - mins(d.heure)); if (dt > 180) return null; s -= dt / 3;
+  why.push(SG_PR_ITEM(dt, SG_TOL.min, dt === 0 ? T("sameTime")(r.h) : T("diffTime")(r.h, dt)));
   var L = LIEUX[d.lieu];
   if (r.lat != null && r.lng != null && L) {
     var t = Math.PI / 180, dl = (r.lat - L.lat) * t, dg = (r.lng - L.lng) * t;
     var h = Math.sin(dl / 2) * Math.sin(dl / 2) + Math.cos(L.lat * t) * Math.cos(r.lat * t) * Math.sin(dg / 2) * Math.sin(dg / 2);
-    var km = 2 * 6371 * Math.asin(Math.sqrt(h)); if (km > 30) return null; s -= km * 1.2;
+    var km = 2 * 6371 * Math.asin(Math.sqrt(h)); if (km > SG_TOL.near) return null; s -= km * 1.2;
+    if (km >= SG_TOL.kmOk) why.push({ok:false, tol:km <= SG_TOL.kmTol, t:T("farPlace")(Math.round(km))});
   }
-  if (r.allure) s -= Math.abs(r.allure - d.allure) * 4;
-  return {rdv:r, score:Math.max(0, Math.min(100, Math.round(s)))};
+  if (r.allure) { var da = Math.abs(r.allure - d.allure); s -= da * 4; why.push(SG_PR_ITEM(da, SG_TOL.pace, da === 0 ? T("samePace")(r.allure) : T("diffPace")(r.allure, d.allure))); }
+  return {rdv:r, near:dt <= SG_TOL.rdvNear, score:Math.max(0, Math.min(100, Math.round(s))), why:why, fit:why.every(function(w){ return w.ok || w.tol; })};
 }
 function SG_HQ_LIST(){
-  var d = demande, out = [];
-  GROUPES.forEach(function(g){ if (joined.has(g.id)) return; var r = compat(g, d); if (r && !r.hidden && !r.profHidden) out.push(r); });
-  (typeof RDVS !== "undefined" ? RDVS : []).forEach(function(r){ var x = SG_HQ_RDV(r, d); if (x) out.push(x); });
-  return out.sort(function(a, b){ return b.score - a.score; });
+  var d = demande, rdv = [];
+  (typeof RDVS !== "undefined" ? RDVS : []).forEach(function(r){ var x = SG_HQ_RDV(r, d); if (x) rdv.push(x); });
+  return SG_PROPOSE(d, {skipJoined:true, extra:rdv});
 }
 function SG_HQ_RDVTILE(x){
   var r = x.rdv;
   return '<a class="card ride sg-hq-rdv" href="#rdv"><div class="time num"><b>' + esc(r.h) + "</b><small>" + wdName(r.wd, "short").replace(".", "") + "</small></div>" +
     '<div class="meta"><span class="sg-hq-kind">' + SG_HQ_TX("rdv") + "</span><h3>" + esc(r.ville) + '</h3><p class="muted" style="font-size:14px">' + esc(r.spot) + "</p>" +
     '<div class="chips"><span class="chip">' + SG_HQ_TX("every")(wdName(r.wd)) + "</span>" + (r.allure ? '<span class="chip num">≈ ' + (SPORT_KEY === "velo" ? kmh(r.allure) : SPORT_NUM(r.allure)) + "</span>" : "") + "</div>" +
-    '<span class="sg-hq-see">' + SG_HQ_TX("rdvSee") + " →</span></div></a>";
+    SG_PR_DIFF(x) + '<span class="sg-hq-see">' + SG_HQ_TX("rdvSee") + " →</span></div></a>";
 }
 function SG_HQ_FORM(){
   var d = demande, P = SG_HQ_PADEL(), max = typeof SG_PACE_MAX !== "undefined" ? SG_PACE_MAX : 36;
@@ -8918,6 +9024,7 @@ function SG_HQ_FORM(){
   return '<form class="card stack sg-hq-form" id="sg-hq" novalidate>' +
     '<div class="two"><label for="hq-day">' + SG_HQ_TX("day") + '<select id="hq-day">' + WEEK.map(function(k){ return '<option value="' + k + '"' + (k === d.jour ? " selected" : "") + ">" + jour(k) + "</option>"; }).join("") + "</select></label>" +
     '<label for="hq-time">' + SG_HQ_TX("time") + '<input id="hq-time" type="time" step="900" value="' + esc(d.heure || "09:00") + '"></label></div>' +
+    (SPORT_KEY === "velo" ? '<label for="hq-bike">' + SG_PR_TX("type") + '<select id="hq-bike">' + Object.keys(T("bikes")).map(function(k){ return '<option value="' + k + '"' + (k === (d.velo || "route") ? " selected" : "") + ">" + esc(T("bikes")[k]) + "</option>"; }).join("") + "</select></label>" : "") +
     '<label for="hq-from">' + SG_HQ_TX("from") + '<select id="hq-from">' + lieux.map(function(k){ return '<option value="' + k + '"' + (k === d.lieu ? " selected" : "") + ">" + esc(lieu(k)) + "</option>"; }).join("") + "</select></label>" +
     '<label for="hq-pace"><span class="range-head">' + SG_HQ_TX(P ? "level" : "pace") + ' <output class="num" id="hq-o">' + (SPORT_KEY === "velo" ? kmh(a) : SPORT_NUM(a)) + "</output></span>" +
     '<input id="hq-pace" type="range" min="14" max="' + max + '" step="1" value="' + a + '"></label>' +
@@ -8925,12 +9032,13 @@ function SG_HQ_FORM(){
 }
 function SG_HQ_RESULTS(){
   if (!SG_HQ.asked) return "";
-  var list = SG_HQ_LIST(), good = list.filter(function(x){ return x.score >= SG_HQ_MIN && !x.full; });
-  var head = '<div class="stack" style="gap:2px"><h2>' + (list.length ? SG_HQ_TX("res")(list.length) : SG_HQ_TX("none")) + "</h2>" + (list.length > 1 ? '<p class="muted" style="font-size:13.5px">' + SG_HQ_TX("sort") + "</p>" : "") + "</div>";
+  var P = SG_HQ_LIST(), list = P.list, good = list.filter(function(x){ return x.score >= SG_HQ_MIN && !x.full; });
+  var head = '<div class="stack" style="gap:2px"><h2>' + (list.length ? SG_HQ_TX("res")(list.length) : SG_HQ_TX("none")) + "</h2>" + (list.length > 1 ? '<p class="muted" style="font-size:13.5px">' + SG_HQ_TX("sort") + "</p>" : "") +
+    (P.widened ? '<p class="sg-pr-wider">' + SG_PR_TX("wider") + "</p>" : "") + "</div>";
   var items = list.map(function(x){
     if (x.rdv) return SG_HQ_RDVTILE(x);
     var g = x.g, kind = g.org ? SG_HQ_TX("club") : SG_HQ_TX("forming");
-    return '<div class="sg-hq-item"><span class="sg-hq-kind">' + kind + '</span><span class="score num ' + (x.score >= 75 ? "hi" : x.score >= SG_HQ_MIN ? "mid" : "lo") + '">' + x.score + "%</span>" + rideTile(g) + "</div>";
+    return '<div class="sg-hq-item"><span class="sg-hq-kind">' + kind + '</span>' + (x.wide ? "" : '<span class="score num ' + (x.score >= 75 ? "hi" : x.score >= SG_HQ_MIN ? "mid" : "lo") + '">' + x.score + "%</span>") + rideTile(g) + SG_PR_DIFF(x) + "</div>";
   }).join("");
   var lead = good.length ? "" : '<article class="card new-group stack sg-hq-lead"><h3>' + T("noneFits") + '</h3><p class="muted" style="font-size:14.5px">' + T("noneFitsText") + "</p>" +
     '<button class="btn btn-main" data-go="publier">' + T("noneFitsLead") + "</button></article>";
@@ -8958,6 +9066,8 @@ function SG_HQ_WIRE(){
     e.preventDefault();
     demande.jour = document.getElementById("hq-day").value; demande.heure = document.getElementById("hq-time").value || "09:00";
     demande.lieu = document.getElementById("hq-from").value; demande.allure = +pc.value; demande.virt = false; demande.anyDur = true;
+    var bk = document.getElementById("hq-bike"); if (bk) demande.velo = bk.value;
+    SG_PR_NO.clear();
     SG_HQ.asked = true;
     if (typeof SG_HQ_ONASK === "function") { try { SG_HQ_ONASK({jour:demande.jour, heure:demande.heure, lieu:demande.lieu, allure:demande.allure}); } catch(_) {} }
     rerender();

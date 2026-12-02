@@ -185,6 +185,17 @@ input.mf-code{font-size:1.4rem;letter-spacing:.3em;font-variant-numeric:tabular-
 .score.lo{background:var(--line, #e3e6ea);color:var(--muted)}
 .sg-hq-rdv{text-decoration:none;color:inherit}
 .sg-hq-see{font-size:13.5px;font-weight:600;color:var(--brand)}
+/* Propositions permissives : écarts avec le filtre (sports/accueil.js, SG_PR_DIFF) */
+.why li.tol::before{content:"≈ ";color:var(--muted)}
+.why li.off::before{content:"≠ ";color:var(--warn)}
+.sg-pr-why{padding:2px 4px 0}
+.why li.sg-pr-bike{color:#b3261e;font-weight:600;background:#fdecea;border:1px solid #f3b8b2;border-radius:10px;padding:8px 10px;margin-top:4px}
+.why li.sg-pr-bike::before{content:"⚠ ";color:#b3261e}
+.sg-pr-ask{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.sg-pr-ask .btn{padding:6px 12px;font-size:13.5px;min-height:36px}
+.sg-pr-wider{font-size:13.5px;color:var(--warn);background:var(--warn-soft);border-radius:10px;padding:8px 10px;margin:6px 0 0}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .why li.sg-pr-bike{background:#3b1714;border-color:#7a2a22;color:#ffb4ab}:root:not([data-theme="light"]) .why li.sg-pr-bike::before{color:#ffb4ab}}
+:root[data-theme="dark"] .why li.sg-pr-bike{background:#3b1714;border-color:#7a2a22;color:#ffb4ab}
 .sg-hq-alt{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;font-size:14.5px}
 .sg-hq-alt a{color:var(--brand);font-weight:600;text-decoration:none}
 .sg-look{color:var(--muted);font-size:13px}
