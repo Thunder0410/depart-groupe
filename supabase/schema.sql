@@ -194,6 +194,7 @@ begin
   if tg_op = 'INSERT' then
     new.leader := auth.uid();
     new.cancelled := false;
+    perform public.sg_guard('lead');   -- faux profils : e-mail confirmé, pas en pause, plafonds (section « Anti-robots »)
     if new.jour < public.sg_today() or new.jour > public.sg_today() + 30 then
       raise exception 'Date hors de la période autorisée' using errcode = 'check_violation';
     end if;
@@ -247,6 +248,7 @@ begin
   select * into r from public.rides where id = new.ride_id for update;
   if r.id is null or r.cancelled then raise exception 'Sortie indisponible' using errcode = 'check_violation'; end if;
   if r.leader = new.user_id then return new; end if;
+  if new.user_id = auth.uid() then perform public.sg_guard('join'); end if;   -- faux profils (section « Anti-robots »)
   if r.vis = 1 and not exists (select 1 from public.ride_invites i where i.ride_id = new.ride_id and i.user_id = new.user_id) then
     raise exception 'Sortie sur invitation' using errcode = 'check_violation';
   end if;
@@ -1487,6 +1489,8 @@ begin
   delete from public.photo_contest
    where (to_date(month || '-01', 'YYYY-MM-DD') + interval '1 month') < now() - case when winner then interval '12 months' else interval '3 months' end;
   get diagnostics n_photo = row_count;
+  -- pauses anti-robots : levées par l'équipe, sinon effacées au bout de 12 mois (l'équipe décide avant : lever ou supprimer le compte)
+  delete from public.account_holds where created_at < now() - interval '12 months';
   -- double authentification commencée mais jamais confirmée : effacée après 1 jour (le secret part avec)
   delete from auth.mfa_factors where status::text = 'unverified' and created_at < now() - interval '1 day';
   -- comptes sans connexion depuis 3 ans (la photo éventuelle est à effacer du stockage par l'équipe)
@@ -1574,6 +1578,7 @@ create trigger sg_check_wish before insert on public.ride_wishes for each row ex
 
 -- Présence au départ : sur l'écran d'avis après la sortie, chaque membre coche qui était là (tout le monde coché par défaut).
 -- Lue par l'équipe (et par qui l'a écrite), jamais montrée aux autres membres, n'entre pas dans la confiance. Conservée 6 mois.
+-- Sert aussi à repérer les absences répétées (sg_check_ghost, section « Anti-robots » en fin de fichier).
 create table if not exists public.ride_presence (
   ride_id    uuid not null references public.rides on delete cascade,
   reporter   uuid not null references public.profiles on delete cascade default auth.uid(),
@@ -1788,10 +1793,12 @@ alter table public.rides add constraint rides_nerv_check check (nerv between 0 a
 -- (parrainage, semaines de Plus, fidélité). Aucune donnée nouvelle : tout existe déjà (compte, sorties, parrainage,
 -- plus_credits). Réservé à l'équipe (is_admin, avec le code si la 2FA est active) ; jamais lisible par un membre ni
 -- montré sur la vitrine. Pas d'adresse postale : elle n'est pas collectée.
+-- (02/12/2026, anti-robots : e-mail confirmé et pause éventuelle ; le type de retour change, d'où le drop)
+drop function if exists public.sg_admin_members();
 create or replace function public.sg_admin_members()
 returns table (id uuid, prenom text, nom text, email text, inscrit timestamptz, derniere_connexion timestamptz, via text,
                sports text[], region text, parrain text, filleuls int, sorties int, menees int, derniere_sortie date,
-               semaines_plus int, fictif boolean, historique jsonb)
+               semaines_plus int, fictif boolean, historique jsonb, email_ok boolean, pause text, pause_note text, pause_le timestamptz)
 language plpgsql stable security definer set search_path = public, auth as $$
 begin
   if auth.uid() is null or not public.is_admin() or not public.sg_aal_ok() then
@@ -1815,14 +1822,166 @@ begin
                  select r.jour, r.sport, r.lieu, r.leader = p.id as chef from public.ride_members m join public.rides r on r.id = m.ride_id
                   where m.user_id = p.id and not r.cancelled and public.sg_ride_end(r) < now() order by r.jour desc limit 10) h), '[]'::jsonb),
              'plus', coalesce((select jsonb_agg(jsonb_build_object('le', c.created_at, 'semaines', c.weeks, 'motif', c.reason) order by c.created_at desc)
-                 from public.plus_credits c where c.user_id = p.id), '[]'::jsonb))
+                 from public.plus_credits c where c.user_id = p.id), '[]'::jsonb)),
+           u.email_confirmed_at is not null, ah.reason, ah.note, ah.created_at
       from public.profiles p
+      left join public.account_holds ah on ah.user_id = p.id
       left join public.private_profiles f on f.id = p.id
       left join auth.users u on u.id = p.id
      order by p.created_at desc;
 end $$;
 revoke all on function public.sg_admin_members() from public, anon;
 grant execute on function public.sg_admin_members() to authenticated;
+
+-- ---------- Anti-robots et faux profils (02/12/2026) ------------------------------------
+-- But : qu'une vague de faux comptes ne puisse pas inventer des sorties ni remplir des groupes sans venir.
+-- Rien de nouveau n'est demandé au membre (aucun captcha, aucun script d'un autre site) : la base vérifie
+--  1. l'adresse e-mail confirmée avant de publier, rejoindre, écrire ou donner ses dispos ;
+--  2. un compte « en pause » (vague d'inscriptions, validation demandée par l'équipe, absences répétées, décision
+--     de l'équipe) ne publie et ne rejoint rien ; il voit la raison et peut écrire à l'équipe (DSA art. 17) ;
+--  3. des plafonds : plus serrés tant que le compte n'a fait aucune sortie avec d'autres (rodage), larges ensuite.
+-- Réglages (espace Admin) : app_settings 'anti_bot'. Une pause est toujours revue par une personne de l'équipe.
+insert into public.app_settings (key, value) values ('anti_bot',
+  '{"hour_max":20,"review_all":false,"new_led":2,"new_joined":4,"open_led":8,"open_joined":12,"day_led":4,"ghost_rides":2}'::jsonb)
+on conflict (key) do nothing;
+
+create table if not exists public.account_holds (
+  user_id    uuid primary key references public.profiles on delete cascade,
+  reason     text not null check (reason in ('wave','review','ghost','admin')),
+  note       text not null default '' check (char_length(note) <= 300),   -- mot de l'équipe, montré au membre
+  created_at timestamptz not null default now()
+);
+alter table public.account_holds enable row level security;
+drop policy if exists "pause : soi et équipe" on public.account_holds;
+create policy "pause : soi et équipe" on public.account_holds for select to authenticated
+  using ((user_id = auth.uid() or public.is_admin()) and public.sg_aal_ok());
+revoke all on public.account_holds from anon, authenticated;
+grant select on public.account_holds to authenticated;   -- écrire : seulement par les fonctions ci-dessous
+
+-- Sorties faites avec au moins une autre personne (même définition que la note de confiance)
+create or replace function public.sg_rides_done(p uuid) returns int
+language sql stable security definer set search_path = public as $$
+  select count(*)::int from public.ride_members m join public.rides r on r.id = m.ride_id
+   where m.user_id = p and not r.cancelled and public.sg_ride_end(r) < now()
+     and exists (select 1 from public.ride_members o where o.ride_id = r.id and o.user_id <> p)
+$$;
+revoke all on function public.sg_rides_done(uuid) from public, anon, authenticated;
+
+-- Appelée par les déclencheurs (publier, rejoindre, écrire). Les messages commencent par un code lu par le site.
+create or replace function public.sg_guard(p_kind text) returns void
+language plpgsql stable security definer set search_path = public, auth as $$
+declare u uuid := auth.uid(); s jsonb; h text; n int; lim int; seasoned boolean;
+begin
+  if u is null or public.is_admin() then return; end if;   -- éditeur SQL, fonctions système, équipe
+  if not exists (select 1 from auth.users x where x.id = u and x.email_confirmed_at is not null) then
+    raise exception 'SG_MAIL : confirme d''abord ton adresse e-mail (lien reçu à l''inscription)' using errcode = 'check_violation'; end if;
+  select reason into h from public.account_holds where user_id = u;
+  if h is not null then
+    raise exception 'SG_HOLD : compte en pause (%) en attendant l''équipe', h using errcode = 'check_violation'; end if;
+  if p_kind = 'write' then return; end if;
+  s := coalesce((select value from public.app_settings where key = 'anti_bot'), '{}'::jsonb);
+  seasoned := public.sg_rides_done(u) > 0;
+  if p_kind = 'lead' then
+    select count(*) into n from public.rides r where r.leader = u and not r.cancelled and public.sg_ride_end(r) > now();
+    lim := case when seasoned then coalesce((s->>'open_led')::int, 8) else coalesce((s->>'new_led')::int, 2) end;
+    if n >= lim then
+      raise exception 'SG_LIMIT_% : déjà % groupes à venir', case when seasoned then 'LEAD' else 'NEW' end, n using errcode = 'check_violation'; end if;
+    select count(*) into n from public.rides r where r.leader = u and r.created_at > now() - interval '1 day';
+    if n >= coalesce((s->>'day_led')::int, 4) then
+      raise exception 'SG_LIMIT_DAY : % groupes publiés en 24 h', n using errcode = 'check_violation'; end if;
+  elsif p_kind = 'join' then
+    select count(*) into n from public.ride_members m join public.rides r on r.id = m.ride_id
+     where m.user_id = u and r.leader <> u and not r.cancelled and (r.jour + r.heure) at time zone 'Europe/Brussels' > now();
+    lim := case when seasoned then coalesce((s->>'open_joined')::int, 12) else coalesce((s->>'new_joined')::int, 4) end;
+    if n >= lim then
+      raise exception 'SG_LIMIT_% : déjà % groupes rejoints à venir', case when seasoned then 'JOIN' else 'NEWJ' end, n using errcode = 'check_violation'; end if;
+  end if;
+end $$;
+revoke all on function public.sg_guard(text) from public, anon, authenticated;
+
+create or replace function public.sg_guard_write() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin perform public.sg_guard('write'); return new; end $$;
+drop trigger if exists sg_guard_write on public.messages;
+create trigger sg_guard_write before insert on public.messages for each row execute function public.sg_guard_write();
+drop trigger if exists sg_guard_write on public.rdv_spots;
+create trigger sg_guard_write before insert on public.rdv_spots for each row execute function public.sg_guard_write();
+drop trigger if exists sg_guard_write on public.dispos;
+create trigger sg_guard_write before insert on public.dispos for each row execute function public.sg_guard_write();
+
+-- Nouveau compte : en pause si l'équipe valide chaque compte, ou si plus de « hour_max » comptes sont arrivés en une heure
+-- (membres fictifs de démonstration exclus : adresses en .invalid)
+create or replace function public.sg_new_user_hold() returns trigger
+language plpgsql security definer set search_path = public, auth as $$
+declare s jsonb := coalesce((select value from public.app_settings where key = 'anti_bot'), '{}'::jsonb); n int;
+begin
+  if coalesce(new.email, '') like '%.invalid' or not exists (select 1 from public.profiles where id = new.id) then return new; end if;
+  if coalesce((s->>'review_all')::boolean, false) then
+    insert into public.account_holds (user_id, reason) values (new.id, 'review') on conflict do nothing;
+    return new;
+  end if;
+  select count(*) into n from auth.users x where x.created_at > now() - interval '1 hour' and coalesce(x.email, '') not like '%.invalid';
+  if n > coalesce((s->>'hour_max')::int, 20) then
+    insert into public.account_holds (user_id, reason) values (new.id, 'wave') on conflict do nothing;
+  end if;
+  return new;
+end $$;
+drop trigger if exists sg_on_auth_user_hold on auth.users;   -- après sg_on_auth_user_created (ordre alphabétique) : le profil existe
+create trigger sg_on_auth_user_hold after insert on auth.users for each row execute function public.sg_new_user_hold();
+
+-- Absences répétées : noté absent au départ (écran d'avis, ride_presence) par au moins 2 membres de la sortie
+-- (ou par le seul autre membre), plus d'absents que de présents, sur « ghost_rides » sorties en 90 jours → pause.
+-- N'entre pas dans la note de confiance ; l'équipe revoit chaque pause.
+create or replace function public.sg_ghost_rides(p uuid) returns int
+language sql stable security definer set search_path = public as $$
+  select count(*)::int from (
+    select x.ride_id,
+           count(*) filter (where not x.present) as absent, count(*) filter (where x.present) as present,
+           (select count(*) from public.ride_members m where m.ride_id = x.ride_id and m.user_id <> p) as others
+      from public.ride_presence x
+     where x.target = p and x.reporter <> p and x.created_at > now() - interval '90 days'
+     group by x.ride_id) t
+   where t.absent >= least(2, t.others) and t.absent > t.present
+$$;
+revoke all on function public.sg_ghost_rides(uuid) from public, anon, authenticated;
+create or replace function public.sg_check_ghost() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if not new.present and new.target <> new.reporter
+     and public.sg_ghost_rides(new.target) >= coalesce(public.sg_setting('anti_bot', 'ghost_rides', 2), 2)::int
+     and not coalesce((select is_admin from public.profiles where id = new.target), false) then
+    insert into public.account_holds (user_id, reason) values (new.target, 'ghost') on conflict do nothing;
+  end if;
+  return new;
+end $$;
+drop trigger if exists sg_check_ghost on public.ride_presence;
+create trigger sg_check_ghost after insert on public.ride_presence for each row execute function public.sg_check_ghost();
+
+-- Équipe : mettre en pause (avec un mot pour le membre, et au besoin annuler ses groupes à venir sans autre membre) ou lever la pause
+create or replace function public.sg_admin_hold(p_user uuid, p_hold boolean, p_note text default '', p_cancel boolean default false)
+returns int language plpgsql security definer set search_path = public as $$
+declare n int := 0; m int := 0;
+begin
+  if auth.uid() is null or not public.is_admin() then raise exception 'Réservé à l''équipe' using errcode = 'insufficient_privilege'; end if;
+  if p_user = auth.uid() then raise exception 'Pas sur ton propre compte' using errcode = 'check_violation'; end if;
+  if not p_hold then delete from public.account_holds where user_id = p_user; return 0; end if;
+  insert into public.account_holds (user_id, reason, note) values (p_user, 'admin', left(coalesce(p_note, ''), 300))
+  on conflict (user_id) do update set reason = 'admin', note = excluded.note, created_at = now();
+  if p_cancel then
+    -- groupes à venir : supprimés s'il n'y a personne d'autre, annulés sinon (les membres sont prévenus par le site)
+    delete from public.rides r where r.leader = p_user and (r.jour + r.heure) at time zone 'Europe/Brussels' > now()
+       and not exists (select 1 from public.ride_members m where m.ride_id = r.id and m.user_id <> p_user);
+    get diagnostics n = row_count;
+    update public.rides r set cancelled = true where r.leader = p_user and not r.cancelled and (r.jour + r.heure) at time zone 'Europe/Brussels' > now();
+    get diagnostics m = row_count;
+    n := n + m;
+    delete from public.ride_members m using public.rides r where r.id = m.ride_id and m.user_id = p_user and r.leader <> p_user
+       and (r.jour + r.heure) at time zone 'Europe/Brussels' > now();
+  end if;
+  return n;
+end $$;
+revoke all on function public.sg_admin_hold(uuid, boolean, text, boolean) from public, anon;
+grant execute on function public.sg_admin_hold(uuid, boolean, text, boolean) to authenticated;
 
 -- ---------- Toi, administrateur ---------------------------------------------------------
 -- Après t'être inscrit sur le site, relance seulement cette ligne en remplaçant l'adresse :

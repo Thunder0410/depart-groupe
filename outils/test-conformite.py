@@ -105,7 +105,7 @@ for m in re.finditer(r"create or replace function public\.(\w+)\([^$]*?\$\$", sq
         err(f"schema.sql: fonction security definer public.{m.group(1)} sans « set search_path »")
 if "function public.sg_purge()" not in sql or "cron.schedule('sg-purge'" not in sql:
     err("schema.sql: purge nocturne sg_purge() absente ou non programmée")
-for frag in ["public.messages", "public.reviews", "public.reports", "public.photo_contest", "auth.users"]:
+for frag in ["public.messages", "public.reviews", "public.reports", "public.photo_contest", "public.account_holds", "auth.users"]:
     body = sql[sql.find("function public.sg_purge()"):sql.find("revoke all on function public.sg_purge()")]
     if frag not in body:
         err(f"schema.sql: sg_purge() ne purge plus {frag} (durée annoncée dans la politique de confidentialité)")
