@@ -206,6 +206,17 @@ input.mf-code{font-size:1.4rem;letter-spacing:.3em;font-variant-numeric:tabular-
 .sg-fr textarea{width:100%;font:inherit;padding:8px;border-radius:10px;border:1px solid var(--line, #ccd)}
 .sg-fr-act{display:flex;gap:4px;align-items:center;justify-content:flex-end}
 @media (min-width:900px){.sg-fr{bottom:20px;left:auto;right:20px}}
+/* Équipe : membres inscrits (nom, e-mail, historique) */
+.adm-mem-card>details>summary{cursor:pointer;list-style:none}
+.adm-mem-card>details>summary h2{display:inline;margin:0}
+.adm-mem-card>details>summary::before{content:"▸ ";color:var(--muted)}
+.adm-mem-card>details[open]>summary::before{content:"▾ "}
+.adm-mem-q{display:flex;gap:8px;align-items:center;margin:8px 0}
+.adm-mem-q input{flex:1;min-width:0;max-width:320px}
+.adm-mem td details summary{cursor:pointer}
+.adm-mem td details[open]{white-space:normal;min-width:220px}
+.adm-mem td details ul{margin:4px 0 8px;padding-left:18px}
+.adm-mem td small{color:var(--muted);font-weight:400}
 
 /* ---------- Mode d'emploi (sports/guide.js) ---------- */
 .sg-gd{position:fixed;inset:0;z-index:1000;background:rgba(10,20,25,.55);display:flex;align-items:flex-end;justify-content:center;padding:12px}

@@ -628,4 +628,31 @@ do $$ begin
   exception when insufficient_privilege then raise notice 'OK 16g : rien sans compte'; end;
 end $$;
 reset role;
+-- 17. Liste des membres avec nom et e-mail (02/12/2026) : équipe seulement, jamais un membre ni un visiteur
+update public.private_profiles set nom = 'Zed' where id = 'a0000000-0000-0000-0000-000000000003';
+set local role authenticated;
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000003',true);
+select set_config('request.jwt.claims','{"sub":"a0000000-0000-0000-0000-000000000003","aal":"aal1"}',true);
+do $$ begin
+  begin perform public.sg_admin_members(); raise exception 'FAILLE 17 : liste des noms et e-mails ouverte à un membre';
+  exception when insufficient_privilege then raise notice 'OK 17 : un membre ne voit pas la liste des membres'; end;
+  if exists (select 1 from public.private_profiles where id <> 'a0000000-0000-0000-0000-000000000003') then
+    raise exception 'FAILLE 17b : nom complet d''un autre membre lisible'; end if;
+  raise notice 'OK 17b : le nom complet des autres reste privé';
+end $$;
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000001',true);
+select set_config('request.jwt.claims','{"sub":"a0000000-0000-0000-0000-000000000001","aal":"aal2"}',true);
+do $$ declare r record; begin
+  select * into r from public.sg_admin_members() m where m.id = 'a0000000-0000-0000-0000-000000000003';
+  if r.email is distinct from 'autre@t.be' or r.nom is distinct from 'Zed' or r.historique is null then
+    raise exception 'FAILLE 17c : l''équipe ne voit pas le nom et l''e-mail %', r; end if;
+  raise notice 'OK 17c : l''équipe voit nom, e-mail et historique';
+end $$;
+reset role;
+set local role anon;
+do $$ begin
+  begin perform public.sg_admin_members(); raise exception 'FAILLE 17d : liste des membres ouverte sans compte';
+  exception when insufficient_privilege then raise notice 'OK 17d : rien sans compte'; end;
+end $$;
+reset role;
 rollback;

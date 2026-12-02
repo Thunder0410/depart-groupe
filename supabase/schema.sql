@@ -8,6 +8,7 @@
 --  * chaque table a la sécurité par ligne (RLS) : le navigateur ne voit que ce qu'il a le droit de voir ;
 --  * le nom de famille, l'e-mail, les références (poids, FTP), les listes favoris/évités, les dispos
 --    et les avis ne sont lisibles que par leur propriétaire (les avis : par personne, seulement agrégés) ;
+--    l'équipe voit le nom complet et l'e-mail dans sa liste des membres (sg_admin_members), jamais les autres membres ;
 --  * les règles métier qui comptent (capacité d'un groupe, avis seulement entre membres d'une sortie
 --    terminée, note de confiance) sont vérifiées ici, côté serveur, pas seulement dans le site.
 -- =====================================================================================
@@ -1781,6 +1782,47 @@ do $$ begin
 end $$;
 alter table public.rides drop constraint if exists rides_nerv_check;
 alter table public.rides add constraint rides_nerv_check check (nerv between 0 and 3);
+
+-- ---------- Équipe : liste des membres avec nom complet, e-mail et historique (02/12/2026) ----------
+-- Pour vérifier que les inscrits font bien partie du test entre amis, répondre au support et attribuer les avantages
+-- (parrainage, semaines de Plus, fidélité). Aucune donnée nouvelle : tout existe déjà (compte, sorties, parrainage,
+-- plus_credits). Réservé à l'équipe (is_admin, avec le code si la 2FA est active) ; jamais lisible par un membre ni
+-- montré sur la vitrine. Pas d'adresse postale : elle n'est pas collectée.
+create or replace function public.sg_admin_members()
+returns table (id uuid, prenom text, nom text, email text, inscrit timestamptz, derniere_connexion timestamptz, via text,
+               sports text[], region text, parrain text, filleuls int, sorties int, menees int, derniere_sortie date,
+               semaines_plus int, fictif boolean, historique jsonb)
+language plpgsql stable security definer set search_path = public, auth as $$
+begin
+  if auth.uid() is null or not public.is_admin() or not public.sg_aal_ok() then
+    raise exception 'Réservé à l''équipe' using errcode = 'insufficient_privilege';
+  end if;
+  return query
+    select p.id, p.prenom, coalesce(f.nom, ''), u.email::text, p.created_at, u.last_sign_in_at,
+           case when f.settings->'accept'->>'via' = 'google' then 'google' else 'e-mail' end,
+           p.sports, p.region,
+           (select q.prenom || coalesce(nullif(' ' || g.nom, ' '), '') from public.profiles q join public.private_profiles g on g.id = q.id where q.id = f.referred_by),
+           (select count(*) from public.private_profiles x where x.referred_by = p.id)::int,
+           (select count(*) from public.ride_members m join public.rides r on r.id = m.ride_id
+             where m.user_id = p.id and not r.cancelled and public.sg_ride_end(r) < now())::int,
+           (select count(*) from public.rides r where r.leader = p.id and not r.cancelled and public.sg_ride_end(r) < now())::int,
+           (select max(r.jour) from public.ride_members m join public.rides r on r.id = m.ride_id
+             where m.user_id = p.id and not r.cancelled and public.sg_ride_end(r) < now()),
+           coalesce((select sum(c.weeks) from public.plus_credits c where c.user_id = p.id), 0)::int,
+           public.sg_is_demo(p.id),
+           jsonb_build_object(
+             'sorties', coalesce((select jsonb_agg(h order by h.jour desc) from (
+                 select r.jour, r.sport, r.lieu, r.leader = p.id as chef from public.ride_members m join public.rides r on r.id = m.ride_id
+                  where m.user_id = p.id and not r.cancelled and public.sg_ride_end(r) < now() order by r.jour desc limit 10) h), '[]'::jsonb),
+             'plus', coalesce((select jsonb_agg(jsonb_build_object('le', c.created_at, 'semaines', c.weeks, 'motif', c.reason) order by c.created_at desc)
+                 from public.plus_credits c where c.user_id = p.id), '[]'::jsonb))
+      from public.profiles p
+      left join public.private_profiles f on f.id = p.id
+      left join auth.users u on u.id = p.id
+     order by p.created_at desc;
+end $$;
+revoke all on function public.sg_admin_members() from public, anon;
+grant execute on function public.sg_admin_members() to authenticated;
 
 -- ---------- Toi, administrateur ---------------------------------------------------------
 -- Après t'être inscrit sur le site, relance seulement cette ligne en remplaçant l'adresse :
