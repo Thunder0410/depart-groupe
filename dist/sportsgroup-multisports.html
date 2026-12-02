@@ -6478,12 +6478,13 @@ var SG_INVCANDS = null;
     if (a.nom !== before.nom || JSON.stringify(st) !== JSON.stringify((S.priv && S.priv.settings) || {}))
       jobs.push(sb.from("private_profiles").update({nom:a.nom || "", settings:st}).eq("id", S.uid).then(chk).then(function(){ if (S.priv) { S.priv.nom = a.nom; S.priv.settings = st; } }));
     if (a.email && S.user && a.email.toLowerCase() !== String(S.user.email).toLowerCase())
-      jobs.push(sb.auth.updateUser({email:a.email}, {emailRedirectTo:siteUrl()}).then(chk).then(function(){ toast(LV("emailChange")); }));
+      jobs.push(sb.auth.updateUser({email:a.email, data:{lang:/^(fr|nl|en|de)$/.test(a.lang) ? a.lang : LANG}}, {emailRedirectTo:siteUrl()}).then(chk).then(function(){ toast(LV("emailChange")); }));
     var ph = a.photo, bp = before.photo;
     if (ph && ph.src && ph.src.indexOf("data:") === 0) jobs.push(uploadPhoto(ph));
     else if (ph && bp && +ph.vis !== +bp.vis) jobs.push(sb.from("profiles").update({photo_vis:+ph.vis}).eq("id", S.uid).then(chk));
     else if (!ph && bp && S.prof && S.prof.photo_path) jobs.push(sb.storage.from("avatars").remove([S.prof.photo_path]).then(function(){ return sb.from("profiles").update({photo_path:null}).eq("id", S.uid).then(chk); })
       .then(function(){ S.prof.photo_path = null; delete S.photoUrl[S.uid]; delete S.photoPath[S.uid]; S.sig = null; }));
+    if (!(a.email && S.user && a.email.toLowerCase() !== String(S.user.email).toLowerCase())) setTimeout(mailLang, 0);   /* langue du profil → langue des e-mails */
     if (jobs.length) Promise.all(jobs).then(function(){ return reload(); }, fail);
   };
   function uploadPhoto(ph){
@@ -8493,6 +8494,16 @@ var SG_INVCANDS = null;
     if (changed) { S.people.clear(); S.byKey.clear(); S.photoUrl = {}; S.photoPath = {}; S.admin = null; S.adminRdv = []; S.adminClubs = []; S.admMem = null; S.admMemOpen = false; S.admMemQ = ""; S.ready = false; S.lieuSet = false; reload(); }
     if (changed) { S.mfa = null; if (id) mfaRefresh(); }
   }
+  /* Langue des e-mails de sécurité (confirmation, mot de passe oublié, changement d'e-mail, lien de connexion) :
+     les modèles Supabase lisent user_metadata.lang ({{ .Data.lang }}) et n'affichent que cette langue.
+     On la garde égale à la langue choisie sur le site (connexion, changement de langue, profil). */
+  function mailLang(){
+    var u = S.user, l = LANG;
+    if (!u || !S.uid || !/^(fr|nl|en|de)$/.test(l) || (u.user_metadata || {}).lang === l || S.langSync === l) return;
+    S.langSync = l;
+    sb.auth.updateUser({data:{lang:l}}).then(function(r){ S.langSync = null; if (!r.error && r.data && r.data.user && S.uid === r.data.user.id) S.user = r.data.user; }, function(){ S.langSync = null; });
+  }
+  document.addEventListener("click", function(e){ if (e.target && e.target.closest && e.target.closest("[data-lang]")) setTimeout(mailLang, 0); });
   sb.auth.onAuthStateChange(function(ev, session){
     if (ev === "PASSWORD_RECOVERY") { S.recovery = true; setTimeout(newPasswordPanel, 0); }
     if (ev === "SIGNED_IN" || ev === "SIGNED_OUT" || ev === "INITIAL_SESSION" || ev === "USER_UPDATED" || ev === "MFA_CHALLENGE_VERIFIED") {
@@ -8500,7 +8511,7 @@ var SG_INVCANDS = null;
         /* Double authentification active : tant que le code n'est pas donné, on reste comme déconnecté (la base ne montre rien non plus) */
         (session ? mfaNeeded() : Promise.resolve(false)).then(function(need){
           if (need) { setUser(null); var p = document.getElementById("sglegal"); if (!p || p.hidden || !(p.classList.contains("mf-ask") || p.classList.contains("np-panel"))) mfaAskPanel(); return; }
-          var was = S.uid; setUser(session ? session.user : null);
+          var was = S.uid; setUser(session ? session.user : null); mailLang();
           if (ev === "SIGNED_IN" && !was && session) setTimeout(function(){ if (!needsOnboard()) toast(SG_A().hello(ME.prenom || "")); }, 600);
         });
       }, 0);

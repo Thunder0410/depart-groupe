@@ -130,7 +130,10 @@ async function auth(req, res, u) {
   if (p === "/user" && req.method === "PUT") { if (!x) return send(res, 401, {});
     // Comme Supabase Auth : avec la 2FA active, changer le mot de passe ou l'e-mail exige une session AAL2 (même après un lien « mot de passe oublié »)
     if ((d.password || d.email) && (x.factors || []).some(f => f.status === "verified") && cl.aal !== "aal2") return send(res, 403, { code: 403, error_code: "insufficient_aal", msg: "AAL2 session is required to update email or password when MFA is enabled." });
-    if (d.password) x.password = d.password; if (d.email) x.newEmail = d.email; return send(res, 200, userObj(x)); }
+    if (d.password) x.password = d.password; if (d.email) x.newEmail = d.email;
+    // Comme Supabase Auth : « data » fusionne dans user_metadata (null efface la clé)
+    if (d.data && typeof d.data === "object") { x.meta = Object.assign({}, x.meta, d.data); Object.keys(d.data).forEach(k => { if (d.data[k] === null) delete x.meta[k]; }); }
+    return send(res, 200, userObj(x)); }
   if (p === "/logout") return send(res, 204);
   // « Mot de passe oublié » : comme Supabase (PKCE), le lien de l'e-mail ramène sur redirect_to avec ?code=… ; le test lit ce lien sur /__recover
   if (p === "/recover") { const x = users.get((d.email || "").toLowerCase()); if (x) { x.code = "c" + crypto.randomUUID(); const r = u.searchParams.get("redirect_to") || ""; x.recoverLink = r + (r.includes("?") ? "&" : "?") + "code=" + x.code; } return send(res, 200, {}); }
