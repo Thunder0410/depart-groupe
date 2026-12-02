@@ -86,6 +86,13 @@ Rappel juridique : pour le Grand Départ, SportsGroup est l'organisateur. Avant 
 - Membre qui a perdu son téléphone : après avoir vérifié que c'est bien lui (réponse depuis l'adresse e-mail du compte),
   **Authentication → Users → le membre → Multi-Factor Authentication → supprimer le facteur**. Il pourra la réactiver ensuite.
 - Conseil : active-la sur ton propre compte administrateur.
+- « Mot de passe oublié » avec la 2FA active : Supabase refuse de changer le mot de passe tant que le code à 6 chiffres
+  n'est pas donné. Le panneau « Choisis un nouveau mot de passe » demande donc aussi le code (correctif du 02/12/2026 ;
+  avant, il affichait seulement « Une erreur est survenue »). Rien à régler dans Supabase pour cela.
+- Le lien « mot de passe oublié » revient sur `…?reset=1` : il reste couvert par l'URL de redirection `https://sportsgroup.be/**`
+  (rien à changer). Il ne marche que dans le navigateur où il a été demandé (sécurité PKCE) ; sinon le site le dit et propose d'en redemander un.
+- Toute erreur de connexion que le site ne reconnaît pas affiche maintenant le message exact de Supabase entre parenthèses,
+  pour comprendre tout de suite ce qui bloque.
 
 ## Agenda des disponibilités et amis (décembre 2026)
 
