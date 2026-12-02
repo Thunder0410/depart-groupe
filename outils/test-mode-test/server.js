@@ -132,7 +132,8 @@ async function auth(req, res, u) {
     if ((d.password || d.email) && (x.factors || []).some(f => f.status === "verified") && cl.aal !== "aal2") return send(res, 403, { code: 403, error_code: "insufficient_aal", msg: "AAL2 session is required to update email or password when MFA is enabled." });
     if (d.password) x.password = d.password; if (d.email) x.newEmail = d.email; return send(res, 200, userObj(x)); }
   if (p === "/logout") return send(res, 204);
-  if (p === "/recover") return send(res, 200, {});
+  // « Mot de passe oublié » : comme Supabase (PKCE), le lien de l'e-mail ramène sur redirect_to avec ?code=… ; le test lit ce lien sur /__recover
+  if (p === "/recover") { const x = users.get((d.email || "").toLowerCase()); if (x) { x.code = "c" + crypto.randomUUID(); const r = u.searchParams.get("redirect_to") || ""; x.recoverLink = r + (r.includes("?") ? "&" : "?") + "code=" + x.code; } return send(res, 200, {}); }
   return send(res, 404, { msg: "auth " + p });
 }
 async function storage(req, res, u) {
@@ -159,6 +160,7 @@ const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".
 http.createServer(async (req, res) => {
   const u = new URL(req.url, "http://x");
   if (req.method === "OPTIONS") return send(res, 204, undefined, { "access-control-allow-headers": "*", "access-control-allow-methods": "*" });
+  if (u.pathname === "/__recover") { const x = users.get(u.searchParams.get("email")); return send(res, 200, { link: x ? x.recoverLink || null : null }); }
   if (u.pathname === "/__totp") { const x = users.get(u.searchParams.get("email")), f = x && (x.factors || []).slice(-1)[0]; return send(res, 200, { code: f ? totp(f.secret) : null }); }
   const cl = claimsOf(req);
   return ALS.run({ aal: (cl && cl.aal) || "aal1" }, async () => { try {

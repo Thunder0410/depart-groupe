@@ -61,6 +61,38 @@ const err = p => p.evaluate(() => { const e = document.querySelector("#sglegal .
   await p.fill("#mf-login", await code()); await sleep(1800);
   await recovery(p); await sleep(500); await p.fill("#np-pwd", NEW + "y"); await p.click("#sglegal [data-np]"); await sleep(800);
   ok(/Database error updating user/.test(await err(p)), "erreur inconnue : le message réel de Supabase est affiché (" + (await err(p)) + ")");
+
+  // 4) Parcours réel : « Mot de passe oublié » dans le panneau de connexion, lien de l'e-mail, 2FA active
+  await p.unroute("**/sb/auth/v1/user");
+  await p.evaluate(() => { document.getElementById("sglegal").hidden = true; SG_PROFILE(); }); await sleep(500); await p.click("#sglegal [data-logout]"); await sleep(1200);
+  await p.evaluate(() => SG_LOGIN()); await sleep(200); await p.fill("#l-email", EMAIL); await p.click("#sglegal [data-forgot]"); await sleep(800);
+  ok(await p.evaluate(() => { const l = document.getElementById("sglegal"); return !l.hidden && /navigateur/.test(l.textContent) && /1 heure/.test(l.textContent); }),
+    "« Mot de passe oublié » : panneau qui dit d'ouvrir l'e-mail sur cet appareil, dans ce navigateur, valable 1 heure");
+  const link = (await (await fetch(BASE + "__recover?email=" + encodeURIComponent(EMAIL))).json()).link;
+  ok(/\?reset=1&code=/.test(link || ""), "le lien de l'e-mail revient sur le site avec ?reset=1");
+  await p.goto(link); await sleep(2500);
+  ok(await p.evaluate(() => { const l = document.getElementById("sglegal"); return !l.hidden && !!l.querySelector("#np-pwd") && !l.querySelector(".np-mfa").hidden; }),
+    "lien ouvert : « Choisis un nouveau mot de passe » avec le champ du code 2FA (pas le seul panneau « Code de connexion »)");
+  await p.fill("#np-pwd", "troisieme-mdp-789"); await p.fill("#np-code", await code()); await p.click("#sglegal [data-np]"); await sleep(1500);
+  ok(await p.evaluate(() => document.getElementById("sglegal").hidden && !!SG_LV.S.uid && !/code=|reset=/.test(location.search)), "nouveau mot de passe + code : enregistré, connecté, adresse nettoyée");
+  await p.evaluate(() => SG_PROFILE()); await sleep(500); await p.click("#sglegal [data-logout]"); await sleep(1200);
+  await login(p, "troisieme-mdp-789");
+  ok(await p.evaluate(() => { const l = document.getElementById("sglegal"); return l.classList.contains("mf-ask") && /Mot de passe accepté/.test(l.textContent); }),
+    "connexion avec le nouveau mot de passe : « Mot de passe accepté ✓. Dernière étape : … code à 6 chiffres »");
+  // Ordre inverse : le panneau « Code de connexion » passe d'abord ; une fois le code donné, le panneau du nouveau mot de passe revient
+  await p.evaluate(async () => { SG_LV.S.recovery = true; }); await p.fill("#mf-login", await code()); await sleep(1800);
+  ok(await p.evaluate(() => { const l = document.getElementById("sglegal"); return !l.hidden && !!l.querySelector("#np-pwd"); }), "lien de récupération + code donné d'abord : le panneau du nouveau mot de passe revient");
+  await p.evaluate(() => { document.getElementById("sglegal").hidden = true; });
+  // Lien ouvert dans un autre navigateur (PKCE) : message clair au lieu de « Adresse confirmée »
+  await p.evaluate(() => SG_PROFILE()); await sleep(500); await p.click("#sglegal [data-logout]"); await sleep(1200);
+  await p.evaluate(() => SG_LOGIN()); await sleep(200); await p.fill("#l-email", EMAIL); await p.click("#sglegal [data-forgot]"); await sleep(800);
+  const link2 = (await (await fetch(BASE + "__recover?email=" + encodeURIComponent(EMAIL))).json()).link;
+  const ctx2 = await browser.newContext({ serviceWorkers: "block" }), p2 = await ctx2.newPage();
+  await p2.route("**/sb/auth/v1/token?grant_type=pkce", r => r.fulfill({ status: 400, contentType: "application/json", body: JSON.stringify({ error_code: "bad_code_verifier", msg: "code challenge does not match previously saved code verifier" }) }));
+  await p2.goto(link2); await sleep(3000);
+  ok(await p2.evaluate(() => { const l = document.getElementById("sglegal"); return !!l && !l.hidden && !!l.querySelector("#l-email") && /autre navigateur/.test(l.querySelector(".sga-err").textContent); }),
+    "lien ouvert dans un autre navigateur : le panneau de connexion explique de redemander le lien sur cet appareil");
+  await ctx2.close();
   console.log("ERREURS JS :", errors.length ? "\n" + errors.join("\n") : "aucune");
   await browser.close();
 })().catch(e => { console.error(e); process.exit(1); });
