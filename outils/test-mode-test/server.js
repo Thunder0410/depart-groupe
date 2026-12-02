@@ -86,7 +86,7 @@ async function auth(req, res, u) {
     if (users.has(d.email)) { const x = users.get(d.email); return send(res, 200, Object.assign(userObj(x), { identities: [] })); }
     if ((d.password || "").length < 6) return send(res, 422, { code: 422, error_code: "weak_password", msg: "Password should be at least 6 characters." });
     const id = crypto.randomUUID(), x = { id, email: d.email, password: d.password, confirmed: !CONFIRM, meta: d.data || {}, created: new Date().toISOString() };
-    await pool.query("insert into auth.users(id,email,raw_user_meta_data) values ($1,$2,$3)", [id, d.email, d.data || {}]);
+    await pool.query("insert into auth.users(id,email,raw_user_meta_data,email_confirmed_at) values ($1,$2,$3,$4)", [id, d.email, d.data || {}, CONFIRM ? null : new Date()]);
     users.set(d.email, x);
     return send(res, 200, CONFIRM ? userObj(x) : session(x));
   }
@@ -167,7 +167,7 @@ http.createServer(async (req, res) => {
     if (u.pathname.startsWith("/sb/rest/v1")) return await rest(req, res, u);
     if (u.pathname.startsWith("/sb/auth/v1")) return await auth(req, res, u);
     if (u.pathname.startsWith("/sb/storage/v1")) return await storage(req, res, u);
-    if (u.pathname === "/__confirm") { const x = users.get(u.searchParams.get("email")); if (x) x.confirmed = true; return send(res, 200, { ok: !!x }); }
+    if (u.pathname === "/__confirm") { const x = users.get(u.searchParams.get("email")); if (x) { x.confirmed = true; await pool.query("update auth.users set email_confirmed_at = now() where id = $1", [x.id]); } return send(res, 200, { ok: !!x }); }
     let f = path.join(ROOT, decodeURIComponent(u.pathname)); if (f.endsWith("/")) f += "index.html";
     if (!f.startsWith(ROOT) || !fs.existsSync(f)) return send(res, 404, "not found");
     res.writeHead(200, { "content-type": MIME[path.extname(f)] || "application/octet-stream" }); fs.createReadStream(f).pipe(res);

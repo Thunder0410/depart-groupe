@@ -228,3 +228,10 @@ input.mf-code{font-size:1.4rem;letter-spacing:.3em;font-variant-numeric:tabular-
 .adm-mem td details[open]{white-space:normal;min-width:220px}
 .adm-mem td details ul{margin:4px 0 8px;padding-left:18px}
 .adm-mem td small{color:var(--muted);font-weight:400}
+/* Anti-robots : champ piège hors écran (jamais visible ni lu), encart « compte en pause », outils de l'équipe */
+.sg-trap{position:absolute!important;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden}
+.sg-hold{border-left:4px solid var(--warn,#c77700)}
+.ab-bad{color:var(--danger,#b42318)}
+.ab-set{display:grid;gap:8px;margin:0 0 12px}
+.ab-set label{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.btn-sm{padding:4px 10px;min-height:32px;font-size:.85rem}

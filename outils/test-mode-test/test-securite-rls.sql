@@ -2,6 +2,8 @@
 -- psql -v ON_ERROR_STOP=1 -f test-securite-rls.sql  →  chaque ligne « OK … » doit s'afficher ; une attaque
 -- qui réussit arrête le script avec « FAILLE … ». Tout est annulé à la fin (rollback).
 begin;
+-- Plafonds anti-robots relevés pour les contrôles 1 à 17 (ils créent beaucoup de sorties avec des comptes neufs) ; testés en 18
+update public.app_settings set value = value || '{"new_led":99,"new_joined":99,"open_led":99,"open_joined":99,"day_led":99}' where key = 'anti_bot';
 insert into auth.users(id,email,raw_user_meta_data,last_sign_in_at) values
  ('a0000000-0000-0000-0000-000000000001','chef@t.be','{"prenom":"Chef"}', now()),
  ('a0000000-0000-0000-0000-000000000002','invite@t.be','{"prenom":"Invité"}', now()),
@@ -655,4 +657,138 @@ do $$ begin
   exception when insufficient_privilege then raise notice 'OK 17d : rien sans compte'; end;
 end $$;
 reset role;
+
+-- ---------- 18. Anti-robots et faux profils (02/12/2026) ----------
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000003',true);
+do $$ declare i int; begin   -- 5 sorties ouvertes d'un autre membre (créées par l'éditeur SQL)
+  for i in 1..5 loop
+    insert into public.rides(id,sport,leader,lieu,jour,heure,duree,allure,max) values
+      (('ab000000-0000-0000-0000-00000000000' || i)::uuid,'velo','a0000000-0000-0000-0000-000000000003','namur',current_date+i,'10:00',2,28,10);
+  end loop;
+end $$;
+update public.app_settings set value = '{"hour_max":20,"review_all":false,"new_led":2,"new_joined":4,"open_led":8,"open_joined":12,"day_led":4,"ghost_rides":2}' where key = 'anti_bot';
+insert into auth.users(id,email,raw_user_meta_data,email_confirmed_at) values
+ ('a0000000-0000-0000-0000-0000000000b1','robot@t.be','{"prenom":"Robot"}', null),
+ ('a0000000-0000-0000-0000-0000000000b2','neuf@t.be','{"prenom":"Neuf"}', now());
+set local role authenticated;
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-0000000000b1',true);
+select set_config('request.jwt.claims','{"sub":"a0000000-0000-0000-0000-0000000000b1","aal":"aal1"}',true);
+do $$ begin
+  begin
+    insert into public.rides(sport,leader,lieu,jour,heure,duree,allure,max) values ('velo',auth.uid(),'namur',current_date+2,'09:00',2,28,10);
+    raise exception 'FAILLE 18 : un compte à l''e-mail non confirmé publie une sortie';
+  exception when check_violation then if sqlerrm not like 'SG_MAIL%' then raise; end if; raise notice 'OK 18 : e-mail non confirmé : pas de publication';
+  end;
+  begin
+    insert into public.ride_members(ride_id,user_id) values ('ab000000-0000-0000-0000-000000000005', auth.uid());
+    raise exception 'FAILLE 18b : un compte à l''e-mail non confirmé rejoint un groupe';
+  exception when check_violation then if sqlerrm not like 'SG_MAIL%' then raise; end if; raise notice 'OK 18b : e-mail non confirmé : ne rejoint pas';
+  end;
+  begin
+    insert into public.dispos(sport,jour,slot,lieu) values ('velo',current_date+1,0,'namur');
+    raise exception 'FAILLE 18c : un compte à l''e-mail non confirmé gonfle les dispos';
+  exception when check_violation then raise notice 'OK 18c : e-mail non confirmé : pas de dispos';
+  end;
+  begin
+    insert into public.account_holds(user_id,reason) values (auth.uid(),'admin');
+    raise exception 'FAILLE 18d : un membre écrit dans les pauses';
+  exception when insufficient_privilege then raise notice 'OK 18d : les pauses ne s''écrivent que par la base';
+  end;
+end $$;
+-- Rodage : 2 groupes à venir au plus, 4 groupes rejoints
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-0000000000b2',true);
+select set_config('request.jwt.claims','{"sub":"a0000000-0000-0000-0000-0000000000b2","aal":"aal1"}',true);
+insert into public.rides(sport,leader,lieu,jour,heure,duree,allure,max) values
+ ('velo',auth.uid(),'namur',current_date+2,'09:00',2,28,10), ('velo',auth.uid(),'namur',current_date+3,'09:00',2,28,10);
+do $$ begin
+  begin
+    insert into public.rides(sport,leader,lieu,jour,heure,duree,allure,max) values ('velo',auth.uid(),'namur',current_date+4,'09:00',2,28,10);
+    raise exception 'FAILLE 18e : un compte neuf publie un 3e groupe';
+  exception when check_violation then if sqlerrm not like 'SG_LIMIT_NEW%' then raise; end if; raise notice 'OK 18e : compte neuf : 2 groupes à venir au plus';
+  end;
+end $$;
+reset role;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-0000000000b2',true);
+insert into public.ride_members(ride_id,user_id) select ('ab000000-0000-0000-0000-00000000000' || i)::uuid, auth.uid() from generate_series(1,4) i;
+do $$ begin
+  begin
+    insert into public.ride_members(ride_id,user_id) values ('ab000000-0000-0000-0000-000000000005', auth.uid());
+    raise exception 'FAILLE 18f : un compte neuf rejoint un 5e groupe';
+  exception when check_violation then if sqlerrm not like 'SG_LIMIT_NEWJ%' then raise; end if; raise notice 'OK 18f : compte neuf : 4 groupes rejoints au plus';
+  end;
+end $$;
+-- Absences répétées : noté absent par les 2 autres membres sur 2 sorties → pause, puis plus rien
+reset role;
+insert into auth.users(id,email,raw_user_meta_data) values
+ ('a0000000-0000-0000-0000-0000000000b3','fantome@t.be','{"prenom":"Fantôme"}'),
+ ('a0000000-0000-0000-0000-0000000000b4','p1@t.be','{"prenom":"P1"}'),
+ ('a0000000-0000-0000-0000-0000000000b5','p2@t.be','{"prenom":"P2"}');
+do $$ declare i int; begin
+  for i in 1..2 loop
+    perform set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-0000000000b3',true);
+    insert into public.rides(id,sport,leader,lieu,jour,heure,duree,allure,max) values
+      (('ac000000-0000-0000-0000-00000000000' || i)::uuid,'velo','a0000000-0000-0000-0000-0000000000b3','namur',current_date+1,'09:00',2,28,10);
+    insert into public.ride_members(ride_id,user_id) values (('ac000000-0000-0000-0000-00000000000' || i)::uuid,'a0000000-0000-0000-0000-0000000000b4'),
+                                                            (('ac000000-0000-0000-0000-00000000000' || i)::uuid,'a0000000-0000-0000-0000-0000000000b5');
+    perform set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000001',true);
+    perform set_config('request.jwt.claims','{"sub":"a0000000-0000-0000-0000-000000000001","aal":"aal2"}',true);
+    update public.rides set jour = current_date - 2 where id = ('ac000000-0000-0000-0000-00000000000' || i)::uuid;
+  end loop;
+end $$;
+set local role authenticated;
+do $$ declare i int; r text; begin
+  for i in 1..2 loop
+    foreach r in array array['a0000000-0000-0000-0000-0000000000b4','a0000000-0000-0000-0000-0000000000b5'] loop
+      perform set_config('request.jwt.claim.sub', r, true);
+      perform set_config('request.jwt.claims', '{"sub":"' || r || '","aal":"aal1"}', true);
+      insert into public.ride_presence(ride_id,target,present) values (('ac000000-0000-0000-0000-00000000000' || i)::uuid,'a0000000-0000-0000-0000-0000000000b3',false);
+    end loop;
+    if i = 1 and exists (select 1 from public.account_holds where user_id = 'a0000000-0000-0000-0000-0000000000b3') then
+      raise exception 'FAILLE 18g : pause dès la première absence (la membre la voit)'; end if;
+  end loop;
+  perform set_config('request.jwt.claim.sub', 'a0000000-0000-0000-0000-0000000000b3', true);
+  perform set_config('request.jwt.claims', '{"sub":"a0000000-0000-0000-0000-0000000000b3","aal":"aal1"}', true);
+  if (select reason from public.account_holds where user_id = auth.uid()) is distinct from 'ghost' then
+    raise exception 'FAILLE 18g : absent sur 2 sorties sans pause'; end if;
+  raise notice 'OK 18g : absent 2 fois : pause, visible par le membre lui-même';
+  begin
+    insert into public.rides(sport,leader,lieu,jour,heure,duree,allure,max) values ('velo',auth.uid(),'namur',current_date+2,'09:00',2,28,10);
+    raise exception 'FAILLE 18h : un compte en pause publie';
+  exception when check_violation then if sqlerrm not like 'SG_HOLD%' then raise; end if; raise notice 'OK 18h : compte en pause : pas de publication';
+  end;
+  begin perform public.sg_admin_hold(auth.uid(), false); raise exception 'FAILLE 18i : un membre lève sa propre pause';
+  exception when insufficient_privilege then raise notice 'OK 18i : seule l''équipe lève une pause'; end;
+  perform set_config('request.jwt.claim.sub', 'a0000000-0000-0000-0000-000000000003', true);
+  if exists (select 1 from public.account_holds) then raise exception 'FAILLE 18j : un membre voit la pause d''un autre'; end if;
+  raise notice 'OK 18j : la pause d''un membre reste privée';
+end $$;
+-- L'équipe : voit la pause et l'e-mail non confirmé, lève la pause, suspend avec annulation des groupes
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000001',true);
+select set_config('request.jwt.claims','{"sub":"a0000000-0000-0000-0000-000000000001","aal":"aal2"}',true);
+do $$ declare r record; n int; begin
+  select * into r from public.sg_admin_members() m where m.id = 'a0000000-0000-0000-0000-0000000000b3';
+  if r.pause is distinct from 'ghost' then raise exception 'FAILLE 18k : l''équipe ne voit pas la pause %', r; end if;
+  select * into r from public.sg_admin_members() m where m.id = 'a0000000-0000-0000-0000-0000000000b1';
+  if r.email_ok then raise exception 'FAILLE 18k : e-mail non confirmé montré comme confirmé'; end if;
+  perform public.sg_admin_hold('a0000000-0000-0000-0000-0000000000b3', false);
+  if exists (select 1 from public.account_holds where user_id = 'a0000000-0000-0000-0000-0000000000b3') then raise exception 'FAILLE 18k : pause non levée'; end if;
+  n := public.sg_admin_hold('a0000000-0000-0000-0000-0000000000b2', true, 'Faux profil', true);
+  if n <> 2 or exists (select 1 from public.rides where leader = 'a0000000-0000-0000-0000-0000000000b2' and not cancelled)
+     or exists (select 1 from public.ride_members m join public.rides x on x.id = m.ride_id where m.user_id = 'a0000000-0000-0000-0000-0000000000b2' and x.leader <> m.user_id) then
+    raise exception 'FAILLE 18l : groupes du compte suspendu encore ouverts (n=%)', n; end if;
+  raise notice 'OK 18k-l : l''équipe voit, lève, suspend et annule les groupes à venir';
+end $$;
+-- Vague d'inscriptions : au-delà de hour_max comptes en 1 h, les suivants attendent l'équipe ; « valider chaque compte » aussi
+reset role;
+update public.app_settings set value = value || '{"hour_max":1}' where key = 'anti_bot';
+insert into auth.users(id,email,raw_user_meta_data) values ('a0000000-0000-0000-0000-0000000000b6','vague@t.be','{"prenom":"Vague"}');
+update public.app_settings set value = value || '{"hour_max":999,"review_all":true}' where key = 'anti_bot';
+insert into auth.users(id,email,raw_user_meta_data) values ('a0000000-0000-0000-0000-0000000000b7','valide@t.be','{"prenom":"Valide"}');
+do $$ begin
+  if (select reason from public.account_holds where user_id = 'a0000000-0000-0000-0000-0000000000b6') is distinct from 'wave'
+     or (select reason from public.account_holds where user_id = 'a0000000-0000-0000-0000-0000000000b7') is distinct from 'review' then
+    raise exception 'FAILLE 18m : vague d''inscriptions ou validation par l''équipe sans effet'; end if;
+  raise notice 'OK 18m : vague d''inscriptions et « valider chaque compte » mettent en attente';
+end $$;
 rollback;
