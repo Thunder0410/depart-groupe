@@ -290,7 +290,7 @@ function SG_MMENU(){
   sheet.setAttribute("aria-label", L.menu);
   sheet.querySelector(".sgm-t").textContent = L.menu;
   sheet.querySelector(".sgm-x").setAttribute("aria-label", L.close); sheet.querySelector(".sgm-x").textContent = "×";
-  sheet.querySelector(".sgm-k-lang").textContent = L.lang; sheet.querySelector(".sgm-k-demo").textContent = L.account + " · " + L.demo;
+  sheet.querySelector(".sgm-k-lang").textContent = L.lang; sheet.querySelector(".sgm-k-demo").textContent = typeof SG_LIVE_ON !== "undefined" && SG_LIVE_ON ? L.account : L.account + " · " + L.demo;  /* vrais comptes : pas de « Démo » */
   SG_MPLACE();
 }
 var _renderMenu = render;
@@ -299,8 +299,10 @@ render = function(){ _renderMenu.apply(this, arguments); SG_MMENU(); };
 /* ---------- Bandeaux fixes sur mobile (sous 960 px) ----------
    Haut : menu d'options à gauche, logo et sport choisi au centre (un appui ouvre le menu sur la liste des sports), cloche à droite.
    Bas : 5 boutons de navigation (Accueil, Mes sorties, publier au centre, Défis, Records). Seul le milieu défile. */
-var SG_BTXT = {fr:{sport:"Sport", rec:"Records", change:"Changer de sport"}, nl:{sport:"Sport", rec:"Records", change:"Sport wijzigen"},
-  en:{sport:"Sport", rec:"Records", change:"Change sport"}, de:{sport:"Sport", rec:"Rekorde", change:"Sportart wechseln"}};
+var SG_BTXT = {fr:{sport:"Sport", rec:"Records", week:"Ma semaine", change:"Changer de sport"}, nl:{sport:"Sport", rec:"Records", week:"Mijn week", change:"Sport wijzigen"},
+  en:{sport:"Sport", rec:"Records", week:"My week", change:"Change sport"}, de:{sport:"Sport", rec:"Rekorde", week:"Meine Woche", change:"Sportart wechseln"}};
+/* Pendant le test entre amis, le 5e bouton mène à « Ma semaine » (cœur du test) : « Records » serait vide pour un nouveau venu */
+var SG_TAB5_WEEK = typeof SG_MODE !== "undefined" && SG_MODE === "test";
 var SG_REC = false;
 function SG_SHORT(k){ var n = SPORTS[k].name[LANG]; return n.length > 9 ? n.split(" ")[0] : n; }
 function SG_BANDS(){
@@ -339,9 +341,11 @@ function SG_BANDS(){
   if (bar && !bar.querySelector(".sgb-rec")) {
     var links = [].slice.call(bar.children); /* accueil, publier, défis, mes sorties */
     if (links.length === 4) {
-      var rec = document.createElement("a"); rec.href = "#mes-sorties"; rec.className = "sgb-rec";
-      rec.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="6"/><path d="m9 14.5-1.5 7L12 19l4.5 2.5-1.5-7"/><path d="m12 6.3.9 1.8 2 .3-1.4 1.4.3 2-1.8-.9-1.8.9.3-2-1.4-1.4 2-.3z"/></svg>' + B.rec;
-      rec.addEventListener("click", function(){ SG_REC = true; if (location.hash === "#mes-sorties") SG_GOREC(); });
+      var rec = document.createElement("a"); rec.href = SG_TAB5_WEEK ? "#semaine" : "#mes-sorties"; rec.className = "sgb-rec";
+      rec.innerHTML = SG_TAB5_WEEK
+        ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/><path d="m8.5 15 2.2 2.2 4.8-4.7"/></svg>' + B.week
+        : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="6"/><path d="m9 14.5-1.5 7L12 19l4.5 2.5-1.5-7"/><path d="m12 6.3.9 1.8 2 .3-1.4 1.4.3 2-1.8-.9-1.8.9.3-2-1.4-1.4 2-.3z"/></svg>' + B.rec;
+      if (!SG_TAB5_WEEK) rec.addEventListener("click", function(){ SG_REC = true; if (location.hash === "#mes-sorties") SG_GOREC(); });
       bar.append(links[0], links[3], links[1], links[2], rec);
       bar.classList.add("sgb-five");
     }
