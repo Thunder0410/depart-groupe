@@ -28,7 +28,11 @@ TAGS = {"velo": "Bike", "course": "Run", "rando": "Hike", "natation": "Swim", "m
 THEME = {"velo": ("#1f4e79", "#eef1f4"), "course": ("#9e2c15", "#f6f1ef"), "rando": ("#24532f", "#eef2ec"),
          "natation": ("#075264", "#edf4f5"), "muscu": ("#3a2585", "#f1eff7"), "padel": ("#8e1046", "#f8eff3")}
 # Identités visuelles (sports/identities.css) : "teal" (Deep Teal), "indigo" (Electric Indigo), "mineral" (Mineral Performance), "orig" (actuelle).
-# Phase de test : DA_SWITCH = True affiche le sélecteur. Version officielle : DA_SWITCH = False et DA_DEFAULT = l'identité retenue.
+# Phase de test : DA_SWITCH = True
+# Réglage des fonctions (sports/flags.js, docs/feature-flags.md) : "test" = périmètre réduit du test entre amis
+# (vélo et padel, fonctions secondaires éteintes), "complet" = tout allumé. L'admin rallume ensuite fonction par fonction.
+MODE = os.environ.get("SG_MODE", "test")
+FROZEN = ["course", "rando", "natation", "muscu"]   # sports gelés en mode test (même liste que sports/flags.js) affiche le sélecteur. Version officielle : DA_SWITCH = False et DA_DEFAULT = l'identité retenue.
 DA_SWITCH = True
 DA_DEFAULT = "teal"
 DA_FONTS = ("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400..700&family=Manrope:wght@400..800"
@@ -170,6 +174,13 @@ def build(src, sport, mode, depth):
     html = patch(html, 'T("ridesAt")(ME.cible,12)', 'T("ridesAt")(ME.cible,SG_LIVE_ON?(TRUST.n||0):12)', "test : mes sorties de groupe")
     html = patch(html, "esc(RDVS[0].spot)", 'esc((RDVS[0]||{spot:""}).spot)', "test : aucun RDV")
 
+    # Réglage des fonctions (sports/flags.js) : effets cachés de la confiance détaillée coupés quand elle est éteinte
+    html = patch(html, '`${isEv(g)?"":`<p class="hint">${T("joinTrust")', '`${isEv(g)||!SG_ON("confiance")?"":`<p class="hint">${T("joinTrust")', "drapeau : confiance à l'inscription", required=True)
+    html = patch(html, "if(g.membres.some(m=>SENS[key(m)]===TRUST.lowCrit))", 'if(SG_ON("confiance")&&g.membres.some(m=>SENS[key(m)]===TRUST.lowCrit))', "drapeau : tri par sensibilités", required=True)
+    html = patch(html, "const low=profLow(d);", 'const low=SG_ON("confiance")?profLow(d):0;', "drapeau : profil de roulage", required=True)
+    html = patch(html, "const dd=Math.abs(g.duree-d.duree); s-=dd*14;\n  why.push(", "const dd=d.anyDur?0:Math.abs(g.duree-d.duree); s-=dd*14;\n  if(!d.anyDur)why.push(", "accueil à une question : durée libre", required=True)
+    html = patch(html, "if(!!d.virt!==isVirt(g)) return null;", 'if(!!d.virt!==isVirt(g)) return null;\n  if(isVirt(g)&&!SG_ON("virtuel")) return null;', "drapeau : virtuel dans la recherche", required=True)
+
     # 3. Styles : couleurs par sport + photo d'accueil (photo si présente, sinon illustration)
     css = (HERE / "layer.css").read_text() + "\n" + (HERE / "profile.css").read_text() + "\n" + (HERE / "live.css").read_text() + "\n" + identities_css()
     if not DA_SWITCH:  # version officielle : pas de styles du sélecteur
@@ -207,7 +218,8 @@ def build(src, sport, mode, depth):
     # 4. Couche sport, juste avant le premier affichage
     cfg = {"mode": mode, "sport": sport, "brand": BRAND, "links": links}
     live_cfg = ("var SG_SUPABASE = " + json.dumps(LIVE) + ";\n") if (mode == "pages" and LIVE["url"]) else ""
-    layer = ("var SPORT_BUILD = " + json.dumps(cfg, ensure_ascii=False) + ";\n"
+    layer = ("var SG_MODE_BUILD = " + json.dumps(MODE) + ";\n" + (HERE / "flags.js").read_text() + "\n"
+             "var SPORT_BUILD = " + json.dumps(cfg, ensure_ascii=False) + ";\n"
              "var SPORT_EMBLEM = " + json.dumps(emblems, ensure_ascii=False) + ";\n"
              + (HERE / "layer.js").read_text().replace(
                  "/* ---------- Application des données et textes ---------- */",
@@ -215,7 +227,9 @@ def build(src, sport, mode, depth):
              + "\nvar LEGAL_DOCS = " + json.dumps({f.stem: f.read_text() for f in sorted((HERE / "legal").glob("*.html"))}, ensure_ascii=False).replace("</", "<\\/") + ";\n"
              + (HERE / "legal.js").read_text() + "\n" + (HERE / "account.js").read_text() + "\n" + (HERE / "refs.js").read_text() + "\n" + (HERE / "finance.js").read_text() + "\n" + (HERE / "design.js").read_text()
              + "\n" + (HERE / "profile.js").read_text() + "\n" + (HERE / "photo.js").read_text()
-             + "\n" + live_cfg + (HERE / "live.js").read_text())
+             + "\n" + live_cfg + (HERE / "live.js").read_text()
+             + "\n" + (HERE / "accueil.js").read_text()
+             + "\nSG_FLAGS_INSTALL();\n")
     html = patch(html, 'window.addEventListener("hashchange",render);',
                  layer + '\nwindow.addEventListener("hashchange",render);', "injection", required=True)
     if DA_SWITCH:
@@ -267,7 +281,7 @@ def main():
         if mode == "pages":
             (path.parent / "manifest.webmanifest").write_text(manifest(sport, depth))
             (path.parent / "sw.js").write_text(service_worker(sport))
-    (ROOT / "sitemap.xml").write_text(seo.sitemap(SPORTS))
+    (ROOT / "sitemap.xml").write_text(seo.sitemap([s for s in SPORTS if MODE != "test" or s not in FROZEN]))
     (ROOT / "robots.txt").write_text(seo.robots())
     print("écrit sitemap.xml, robots.txt")
     for w in sorted(set(warnings)):

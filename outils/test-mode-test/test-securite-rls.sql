@@ -403,4 +403,229 @@ do $$ begin
     raise exception 'FAILLE 9e : l''admin ne voit pas les fictifs'; end if;
   raise notice 'OK 9e : l''admin voit les fictifs';
 end $$;
+-- 10. Réglage des fonctions (drapeaux) : lisible par tous, modifiable par l'admin seulement
+reset role;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000006',true);
+select set_config('request.jwt.claims','{"sub":"a0000000-0000-0000-0000-000000000006","aal":"aal1"}',true);
+update public.app_settings set value = '{"plus":{"on":true}}' where key = 'features';
+reset role;
+do $$ begin
+  if (select value from public.app_settings where key = 'features') ? 'plus' then
+    raise exception 'FAILLE 10 : un membre rallume une fonction pour tout le site'; end if;
+  raise notice 'OK 10 : un membre ne peut pas changer le réglage des fonctions';
+end $$;
+set local role anon;
+do $$ begin
+  if not exists (select 1 from public.app_settings where key = 'features') then raise exception 'FAILLE 10b : réglage illisible sans compte'; end if;
+  raise notice 'OK 10b : réglage des fonctions lisible sans compte';
+end $$;
+reset role;
+-- 11. Ambiance : « C'est la guerre » (4) n'existe plus
+set local role authenticated;
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000006',true);
+select set_config('request.jwt.claims','{"sub":"a0000000-0000-0000-0000-000000000006","aal":"aal1"}',true);
+do $$ begin
+  begin
+    insert into public.rides(sport,lieu,jour,heure,duree,allure,max,nerv) values ('velo','namur',current_date+2,'09:00',2,28,10,4);
+    raise exception 'FAILLE 11 : sortie publiée avec l''ambiance « C''est la guerre »';
+  exception when check_violation then null; end;
+  raise notice 'OK 11 : ambiance limitée à « Nerveux »';
+end $$;
+reset role;
+-- 12. « Comment me reconnaître » : 80 caractères au plus, visible des seuls membres de la même sortie (01/12/2026)
+-- sortie dédiée : chef Ami1 (5), membre Ami2 (6)
+set local session_replication_role = replica;
+insert into public.rides(id,sport,leader,lieu,jour,heure,duree,allure,max) values ('e0000000-0000-0000-0000-000000000001','velo','a0000000-0000-0000-0000-000000000005','namur',current_date+6,'09:00',2,28,10);
+insert into public.ride_members(ride_id,user_id) values ('e0000000-0000-0000-0000-000000000001','a0000000-0000-0000-0000-000000000005'),('e0000000-0000-0000-0000-000000000001','a0000000-0000-0000-0000-000000000006');
+set local session_replication_role = origin;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000005',true);
+select set_config('request.jwt.claims','{"sub":"a0000000-0000-0000-0000-000000000005","aal":"aal1"}',true);
+update public.private_profiles set settings = settings || jsonb_build_object('look', '  Maillot rouge, vélo gris ' || repeat('x', 200)) where id = auth.uid();
+do $$ declare l text; begin
+  select settings->>'look' into l from public.private_profiles where id = auth.uid();
+  if l is null or char_length(l) <> 80 or l not like 'Maillot rouge%' then raise exception 'FAILLE 12 : « Comment me reconnaître » non limité (%)', l; end if;
+  raise notice 'OK 12 : « Comment me reconnaître » nettoyé et limité à 80 caractères';
+end $$;
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000006',true);
+select set_config('request.jwt.claims','{"sub":"a0000000-0000-0000-0000-000000000006","aal":"aal1"}',true);
+do $$ begin
+  if not exists (select 1 from public.sg_ride_faces('e0000000-0000-0000-0000-000000000001') where id = 'a0000000-0000-0000-0000-000000000005' and look like 'Maillot rouge%') then
+    raise exception 'FAILLE 12b : un membre de la sortie ne voit pas comment reconnaître le chef de file'; end if;
+  raise notice 'OK 12b : un membre de la sortie voit « Comment me reconnaître »';
+end $$;
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000003',true);
+select set_config('request.jwt.claims','{"sub":"a0000000-0000-0000-0000-000000000003","aal":"aal1"}',true);
+do $$ begin
+  if exists (select 1 from public.sg_ride_faces('e0000000-0000-0000-0000-000000000001')) then
+    raise exception 'FAILLE 12c : « Comment me reconnaître » lu par quelqu''un hors de la sortie'; end if;
+  raise notice 'OK 12c : hors de la sortie, rien n''est lisible';
+end $$;
+reset role;
+set local role anon;
+do $$ begin
+  begin perform public.sg_ride_faces('e0000000-0000-0000-0000-000000000001'); raise exception 'FAILLE 12d : « Comment me reconnaître » lisible sans compte';
+  exception when insufficient_privilege then raise notice 'OK 12d : rien sans compte'; end;
+end $$;
+reset role;
+-- 13. Photo : plus de « visible par tous » ; seulement soi-même et les membres d'une même sortie
+insert into storage.objects(bucket_id,name) values ('avatars','a0000000-0000-0000-0000-000000000005/avatar-test.jpg');
+set local session_replication_role = replica;
+update public.profiles set photo_path = 'a0000000-0000-0000-0000-000000000005/avatar-test.jpg', photo_vis = 0 where id = 'a0000000-0000-0000-0000-000000000005';
+set local session_replication_role = origin;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000003',true);
+select set_config('request.jwt.claims','{"sub":"a0000000-0000-0000-0000-000000000003","aal":"aal1"}',true);
+do $$ begin
+  if exists (select 1 from storage.objects where name = 'a0000000-0000-0000-0000-000000000005/avatar-test.jpg') then
+    raise exception 'FAILLE 13 : photo vue par un membre qui n''a jamais roulé avec la personne (ancien « tous »)'; end if;
+  raise notice 'OK 13 : photo invisible hors des sorties communes, même avec l''ancien réglage « tous »';
+end $$;
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000006',true);
+select set_config('request.jwt.claims','{"sub":"a0000000-0000-0000-0000-000000000006","aal":"aal1"}',true);
+do $$ begin
+  if not exists (select 1 from storage.objects where name = 'a0000000-0000-0000-0000-000000000005/avatar-test.jpg') then
+    raise exception 'FAILLE 13b : un membre de la même sortie ne voit pas la photo'; end if;
+  raise notice 'OK 13b : photo visible d''un membre de la même sortie';
+end $$;
+reset role;
+-- 14. Indicateurs du test : sorties voulues et présences écrites par soi-même, lues par l'équipe seule
+set local role authenticated;
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000006',true);
+select set_config('request.jwt.claims','{"sub":"a0000000-0000-0000-0000-000000000006","aal":"aal1"}',true);
+insert into public.ride_wishes(user_id,sport,jour,heure,lieu) values ('a0000000-0000-0000-0000-000000000003','velo',current_date+1,'09:00','namur');
+reset role;
+insert into public.ride_wishes(user_id,sport,jour,heure,lieu) select 'a0000000-0000-0000-0000-000000000002','velo',current_date+1,'09:00','namur';
+set local role authenticated;
+do $$ begin
+  if exists (select 1 from public.ride_wishes where user_id <> auth.uid()) then raise exception 'FAILLE 14 : un membre lit les sorties voulues des autres'; end if;
+  raise notice 'OK 14 : un membre ne lit que ses propres sorties voulues';
+end $$;
+reset role;
+do $$ begin
+  if exists (select 1 from public.ride_wishes where user_id = 'a0000000-0000-0000-0000-000000000003') then raise exception 'FAILLE 14b : sortie voulue écrite au nom d''un autre'; end if;
+  raise notice 'OK 14b : la sortie voulue est toujours au nom de qui l''écrit';
+end $$;
+-- présence : seulement un membre d'une sortie terminée
+set local session_replication_role = replica;
+insert into public.rides(id,sport,leader,lieu,jour,heure,duree,allure,max) values ('e0000000-0000-0000-0000-000000000002','velo','a0000000-0000-0000-0000-000000000005','namur',current_date-1,'09:00',2,28,10);
+insert into public.ride_members(ride_id,user_id) values ('e0000000-0000-0000-0000-000000000002','a0000000-0000-0000-0000-000000000005'),('e0000000-0000-0000-0000-000000000002','a0000000-0000-0000-0000-000000000006');
+set local session_replication_role = origin;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000003',true);
+select set_config('request.jwt.claims','{"sub":"a0000000-0000-0000-0000-000000000003","aal":"aal1"}',true);
+do $$ begin
+  begin
+    insert into public.ride_presence(ride_id,target,present) values ('e0000000-0000-0000-0000-000000000002','a0000000-0000-0000-0000-000000000005',false);
+    raise exception 'FAILLE 14c : présence déclarée par quelqu''un hors de la sortie';
+  exception when check_violation then null; end;
+  raise notice 'OK 14c : présence réservée aux membres de la sortie';
+  begin perform public.sg_admin_kpis('velo', 4); raise exception 'FAILLE 14d : indicateurs ouverts à un membre';
+  exception when insufficient_privilege then raise notice 'OK 14d : indicateurs réservés à l''équipe'; end;
+end $$;
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000006',true);
+select set_config('request.jwt.claims','{"sub":"a0000000-0000-0000-0000-000000000006","aal":"aal1"}',true);
+insert into public.ride_presence(ride_id,target,present) values ('e0000000-0000-0000-0000-000000000002','a0000000-0000-0000-0000-000000000005',true);
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000001',true);
+select set_config('request.jwt.claims','{"sub":"a0000000-0000-0000-0000-000000000001","aal":"aal2"}',true);
+do $$ declare k jsonb; begin
+  k := public.sg_admin_kpis('velo', 2);
+  if jsonb_array_length(k->'weeks') <> 2 or not exists (select 1 from jsonb_array_elements(k->'weeks') e where (e->>'departed')::int >= 1) then
+    raise exception 'FAILLE 14e : indicateurs faux pour l''équipe %', k; end if;
+  raise notice 'OK 14e : l''équipe voit les indicateurs (groupe parti compté)';
+end $$;
+reset role;
+-- 15. Avis des testeurs : écrits par soi-même, lus par soi-même et l'équipe ; moyennes réservées à l'équipe
+delete from public.feature_ratings;  -- base de test partagée avec les scénarios Playwright (annulé à la fin)
+set local role authenticated;
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000006',true);
+select set_config('request.jwt.claims','{"sub":"a0000000-0000-0000-0000-000000000006","aal":"aal1"}',true);
+insert into public.feature_ratings(user_id,cercle,feature,stage,score,comment) values ('a0000000-0000-0000-0000-000000000003','velo','accueil','decouverte',5,'  bien  ');
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000003',true);
+select set_config('request.jwt.claims','{"sub":"a0000000-0000-0000-0000-000000000003","aal":"aal1"}',true);
+do $$ begin
+  if exists (select 1 from public.feature_ratings) then raise exception 'FAILLE 15 : avis d''un autre membre lisible (ou écrit à son nom)'; end if;
+  raise notice 'OK 15 : un avis est toujours au nom de qui l''écrit et invisible des autres membres';
+  begin
+    insert into public.feature_ratings(cercle,feature,stage,score) values ('velo','accueil','decouverte',9);
+    raise exception 'FAILLE 15b : note hors de 1 à 5';
+  exception when check_violation then null; end;
+  raise notice 'OK 15b : note limitée de 1 à 5';
+  begin perform public.sg_admin_ratings('velo'); raise exception 'FAILLE 15c : moyennes ouvertes à un membre';
+  exception when insufficient_privilege then raise notice 'OK 15c : moyennes réservées à l''équipe'; end;
+end $$;
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000001',true);
+select set_config('request.jwt.claims','{"sub":"a0000000-0000-0000-0000-000000000001","aal":"aal2"}',true);
+do $$ begin
+  if not exists (select 1 from public.sg_admin_ratings('velo') where feature = 'accueil' and answers = 1 and average = 5 and comments = array['bien']) then
+    raise exception 'FAILLE 15d : moyennes fausses pour l''équipe'; end if;
+  raise notice 'OK 15d : l''équipe voit la moyenne et le mot, sans nom';
+end $$;
+reset role;
+-- 16. Padel : parties de 4 formées par la base (niveau ± 1, même créneau, 15 km, sans évités), jamais d'inscription à la place d'un autre
+delete from public.rides where sport = 'padel'; delete from public.dispos where sport = 'padel';  -- base partagée avec les scénarios Playwright (annulé à la fin)
+insert into auth.users(id,email,raw_user_meta_data,last_sign_in_at) values
+ ('f0000000-0000-0000-0000-000000000001','pa@t.be','{"prenom":"PA","levels":{"padel":3}}', now()),
+ ('f0000000-0000-0000-0000-000000000002','pb@t.be','{"prenom":"PB","levels":{"padel":2}}', now()),
+ ('f0000000-0000-0000-0000-000000000003','pc@t.be','{"prenom":"PC","levels":{"padel":3}}', now()),
+ ('f0000000-0000-0000-0000-000000000004','pd@t.be','{"prenom":"PD","levels":{"padel":4}}', now()),
+ ('f0000000-0000-0000-0000-000000000005','pe@t.be','{"prenom":"PE","levels":{"padel":5}}', now()),
+ ('f0000000-0000-0000-0000-000000000006','pf@t.be','{"prenom":"PF","levels":{"padel":3}}', now());
+insert into public.dispos(user_id,sport,jour,slot,lieu,lat,lng)
+ select id,'padel',current_date+5,0,'tournai',50.6056,3.3889 from auth.users where email in ('pa@t.be','pb@t.be','pc@t.be','pe@t.be','pf@t.be');
+insert into public.lists(owner,target,kind) values ('f0000000-0000-0000-0000-000000000001','f0000000-0000-0000-0000-000000000006','block');
+set local role authenticated;
+select set_config('request.jwt.claim.sub','f0000000-0000-0000-0000-000000000001',true);
+select set_config('request.jwt.claims','{"sub":"f0000000-0000-0000-0000-000000000001","aal":"aal1"}',true);
+do $$ declare r jsonb; begin
+  r := public.sg_padel_match(current_date+5, 0::smallint);
+  if r->>'status' <> 'attente' or (r->>'candidats')::int <> 0 then raise exception 'FAILLE 16 : partie ouverte à 3 loin du créneau, ou nombre révélé %', r; end if;
+  raise notice 'OK 16 : 2 joueurs compatibles seulement (PE trop fort, PF évité) : on attend, sans révéler de nombre';
+end $$;
+reset role;
+insert into public.dispos(user_id,sport,jour,slot,lieu,lat,lng) values ('f0000000-0000-0000-0000-000000000004','padel',current_date+5,0,'tournai',50.61,3.39);
+set local role authenticated;
+select set_config('request.jwt.claim.sub','f0000000-0000-0000-0000-000000000001',true);
+select set_config('request.jwt.claims','{"sub":"f0000000-0000-0000-0000-000000000001","aal":"aal1"}',true);
+do $$ declare r jsonb; begin
+  r := public.sg_padel_match(current_date+5, 0::smallint);
+  if r->>'status' <> 'ouverte' or (select count(*) from public.ride_members where ride_id = (r->>'ride')::uuid) <> 1
+     or (select max from public.rides where id = (r->>'ride')::uuid) <> 4 then raise exception 'FAILLE 16b : partie mal ouverte %', r; end if;
+  raise notice 'OK 16b : 3 joueurs compatibles : partie de 4 ouverte, seul le demandeur y est inscrit';
+end $$;
+select set_config('request.jwt.claim.sub','f0000000-0000-0000-0000-000000000002',true);
+select set_config('request.jwt.claims','{"sub":"f0000000-0000-0000-0000-000000000002","aal":"aal1"}',true);
+do $$ declare r jsonb; begin
+  r := public.sg_padel_match(current_date+5, 0::smallint);
+  if r->>'status' <> 'rejoint' then raise exception 'FAILLE 16c : PB (niveau 2) ne rejoint pas la partie de PA (3) %', r; end if;
+  raise notice 'OK 16c : niveau proche : PB rejoint la partie';
+end $$;
+select set_config('request.jwt.claim.sub','f0000000-0000-0000-0000-000000000005',true);
+select set_config('request.jwt.claims','{"sub":"f0000000-0000-0000-0000-000000000005","aal":"aal1"}',true);
+do $$ declare r jsonb; begin
+  r := public.sg_padel_match(current_date+5, 0::smallint);
+  if r->>'status' in ('rejoint','deja') then raise exception 'FAILLE 16d : PE (niveau 5) placé avec des niveaux 2 et 3 %', r; end if;
+  raise notice 'OK 16d : niveau trop éloigné : PE n''est pas placé dans cette partie';
+end $$;
+select set_config('request.jwt.claim.sub','f0000000-0000-0000-0000-000000000006',true);
+select set_config('request.jwt.claims','{"sub":"f0000000-0000-0000-0000-000000000006","aal":"aal1"}',true);
+do $$ declare r jsonb; begin
+  r := public.sg_padel_match(current_date+5, 0::smallint);
+  if r->>'status' in ('rejoint','deja') then raise exception 'FAILLE 16e : PF placé avec PA qui l''évite %', r; end if;
+  raise notice 'OK 16e : PF n''est jamais placé avec quelqu''un qui l''évite';
+end $$;
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000003',true);
+select set_config('request.jwt.claims','{"sub":"a0000000-0000-0000-0000-000000000003","aal":"aal1"}',true);
+do $$ begin
+  begin perform public.sg_padel_match(current_date+5, 0::smallint); raise exception 'FAILLE 16f : partie demandée sans disponibilité';
+  exception when check_violation then raise notice 'OK 16f : il faut avoir indiqué sa disponibilité'; end;
+end $$;
+reset role;
+set local role anon;
+do $$ begin
+  begin perform public.sg_padel_match(current_date+5, 0::smallint); raise exception 'FAILLE 16g : partie demandée sans compte';
+  exception when insufficient_privilege then raise notice 'OK 16g : rien sans compte'; end;
+end $$;
+reset role;
 rollback;

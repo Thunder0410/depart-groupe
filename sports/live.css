@@ -166,3 +166,43 @@ input.mf-code{font-size:1.4rem;letter-spacing:.3em;font-variant-numeric:tabular-
 .iv-h{font-size:12.5px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin:8px 0 0}
 .iv-star{color:var(--warn)}
 .iv-q{width:100%}
+/* Section « Bientôt sur SportsGroup » et réglage des fonctions (sports/flags.js) */
+.sg-soon summary{cursor:pointer;list-style:revert}
+.sg-soon .sg-soon-list{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:10px}
+.sg-soon .sg-soon-list li{display:grid;gap:2px;font-size:14.5px}
+.sg-soon .sg-soon-list b{font-size:14px}
+.sg-flag-row{align-items:center;cursor:pointer}
+.sg-flag-row input{width:22px;height:22px}
+.sg-frozen h1{margin:4px 0}
+/* Accueil à une seule question (sports/accueil.js) */
+.sg-hq-hero h1{margin:6px 0 4px}
+.sg-hq-form{gap:12px}
+.sg-hq-form .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sg-hq-form select,.sg-hq-form input[type=time]{width:100%}
+.sg-hq-item{position:relative;display:grid;gap:4px}
+.sg-hq-kind{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.sg-hq-item .score{position:absolute;right:12px;top:26px;z-index:1;font-size:13px}
+.score.lo{background:var(--line, #e3e6ea);color:var(--muted)}
+.sg-hq-rdv{text-decoration:none;color:inherit}
+.sg-hq-see{font-size:13.5px;font-weight:600;color:var(--brand)}
+.sg-hq-alt{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;font-size:14.5px}
+.sg-hq-alt a{color:var(--brand);font-weight:600;text-decoration:none}
+.sg-look{color:var(--muted);font-size:13px}
+.sg-hq-nudge{display:flex;flex-direction:column;gap:10px;font-size:14.5px}
+.sg-pres{display:flex;gap:8px;align-items:center;font-size:14px;margin:6px 0 2px}
+.kpi-tabs{margin:4px 0}
+.adm-dispo.kpi td small{color:var(--muted);font-weight:400}
+.kpi-ok{color:var(--ok, #1e8a5a);font-weight:700}
+.kpi-ko{color:var(--warn, #b5531b);font-weight:700}
+.sg-fr.card{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:60;max-width:440px;margin:0 auto;display:flex;flex-direction:column;gap:6px;padding:12px 14px;background:var(--surface, #fff);backdrop-filter:none;box-shadow:0 10px 30px rgba(0,0,0,.22);font-size:14px}
+.sg-fr p{margin:0;font-size:14px;line-height:1.35}
+.sg-fr-more{display:flex;flex-direction:column;gap:4px}
+.sg-fr-link{background:none;border:0;padding:10px 8px;min-height:40px;font:inherit;font-size:13.5px;color:var(--muted);text-decoration:underline;cursor:pointer}
+.sg-fr-send{padding:8px 18px;min-height:40px}
+.sg-fr-sc{display:flex;gap:6px}
+.sg-fr-sc button{flex:1;min-height:40px;border-radius:10px;border:1px solid var(--line, #ccd);background:var(--card, #fff);font:inherit;font-weight:700;cursor:pointer}
+.sg-fr-sc button[aria-checked="true"]{background:var(--brand, #1f4e79);color:#fff;border-color:transparent}
+.sg-fr-ends{display:flex;justify-content:space-between;color:var(--muted)}
+.sg-fr textarea{width:100%;font:inherit;padding:8px;border-radius:10px;border:1px solid var(--line, #ccd)}
+.sg-fr-act{display:flex;gap:4px;align-items:center;justify-content:flex-end}
+@media (min-width:900px){.sg-fr{bottom:20px;left:auto;right:20px}}

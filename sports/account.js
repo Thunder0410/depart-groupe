@@ -95,10 +95,21 @@ function SG_DRAFT_READ(el){ var v = function(id){ var i = el.querySelector("#" +
   return Object.assign({}, SG_DRAFT, {prenom:v("a-first"), nom:v("a-last"), email:v("a-email"), age:v("a-age"), terms:v("a-terms"), news:v("a-news")}); }
 var SG_STRAVA_BTN = function(){ return '<button type="button" class="sga-strava" data-strava><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M15.4 17.9l-2.1-4.1h-3.1l5.2 10.2 5.2-10.2h-3.1zM10.2 2L3.3 15.4h4.1l2.8-5.4 2.8 5.4h4.1z"/></svg>' + SG_A().strava + '</button><div class="sga-or"><span>' + SG_A().or + "</span></div>"; };
 
+/* « Comment me reconnaître » (docs/strategie-test.md, décision 4) : texte court, montré seulement aux membres d'une même sortie */
+var LOOK_L = {
+  fr:{lab:"Comment me reconnaître (facultatif)", ph:"Ex. : maillot rouge, vélo gris", hint:"Visible seulement des membres de tes sorties, une fois dans le même groupe. 80 caractères maximum."},
+  nl:{lab:"Hoe herken je mij (optioneel)", ph:"Bv.: rood shirt, grijze fiets", hint:"Enkel zichtbaar voor de leden van je ritten, zodra jullie in dezelfde groep zitten. Maximaal 80 tekens."},
+  en:{lab:"How to recognise me (optional)", ph:"E.g. red jersey, grey bike", hint:"Only visible to members of your rides, once you're in the same group. 80 characters max."},
+  de:{lab:"Woran man mich erkennt (freiwillig)", ph:"Z. B.: rotes Trikot, graues Rad", hint:"Nur für Mitglieder deiner Ausfahrten sichtbar, sobald ihr in derselben Gruppe seid. Höchstens 80 Zeichen."}
+};
+function LOOK_T(){ return LOOK_L[LANG] || LOOK_L.fr; }
+function LOOK_FIELD(id, val){ var L = LOOK_T(); return SG_FIELD(id, L.lab, "text", val || "", L.hint, 'maxlength="80" autocomplete="off" placeholder="' + SG_ESC(L.ph) + '"'); }
+function LOOK_READ(el, id){ var i = el.querySelector("#" + id); return i ? i.value.replace(/\s+/g, " ").trim().slice(0, 80) : undefined; }
+
 /* Inscription en 3 étapes */
 var SG_DRAFT = {}, SG_STEP = 1;
 function SG_SIGNUP(step, draft){
-  var A = SG_A(); SG_STEP = step; if (draft) SG_DRAFT = draft; if (step === 1 && !draft && !SG_DRAFT._started) SG_DRAFT = {_started:true, sports:[SPORT_KEY], levels:{}, region:"namur", lang:LANG};
+  var A = SG_A(); SG_STEP = step; if (draft) SG_DRAFT = draft; if (step === 1 && !draft && !SG_DRAFT._started) SG_DRAFT = {_started:true, sports:[SPORT_KEY], levels:{}, region:SG_MODE === "test" ? "tournai" : "namur", lang:LANG};
   var d = SG_DRAFT, body;
   if (step === 1) body = SG_STRAVA_BTN() +
     '<div class="sga-row">' + SG_FIELD("a-first", A.first, "text", d.prenom, "", 'autocomplete="given-name" required') + SG_FIELD("a-last", A.last, "text", d.nom, A.lastHint, 'autocomplete="family-name"') + "</div>" +
@@ -109,7 +120,7 @@ function SG_SIGNUP(step, draft){
     '<div class="sga-row"><label class="sga-f" for="a-region"><span>' + A.region + '</span><select id="a-region">' + Object.keys(LIEUX).map(function(k){ return '<option value="' + k + '"' + (k === d.region ? " selected" : "") + ">" + LIEUX[k].nom[LANG] + "</option>"; }).join("") + "</select></label>" +
     '<label class="sga-f" for="a-lang"><span>' + A.lang + '</span><select id="a-lang">' + [["fr","Français"],["nl","Nederlands"],["en","English"],["de","Deutsch"]].map(function(x){ return '<option value="' + x[0] + '"' + (x[0] === d.lang ? " selected" : "") + ">" + x[1] + "</option>"; }).join("") + "</select></label></div>";
   else body = d.sports.map(function(k){ var lv = d.levels[k] || 2;
-    return '<div class="sga-lv"><span class="sga-lvs">' + SPORT_EMBLEM[k] + SPORTS[k].name[LANG] + '</span><div class="sga-seg" role="radiogroup">' + A.levels.map(function(t, i){ return '<label><input type="radio" name="lv-' + k + '" value="' + (i + 1) + '"' + (lv === i + 1 ? " checked" : "") + "><span>" + t + "</span></label>"; }).join("") + "</div>" + (REF_FIELDS[k] ? '<details class="sga-refd"' + ((d.refs || {})[k] ? " open" : "") + "><summary>" + REF_T().title + " (" + REF_T().opt + ")</summary>" + SG_REF_FORM(k, (d.refs || {})[k], "su") + "</details>" : "") + "</div>"; }).join("");
+    return '<div class="sga-lv"><span class="sga-lvs">' + SPORT_EMBLEM[k] + SPORTS[k].name[LANG] + '</span><div class="sga-seg" role="radiogroup">' + A.levels.map(function(t, i){ return '<label><input type="radio" name="lv-' + k + '" value="' + (i + 1) + '"' + (lv === i + 1 ? " checked" : "") + "><span>" + t + "</span></label>"; }).join("") + "</div>" + (REF_FIELDS[k] ? '<details class="sga-refd"' + ((d.refs || {})[k] ? " open" : "") + "><summary>" + REF_T().title + " (" + REF_T().opt + ")</summary>" + SG_REF_FORM(k, (d.refs || {})[k], "su") + "</details>" : "") + "</div>"; }).join("") + LOOK_FIELD("a-look", d.look);
   var el = SG_PANEL(A.signup, '<p class="sga-step">' + A.step(step) + " · " + A["s" + step] + "</p>" + body +
     '<p class="sga-err" role="alert" hidden></p><div class="sga-actions">' + (step > 1 ? '<button type="button" class="btn btn-ghost" data-prev>' + A.back + "</button>" : "") +
     '<button type="button" class="btn btn-main" data-next>' + (step === 3 ? A.finish : A.next) + "</button></div>" +
@@ -131,8 +142,9 @@ function SG_SIGNUP(step, draft){
     } else {
       SG_DRAFT.sports.forEach(function(k){ var r = el.querySelector('input[name="lv-' + k + '"]:checked'); SG_DRAFT.levels[k] = r ? +r.value : 2; });
       SG_DRAFT.refs = {}; SG_DRAFT.sports.forEach(function(k){ if (REF_FIELDS[k]) { var rr = SG_REF_READ(el, k, "su"); if (rr) SG_DRAFT.refs[k] = rr; } });
-      var acc = {prenom:SG_DRAFT.prenom, nom:SG_DRAFT.nom || "", email:SG_DRAFT.email || "", news:!!SG_DRAFT.news, strava:!!SG_DRAFT.strava, sports:SG_DRAFT.sports, levels:SG_DRAFT.levels,
-        region:SG_DRAFT.region, lang:SG_DRAFT.lang, refs:SG_DRAFT.refs || {}, refVis:0, agenda:1, suggest:true, notifMail:!!SG_DRAFT.news, notifPush:true, notifFav:true, created:new Date().toISOString().slice(0, 10)};
+      var lk = LOOK_READ(el, "a-look"); if (lk) SG_DRAFT.look = lk;
+      var acc = {look:SG_DRAFT.look || "", prenom:SG_DRAFT.prenom, nom:SG_DRAFT.nom || "", email:SG_DRAFT.email || "", news:!!SG_DRAFT.news, strava:!!SG_DRAFT.strava, sports:SG_DRAFT.sports, levels:SG_DRAFT.levels,
+        region:SG_DRAFT.region, lang:SG_DRAFT.lang, refs:SG_DRAFT.refs || {}, refVis:1, agenda:1, suggest:true, notifMail:!!SG_DRAFT.news, notifPush:true, notifFav:true, created:new Date().toISOString().slice(0, 10)};
       SG_STORE(acc); SG_SET_SESSION(true); SG_DRAFT = {};
       document.getElementById("sglegal").hidden = true;
       if (acc.lang !== LANG) { LANG = acc.lang; try { localStorage.setItem("dg-lang", LANG); } catch(e) {} }
@@ -167,7 +179,7 @@ function SG_PROFILE(){
     '<div class="sga-head"><span class="sga-av big">' + SG_ESC(a.prenom.charAt(0).toUpperCase()) + "</span><div><b>" + SG_ESC(a.prenom) + " " + SG_ESC(a.nom ? a.nom.charAt(0) + "." : "") + "</b><small>" + A.since(fmtDate(a.created, {day:"numeric", month:"long", year:"numeric"})) + "</small></div></div>" +
     sec(A.pId, '<div class="sga-row">' + SG_FIELD("p-first", A.first, "text", a.prenom, "", 'autocomplete="given-name"') + SG_FIELD("p-last", A.last, "text", a.nom, A.lastHint, 'autocomplete="family-name"') + "</div>" + SG_FIELD("p-email", A.email, "email", a.email, "", 'autocomplete="email"') +
       '<div class="sga-row"><label class="sga-f" for="p-region"><span>' + A.region + '</span><select id="p-region">' + Object.keys(LIEUX).map(function(k){ return '<option value="' + k + '"' + (k === a.region ? " selected" : "") + ">" + LIEUX[k].nom[LANG] + "</option>"; }).join("") + "</select></label>" +
-      '<label class="sga-f" for="p-lang"><span>' + A.lang + '</span><select id="p-lang">' + [["fr","Français"],["nl","Nederlands"],["en","English"],["de","Deutsch"]].map(function(x){ return '<option value="' + x[0] + '"' + (x[0] === a.lang ? " selected" : "") + ">" + x[1] + "</option>"; }).join("") + "</select></label></div>") +
+      '<label class="sga-f" for="p-lang"><span>' + A.lang + '</span><select id="p-lang">' + [["fr","Français"],["nl","Nederlands"],["en","English"],["de","Deutsch"]].map(function(x){ return '<option value="' + x[0] + '"' + (x[0] === a.lang ? " selected" : "") + ">" + x[1] + "</option>"; }).join("") + "</select></label></div>" + LOOK_FIELD("p-look", a.look)) +
     sec(A.pSports, SG_SPORT_ORDER().map(function(k){ var on = a.sports.indexOf(k) >= 0, lv = a.levels[k] || 2;
       return '<div class="sga-lv"><label class="sga-lvs"><input type="checkbox" name="p-sport" value="' + k + '"' + (on ? " checked" : "") + ">" + SPORT_EMBLEM[k] + SPORTS[k].name[LANG] + '</label><div class="sga-seg">' + A.levels.map(function(t, i){ return '<label><input type="radio" name="plv-' + k + '" value="' + (i + 1) + '"' + (lv === i + 1 ? " checked" : "") + "><span>" + t + "</span></label>"; }).join("") + "</div></div>"; }).join("")) +
     sec(REF_T().title, '<p class="sga-hint">' + REF_T().lead + "</p>" + a.sports.filter(function(k){ return REF_FIELDS[k]; }).map(function(k){ return '<h4 class="sga-refh">' + SPORT_EMBLEM[k] + SPORTS[k].name[LANG] + "</h4>" + SG_REF_FORM(k, (a.refs || {})[k], "pr"); }).join("") +
@@ -201,6 +213,7 @@ function SG_PROFILE(){
     a.sports = sp; sp.forEach(function(k){ var r = el.querySelector('input[name="plv-' + k + '"]:checked'); a.levels[k] = r ? +r.value : 2; });
     a.refs = a.refs || {}; Object.keys(REF_FIELDS).forEach(function(k){ if (el.querySelector('[data-ref-sport="' + k + '"]')) { var r = SG_REF_READ(el, k, "pr"); if (r) a.refs[k] = r; else delete a.refs[k]; } });
     a.refVis = +v("p-refvis").value;
+    var lk = LOOK_READ(el, "p-look"); if (lk !== undefined) a.look = lk;
         a.agenda = +v("p-agenda").value; a.suggest = v("p-suggest").checked; a.notifMail = v("p-mail").checked; a.notifPush = v("p-push").checked; a.notifFav = v("p-fav").checked;
     SG_STORE(a); close();
     if (a.lang !== LANG) { LANG = a.lang; try { localStorage.setItem("dg-lang", LANG); } catch(e) {} }
