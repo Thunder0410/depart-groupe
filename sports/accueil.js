@@ -12,28 +12,28 @@ var SG_HQ_T = {
       go:"Voir mes propositions", res:function(n){ return n === 1 ? "1 proposition pour toi" : n + " propositions pour toi"; }, none:"Rien ne colle pour l'instant",
       sort:"Du plus adapté au moins adapté.", forming:"Groupe en formation", club:"Sortie de club", rdv:"RDV habituel", rdvSee:"Voir le RDV",
       every:function(d){ return "Chaque " + d; }, near:"Proche de ton créneau", alt:"Autres façons de rouler", week:"Ma semaine", rdvAll:"RDV habituels", edit:"Changer",
-      nudge:"Pour qu'on te reconnaisse au départ : ajoute une photo ou une phrase (« maillot rouge, vélo gris »). Seuls les membres de tes sorties la voient.", nudgeGo:"Compléter mon profil"},
+      nudge:"Pour qu'on te reconnaisse au départ : ajoute une photo ou une phrase (« maillot rouge, vélo gris »). Seuls les membres de tes sorties la voient.", nudgeGo:"Compléter mon profil", plan:"Tes sorties prévues", planp:"Tes parties prévues", planSub:"Les groupes que tu as rejoints ou lancés, et les RDV habituels où tu as répondu « Je participe » ou « Peut-être ». Le plus proche en premier.", lead:"Tu es chef de file", going:"Tu y vas", rdvGo:"RDV habituel · tu participes", rdvMaybe:"RDV habituel · peut-être", forDate:function(w){ return "Ta réponse vaut pour " + w + "."; }, goDate:function(w){ return "Tu participes " + w + "."; }, maybeDate:function(w){ return "Peut-être " + w + "."; }, at:" à ", add:"Ajouter une sortie", addp:"Ajouter une partie"},
   nl:{q:"Wanneer wil je fietsen?", qp:"Wanneer wil je spelen?", sub:"Zeg ons wanneer, van waar en aan welk tempo: we tonen je de groepen die op hetzelfde moment vertrekken.",
       subp:"Zeg ons wanneer, van waar en op welk niveau: we tonen je de matchen die zich op hetzelfde moment vormen.",
       day:"Welke dag?", time:"Rond hoe laat?", from:"Van waar?", pace:"Aan welk tempo?", level:"Op welk niveau?",
       go:"Toon mijn voorstellen", res:function(n){ return n === 1 ? "1 voorstel voor jou" : n + " voorstellen voor jou"; }, none:"Nog niets dat past",
       sort:"Van best passend tot minst passend.", forming:"Groep in vorming", club:"Clubrit", rdv:"Vaste afspraak", rdvSee:"Bekijk de afspraak",
       every:function(d){ return "Elke " + d; }, near:"Dicht bij je tijdslot", alt:"Andere manieren om te fietsen", week:"Mijn week", rdvAll:"Vaste afspraken", edit:"Wijzigen",
-      nudge:"Zodat ze je herkennen bij het vertrek: voeg een foto of een zin toe (« rood shirt, grijze fiets »). Enkel de leden van je ritten zien dit.", nudgeGo:"Mijn profiel aanvullen"},
+      nudge:"Zodat ze je herkennen bij het vertrek: voeg een foto of een zin toe (« rood shirt, grijze fiets »). Enkel de leden van je ritten zien dit.", nudgeGo:"Mijn profiel aanvullen", plan:"Je geplande ritten", planp:"Je geplande matchen", planSub:"De groepen waar je bij bent of die je startte, en de vaste afspraken waarvoor je « Ik doe mee » of « Misschien » antwoordde. Het dichtstbije eerst.", lead:"Jij bent kopman", going:"Je gaat mee", rdvGo:"Vaste afspraak · je doet mee", rdvMaybe:"Vaste afspraak · misschien", forDate:function(w){ return "Je antwoord geldt voor " + w + "."; }, goDate:function(w){ return "Je doet mee op " + w + "."; }, maybeDate:function(w){ return "Misschien op " + w + "."; }, at:" om ", add:"Een rit toevoegen", addp:"Een match toevoegen"},
   en:{q:"When do you want to ride?", qp:"When do you want to play?", sub:"Tell us when, where from and at what pace: we show you the groups leaving at the same time.",
       subp:"Tell us when, where from and at what level: we show you the matches forming at the same time.",
       day:"Which day?", time:"Around what time?", from:"Where from?", pace:"What pace?", level:"What level?",
       go:"See my suggestions", res:function(n){ return n === 1 ? "1 suggestion for you" : n + " suggestions for you"; }, none:"Nothing fits yet",
       sort:"Best match first.", forming:"Group forming", club:"Club ride", rdv:"Regular meet-up", rdvSee:"See the meet-up",
       every:function(d){ return "Every " + d; }, near:"Close to your slot", alt:"Other ways to ride", week:"My week", rdvAll:"Regular meet-ups", edit:"Change",
-      nudge:"So people recognise you at the start: add a photo or a line (\"red jersey, grey bike\"). Only members of your rides see it.", nudgeGo:"Complete my profile"},
+      nudge:"So people recognise you at the start: add a photo or a line (\"red jersey, grey bike\"). Only members of your rides see it.", nudgeGo:"Complete my profile", plan:"Your planned rides", planp:"Your planned matches", planSub:"The groups you joined or started, and the regular meet-ups where you answered \"I'm in\" or \"Maybe\". Soonest first.", lead:"You're the ride leader", going:"You're going", rdvGo:"Regular meet-up · you're going", rdvMaybe:"Regular meet-up · maybe", forDate:function(w){ return "Your answer is for " + w + "."; }, goDate:function(w){ return "You're going on " + w + "."; }, maybeDate:function(w){ return "Maybe on " + w + "."; }, at:" at ", add:"Add a ride", addp:"Add a match"},
   de:{q:"Wann willst du fahren?", qp:"Wann willst du spielen?", sub:"Sag uns wann, von wo und in welchem Tempo: Wir zeigen dir die Gruppen, die zur gleichen Zeit starten.",
       subp:"Sag uns wann, von wo und auf welchem Niveau: Wir zeigen dir die Spiele, die sich zur gleichen Zeit bilden.",
       day:"Welcher Tag?", time:"Ungefähr wann?", from:"Von wo?", pace:"Welches Tempo?", level:"Welches Niveau?",
       go:"Meine Vorschläge anzeigen", res:function(n){ return n === 1 ? "1 Vorschlag für dich" : n + " Vorschläge für dich"; }, none:"Noch nichts Passendes",
       sort:"Am besten passend zuerst.", forming:"Gruppe bildet sich", club:"Clubausfahrt", rdv:"Fester Treff", rdvSee:"Treff ansehen",
       every:function(d){ return "Jeden " + d; }, near:"Nah an deinem Zeitfenster", alt:"Andere Wege zu fahren", week:"Meine Woche", rdvAll:"Feste Treffs", edit:"Ändern",
-      nudge:"Damit man dich am Start erkennt: füge ein Foto oder einen Satz hinzu („rotes Trikot, graues Rad“). Nur Mitglieder deiner Ausfahrten sehen es.", nudgeGo:"Profil ergänzen"}};
+      nudge:"Damit man dich am Start erkennt: füge ein Foto oder einen Satz hinzu („rotes Trikot, graues Rad“). Nur Mitglieder deiner Ausfahrten sehen es.", nudgeGo:"Profil ergänzen", plan:"Deine geplanten Ausfahrten", planp:"Deine geplanten Spiele", planSub:"Die Gruppen, denen du beigetreten bist oder die du gestartet hast, und die festen Treffs, bei denen du „Ich bin dabei“ oder „Vielleicht“ geantwortet hast. Das Nächste zuerst.", lead:"Du bist Gruppenleiter", going:"Du bist dabei", rdvGo:"Fester Treff · du bist dabei", rdvMaybe:"Fester Treff · vielleicht", forDate:function(w){ return "Deine Antwort gilt für " + w + "."; }, goDate:function(w){ return "Du bist dabei am " + w + "."; }, maybeDate:function(w){ return "Vielleicht am " + w + "."; }, at:" um ", add:"Ausfahrt hinzufügen", addp:"Spiel hinzufügen"}};
 /* ---------- Propositions permissives (Martin, 02/12/2026) ----------
    Toujours au moins une proposition ; idéalement trois ; jusqu'à dix quand cinq sorties ou plus collent au filtre.
    Le filtre est souple : ±2 km/h d'allure (±2 crans de niveau au padel), ±30 min, ambiance à un cran près, départ
@@ -195,10 +195,56 @@ function SG_HQ_NUDGE(){
   if (!a || a.photo || a.look) return "";
   return '<aside class="card sg-hq-nudge"><p>' + SG_HQ_TX("nudge") + '</p><button type="button" class="btn btn-ghost" data-hq-prof>' + SG_HQ_TX("nudgeGo") + "</button></aside>";
 }
+/* ---------- Sorties prévues en tête de l'accueil (Martin, 02/12/2026) ----------
+   Dès que le membre s'est engagé (groupe rejoint ou lancé, RDV habituel avec « Je participe »), l'accueil s'ouvre sur
+   ses sorties prévues, en cartes, de la plus proche à la plus lointaine. La question « Quand veux-tu rouler ? » reste
+   juste en dessous, sous le titre « Ajouter une sortie ». Sans engagement, l'accueil ne change pas. */
+function SG_HQ_WHEN(jourKey, h){ return ((typeof JOURS !== "undefined" && JOURS[jourKey]) || jourKey || "") + " " + (h || ""); }
+function SG_HQ_RDVDATE(r){       /* prochaine date du RDV dans la semaine affichée (clé de WEEK), sinon "" */
+  for (var i = 0; i < WEEK.length; i++) { var d = new Date(JOURS[WEEK[i]] + "T12:00:00"); if (!isNaN(d) && d.getDay() === r.wd) return WEEK[i]; }
+  return "";
+}
+/* Une réponse à un RDV habituel vaut pour UNE date, la prochaine (r.jour en mode réel, sports/live.js) : on la dit en toutes lettres */
+function SG_RDV_ISO(r){ return r.jour || (JOURS[SG_HQ_RDVDATE(r)] || ""); }
+function SG_RDV_WHEN(r){
+  var iso = SG_RDV_ISO(r), d = new Date(iso + "T12:00:00"); if (isNaN(d)) return wdName(r.wd) + SG_HQ_TX("at") + r.h;
+  return new Intl.DateTimeFormat(LANGS[LANG], {weekday:"long", day:"numeric", month:"long"}).format(d) + SG_HQ_TX("at") + r.h;
+}
+var _rdvCardHQ = rdvCard;
+rdvCard = function(r){
+  var h = _rdvCardHQ.apply(this, arguments), at = h.indexOf('<div class="rsvp">'); if (at < 0) return h;
+  var resp = rdvResp.get(r.id), w = esc(SG_RDV_WHEN(r));
+  var line = '<p class="sg-rdv-when' + (resp === "yes" || resp === "maybe" ? " on" : "") + '">📅 ' + (resp === "yes" ? SG_HQ_TX("goDate")(w) : resp === "maybe" ? SG_HQ_TX("maybeDate")(w) : SG_HQ_TX("forDate")(w)) + "</p>";
+  return h.slice(0, at) + line + h.slice(at);
+};
+function SG_HQ_PLANNED(){
+  var out = GROUPES.filter(function(g){ return joined.has(g.id); }).map(function(g){ return {g:g, at:SG_HQ_WHEN(g.jour, g.heure)}; });
+  (typeof RDVS !== "undefined" ? RDVS : []).forEach(function(r){
+    var resp = typeof rdvResp !== "undefined" ? rdvResp.get(r.id) : null;
+    if (resp === "yes" || resp === "maybe") { var iso = SG_RDV_ISO(r); out.push({rdv:r, maybe:resp === "maybe", at:(iso || "9999") + " " + r.h}); }
+  });
+  return out.sort(function(a, b){ return a.at.localeCompare(b.at); });
+}
+function SG_HQ_PLANVIEW(list){
+  return '<section class="stack sg-hq-plan" id="sg-hq-plan">' + list.map(function(x){
+    if (x.rdv) { var r = x.rdv;
+      return '<div class="sg-hq-item"><span class="sg-hq-kind">' + SG_HQ_TX(x.maybe ? "rdvMaybe" : "rdvGo") + '</span><a class="card ride sg-hq-rdv" href="#rdv"><div class="time num"><b>' + esc(r.h) + "</b><small>" + wdName(r.wd, "short").replace(".", "") + "</small></div>" +
+        '<div class="meta"><h3>' + esc(r.ville) + '</h3><p class="muted" style="font-size:14px">' + esc(r.spot) + "</p>" +
+        '<p class="sg-rdv-when on">📅 ' + esc(SG_RDV_WHEN(r)) + "</p>" +
+        (r.allure ? '<div class="chips"><span class="chip num">≈ ' + (SPORT_KEY === "velo" ? kmh(r.allure) : SPORT_NUM(r.allure)) + "</span></div>" : "") +
+        '<span class="sg-hq-see">' + SG_HQ_TX("rdvSee") + " →</span></div></a></div>"; }
+    return '<div class="sg-hq-item"><span class="sg-hq-kind">' + SG_HQ_TX(x.g.leaderMe ? "lead" : "going") + "</span>" + rideTile(x.g) + "</div>";
+  }).join("") + "</section>";
+}
 function SG_HQ_VIEW(){
-  var P = SG_HQ_PADEL(), hello = typeof ME !== "undefined" && ME.prenom ? T("hello")(esc(ME.prenom)) : "";
-  return '<section class="hero sg-hq-hero">' + (hello ? '<span class="eyebrow" style="color:#ffcc1f">' + hello + "</span>" : "") +
-    "<h1>" + SG_HQ_TX(P ? "qp" : "q") + "</h1><p>" + SG_HQ_TX(P ? "subp" : "sub") + "</p></section>" +
+  var P = SG_HQ_PADEL(), hello = typeof ME !== "undefined" && ME.prenom ? T("hello")(esc(ME.prenom)) : "", plan = SG_HQ_PLANNED();
+  var eyebrow = hello ? '<span class="eyebrow" style="color:#ffcc1f">' + hello + "</span>" : "";
+  var top = plan.length
+    ? '<section class="hero sg-hq-hero sg-hq-hero-plan">' + eyebrow + "<h1>" + SG_HQ_TX(P ? "planp" : "plan") + "</h1><p>" + SG_HQ_TX("planSub") + "</p></section>" +
+      SG_HQ_PLANVIEW(plan) +
+      '<div class="stack sg-hq-addhead" style="gap:2px"><h2>' + SG_HQ_TX(P ? "addp" : "add") + '</h2><p class="muted" style="font-size:14px">' + SG_HQ_TX(P ? "qp" : "q") + " " + SG_HQ_TX(P ? "subp" : "sub") + "</p></div>"
+    : '<section class="hero sg-hq-hero">' + eyebrow + "<h1>" + SG_HQ_TX(P ? "qp" : "q") + "</h1><p>" + SG_HQ_TX(P ? "subp" : "sub") + "</p></section>";
+  return top +
     SG_HQ_FORM() + SG_HQ_RESULTS() + SG_HQ_NUDGE() +
     '<nav class="sg-hq-alt" aria-label="' + SG_HQ_TX("alt") + '"><a href="#semaine">📅 ' + SG_HQ_TX("week") + '</a><a href="#rdv">📍 ' + SG_HQ_TX("rdvAll") + "</a></nav>";
 }
