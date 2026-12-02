@@ -2358,11 +2358,56 @@ var SG_INVCANDS = null;
   /* Profil : le lien « Gérer mes amis » ferme le panneau */
   document.addEventListener("click", function(e){ var a = e.target.closest && e.target.closest("#sglegal [data-close-panel]"); if (a) document.getElementById("sglegal").hidden = true; });
 
+  /* ---------- Équipe : membres inscrits (nom complet, e-mail, historique) ----------
+     Pour vérifier que les inscrits font partie du test, répondre au support et attribuer les avantages.
+     Chargé seulement quand l'admin ouvre le volet (minimisation), jamais gardé dans le navigateur, tout est échappé. */
+  S.admMem = null; S.admMemOpen = false; S.admMemAt = 0; S.admMemQ = "";
+  function loadAdmMembers(force){
+    if (!force && Date.now() - S.admMemAt < 30000) return; S.admMemAt = Date.now();
+    sb.rpc("sg_admin_members").then(function(res){ var v = chk(res) || []; var ch = JSON.stringify(v) !== JSON.stringify(S.admMem); S.admMem = v; if (ch && location.hash === "#admin") soft(); })
+      .catch(function(e){ console.warn(e); });
+  }
+  var ADM_MOTIF = {leader:"chef de file", referral:"parrainage", admin:"équipe", contest:"défi photo"};
+  function admD(t){ return t ? fmtDate(String(t).slice(0, 10), {day:"numeric", month:"short", year:"numeric"}) : "—"; }
+  function admSp(s){ return SPORTS[s] ? SPORTS[s].name.fr : s; }
+  function admLieu(l){ return LIEUX[l] ? LIEUX[l].nom.fr : l; }
+  function admMembersHtml(){
+    var rows = S.admMem, body;
+    if (!S.admMemOpen) body = "";
+    else if (rows === null) body = '<p class="muted">…</p>';
+    else if (!rows.length) body = '<p class="muted">Aucun membre.</p>';
+    else body = '<label class="adm-mem-q">Chercher <input type="search" data-adm-mem-q value="' + esc(S.admMemQ) + '" placeholder="prénom, nom ou e-mail" autocomplete="off"></label>' +
+      '<div class="adm-dispo-wrap"><table class="adm-dispo adm-mem"><thead><tr><th>Membre</th><th>E-mail</th><th>Inscrit le</th><th>Dernière connexion</th><th>Sports</th><th>Parrain</th><th>Sorties<br><small>dont menées</small></th><th>Dernière sortie</th><th>Semaines Plus</th></tr></thead><tbody>' +
+      rows.map(function(r){
+        var hi = r.historique || {}, so = hi.sorties || [], pl = hi.plus || [];
+        var hist = (so.length ? "<b>10 dernières sorties</b><ul>" + so.map(function(x){ return "<li>" + esc(admD(x.jour)) + " · " + esc(admSp(x.sport)) + " · " + esc(admLieu(x.lieu)) + (x.chef ? " · chef de file" : "") + "</li>"; }).join("") + "</ul>" : "<p>Pas encore de sortie terminée.</p>") +
+          (pl.length ? "<b>Semaines de Plus gagnées</b><ul>" + pl.map(function(x){ return "<li>" + esc(admD(x.le)) + " · " + (+x.semaines || 0) + " sem. · " + esc(ADM_MOTIF[x.motif] || x.motif) + "</li>"; }).join("") + "</ul>" : "");
+        var key = (r.prenom + " " + r.nom + " " + (r.email || "")).toLowerCase();
+        return '<tr data-adm-mem="' + esc(key) + '"><td><details><summary><b>' + esc(r.prenom) + " " + esc(r.nom) + "</b>" + (r.fictif ? ' <small class="muted">(fictif)</small>' : "") + "</summary>" + hist + "</details></td>" +
+          "<td>" + esc(r.email || "—") + (r.via === "google" ? ' <small class="muted">(Google)</small>' : "") + "</td><td>" + esc(admD(r.inscrit)) + "</td><td>" + esc(admD(r.derniere_connexion)) + "</td>" +
+          "<td>" + esc((r.sports || []).map(admSp).join(", ")) + "</td><td>" + esc(r.parrain || "—") + (r.filleuls ? " <small>(" + r.filleuls + " filleul" + (r.filleuls > 1 ? "s" : "") + ")</small>" : "") + "</td>" +
+          '<td class="num">' + (+r.sorties || 0) + " <small>(" + (+r.menees || 0) + ")</small></td><td>" + esc(admD(r.derniere_sortie)) + '</td><td class="num">' + (+r.semaines_plus || 0) + "</td></tr>";
+      }).join("") + "</tbody></table></div>";
+    return '<section class="card stack adm-mem-card"><details data-adm-mem-open' + (S.admMemOpen ? " open" : "") + '><summary><h2>👥 Membres inscrits' + (rows ? " (" + rows.length + ")" : "") + "</h2></summary>" +
+      '<p class="hint">Réservé à l\'équipe : nom complet et e-mail pour vérifier que les inscrits font partie du test, répondre au support et attribuer les avantages (parrainage, semaines de Plus, fidélité). Ne jamais copier ces données ailleurs ni les montrer à un membre. Cliquer sur un nom pour son historique.</p>' + body + "</details></section>";
+  }
+  function admMemFilter(){
+    var v = S.admMemQ.trim().toLowerCase();
+    document.querySelectorAll("#main [data-adm-mem]").forEach(function(tr){ tr.hidden = !!v && tr.dataset.admMem.indexOf(v) < 0; });
+  }
+  var _vAdmin7 = vAdmin;
+  vAdmin = function(){ var h = _vAdmin7.apply(this, arguments); if (role !== "admin" || !S.admin) return h; if (S.admMemOpen) setTimeout(function(){ loadAdmMembers(); admMemFilter(); }, 0);
+    var at = h.indexOf('<section class="card stack adm-kpi">'); return at >= 0 ? h.slice(0, at) + admMembersHtml() + h.slice(at) : h + admMembersHtml(); };
+  document.addEventListener("toggle", function(e){ var d = e.target; if (!d.matches || !d.matches("#main [data-adm-mem-open]")) return;
+    if (d.open === S.admMemOpen) return;  /* un nouveau rendu d'un volet déjà ouvert déclenche aussi « toggle » */
+    S.admMemOpen = d.open; if (d.open) { S.admMemAt = 0; loadAdmMembers(true); } else S.admMem = null; soft(); }, true);
+  document.addEventListener("input", function(e){ if (!e.target.matches || !e.target.matches("#main [data-adm-mem-q]")) return; S.admMemQ = e.target.value; admMemFilter(); });
+
   /* ---------- Session ---------- */
   function setUser(user){
     var id = user ? user.id : null, changed = id !== S.uid || !S.started; S.started = true;
     S.user = user || null; S.uid = id;
-    if (changed) { S.people.clear(); S.byKey.clear(); S.photoUrl = {}; S.photoPath = {}; S.admin = null; S.adminRdv = []; S.adminClubs = []; S.ready = false; S.lieuSet = false; reload(); }
+    if (changed) { S.people.clear(); S.byKey.clear(); S.photoUrl = {}; S.photoPath = {}; S.admin = null; S.adminRdv = []; S.adminClubs = []; S.admMem = null; S.admMemOpen = false; S.admMemQ = ""; S.ready = false; S.lieuSet = false; reload(); }
     if (changed) { S.mfa = null; if (id) mfaRefresh(); }
   }
   sb.auth.onAuthStateChange(function(ev, session){
