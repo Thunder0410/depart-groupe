@@ -114,3 +114,30 @@ Rappel juridique : pour le Grand Départ, SportsGroup est l'organisateur. Avant 
   Ils ne sont **visibles que des admins** (table `demo_users`, règles « sg démo ») : un vrai membre ne les voit nulle part et ils ne
   comptent dans aucun chiffre public. Ils ne peuvent pas se connecter. Le script peut être relancé (il repart de zéro).
 - **Tout retirer** : coller `demo-fictifs-supprimer.sql`.
+
+## Protection contre les faux profils et les robots (décembre 2026)
+
+Recolle `schema.sql` (relançable, rien n'est effacé). Puis, dans Supabase :
+
+1. **Authentication → Sign In / Providers → Email : « Confirm email » doit rester activé.** C'est la première barrière :
+   sans confirmation, Supabase marque toute adresse comme confirmée et un robot peut créer des comptes avec de fausses adresses.
+   La base refuse en plus toute publication, inscription à un groupe, message ou dispo d'un compte non confirmé.
+2. **Authentication → Rate Limits** : garder les limites par adresse IP (inscriptions et connexions) ; 30 par 5 minutes suffit
+   largement pour des humains. Les baisser si une vague arrive.
+3. Rien d'autre à régler : les réglages sont dans **Admin → Membres inscrits** (ouvrir le volet).
+
+Ce que fait la base (`sg_guard`, table `account_holds`, réglages `app_settings.anti_bot`) :
+
+- **Compte neuf** (aucune sortie faite avec d'autres) : 2 groupes publiés à venir et 4 groupes rejoints à venir au plus.
+  Ensuite : 8 et 12, et 4 publications par 24 h. Les nombres se changent dans `app_settings` (clé `anti_bot`).
+- **Pause** : le compte consulte le site mais ne publie, ne rejoint, n'écrit rien ; il voit la raison sur son accueil avec l'adresse
+  `contact@` pour contester (obligation DSA). Raisons : plus de 20 inscriptions en une heure (vague), « valider moi-même chaque
+  nouveau compte » coché (pratique pendant le test entre amis), noté absent par les autres participants sur 2 sorties en 90 jours,
+  ou ta décision (« Suspendre… », avec un message et, au choix, ses groupes à venir retirés).
+- **Toi** : la colonne « Compte » de la liste des membres montre l'e-mail confirmé ou non et la pause ; « Valider le compte » ou
+  « Lever la pause » en un clic. Une pause automatique doit toujours être revue par toi : c'est ce qui la rend conforme (une
+  personne décide, pas la machine seule). Sans décision, elle s'efface d'elle-même après 12 mois.
+- **Inscription** : un champ piège invisible ; un robot qui le remplit voit l'écran « vérifie ta boîte » mais aucun compte n'est créé.
+- **Pas de captcha** : Cloudflare Turnstile ou hCaptcha chargent un script d'un autre site (transfert d'adresse IP, règle 3 du
+  projet). À garder en réserve si une vraie vague passe malgré tout ; il faudrait alors mettre à jour la politique de confidentialité,
+  `tiers-autorises.json` et activer « CAPTCHA protection » dans Authentication → Attack Protection.

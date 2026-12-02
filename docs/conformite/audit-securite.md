@@ -65,6 +65,7 @@ Toutes les tables publiques ont la RLS active (`OK 4`, et vérifié statiquement
 | Signalements traités | 12 mois | § 3 |
 | Photos du défi | 3 mois après la fin du mois ; gagnante 12 mois | § 3 |
 | Comptes sans connexion | 3 ans (sauf équipe) | § 3 |
+| Pauses anti-robots non levées | 12 mois | § 3 |
 
 ## Relecture des PR 21 et 22 (01/12/2026)
 
@@ -79,6 +80,22 @@ Toutes les tables publiques ont la RLS active (`OK 4`, et vérifié statiquement
 - **Parrainage** : `sg_ref_name` montre prénom et initiale du parrain aux visiteurs anonymes (documenté dans la politique).
 
 Aucune nouvelle faille trouvée.
+
+## Faux profils et robots (02/12/2026)
+
+Menace : une vague de faux comptes publie des sorties fictives ou remplit des groupes sans venir, ce qui ruine la confiance
+dans le service. Mesures, toutes côté base (un robot qui appelle l'API directement les subit aussi) :
+
+| Mesure | Où | Preuve |
+|---|---|---|
+| E-mail confirmé exigé pour publier, rejoindre, écrire, donner ses dispos, proposer un RDV | `sg_guard()` appelée par les déclencheurs | `OK 18` à `18c` |
+| Compte neuf : 2 groupes publiés et 4 rejoints à venir au plus ; ensuite 8 et 12, 4 publications par 24 h | `sg_guard()`, `app_settings.anti_bot` | `OK 18e`, `18f` |
+| Pause : vague d'inscriptions (plus de 20 en 1 h), validation de chaque compte par l'équipe, absences répétées (2 sorties en 90 j), décision de l'équipe | `account_holds` (écriture par la base seule, lecture soi + équipe) | `OK 18d`, `18g` à `18j`, `18m` |
+| Équipe : voir, lever, suspendre (message au membre, groupes à venir retirés) | `sg_admin_hold()`, `sg_admin_members()` | `OK 18k-l`, `e2e-anti-robots.js` |
+| Champ piège à l'inscription (aucun compte créé, rien enregistré) | `sports/live.js` | `e2e-anti-robots.js` |
+
+Limites connues : le champ piège n'arrête que les robots simples ; la vraie barrière reste « Confirm email » activé dans
+Supabase et ses limites par adresse IP (voir `supabase/LISEZMOI.md`). Pas de captcha (script tiers, transfert d'IP) : en réserve.
 
 ## Risques restants et suivi
 
