@@ -75,3 +75,14 @@ le nombre de réponses et les mots, sans nom (`sg_admin_ratings`).
   routes renvoyées vers l'accueil, menu vélo + padel, section « Bientôt », page d'un sport gelé, l'admin rallume Plus pour tous.
 - Les autres scénarios Playwright testent les fonctions elles-mêmes : construire le site avec `SG_MODE=complet`.
 - `test-securite-rls.sql`, contrôle 10 : un membre ne peut pas changer le réglage, tout le monde peut le lire.
+
+## Leviers d'équilibre groupes / cyclos dispos (02/12/2026)
+
+Ce ne sont pas des drapeaux d'affichage mais deux réglages de la base (`app_settings`, clé `matching`), **éteints par défaut**,
+que l'équipe allume dans l'espace Admin (section « Équilibre groupes / cyclos dispos ») quand le tableau des dispos montre
+beaucoup de cyclos sans groupe (colonne « Sans groupe ÷ groupes »). L'accueil et la mise en page ne changent pas pendant le test.
+
+| Clé | Effet | Seuils |
+|---|---|---|
+| `auto_groups` | Vélo, Ma semaine : « Je roule avec eux » forme un groupe sans chef de file (`sg_form_open`) avec les cyclos dispos compatibles ; ils sont prévenus par une notification ; « Je veux être chef de file et proposer le parcours » sur la fiche et l'étiquette « chef de file recherché » tant que personne n'a pris le rôle | `min_riders` (≥ 3), `radius_km`, `pace_tol` |
+| `leader_calls` | Les membres qui ont déjà mené un groupe voient « N cyclos dispos sans groupe près de chez toi » (`sg_lead_calls`) dans Ma semaine et les notifications, avec « Lancer le groupe » et « Ne plus me proposer » (réglage `leadCall`, remettable dans Mon profil) | `ratio_call` (aucun groupe, ou sans groupe ÷ groupes ≥ seuil), `min_led` |

@@ -41,6 +41,7 @@ var SG_GUIDE = {
       ["Ma vitesse cible", "L'allure affichée dans les groupes, pour que chacun sache à quoi s'attendre.", "v"],
       ["Après une sortie", "« RAS » ou « Signaler » pour chaque membre. C'est anonyme et ça ne compte que si au moins deux personnes signalent la même chose."]]},
     {h:"⭐ Mes cyclos (favoris et évités)", i:[
+      ["Ajouter un favori", "Touche ★ à côté d'un prénom : dans la liste d'un groupe, ou après une sortie sur l'écran d'avis. Pas besoin d'avoir déjà roulé ensemble."],
       ["Tes listes", "Visibles par toi seul : personne n'est prévenu quand tu l'ajoutes ou le retires."],
       ["Mon agenda partagé", "Tes amis (favoris réciproques) peuvent voir tes disponibilités si tu le veux. Réglage par défaut : personne."]]},
     {h:"☰ Menu, cloche et ton initiale", i:[
@@ -89,6 +90,7 @@ var SG_GUIDE = {
       ["Na een rit", "« Oké » of « Melden » voor elk lid. Anoniem, en het telt pas als minstens twee mensen hetzelfde melden."]]},
     {h:"⭐ Mijn fietsers (favorieten en vermeden)", i:[
       ["Je lijsten", "Alleen zichtbaar voor jou: niemand wordt verwittigd als je hem toevoegt of verwijdert."],
+      ["Een favoriet toevoegen", "Tik op ★ naast een voornaam: in de lijst van een groep, of na een rit op het beoordelingsscherm. Je hoeft nog niet samen gereden te hebben."],
       ["Mijn gedeelde agenda", "Je vrienden (wederzijdse favorieten) kunnen je beschikbaarheid zien als je dat wilt. Standaard: niemand."]]},
     {h:"☰ Menu, bel en je initiaal", i:[
       ["☰ Menu", "Taal, sport (fietsen of padel), de pagina's en deze handleiding."],
@@ -136,6 +138,7 @@ var SG_GUIDE = {
       ["After a ride", "\"All good\" or \"Flag\" for each member. It's anonymous and only counts if at least two people flag the same thing."]]},
     {h:"⭐ My riders (favourites and avoided)", i:[
       ["Your lists", "Only you see them: nobody is told when you add or remove them."],
+      ["Add a favourite", "Tap ★ next to a name: in a group's list, or after a ride on the review screen. You don't need to have ridden together."],
       ["My shared calendar", "Your friends (mutual favourites) can see your availability if you want. Default: nobody."]]},
     {h:"☰ Menu, bell and your initial", i:[
       ["☰ Menu", "Language, sport (cycling or padel), the pages and this guide."],
@@ -183,6 +186,7 @@ var SG_GUIDE = {
       ["Nach einer Ausfahrt", "„Alles gut“ oder „Melden“ für jedes Mitglied. Anonym, und es zählt nur, wenn mindestens zwei Personen dasselbe melden."]]},
     {h:"⭐ Meine Radfahrer (Favoriten und Gemiedene)", i:[
       ["Deine Listen", "Nur für dich sichtbar: niemand wird benachrichtigt, wenn du ihn hinzufügst oder entfernst."],
+      ["Einen Favoriten hinzufügen", "Tippe auf ★ neben einem Vornamen: in der Liste einer Gruppe oder nach einer Ausfahrt auf dem Bewertungsbildschirm. Ihr müsst noch nicht zusammen gefahren sein."],
       ["Mein geteilter Kalender", "Deine Freunde (gegenseitige Favoriten) können deine Verfügbarkeiten sehen, wenn du willst. Standard: niemand."]]},
     {h:"☰ Menü, Glocke und dein Anfangsbuchstabe", i:[
       ["☰ Menü", "Sprache, Sportart (Rad oder Padel), die Seiten und diese Anleitung."],

@@ -223,7 +223,7 @@ var SG_INVCANDS = null;
   function idOfKey(k){ return S.byKey.get(k) || null; }
 
   /* ---------- Sorties : ligne de la base → objet de la démo ---------- */
-  var RIDE_COLS = "id,sport,leader,vis,nom,lieu,rdv,adr,lat,lng,jour,heure,duree,allure,max,velo,nerv,deniv,meteo,virtuel,org,mods,fav_first,slot,cancelled,created_at,route,support,event_id,orphan_since,edited_at,edit_fields";
+  var RIDE_COLS = "id,sport,leader,vis,nom,lieu,rdv,adr,lat,lng,jour,heure,duree,allure,max,velo,nerv,deniv,meteo,virtuel,org,mods,fav_first,slot,cancelled,created_at,route,support,event_id,orphan_since,edited_at,edit_fields,open_start";
   function toG(r, members){
     var leader = S.people.get(r.leader), me = S.uid;
     var others = members.filter(function(id){ return id !== me; });
@@ -235,7 +235,7 @@ var SG_INVCANDS = null;
     if (r.slot == null) g.mods = (r.mods || []).slice();
     g.vis = r.vis || 0;
     /* Chef de file parti (personne n'a encore repris) ; dernière correction après qu'un membre a rejoint */
-    g.orphan = !!r.orphan_since; g.oldLeader = g.orphan ? r.leader : null; if (g.orphan) g.leaderMe = false;
+    g.openStart = !!r.open_start; g.orphan = !!r.orphan_since; g.oldLeader = g.orphan ? r.leader : null; if (g.orphan) g.leaderMe = false;
     g.editedAt = r.edited_at || null; g.editFields = r.edit_fields || []; g.keep = []; g.late = [];
     var lp = leader ? leader.prenom : "";
     g.nom = r.nom ? r.nom : r.slot != null ? function(){ return T("formedName")(jour(g.jour), T("slots")[g.slot].toLowerCase()); } : function(){ return lp ? T("newGroupName")(lp, lieu(g.lieu)) : lieu(g.lieu); };
@@ -504,7 +504,7 @@ var SG_INVCANDS = null;
     var p = S.prof, v = S.priv || {}, st = v.settings || {};
     var a = {prenom:p.prenom, nom:v.nom || "", email:(S.user && S.user.email) || "", news:!!st.news, strava:false, sports:(p.sports || []).filter(function(k){ return SPORTS[k]; }),
       levels:p.levels || {}, region:p.region, lang:p.lang, refs:st.refs || {}, refVis:st.refVis || 0, agenda:st.agendaFriends === true ? 0 : 1, suggest:st.suggest !== false,
-      notifMail:!!st.notifMail, notifPush:st.notifPush !== false, notifFav:st.notifFav !== false, look:typeof st.look === "string" ? st.look : "", created:String(p.created_at).slice(0, 10)};
+      notifMail:!!st.notifMail, notifPush:st.notifPush !== false, notifFav:st.notifFav !== false, leadCall:st.leadCall !== false, look:typeof st.look === "string" ? st.look : "", created:String(p.created_at).slice(0, 10)};
     if (!a.sports.length) a.sports = [SPORT_KEY];
     if (p.photo_path) a.photo = {src:S.photoUrl[S.uid] || "", vis:p.photo_vis, consent:true, path:p.photo_path};
     return a;
@@ -523,7 +523,7 @@ var SG_INVCANDS = null;
     if (JSON.stringify(prof) !== JSON.stringify({prenom:before.prenom, sports:before.sports, levels:before.levels, region:before.region, lang:before.lang}))
       jobs.push(sb.from("profiles").update(prof).eq("id", S.uid).then(chk));
     /* On garde les autres réglages (preuve d'acceptation, intro…) ; « Mon agenda » : 0 = mes amis (favoris réciproques), 1 = personne */
-    var st = Object.assign({}, (S.priv && S.priv.settings) || {}, {refs:a.refs || {}, refVis:a.refVis || 0, agenda:+a.agenda === 0 ? 0 : 1, agendaFriends:+a.agenda === 0, suggest:a.suggest !== false, notifMail:!!a.notifMail, notifPush:!!a.notifPush, notifFav:!!a.notifFav, news:!!a.news});
+    var st = Object.assign({}, (S.priv && S.priv.settings) || {}, {refs:a.refs || {}, refVis:a.refVis || 0, agenda:+a.agenda === 0 ? 0 : 1, agendaFriends:+a.agenda === 0, suggest:a.suggest !== false, notifMail:!!a.notifMail, notifPush:!!a.notifPush, notifFav:!!a.notifFav, leadCall:a.leadCall !== false, news:!!a.news});
     if (a.look) st.look = String(a.look).slice(0, 80); else delete st.look;
     if (a.nom !== before.nom || JSON.stringify(st) !== JSON.stringify((S.priv && S.priv.settings) || {}))
       jobs.push(sb.from("private_profiles").update({nom:a.nom || "", settings:st}).eq("id", S.uid).then(chk).then(function(){ if (S.priv) { S.priv.nom = a.nom; S.priv.settings = st; } }));
@@ -847,6 +847,13 @@ var SG_INVCANDS = null;
         sb.rpc("sg_padel_match", {p_jour:k, p_slot:i}).then(function(res){ b0.disabled = false; var v = chk(res) || {};
           if (v.ride) { formed[sk] = v.ride; toast(LV(v.status === "ouverte" ? "pdOpened" : "pdJoined")); reload().then(function(){ location.hash = "groupe-" + v.ride; }); }
           else toast(LV("pdWait")); }, function(e){ b0.disabled = false; fail(e); });
+        return; }
+      /* Vélo, levier « regrouper sans chef de file » allumé par l'équipe : la base forme le groupe (sg_form_open) */
+      if (S.mt && S.mt.auto_groups) { b0.disabled = true;
+        sb.rpc("sg_form_open", {p_sport:SPORT_KEY, p_jour:k, p_slot:i}).then(function(res){ b0.disabled = false; var v = chk(res) || {};
+          if (v.ride) { formed[sk] = v.ride; toast(RG(v.status === "opened" ? "opened" : "joined")); reload().then(function(){ location.hash = "groupe-" + v.ride; }); }
+          else if (v.status === "wait") toast(RG("wait"));
+          else { S.mt.auto_groups = false; toast(RG("off")); } }, function(e){ b0.disabled = false; fail(e); });
         return; }
       var g = GROUPES.find(function(x){ return x.slot === i && x.jour === k && !isVirt(x) && distKm(x.lieu, demande.lieu) <= 30; });
       if (g) { joined.add(g.id); formed[sk] = g.id; toast(T("tJoined")); rerender(); return; }
@@ -2176,11 +2183,11 @@ var SG_INVCANDS = null;
     var rows = S.admDispos, sl = (I18N.fr && I18N.fr.slots) || [];
     var tot = function(k){ return (rows || []).reduce(function(t, r){ return t + (+r[k] || 0); }, 0); };
     var body = rows === null ? '<p class="muted">…</p>' : !rows.length ? '<p class="muted">Aucune disponibilité encodée pour les 7 prochains jours.</p>' :
-      '<div class="adm-dispo-wrap"><table class="adm-dispo"><thead><tr><th>Jour</th><th>Créneau</th><th>Sport</th><th>Commune</th><th>Dispos</th><th>Sans groupe</th><th>Groupes</th><th>Créables</th></tr></thead><tbody>' +
+      '<div class="adm-dispo-wrap"><table class="adm-dispo"><thead><tr><th>Jour</th><th>Créneau</th><th>Sport</th><th>Commune</th><th>Dispos</th><th>Sans groupe</th><th>Groupes</th><th>Créables</th><th>Sans groupe ÷ groupes</th></tr></thead><tbody>' +
       rows.map(function(r){ return "<tr><td>" + esc(afDay(r.jour)) + "</td><td>" + esc(sl[r.slot] || r.slot) + "</td><td>" + (SPORT_EMBLEM[r.sport] ? '<i class="af-sp" aria-hidden="true">' + SPORT_EMBLEM[r.sport] + "</i>" : "") + esc(SPORTS[r.sport] ? SPORTS[r.sport].name.fr : r.sport) +
-        "</td><td>" + esc(LIEUX[r.lieu] ? LIEUX[r.lieu].nom.fr : r.lieu) + '</td><td class="num">' + r.dispos + '</td><td class="num">' + r.libres + '</td><td class="num">' + r.groupes + '</td><td class="num"><b>' + r.creables + "</b></td></tr>"; }).join("") + "</tbody></table></div>";
+        "</td><td>" + esc(LIEUX[r.lieu] ? LIEUX[r.lieu].nom.fr : r.lieu) + '</td><td class="num">' + r.dispos + '</td><td class="num">' + r.libres + '</td><td class="num">' + r.groupes + '</td><td class="num"><b>' + r.creables + '</b></td><td class="num">' + (r.groupes ? fmtN(Math.round(r.libres / r.groupes * 10) / 10) : r.libres ? "∞" : "—") + "</td></tr>"; }).join("") + "</tbody></table></div>";
     return '<section class="card stack adm-dispos"><h2>📊 Disponibilités des 7 prochains jours</h2><p class="hint">Nombres seulement, jamais de noms. « Créables » = personnes sans groupe ÷ taille minimale d\'un groupe (réglage « participants minimum » du bonus chef de file). Total : ' +
-      tot("dispos") + " dispos, " + tot("libres") + " sans groupe, " + tot("creables") + " groupe(s) créable(s).</p>" + body + "</section>";
+      tot("dispos") + " dispos, " + tot("libres") + " sans groupe, " + tot("groupes") + " groupe(s) ouvert(s), " + tot("creables") + " groupe(s) créable(s). Rapport global sans groupe ÷ groupes : " + (tot("groupes") ? fmtN(Math.round(tot("libres") / tot("groupes") * 10) / 10) : "—") + " (au-dessus du seuil ci-dessus, il manque des groupes : allumer un levier peut aider).</p>" + body + "</section>";
   }
   var _vAdmin4 = vAdmin;
   vAdmin = function(){ var h = _vAdmin4.apply(this, arguments); if (role !== "admin" || !S.admin) return h; setTimeout(loadAdmDispos, 0);
@@ -2873,6 +2880,161 @@ var SG_INVCANDS = null;
         sb.from("ride_invites").insert(ids.map(function(u){ return {ride_id:id, user_id:u}; })).then(chk).then(function(){ S.ivOpen = null; toast(IV("sent")(ids.length)); return reload(); }, fail);
       });
     }
+  };
+
+  /* ---------- Regrouper sans chef de file et appel aux chefs de file volontaires (02/12/2026) ----------
+     Deux leviers ÉTEINTS par défaut, allumés par l'équipe dans l'espace Admin (app_settings « matching ») selon les chiffres :
+     • auto_groups : dans Ma semaine, « Je roule avec eux » forme un groupe sans chef de file (sg_form_open). Tant que
+       personne n'a pris le rôle, la fiche et l'étiquette montrent « Je veux être chef de file et proposer le parcours ».
+       Les cyclos dispos sur ce créneau reçoivent une notification « Un groupe se forme… ».
+     • leader_calls : qui a déjà mené un groupe voit « N cyclos dispos sans groupe près de chez toi » (sg_lead_calls),
+       avec « Lancer le groupe » et « Ne plus me proposer » (réglage leadCall, retirable dans Mon profil). */
+  var RGT = {
+  fr:{opened:"Groupe formé avec les cyclos dispos comme toi. Personne n'est encore chef de file : tu peux te proposer.", joined:"Tu rejoins le groupe qui se forme sur ce créneau.",
+    wait:"Pas encore assez de cyclos dispos et compatibles sur ce créneau. On garde ta dispo : le groupe se formera dès qu'ils seront 3.", off:"Le regroupement automatique n'est pas actif pour l'instant.",
+    openT:"🤝 Groupe formé par le site, sans chef de file pour l'instant", openTxt:"Vous êtes dispos au même moment, près les uns des autres et à une allure proche. Quelqu'un veut mener le groupe et proposer le parcours ? Sinon, dites si vous maintenez : à 2 ou plus, la sortie a lieu.",
+    take:"Je veux être chef de file et proposer le parcours", joinLead:"🙋 Je veux être chef de file et proposer le parcours", joinLeadHint:"Tu rejoins le groupe et tu en deviens le chef de file : tu fixes le point de départ et l'heure exacte, et tu partages ton parcours dans la discussion.",
+    leadT:"Personne ne mène encore ce groupe", taken:"Tu es chef de file. Précise le point de départ et l'heure, et partage ton parcours dans la discussion.", chip:"chef de file recherché",
+    nOpen:function(d, s, n){ return "Un groupe se forme <b>" + d + " " + s + "</b> avec " + n + " cyclo" + (n > 1 ? "s" : "") + " dispo" + (n > 1 ? "s" : "") + " comme toi. Tu roules avec eux ?"; },
+    nOpenIn:function(g){ return "<b>" + g + "</b> n'a pas encore de chef de file : tu veux mener le groupe et proposer le parcours ?"; },
+    nCall:function(n, d, s){ return "<b>" + n + " cyclos</b> sont dispos <b>" + d + " " + s + "</b> près de chez toi, sans groupe. Tu lances le groupe ?"; },
+    callT:"🙋 Des cyclos attendent un chef de file", callLine:function(d, s, n){ return d + " " + s + " : " + n + " cyclos dispos sans groupe près de chez toi"; },
+    callGo:"Lancer le groupe", callStop:"Ne plus me proposer", callWhy:"Tu vois ceci parce que tu as déjà mené un groupe et que tu es dispo sur ce créneau. Tu peux le remettre dans Mon profil.",
+    stopped:"C'est noté, on ne te le proposera plus. Tu peux le remettre dans Mon profil.", pref:"Me proposer de lancer un groupe quand des cyclos dispos n'en trouvent pas"},
+  nl:{opened:"Groep gevormd met fietsers die net als jij beschikbaar zijn. Nog niemand is kopman: je kunt je opgeven.", joined:"Je sluit aan bij de groep die zich op dit tijdslot vormt.",
+    wait:"Nog niet genoeg beschikbare en passende fietsers op dit tijdslot. We houden je beschikbaarheid bij: de groep vormt zich zodra jullie met 3 zijn.", off:"Automatisch groeperen staat momenteel niet aan.",
+    openT:"🤝 Groep gevormd door de site, voorlopig zonder kopman", openTxt:"Jullie zijn op hetzelfde moment vrij, dicht bij elkaar en aan een vergelijkbaar tempo. Wil iemand de groep leiden en het parcours voorstellen? Zo niet, zeg of je blijft: met 2 of meer gaat de rit door.",
+    take:"Ik wil kopman zijn en het parcours voorstellen", joinLead:"🙋 Ik wil kopman zijn en het parcours voorstellen", joinLeadHint:"Je sluit aan bij de groep en wordt kopman: je legt het vertrekpunt en het juiste uur vast en deelt je parcours in het gesprek.",
+    leadT:"Nog niemand leidt deze groep", taken:"Je bent kopman. Geef het vertrekpunt en het uur door en deel je parcours in het gesprek.", chip:"kopman gezocht",
+    nOpen:function(d, s, n){ return "Er vormt zich een groep <b>" + d + " " + s + "</b> met " + n + " beschikbare fietser" + (n > 1 ? "s" : "") + " zoals jij. Rijd je mee?"; },
+    nOpenIn:function(g){ return "<b>" + g + "</b> heeft nog geen kopman: wil je de groep leiden en het parcours voorstellen?"; },
+    nCall:function(n, d, s){ return "<b>" + n + " fietsers</b> zijn vrij <b>" + d + " " + s + "</b> dicht bij jou, zonder groep. Start jij de groep?"; },
+    callT:"🙋 Fietsers wachten op een kopman", callLine:function(d, s, n){ return d + " " + s + ": " + n + " beschikbare fietsers zonder groep dicht bij jou"; },
+    callGo:"De groep starten", callStop:"Niet meer voorstellen", callWhy:"Je ziet dit omdat je al eens een groep leidde en op dit tijdslot vrij bent. Je kunt het terugzetten in Mijn profiel.",
+    stopped:"Genoteerd, we stellen het niet meer voor. Je kunt het terugzetten in Mijn profiel.", pref:"Mij voorstellen een groep te starten als beschikbare fietsers er geen vinden"},
+  en:{opened:"Group formed with riders free like you. Nobody leads it yet: you can volunteer.", joined:"You're joining the group forming in this slot.",
+    wait:"Not enough free, matching riders in this slot yet. We keep your availability: the group forms as soon as there are 3.", off:"Automatic grouping isn't on right now.",
+    openT:"🤝 Group formed by the site, no ride leader yet", openTxt:"You're free at the same time, close to each other and at a similar pace. Does someone want to lead the group and suggest the route? If not, say whether you're still in: with 2 or more, the ride goes ahead.",
+    take:"I want to lead and suggest the route", joinLead:"🙋 I want to lead and suggest the route", joinLeadHint:"You join the group and become its ride leader: you set the meeting point and exact time, and share your route in the chat.",
+    leadT:"Nobody leads this group yet", taken:"You're the ride leader. Set the meeting point and time, and share your route in the chat.", chip:"ride leader wanted",
+    nOpen:function(d, s, n){ return "A group is forming <b>" + d + " " + s + "</b> with " + n + " rider" + (n > 1 ? "s" : "") + " free like you. Ride with them?"; },
+    nOpenIn:function(g){ return "<b>" + g + "</b> has no ride leader yet: want to lead the group and suggest the route?"; },
+    nCall:function(n, d, s){ return "<b>" + n + " riders</b> are free <b>" + d + " " + s + "</b> near you, with no group. Will you start one?"; },
+    callT:"🙋 Riders are waiting for a leader", callLine:function(d, s, n){ return d + " " + s + ": " + n + " free riders with no group near you"; },
+    callGo:"Start the group", callStop:"Don't suggest this again", callWhy:"You see this because you've led a group before and you're free in this slot. You can turn it back on in My profile.",
+    stopped:"Noted, we won't suggest it again. You can turn it back on in My profile.", pref:"Suggest I start a group when free riders can't find one"},
+  de:{opened:"Gruppe mit Fahrern gebildet, die wie du frei sind. Noch niemand leitet sie: Du kannst dich melden.", joined:"Du trittst der Gruppe bei, die sich in diesem Zeitfenster bildet.",
+    wait:"Noch nicht genug freie, passende Fahrer in diesem Zeitfenster. Wir behalten deine Verfügbarkeit: Die Gruppe bildet sich, sobald ihr zu dritt seid.", off:"Die automatische Gruppenbildung ist gerade nicht aktiv.",
+    openT:"🤝 Von der Seite gebildete Gruppe, noch ohne Gruppenleiter", openTxt:"Ihr seid zur gleichen Zeit frei, nah beieinander und in ähnlichem Tempo. Möchte jemand die Gruppe leiten und die Strecke vorschlagen? Sonst sagt, ob ihr dabei bleibt: ab 2 Personen findet die Ausfahrt statt.",
+    take:"Ich will die Gruppe leiten und die Strecke vorschlagen", joinLead:"🙋 Ich will die Gruppe leiten und die Strecke vorschlagen", joinLeadHint:"Du trittst der Gruppe bei und wirst Gruppenleiter: Du legst Treffpunkt und genaue Uhrzeit fest und teilst deine Strecke im Chat.",
+    leadT:"Noch niemand leitet diese Gruppe", taken:"Du bist Gruppenleiter. Gib Treffpunkt und Uhrzeit an und teile deine Strecke im Chat.", chip:"Gruppenleiter gesucht",
+    nOpen:function(d, s, n){ return "Eine Gruppe bildet sich <b>" + d + " " + s + "</b> mit " + n + " Fahrer" + (n > 1 ? "n" : "") + ", die wie du frei " + (n > 1 ? "sind" : "ist") + ". Fährst du mit?"; },
+    nOpenIn:function(g){ return "<b>" + g + "</b> hat noch keinen Gruppenleiter: Willst du die Gruppe leiten und die Strecke vorschlagen?"; },
+    nCall:function(n, d, s){ return "<b>" + n + " Fahrer</b> sind <b>" + d + " " + s + "</b> in deiner Nähe frei, ohne Gruppe. Startest du eine?"; },
+    callT:"🙋 Fahrer warten auf einen Gruppenleiter", callLine:function(d, s, n){ return d + " " + s + ": " + n + " freie Fahrer ohne Gruppe in deiner Nähe"; },
+    callGo:"Gruppe starten", callStop:"Nicht mehr vorschlagen", callWhy:"Du siehst das, weil du schon eine Gruppe geleitet hast und in diesem Zeitfenster frei bist. Du kannst es in Mein Profil wieder einschalten.",
+    stopped:"Notiert, wir schlagen es nicht mehr vor. Du kannst es in Mein Profil wieder einschalten.", pref:"Mir vorschlagen, eine Gruppe zu starten, wenn freie Fahrer keine finden"}
+  };
+  function RG(k){ var t = RGT[LANG] || RGT.fr; return t[k] != null ? t[k] : RGT.fr[k]; }
+  SG_LV.RG = RG;
+  S.mt = {}; S.calls = [];
+  function loadRg(){
+    sb.from("app_settings").select("value").eq("key", "matching").maybeSingle().then(function(r){
+      var v = r && !r.error && r.data ? r.data.value || {} : {}; var ch = JSON.stringify(v) !== JSON.stringify(S.mt); S.mt = v; if (ch) soft(); }, function(){});
+    if (!S.uid || SPORT_KEY === "padel") { if (S.calls.length) { S.calls = []; soft(); } return; }
+    sb.rpc("sg_lead_calls", {p_sport:SPORT_KEY}).then(function(r){
+      var rows = r && !r.error ? r.data || [] : []; var ch = JSON.stringify(rows) !== JSON.stringify(S.calls); S.calls = rows; if (ch) soft(); }, function(){});
+  }
+  var _loadRg = load;
+  load = function(){ var p = _loadRg.apply(this, arguments); Promise.resolve(p).then(loadRg, loadRg); return p; };
+  function rgSlot(i){ return String((T("slots") || [])[i] || "").toLowerCase(); }
+  function rgFuture(g){ return brussels(g.jour, g.heure).getTime() > Date.now(); }
+  function rgOpen(g){ return g.live && g.openStart && g.orphan && rgFuture(g); }
+
+  var _vGroupeRg = vGroupe;
+  vGroupe = function(id){
+    var h = _vGroupeRg.apply(this, arguments), g = GROUPES.find(function(x){ return x.id === id; });
+    if (!g || !rgOpen(g) || !S.uid) return h;
+    h = h.split(GE("orphanT")).join(RG("openT")).split(GE("orphanTxt")).join(RG("openTxt")).split(">" + GE("take") + "<").join(">" + RG("take") + "<");
+    if (joined.has(g.id) || hasBlocked(g) || nbMembres(g) >= g.max) return h;
+    var add = '<section class="card stack rg-lead"><h2>' + RG("leadT") + '</h2><button type="button" class="btn btn-main" data-rg-joinlead>' + RG("joinLead") + '</button><p class="hint">' + RG("joinLeadHint") + "</p></section>";
+    var at = h.indexOf('<div class="lv-acts">'); if (at < 0) at = h.indexOf('<section class="card stack">');
+    return at >= 0 ? h.slice(0, at) + add + h.slice(at) : h + add;
+  };
+  var _rideTileRg = rideTile;
+  rideTile = function(g){
+    var h = _rideTileRg.apply(this, arguments);
+    return rgOpen(g) ? h.split("🚩 " + esc(GE("orphanChip"))).join("🙋 " + esc(RG("chip"))) : h;
+  };
+  var _nitRg = SG_NITEMS;
+  SG_NITEMS = function(){
+    var out = _nitRg.apply(this, arguments); if (!S.uid) return out;
+    GROUPES.filter(rgOpen).forEach(function(g){
+      if (joined.has(g.id)) {
+        out = out.filter(function(it){ return String(it.id).indexOf("o-" + g.id + "-") !== 0; });
+        out.unshift({id:"rgi-" + g.id, ic:"slot", html:RG("nOpenIn")(esc(gname(g))), go:"groupe-" + g.id, ago:""});
+      } else if (g.slot != null && dispos.has(g.jour + "|" + g.slot) && !hasBlocked(g) && nbMembres(g) < g.max && distKm(g.lieu, demande.lieu) <= 30) {
+        out.unshift({id:"rgo-" + g.id, ic:"slot", html:RG("nOpen")(esc(jour(g.jour)), esc(rgSlot(g.slot)), nbMembres(g)), go:"groupe-" + g.id, ago:""});
+      }
+    });
+    (S.calls || []).forEach(function(c){ out.unshift({id:"rgc-" + c.jour + "-" + c.slot, ic:"slot", html:RG("nCall")(c.n, esc(jour(c.jour)), esc(rgSlot(c.slot))), go:"semaine", ago:""}); });
+    return out;
+  };
+  var _vSemRg = vSemaine;
+  vSemaine = function(){
+    var h = _vSemRg.apply(this, arguments); if (!S.uid || !(S.calls || []).length) return h;
+    var card = '<section class="card stack rg-call"><h2>' + RG("callT") + "</h2>" +
+      S.calls.map(function(c){ return '<div class="row rg-call-row"><span>' + esc(RG("callLine")(jour(c.jour), rgSlot(c.slot), c.n)) + '</span><button type="button" class="btn btn-main" data-rg-lead="' + esc(c.jour + "|" + c.slot) + '">' + RG("callGo") + "</button></div>"; }).join("") +
+      '<p class="hint">' + RG("callWhy") + '</p><button type="button" class="back" data-rg-stop>' + RG("callStop") + "</button></section>";
+    var at = h.indexOf("<section"); return at >= 0 ? h.slice(0, at) + card + h.slice(at) : card + h;
+  };
+  var _bindRg = bind;
+  bind = function(h){
+    _bindRg.apply(this, arguments);
+    var q = function(s){ return document.querySelector("#main " + s); };
+    if (/^groupe-/.test(h)) rebind(q("[data-rg-joinlead]"), function(){
+      var id = h.slice(7), b0 = q("[data-rg-joinlead]"); if (b0) b0.disabled = true;
+      sb.from("ride_members").insert({ride_id:id, user_id:S.uid}).then(chk)
+        .then(function(){ return sb.rpc("sg_take_lead", {p_ride:id}).then(chk); })
+        .then(function(ok){ joined.add(id); toast(ok ? RG("taken") : GE("tooLate")); return ok ? geChat(id, GE("takenChat")).catch(function(){}) : null; })
+        .then(reload, function(e){ if (b0) b0.disabled = false; fail(e); });
+    });
+    if (h === "semaine") {
+      document.querySelectorAll("#main [data-rg-lead]").forEach(function(b0){ rebind(b0, function(){
+        var p = b0.dataset.rgLead.split("|"); demande.jour = p[0]; demande.heure = SLOTH[+p[1]] || demande.heure; location.hash = "publier"; }); });
+      rebind(q("[data-rg-stop]"), function(){
+        var a = SG_LOAD(); if (a) { a.leadCall = false; SG_STORE(a); } S.calls = []; toast(RG("stopped")); rerender(); });
+    }
+  };
+
+  /* Équipe : les deux leviers et leurs seuils (app_settings « matching »), juste au-dessus du tableau des dispos */
+  var RG_ADM_F = {min_riders:"Taille mini d'un groupe formé (jamais sous 3)", ratio_call:"Appel aux chefs de file à partir de (dispos sans groupe ÷ groupes)",
+                  radius_km:"Rayon de la zone (km)", pace_tol:"Écart d'allure toléré (km/h)", min_led:"Sorties déjà menées pour recevoir l'appel"};
+  function rgAdmHtml(){
+    var v = S.mt || {}, chk2 = function(k, lab){ return '<label class="check"><input type="checkbox" data-rg-on="' + k + '"' + (v[k] ? " checked" : "") + "><span>" + lab + "</span></label>"; };
+    return '<section class="card stack rg-adm"><h2>⚖️ Équilibre groupes / cyclos dispos</h2>' +
+      '<p class="hint">Deux leviers, éteints par défaut. À allumer quand le tableau des dispos montre beaucoup de cyclos sans groupe. Tout reste réglable ici, sans remettre le site en ligne.</p>' +
+      chk2("auto_groups", "<b>Regrouper sans chef de file</b> : dans Ma semaine, « Je roule avec eux » forme un groupe avec les cyclos dispos compatibles ; un membre peut ensuite se proposer chef de file.") +
+      chk2("leader_calls", "<b>Appeler des chefs de file volontaires</b> : ceux qui ont déjà mené un groupe voient « N cyclos dispos sans groupe près de chez toi » (avec « Ne plus me proposer »).") +
+      '<div class="lb-grid">' + Object.keys(RG_ADM_F).map(function(k){ return "<label>" + RG_ADM_F[k] + '<input type="number" min="0" max="100" step="' + (k === "ratio_call" ? "0.5" : "1") + '" data-rg-n="' + k + '" value="' + esc(v[k] != null ? v[k] : "") + '"></label>'; }).join("") +
+      '</div><div class="row"><button class="btn btn-main" data-rg-save>Enregistrer</button></div></section>';
+  }
+  var _vAdminRg = vAdmin;
+  vAdmin = function(){
+    var h = _vAdminRg.apply(this, arguments); if (role !== "admin" || !S.admin) return h;
+    var at = h.indexOf('<section class="card stack adm-dispos">'); return at >= 0 ? h.slice(0, at) + rgAdmHtml() + h.slice(at) : h + rgAdmHtml();
+  };
+  var _bindRgAdm = bind;
+  bind = function(h){
+    _bindRgAdm.apply(this, arguments);
+    if (h !== "admin") return;
+    rebind(document.querySelector("#main [data-rg-save]"), function(){
+      var v = Object.assign({}, S.mt || {}), bad = false;
+      document.querySelectorAll("#main [data-rg-on]").forEach(function(i){ v[i.dataset.rgOn] = i.checked; });
+      document.querySelectorAll("#main [data-rg-n]").forEach(function(i){ var x = parseFloat(i.value); if (!isFinite(x) || x < 0 || x > 100) bad = true; else v[i.dataset.rgN] = x; });
+      if (bad || v.min_riders < 3) { toast("Valeurs invalides (0 à 100, et un groupe formé compte au moins 3 personnes)."); return; }
+      sb.from("app_settings").update({value:v, updated_at:new Date().toISOString()}).eq("key", "matching").then(chk).then(function(){ S.mt = v; toast("Réglages enregistrés."); }, fail);
+    });
   };
 
   /* Rafraîchissement : messages et places, toutes les 30 s quand la page est visible */
