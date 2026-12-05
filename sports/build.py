@@ -243,6 +243,7 @@ def build(src, sport, mode, depth):
              + "\n" + (HERE / "profile.js").read_text() + "\n" + (HERE / "photo.js").read_text()
              + "\n" + live_cfg + (HERE / "live.js").read_text()
              + "\n" + (HERE / "accueil.js").read_text()
+             + "\n" + (HERE / "rdv-filtre.js").read_text()
              + "\n" + (HERE / "guide.js").read_text()
              + "\nSG_FLAGS_INSTALL();\n")
     html = patch(html, 'window.addEventListener("hashchange",render);',
