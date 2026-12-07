@@ -9,5 +9,6 @@ Faux Supabase (auth, API REST, stockage des photos) branché sur un vrai Postgre
 ## Sécurité et conformité
 
 - `psql -v ON_ERROR_STOP=1 -f test-securite-rls.sql` rejoue les attaques de l'audit (invitation détournée, `sg_met` anonyme, signalements, RLS, purge, fichiers orphelins, faux profils et robots en 18). Chaque contrôle affiche « OK … » ; une attaque qui réussit arrête le script sur « FAILLE … ». Tout est annulé à la fin.
+- `node e2e-connexion-obligatoire.js` : visiteur non connecté arrêté par l'écran « Connecte-toi » (reste du site inerte), pages légales, présentation, 4 langues, inscription et connexion accessibles depuis cet écran, pas de clignotement pour un membre connecté, retour de l'écran à la déconnexion, téléphone 360 px. `SHOTS=<dossier>` enregistre deux captures.
 - `node e2e-legal-securite.js` : pages juridiques dans les 4 langues, aucune requête vers Google, cases 18 ans et conditions, preuve d'acceptation, textes piégés affichés comme du texte.
 - Hors base de données : `python3 outils/test-conformite.py` (depuis la racine du dépôt). Détails et résultats : `docs/conformite/tests.md`.
