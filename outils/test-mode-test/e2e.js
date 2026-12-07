@@ -36,9 +36,9 @@ async function signup(p, prenom, nom, email) {
     ok(!bad.length, `visiteur #${h} sans personne fictive ${bad.join(", ")}`);
   }
   ok((await v.evaluate(() => document.querySelector("#demo").textContent)).includes("test"), "bandeau « Phase de test »");
-  // visiteur qui coche une dispo -> invité à s'inscrire, rien n'est gardé
-  await go(v, "semaine"); await v.click("[data-slot]"); await sleep(400);
-  ok(await v.evaluate(() => !document.getElementById("sglegal").hidden && dispos.size === 0), "visiteur : geste refusé, formulaire d'inscription ouvert");
+  // visiteur : écran « Connecte-toi » par-dessus tout (connexion obligatoire, e2e-connexion-obligatoire.js), rien ne peut être coché
+  await go(v, "semaine"); await v.click("[data-slot]", { timeout: 1500 }).catch(() => {}); await sleep(300);
+  ok(await v.evaluate(() => !!document.getElementById("sg-gate") && document.querySelector(".app").inert && dispos.size === 0), "visiteur : écran de connexion, aucun geste possible");
   // 2. Inscription A
   const a = await newPage(browser, "A");
   await signup(a, "Martin", "Martens", "martin@test.be");

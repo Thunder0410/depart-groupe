@@ -50,7 +50,7 @@ async function signup(p, first, email, look, prefix) {
   const t0 = Date.now();
   const v = await newcomer(browser, "", "Camille", "camille.parcours@test.be");
   await screen(v, "velo-01-accueil-visiteur");
-  ok(await v.evaluate(() => /Quand veux-tu rouler/.test(document.body.innerText)), "vélo, visiteur : la question « Quand veux-tu rouler ? » d'emblée");
+  ok(await v.evaluate(() => !!document.getElementById("sg-gate") && /Connecte-toi/.test(document.getElementById("sg-gate").innerText)), "vélo, visiteur : écran « Connecte-toi » d'emblée (connexion obligatoire)");
   await signup(v, "Camille", "camille.parcours@test.be", "Maillot vert, vélo noir", "velo");
   ok(await v.evaluate(() => SG_LOGGED() && ME.prenom === "Camille"), "vélo : inscription en 3 étapes");
   const look = (await db.query("select settings->>'look' l from private_profiles p join auth.users u on u.id = p.id where u.email = 'camille.parcours@test.be'")).rows[0];
@@ -89,7 +89,7 @@ async function signup(p, first, email, look, prefix) {
   // ---------- Padel ----------
   const p = await newcomer(browser, "padel/", "Noah", "noah.parcours@test.be");
   await screen(p, "padel-01-accueil-visiteur");
-  ok(await p.evaluate(() => /Quand veux-tu jouer/.test(document.body.innerText)), "padel, visiteur : « Quand veux-tu jouer ? »");
+  ok(await p.evaluate(() => !!document.getElementById("sg-gate") && /SportsGroup Padel/.test(document.getElementById("sg-gate").innerText)), "padel, visiteur : écran « Connecte-toi » du site padel");
   await signup(p, "Noah", "noah.parcours@test.be", "", "padel");
   await p.evaluate(() => { location.hash = "accueil"; }); await sleep(700);
   await p.click("#sg-hq button[type=submit]"); await sleep(1000); await screen(p, "padel-06-propositions");

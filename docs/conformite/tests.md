@@ -50,6 +50,7 @@ avec `SG_LIVE_URL=http://localhost:8787/sb python3 sports/build.py`. Base remise
 | Scénario | Ce qu'il couvre côté conformité |
 |---|---|
 | `e2e-legal-securite.js` | 7 pages × 4 langues complètes, liens internes, 8 liens de pied de page, « Club identifié », aucune requête vers Google, polices locales, cases 18 ans et conditions obligatoires (e-mail et Strava), preuve d'acceptation enregistrée, données piégées (`<img onerror>`) affichées comme du texte |
+| `e2e-connexion-obligatoire.js` | Sans compte, seul l'écran « Connecte-toi » est utilisable ; les 8 pages légales (mentions, CGU, CGV, confidentialité, cookies, accessibilité, contact) restent lisibles sans compte, y compris par lien direct `#legal-…` ; « 18 ans et plus » affiché ; 4 langues ; aucune clé de stockage ajoutée |
 | `e2e-google.js` | Inscription Google : cases obligatoires, preuve `via: "google"`, photo Google jamais importée |
 | `e2e.js`, `e2e-v23.js` | Parcours complet, sorties sur invitation, lieu précis réservé aux inscrits |
 | `e2e-demo-invitations.js` | Volet « Inviter des amis » (amis réciproques, favoris, déjà croisés, jamais les évités) ; 20 membres fictifs (`supabase/demo-fictifs.sql`) visibles du seul admin, invisibles d'un vrai membre, puis supprimés |
