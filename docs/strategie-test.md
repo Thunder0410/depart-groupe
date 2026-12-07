@@ -75,6 +75,8 @@ Sur environ 25 grandes fonctions, 9 servent directement le cœur. Les autres son
 5. **Échelle d'ambiance arrêtée à « Nerveux ».** « C'est la guerre » est retiré.
 6. **Grand Départ : pas maintenant.** Gardé pour de l'événementiel quand la trésorerie tournera ; organisateur ou club partenaire à décider à ce moment-là.
 
+**Ajout du 2 décembre 2026 (Martin)** : dès qu'un membre s'est engagé (groupe rejoint ou lancé, RDV habituel avec « Je participe » ou « Peut-être »), l'accueil commence par ses sorties prévues en cartes ; la question « Quand veux-tu rouler ? » reste juste en dessous, sous « Ajouter une sortie ». Une réponse à un RDV habituel vaut pour une seule date, écrite en toutes lettres. Sans engagement, l'accueil ne change pas.
+
 ## Périmètre du test
 
 Un test de 3 semaines autour de Tournai et Taintignies, dans deux cercles séparés : le vélo (avec si possible un club) et le padel. Le site garde tout son code. Un réglage masque le reste pendant le test, et on le rallume fonction par fonction.

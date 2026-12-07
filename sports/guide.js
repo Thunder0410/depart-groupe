@@ -12,6 +12,7 @@ var SG_GUIDE = {
       lead:"SportsGroup forme des groupes pour partir ensemble. Voici chaque écran et ses boutons, en bref.",
       s:[
     {h:"🏠 Accueil : « Quand veux-tu rouler ? »", i:[
+      ["Tes sorties prévues", "Dès que tu as rejoint ou lancé un groupe, ou répondu « Je participe » ou « Peut-être » à un RDV habituel, l'accueil commence par ces sorties, en cartes, de la plus proche à la plus lointaine. Juste en dessous : « Ajouter une sortie »."],
       ["Le jour, l'heure, d'où tu pars et ton allure", "Décris la sortie que tu as en tête."],
       ["Voir mes propositions", "Le site te montre, dans une seule liste, les groupes en formation, les RDV habituels et les sorties de club qui collent, du plus adapté au moins adapté. Le pourcentage dit à quel point ça colle."],
       ["Lance ton propre groupe", "N'apparaît que si rien ne colle : tu crées le groupe et les autres le trouvent à leur tour."],
@@ -30,13 +31,14 @@ var SG_GUIDE = {
       ["Refaire ma dernière sortie", "Remplit le formulaire avec ta sortie précédente : il ne reste qu'à choisir le jour."]]},
     {h:"📅 Ma semaine", i:[
       ["Matin · Midi · Après-midi · Soir", "Coche les moments où tu es libre cette semaine. Rien n'est publié à ton nom."],
+      ["📌 Prévu", "Tes sorties de ce jour-là (groupes et RDV habituels) s'affichent en tête du jour, et 📌 marque leur créneau."],
       ["Sous réserve de météo", "Pour ne compter que s'il fait beau.", "v"],
       ["Je roule avec eux", "Dès que 3 personnes sont libres au même moment près de chez toi, le site propose le groupe : un appui et tu en fais partie."],
       ["Padel", "Le site forme des parties de 4 joueurs de niveau proche. La réservation du terrain se fait comme d'habitude, auprès du club.", "p"]]},
     {h:"📍 RDV habituels", i:[
       ["Les rendez-vous connus du coin", "Des rendez-vous réguliers sans organisateur. Lis d'abord les conseils de prudence, puis « J'ai compris, afficher les RDV »."],
       ["Trouver les bons RDV", "Dis quel jour, vers quelle heure, d'où et à quelle allure : les RDV qui collent passent en premier, et chaque RDV dit ce qui s'écarte de ta recherche."],
-      ["Je participe · Peut-être · Je ne viens pas", "Ta réponse pour la prochaine date. La jauge montre combien de personnes viennent."]]},
+      ["Je participe · Peut-être · Je ne viens pas", "Ta réponse vaut pour la prochaine date seulement, écrite sous la carte (par exemple « dimanche 6 décembre à 09:00 ») ; la sortie s'ajoute alors à tes sorties prévues sur l'accueil. La jauge montre combien de personnes viennent."]]},
     {h:"🗓 Mes sorties", i:[
       ["Tes sorties", "À venir et passées, avec un lien pour les mettre toutes dans ton agenda (.ics)."],
       ["Ma vitesse cible", "L'allure affichée dans les groupes, pour que chacun sache à quoi s'attendre.", "v"],
@@ -62,6 +64,7 @@ var SG_GUIDE = {
       lead:"SportsGroup vormt groepen om samen te vertrekken. Hier elk scherm en zijn knoppen, in het kort.",
       s:[
     {h:"🏠 Home: « Wanneer wil je fietsen? »", i:[
+      ["Je geplande ritten", "Zodra je bij een groep bent of er een startte, of « Ik doe mee » of « Misschien » antwoordde op een vaste afspraak, begint de home met die ritten, als kaarten, de dichtstbije eerst. Net eronder: « Een rit toevoegen »."],
       ["De dag, het uur, je vertrekpunt en je tempo", "Beschrijf de rit die je in gedachten hebt."],
       ["Toon mijn voorstellen", "De site toont in één lijst de groepen in vorming, de vaste afspraken en de clubritten die passen, van best tot minst passend. Het percentage zegt hoe goed het past."],
       ["Start je eigen groep", "Verschijnt alleen als niets past: jij maakt de groep, de anderen vinden hem op hun beurt."],
@@ -80,13 +83,14 @@ var SG_GUIDE = {
       ["Mijn laatste rit opnieuw", "Vult het formulier in met je vorige rit: je kiest alleen nog de dag."]]},
     {h:"📅 Mijn week", i:[
       ["Ochtend · Middag · Namiddag · Avond", "Vink de momenten aan waarop je deze week vrij bent. Er wordt niets op jouw naam gepubliceerd."],
+      ["📌 Gepland", "Je ritten van die dag (groepen en vaste afspraken) staan bovenaan de dag, en 📌 markeert hun tijdslot."],
       ["Onder voorbehoud van het weer", "Telt alleen mee bij mooi weer.", "v"],
       ["Ik rijd mee", "Zodra 3 mensen op hetzelfde moment vrij zijn in je buurt, stelt de site de groep voor: één tik en je bent erbij."],
       ["Padel", "De site vormt matchen van 4 spelers van een gelijkaardig niveau. Het terrein reserveer je zoals gewoonlijk bij de club.", "p"]]},
     {h:"📍 Vaste afspraken", i:[
       ["Gekende afspraken in de buurt", "Regelmatige afspraken zonder organisator. Lees eerst de veiligheidstips, dan « Begrepen, toon de afspraken »."],
       ["De juiste afspraken vinden", "Zeg welke dag, rond hoe laat, van waar en aan welk tempo: de afspraken die passen staan bovenaan, en elke afspraak zegt wat afwijkt van je zoekopdracht."],
-      ["Ik doe mee · Misschien · Ik kom niet", "Je antwoord voor de volgende datum. De meter toont hoeveel mensen komen."]]},
+      ["Ik doe mee · Misschien · Ik kom niet", "Je antwoord geldt alleen voor de volgende datum, die onder de kaart staat (bijvoorbeeld « zondag 6 december om 09:00 »); de rit komt dan bij je geplande ritten op de home. De meter toont hoeveel mensen komen."]]},
     {h:"🗓 Mijn ritten", i:[
       ["Je ritten", "Komende en voorbije, met een link om ze allemaal in je agenda te zetten (.ics)."],
       ["Mijn doelsnelheid", "Het tempo dat in de groepen getoond wordt, zodat iedereen weet wat te verwachten.", "v"],
@@ -112,6 +116,7 @@ var SG_GUIDE = {
       lead:"SportsGroup forms groups so you can head out together. Here is each screen and its buttons, in short.",
       s:[
     {h:"🏠 Home: \"When do you want to ride?\"", i:[
+      ["Your planned rides", "Once you've joined or started a group, or answered \"I'm in\" or \"Maybe\" to a regular meet-up, the home page starts with those rides as cards, soonest first. Just below: \"Add a ride\"."],
       ["The day, the time, where you start from and your pace", "Describe the ride you have in mind."],
       ["See my suggestions", "The site shows, in one list, the groups forming, the regular meet-ups and the club rides that fit, best match first. The percentage says how well it fits."],
       ["Start your own group", "Only appears when nothing fits: you create the group and others find it in turn."],
@@ -130,13 +135,14 @@ var SG_GUIDE = {
       ["Redo my last ride", "Fills the form with your previous ride: you only pick the day."]]},
     {h:"📅 My week", i:[
       ["Morning · Midday · Afternoon · Evening", "Tick the times you're free this week. Nothing is published under your name."],
+      ["📌 Planned", "Your rides on that day (groups and regular meet-ups) show at the top of the day, and 📌 marks their slot."],
       ["Weather permitting", "Only counts if the weather is good.", "v"],
       ["Ride with them", "As soon as 3 people are free at the same time near you, the site suggests the group: one tap and you're in."],
       ["Padel", "The site forms matches of 4 players of a similar level. You book the court as usual, with the club.", "p"]]},
     {h:"📍 Regular meet-ups", i:[
       ["Well-known local meet-ups", "Regular meet-ups with no organiser. Read the safety tips first, then \"Got it, show the meetups\"."],
       ["Find the right meet-ups", "Say which day, around what time, where from and at what pace: the meet-ups that fit come first, and each one shows what differs from your search."],
-      ["I'm in · Maybe · Can't make it", "Your answer for the next date. The gauge shows how many people are coming."]]},
+      ["I'm in · Maybe · Can't make it", "Your answer is only for the next date, written under the card (for example \"Sunday 6 December at 09:00\"); the ride then appears in your planned rides on the home page. The gauge shows how many people are coming."]]},
     {h:"🗓 My rides", i:[
       ["Your rides", "Upcoming and past, with a link to add them all to your calendar (.ics)."],
       ["My target speed", "The pace shown in groups, so everyone knows what to expect.", "v"],
@@ -162,6 +168,7 @@ var SG_GUIDE = {
       lead:"SportsGroup bildet Gruppen, damit ihr zusammen startet. Hier jeder Bildschirm und seine Knöpfe, kurz erklärt.",
       s:[
     {h:"🏠 Start: „Wann willst du fahren?“", i:[
+      ["Deine geplanten Ausfahrten", "Sobald du einer Gruppe beigetreten bist oder eine gestartet hast, oder bei einem festen Treff „Ich bin dabei“ oder „Vielleicht“ geantwortet hast, beginnt die Startseite mit diesen Ausfahrten als Karten, die nächste zuerst. Direkt darunter: „Ausfahrt hinzufügen“."],
       ["Der Tag, die Uhrzeit, dein Startort und dein Tempo", "Beschreibe die Ausfahrt, die du im Kopf hast."],
       ["Meine Vorschläge anzeigen", "Die Seite zeigt in einer einzigen Liste die Gruppen, die sich bilden, die festen Treffs und die Clubausfahrten, die passen, am besten passend zuerst. Der Prozentsatz sagt, wie gut es passt."],
       ["Eigene Gruppe starten", "Erscheint nur, wenn nichts passt: Du legst die Gruppe an, die anderen finden sie dann."],
@@ -180,13 +187,14 @@ var SG_GUIDE = {
       ["Meine letzte Ausfahrt wiederholen", "Füllt das Formular mit deiner vorigen Ausfahrt: du wählst nur noch den Tag."]]},
     {h:"📅 Meine Woche", i:[
       ["Morgen · Mittag · Nachmittag · Abend", "Hake die Zeiten an, an denen du diese Woche frei bist. Nichts wird unter deinem Namen veröffentlicht."],
+      ["📌 Geplant", "Deine Ausfahrten an diesem Tag (Gruppen und feste Treffs) stehen oben im Tag, und 📌 markiert ihr Zeitfenster."],
       ["Wetterabhängig", "Zählt nur bei schönem Wetter.", "v"],
       ["Mit ihnen fahren", "Sobald 3 Personen in deiner Nähe zur gleichen Zeit frei sind, schlägt die Seite die Gruppe vor: ein Tipp und du bist dabei."],
       ["Padel", "Die Seite bildet Spiele mit 4 Spielern ähnlichen Niveaus. Den Platz reservierst du wie gewohnt beim Verein.", "p"]]},
     {h:"📍 Feste Treffs", i:[
       ["Bekannte Treffs in der Gegend", "Regelmäßige Treffs ohne Veranstalter. Lies zuerst die Sicherheitstipps, dann „Verstanden, Treffs anzeigen“."],
       ["Die passenden Treffs finden", "Sag welcher Tag, ungefähr wann, von wo und in welchem Tempo: Die passenden Treffs stehen oben, und jeder Treff zeigt, was von deiner Suche abweicht."],
-      ["Ich bin dabei · Vielleicht · Ich komme nicht", "Deine Antwort für den nächsten Termin. Die Anzeige zeigt, wie viele kommen."]]},
+      ["Ich bin dabei · Vielleicht · Ich komme nicht", "Deine Antwort gilt nur für den nächsten Termin, der unter der Karte steht (zum Beispiel „Sonntag, 6. Dezember um 09:00“); die Ausfahrt erscheint dann bei deinen geplanten Ausfahrten auf der Startseite. Die Anzeige zeigt, wie viele kommen."]]},
     {h:"🗓 Meine Ausfahrten", i:[
       ["Deine Ausfahrten", "Kommende und vergangene, mit einem Link, um alle in deinen Kalender zu übernehmen (.ics)."],
       ["Mein Zieltempo", "Das Tempo, das in den Gruppen angezeigt wird, damit jeder weiß, was ihn erwartet.", "v"],
