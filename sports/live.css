@@ -283,3 +283,9 @@ html.sg-gated body{overflow:hidden}
 html.sg-gated .intro{z-index:39}
 html.sg-gated .toast{z-index:45}
 html.sg-gated .dasw,html.sg-gated .sg-fr,html.sg-gated .sg-gd,html.sg-gated .sgm-sheet{display:none!important}
+/* RDV habituels classés selon la recherche (sports/rdv-filtre.js) */
+.sg-rv-sec{margin:6px 0 0}
+h2.sg-rv-sec{font-size:17px}
+.sg-rv-match{display:flex;gap:10px;align-items:flex-start;padding-bottom:8px;border-bottom:1px solid var(--line,#dde)}
+.sg-rv-match .score{flex:none;font-size:13px}
+.sg-rv-match .sg-pr-why{padding:0;margin:0;flex:1;min-width:0}
