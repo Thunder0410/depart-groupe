@@ -2131,7 +2131,7 @@ function bind(h){
     document.querySelectorAll("[data-rwas]").forEach(b=>b.addEventListener("click",()=>{rdvWas.add(b.dataset.rwas);toast(T("tIWas"));rerender()}));
     const f=$("#rdv-form"); if(f) f.addEventListener("submit",e=>{e.preventDefault();const v=$("#rv-ville").value.trim(),sp=$("#rv-spot").value.trim();
       if(!v||!sp){$("#rv-err").textContent=T("fMissing");return} if(!$("#rv-ack").checked){$("#rv-err").textContent=T("fAckErr");return}
-      rdvMine.push({id:"m"+rdvMine.length,ville:v,spot:sp,wd:+$("#rv-wd").value,h:$("#rv-h").value||"09:00",saison:$("#rv-season").value,allure:+$("#rv-pace").value,pending:true});
+      rdvMine.push({id:"m"+rdvMine.length,ville:v,spot:sp,wd:+$("#rv-wd").value,h:$("#rv-h").value||"09:00",saison:$("#rv-season").value,allure:+$("#rv-pace").value,pending:true,...(typeof SG_PINS!=="undefined"&&SG_PINS.spot?{lat:SG_PINS.spot.lat,lng:SG_PINS.spot.lng}:{})});if(typeof SG_PINS!=="undefined")SG_PINS.spot=null;
       toast(T("tAdded"));rerender()});
   }
   if(h==="parrainer"){

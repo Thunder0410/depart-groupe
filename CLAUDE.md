@@ -28,7 +28,8 @@ droit de la consommation, accessibilité, Code de la route). Le détail et les p
    explicite, désactivé par défaut, retirable en un clic.
 3. **Stockage du navigateur** : seulement ce qui est strictement nécessaire (pas de bandeau cookies).
    Toute clé `localStorage`, `sessionStorage` ou cache figure dans le tableau de `sports/legal/cookies.html`.
-   Aucun cookie, aucune mesure d'audience, aucun pixel, aucun script, police ou image chargé depuis un autre site.
+   Aucun cookie, aucune mesure d'audience, aucun pixel, aucun script, police ou image chargé depuis un autre site,
+   sauf la météo (Open-Meteo) et le fond de carte OpenStreetMap du formulaire de RDV, chargé seulement après un clic (`sports/carte-rdv.js`).
 4. **Tiers** : tout domaine externe cité dans le code est listé dans `docs/conformite/tiers-autorises.json`.
 5. **Base de données** : RLS sur chaque table ; droits par colonne pour ce que le membre ne doit pas changer ;
    chaque fonction `security definer` a `set search_path` et vérifie `auth.uid()` / `is_admin()` ;

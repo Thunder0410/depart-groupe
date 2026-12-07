@@ -68,7 +68,7 @@ async function signup(p, first, email, look, prefix) {
   const tp = Date.now(); await lead.click(); await sleep(800);
   await screen(v, "velo-08-publier");
   ok(await v.evaluate(() => { const w = document.querySelector('input[name="where"]'); return !w || !w.checkVisibility(); }), "vélo : formulaire court, sans « En virtuel » ni invitation");
-  await v.fill("#lv-rdv", "Grand-Place de Tournai, devant le beffroi");
+  await v.fill("#lv-rdv", "Grand-Place de Tournai, devant le beffroi"); await v.evaluate(() => { SG_PINS.ride = {lat:50.606414, lng:3.388203}; });
   await v.click("#f button[type=submit]"); await sleep(2500);
   const pubS = Math.round((Date.now() - tp) / 1000);
   const ride = (await db.query("select id, rdv from rides where sport = 'velo' order by created_at desc limit 1")).rows[0];

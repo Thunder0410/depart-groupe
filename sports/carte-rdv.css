@@ -1,0 +1,21 @@
+/* Point exact du rendez-vous sur une carte (sports/carte-rdv.js) */
+.pin-box{gap:8px;padding:12px;border:1.5px solid var(--line,#dde);border-radius:12px}
+.pin-box[hidden]{display:none}
+.pin-box.pin-need{border-color:var(--warn,#c5221f);background:rgba(197,34,31,.05)}
+.pin-box .pin-t{font-size:15px}
+.pin-box .pin-why{margin:0}
+.pin-done{color:var(--ok,#1e7b3a);font-weight:600}
+.pin-priv{font-size:12.5px;line-height:1.4}
+.pin-acts{gap:8px;flex-wrap:wrap}
+.pin-acts .btn,.pin-acts .back{min-height:44px}
+.pin-map{position:relative;height:280px;overflow:hidden;border-radius:10px;background:#e8eef2;touch-action:none;cursor:crosshair;user-select:none}
+.pin-map:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.pin-tiles img{position:absolute;left:0;top:0;width:256px;height:256px;max-width:none;pointer-events:none}
+.pin-cross{position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;pointer-events:none;opacity:.55;
+  background:linear-gradient(#333,#333) center/2px 100% no-repeat,linear-gradient(#333,#333) center/100% 2px no-repeat}
+.pin-mark{position:absolute;left:0;top:0;pointer-events:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
+.pin-mark[hidden]{display:none}
+.pin-zoom{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:4px}
+.pin-zoom button{width:44px;height:44px;border-radius:10px;border:1px solid var(--line,#ccc);background:var(--surface,#fff);color:var(--fg,#111);font:600 22px/1 inherit;cursor:pointer}
+.pin-attr{position:absolute;right:0;bottom:0;padding:2px 6px;font-size:11px;background:rgba(255,255,255,.85);color:#333;border-top-left-radius:6px}
+.pin-grp{margin:6px 0 0;padding:0 12px 10px}

@@ -504,7 +504,7 @@ var SG_INVCANDS = null;
     var p = S.prof, v = S.priv || {}, st = v.settings || {};
     var a = {prenom:p.prenom, nom:v.nom || "", email:(S.user && S.user.email) || "", news:!!st.news, strava:false, sports:(p.sports || []).filter(function(k){ return SPORTS[k]; }),
       levels:p.levels || {}, region:p.region, lang:p.lang, refs:st.refs || {}, refVis:st.refVis || 0, agenda:st.agendaFriends === true ? 0 : 1, suggest:st.suggest !== false,
-      notifMail:!!st.notifMail, notifPush:st.notifPush !== false, notifFav:st.notifFav !== false, leadCall:st.leadCall !== false, look:typeof st.look === "string" ? st.look : "", created:String(p.created_at).slice(0, 10)};
+      notifMail:!!st.notifMail, notifPush:st.notifPush !== false, notifFav:st.notifFav !== false, notifMsg:st.notifMsg !== false, leadCall:st.leadCall !== false, look:typeof st.look === "string" ? st.look : "", created:String(p.created_at).slice(0, 10)};
     if (!a.sports.length) a.sports = [SPORT_KEY];
     if (p.photo_path) a.photo = {src:S.photoUrl[S.uid] || "", vis:p.photo_vis, consent:true, path:p.photo_path};
     return a;
@@ -523,7 +523,7 @@ var SG_INVCANDS = null;
     if (JSON.stringify(prof) !== JSON.stringify({prenom:before.prenom, sports:before.sports, levels:before.levels, region:before.region, lang:before.lang}))
       jobs.push(sb.from("profiles").update(prof).eq("id", S.uid).then(chk));
     /* On garde les autres réglages (preuve d'acceptation, intro…) ; « Mon agenda » : 0 = mes amis (favoris réciproques), 1 = personne */
-    var st = Object.assign({}, (S.priv && S.priv.settings) || {}, {refs:a.refs || {}, refVis:a.refVis || 0, agenda:+a.agenda === 0 ? 0 : 1, agendaFriends:+a.agenda === 0, suggest:a.suggest !== false, notifMail:!!a.notifMail, notifPush:!!a.notifPush, notifFav:!!a.notifFav, leadCall:a.leadCall !== false, news:!!a.news});
+    var st = Object.assign({}, (S.priv && S.priv.settings) || {}, {refs:a.refs || {}, refVis:a.refVis || 0, agenda:+a.agenda === 0 ? 0 : 1, agendaFriends:+a.agenda === 0, suggest:a.suggest !== false, notifMail:!!a.notifMail, notifPush:!!a.notifPush, notifFav:!!a.notifFav, notifMsg:a.notifMsg !== false, leadCall:a.leadCall !== false, news:!!a.news});
     if (a.look) st.look = String(a.look).slice(0, 80); else delete st.look;
     if (a.nom !== before.nom || JSON.stringify(st) !== JSON.stringify((S.priv && S.priv.settings) || {}))
       jobs.push(sb.from("private_profiles").update({nom:a.nom || "", settings:st}).eq("id", S.uid).then(chk).then(function(){ if (S.priv) { S.priv.nom = a.nom; S.priv.settings = st; } }));
@@ -596,13 +596,16 @@ var SG_INVCANDS = null;
         // Lieu précis choisi dans les suggestions : ses coordonnées (carte, itinéraire) et son nom si l'adresse est vide
         var pl = g.slot == null && demande.place ? geo(demande.place) : null;
         if (pl && pl.lat != null) { rowP.lat = pl.lat; rowP.lng = pl.lng; if (!rowP.adr) rowP.adr = pname(demande.place).slice(0, 160); }
+        // Point exact posé sur la carte (sports/carte-rdv.js) : il prime sur les coordonnées de la commune
+        var pin = g.slot == null && typeof SG_PINS !== "undefined" ? SG_PINS.ride : null;
+        if (pin) { rowP.lat = pin.lat; rowP.lng = pin.lng; }
         var invIds = (g.invite || []).map(idOfKey).filter(Boolean);
         if (isVirt(g)) { rowP.rdv = ""; rowP.adr = ""; rowP.lat = null; rowP.lng = null; }
         jobs.push(sb.from("rides").insert(rowP).select("id").single().then(chk).then(function(r){
           var old = g.id; g.id = r.id; g.live = true; joined.delete(old); joined.add(r.id);
           Object.keys(formed).forEach(function(k){ if (formed[k] === old) formed[k] = r.id; });
           if (location.hash === "#groupe-" + old) history.replaceState(null, "", "#groupe-" + r.id);
-          S.form.rdv = ""; S.form.adr = ""; S.form.route = null; S.form.support = null; S.form.prefilled = false; demande.place = null;
+          S.form.rdv = ""; S.form.adr = ""; S.form.route = null; S.form.support = null; S.form.prefilled = false; demande.place = null; if (typeof SG_PINS !== "undefined") SG_PINS.ride = null;
           if (invIds.length) return sb.from("ride_invites").insert(invIds.map(function(u){ return {ride_id:r.id, user_id:u}; })).then(chk);
         })); }
     });
@@ -653,7 +656,8 @@ var SG_INVCANDS = null;
     }
     // RDV habituel proposé
     if (n.rdvN > o.rdvN) rdvMine.slice(o.rdvN).forEach(function(r){
-      jobs.push(sb.from("rdv_spots").insert({sport:SPORT_KEY, ville:String(r.ville).slice(0, 60), spot:String(r.spot).slice(0, 120), wd:r.wd, h:r.h, saison:r.saison, allure:r.allure || null}).then(chk)); });
+      jobs.push(sb.from("rdv_spots").insert({sport:SPORT_KEY, ville:String(r.ville).slice(0, 60), spot:String(r.spot).slice(0, 120), wd:r.wd, h:r.h, saison:r.saison, allure:r.allure || null,
+        lat:r.lat != null ? r.lat : null, lng:r.lng != null ? r.lng : null}).then(chk)); });
     if (!jobs.length) return;
     S.busy++;
     Promise.all(jobs).then(function(){ S.busy--; after.forEach(function(f){ f(); }); return reload(); }, function(e){ S.busy--; fail(e); });
@@ -724,7 +728,7 @@ var SG_INVCANDS = null;
   vGroupe = function(id){
     var h = _vGroupe.apply(this, arguments), g = GROUPES.find(function(x){ return x.id === id; });
     if (!g) return h;
-    if (g.rdv && !isVirt(g)) h = h.replace(/query=[-\d.]+,[-\d.]+/, "query=" + encodeURIComponent(g.rdv + ", " + (g.adr || lieu(g.lieu))));
+    if (g.rdv && !isVirt(g) && !(typeof SG_PIN_EXACT === "function" && SG_PIN_EXACT(g))) h = h.replace(/query=[-\d.]+,[-\d.]+/, "query=" + encodeURIComponent(g.rdv + ", " + (g.adr || lieu(g.lieu))));
     if (!S.uid) h = h.replace('<div class="members">', '<p class="hint">' + LV("loginFirst") + '</p><div class="members">');
     if (joined.has(id) && isUuid(id) && (g.leaderMe || h.indexOf('id="leave"') < 0)) {
       var btn = g.leaderMe ? '<button type="button" class="btn btn-ghost sgl-act" data-lv-cancel>' + (g.membres.length ? GE("leave") : LV("cancelRide")) + "</button>" : '<button type="button" class="btn btn-ghost sgl-act" data-lv-leave>' + LV("leave") + "</button>";
@@ -784,7 +788,7 @@ var SG_INVCANDS = null;
     GROUPES.filter(function(g){ return !joined.has(g.id) && !hasBlocked(g); }).forEach(function(g){ favsIn(g).forEach(function(k){ if (favs.get(k)) out.push({id:"s-" + g.id + "-" + k, ic:"slot", html:L.slot(esc(k), esc(gname(g)), jour(g.jour) + " " + g.heure), go:"groupe-" + g.id, ago:""}); }); });
     GROUPES.filter(function(g){ return joined.has(g.id); }).forEach(function(g){
       var last = S.seen[g.id] || 0, news = g.msgs.filter(function(m){ return m[3] !== S.uid && new Date(m[2]).getTime() > last; });
-      if (news.length) { var m = news[news.length - 1]; out.push({id:"m-" + g.id + "-" + news.length + "-" + m[2], ic:"slot", html:"<b>" + esc(m[0]) + "</b> · " + esc(gname(g)) + " : " + esc(String(m[1]).slice(0, 80)), go:"groupe-" + g.id, ago:ago(m[2])}); }
+      if (news.length && SG_NMSG_ON()) { var m = news[news.length - 1]; out.push({id:"m-" + g.id + "-" + news.length + "-" + m[2], ic:"msg", html:L.msg(esc(m[0]), esc(gname(g)), esc(String(m[1]).slice(0, 80))), go:"groupe-" + g.id, ago:ago(m[2])}); }
     });
     var tight = GROUPES.filter(function(g){ var r = g.max - nbMembres(g); return !joined.has(g.id) && r > 0 && r <= 2; })[0];
     if (tight) out.push({id:"f-" + tight.id + "-" + nbMembres(tight), ic:"full", html:L.full(esc(gname(tight)), tight.max - nbMembres(tight)), go:"groupe-" + tight.id, ago:""});
@@ -1793,6 +1797,7 @@ var SG_INVCANDS = null;
     demande.jour = d; demande.heure = L.heure; demande.duree = L.duree; demande.allure = L.allure; demande.lieu = L.lieu; demande.velo = L.velo || demande.velo; demande.nerv = L.nerv == null ? demande.nerv : Math.min(3, L.nerv);
     demande.max = L.max; demande.virt = isVirt(L) ? 1 : 0; demande.place = null;
     leadForm.nom = typeof L.nom === "string" ? L.nom : ""; leadForm.mods = (L.mods || []).slice(); leadForm.favFirst = L.favFirst !== false; leadForm.vis = 0; leadForm.inv = []; leadForm.meteo = !!L.meteo;
+    if (typeof SG_PINS !== "undefined") SG_PINS.ride = SG_PIN_EXACT(L) ? {lat:+L.lat, lng:+L.lng} : null;
     S.form.rdv = L.rdv || ""; S.form.adr = L.adr || ""; S.form.route = L.route ? JSON.parse(JSON.stringify(L.route)) : null; if (S.form.route) S.form.route.src = "same"; S.form.support = supOk(L.support);
     rerender();
     setTimeout(function(){ var f2 = document.querySelector("#main #f"); if (f2) { var b = f2.querySelector("button[type=submit]"); if (f2.requestSubmit) f2.requestSubmit(b); else b.click(); } }, 150);

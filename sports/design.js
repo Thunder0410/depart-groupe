@@ -177,22 +177,22 @@ var SG_NTXT = {
       pause:"Mettre en pause", paused:"Notifications en pause", resume:"Réactiver", pausedHint:"Tu ne reçois plus d'alertes. Les nouveautés t'attendent ici.",
       slot:function(n,g,w){return "<b>"+n+"</b> a bloqué un créneau : "+g+", "+w}, week:function(n){return "<b>"+n+"</b> a coché ses dispos de la semaine"},
       full:function(g,n){return "<b>"+g+"</b> : plus que "+n+(n>1?" places":" place")}, rdv:function(v,w){return "RDV habituel à <b>"+v+"</b>, "+w},
-      rate:function(g){return "Comment s'est passée <b>"+g+"</b> ? Donne ton avis"}, ago:["à l'instant","il y a 12 min","il y a 2 h","hier","il y a 2 jours"], unread:"non lues", bell:"Notifications"},
+      rate:function(g){return "Comment s'est passée <b>"+g+"</b> ? Donne ton avis"}, msg:function(n,g,t){return "<b>"+n+"</b> dans "+T("infoTitle")+" · "+g+" : "+t}, ago:["à l'instant","il y a 12 min","il y a 2 h","hier","il y a 2 jours"], unread:"non lues", bell:"Notifications"},
   nl:{title:"Meldingen", empty:"Je bent helemaal mee. We laten het weten zodra iemand die je volgt een tijdslot vastlegt.", all:"Alles als gelezen markeren",
       pause:"Pauzeren", paused:"Meldingen gepauzeerd", resume:"Weer aanzetten", pausedHint:"Je krijgt geen meldingen meer. Nieuwtjes wachten hier op je.",
       slot:function(n,g,w){return "<b>"+n+"</b> heeft een tijdslot vastgelegd: "+g+", "+w}, week:function(n){return "<b>"+n+"</b> heeft zijn beschikbaarheid voor de week aangeduid"},
       full:function(g,n){return "<b>"+g+"</b>: nog "+n+(n>1?" plaatsen":" plaats")}, rdv:function(v,w){return "Vaste afspraak in <b>"+v+"</b>, "+w},
-      rate:function(g){return "Hoe was <b>"+g+"</b>? Geef je mening"}, ago:["zonet","12 min geleden","2 u geleden","gisteren","2 dagen geleden"], unread:"ongelezen", bell:"Meldingen"},
+      rate:function(g){return "Hoe was <b>"+g+"</b>? Geef je mening"}, msg:function(n,g,t){return "<b>"+n+"</b> in "+T("infoTitle")+" · "+g+": "+t}, ago:["zonet","12 min geleden","2 u geleden","gisteren","2 dagen geleden"], unread:"ongelezen", bell:"Meldingen"},
   en:{title:"Notifications", empty:"You're all caught up. We'll tell you as soon as someone you follow books a slot.", all:"Mark all as read",
       pause:"Pause", paused:"Notifications paused", resume:"Turn back on", pausedHint:"You won't get alerts. New items wait for you here.",
       slot:function(n,g,w){return "<b>"+n+"</b> booked a slot: "+g+", "+w}, week:function(n){return "<b>"+n+"</b> ticked their availability for the week"},
       full:function(g,n){return "<b>"+g+"</b>: only "+n+(n>1?" places":" place")+" left"}, rdv:function(v,w){return "Regular meet-up in <b>"+v+"</b>, "+w},
-      rate:function(g){return "How was <b>"+g+"</b>? Leave a review"}, ago:["just now","12 min ago","2 h ago","yesterday","2 days ago"], unread:"unread", bell:"Notifications"},
+      rate:function(g){return "How was <b>"+g+"</b>? Leave a review"}, msg:function(n,g,t){return "<b>"+n+"</b> in "+T("infoTitle")+" · "+g+": "+t}, ago:["just now","12 min ago","2 h ago","yesterday","2 days ago"], unread:"unread", bell:"Notifications"},
   de:{title:"Benachrichtigungen", empty:"Du bist auf dem neuesten Stand. Wir melden uns, sobald jemand, dem du folgst, einen Termin festlegt.", all:"Alle als gelesen markieren",
       pause:"Pausieren", paused:"Benachrichtigungen pausiert", resume:"Wieder einschalten", pausedHint:"Du bekommst keine Hinweise mehr. Neues wartet hier auf dich.",
       slot:function(n,g,w){return "<b>"+n+"</b> hat einen Termin festgelegt: "+g+", "+w}, week:function(n){return "<b>"+n+"</b> hat die Verfügbarkeit für die Woche eingetragen"},
       full:function(g,n){return "<b>"+g+"</b>: nur noch "+n+(n>1?" Plätze":" Platz")}, rdv:function(v,w){return "Fester Treff in <b>"+v+"</b>, "+w},
-      rate:function(g){return "Wie war <b>"+g+"</b>? Gib eine Bewertung ab"}, ago:["gerade eben","vor 12 Min.","vor 2 Std.","gestern","vor 2 Tagen"], unread:"ungelesen", bell:"Benachrichtigungen"}
+      rate:function(g){return "Wie war <b>"+g+"</b>? Gib eine Bewertung ab"}, msg:function(n,g,t){return "<b>"+n+"</b> in "+T("infoTitle")+" · "+g+": "+t}, ago:["gerade eben","vor 12 Min.","vor 2 Std.","gestern","vor 2 Tagen"], unread:"ungelesen", bell:"Benachrichtigungen"}
 };
 var SG_NST = {open:false, read:{}, paused:false};
 try { var _n = JSON.parse(localStorage.getItem("sg-notif") || "{}"); SG_NST.read = _n.read || {}; SG_NST.paused = !!_n.paused; } catch(e) {}
@@ -207,10 +207,16 @@ function SG_NITEMS(){
   if (tight) out.push({id:"f-" + tight.id, ic:"full", html:L.full(esc(gname(tight)), tight.max - nbMembres(tight)), go:"groupe-" + tight.id});
   if (RDVS[0]) out.push({id:"r-" + RDVS[0].id, ic:"rdv", html:L.rdv(esc(RDVS[0].ville), wdName(RDVS[0].wd) + " " + RDVS[0].h), go:"rdv"});
   if (!rated) out.push({id:"a-" + PAST.id, ic:"rate", html:L.rate(esc(PAST.nom)), go:"avis"});
+  /* Infos pratiques : un message d'un autre membre dans un de mes groupes (désactivable dans Mon profil) */
+  if (SG_NMSG_ON()) GROUPES.filter(function(g){ return joined.has(g.id) && g.msgs.length; }).forEach(function(g){
+    var m = g.msgs[g.msgs.length - 1]; if (m[0] === ME.prenom) return;
+    out.unshift({id:"m-" + g.id + "-" + g.msgs.length, ic:"msg", html:L.msg(esc(m[0]), esc(gname(g)), esc(String(m[1]).slice(0, 80))), go:"groupe-" + g.id}); });
   out.forEach(function(it){ it.ago = L.ago[Math.min(i++, L.ago.length - 1)]; });
   return out;
 }
-var SG_NIC = {slot:SG_IC.groups, week:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8.5 15l2 2 4-4"/></svg>',
+/* Réglage « Quand quelqu'un écrit dans Infos pratiques » (Mon profil > Notifications), activé par défaut */
+function SG_NMSG_ON(){ var a = typeof SG_LOAD === "function" ? SG_LOAD() : null; return !a || a.notifMsg !== false; }
+var SG_NIC = {msg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>', slot:SG_IC.groups, week:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8.5 15l2 2 4-4"/></svg>',
   full:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>', rdv:SG_IC.rdv, rate:SG_IC.reviews};
 var SG_BELL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>';
 var SG_BELL_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.6 4.3A6 6 0 0 1 18 9c0 3 .6 4.9 1.3 6M17 16.5H3.5S6 15 6 9c0-.6.1-1.2.3-1.8"/><path d="M10 20a2 2 0 0 0 4 0M3 3l18 18"/></svg>';
