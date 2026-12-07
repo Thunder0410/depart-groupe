@@ -51,7 +51,7 @@ async function signup(p, prenom, nom, email) {
   await a.evaluate(() => { const d = document.querySelector(".lv-more"); if (d) d.open = true; }); await a.fill("#ride-name", "Boucle test du dimanche");
   await a.click("#f button[type=submit]"); await sleep(400);
   ok(await a.evaluate(() => location.hash === "#publier"), "publication bloquée sans point de rendez-vous");
-  await a.fill("#lv-rdv", "Parking de l'église de Rumes");
+  await a.fill("#lv-rdv", "Parking de l'église de Rumes"); await a.evaluate(() => { SG_PINS.ride = {lat:50.553712, lng:3.304455}; });
   await a.click("#f button[type=submit]"); await sleep(2500);
   r = await db.query("select id, nom, rdv, leader from rides");
   ok(r.rows.length === 1 && r.rows[0].rdv.includes("Rumes"), "sortie en base avec le point de RDV");

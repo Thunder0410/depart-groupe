@@ -196,7 +196,7 @@ def build(src, sport, mode, depth):
     html = patch(html, "if(!!d.virt!==isVirt(g)) return null;", 'if(!!d.virt!==isVirt(g)) return null;\n  if(isVirt(g)&&!SG_ON("virtuel")) return null;', "drapeau : virtuel dans la recherche", required=True)
 
     # 3. Styles : couleurs par sport + photo d'accueil (photo si présente, sinon illustration)
-    css = (HERE / "layer.css").read_text() + "\n" + (HERE / "profile.css").read_text() + "\n" + (HERE / "live.css").read_text() + "\n" + identities_css()
+    css = (HERE / "layer.css").read_text() + "\n" + (HERE / "profile.css").read_text() + "\n" + (HERE / "live.css").read_text() + "\n" + (HERE / "carte-rdv.css").read_text() + "\n" + identities_css()
     if not DA_SWITCH:  # version officielle : pas de styles du sélecteur
         css = css.split("/* ---------- 5. Sélecteur d'identité")[0]
     for s in SPORTS if mode == "single" else [sport]:
@@ -242,6 +242,7 @@ def build(src, sport, mode, depth):
              + (HERE / "legal.js").read_text() + "\n" + (HERE / "account.js").read_text() + "\n" + (HERE / "refs.js").read_text() + "\n" + (HERE / "finance.js").read_text() + "\n" + (HERE / "design.js").read_text()
              + "\n" + (HERE / "profile.js").read_text() + "\n" + (HERE / "photo.js").read_text()
              + "\n" + live_cfg + (HERE / "live.js").read_text()
+             + "\n" + (HERE / "carte-rdv.js").read_text()
              + "\n" + (HERE / "accueil.js").read_text()
              + "\n" + (HERE / "guide.js").read_text()
              + "\nSG_FLAGS_INSTALL();\n")

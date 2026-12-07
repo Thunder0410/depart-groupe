@@ -68,7 +68,7 @@ async function monkey(p, h) {
   await db.query("update profiles set is_admin = true where id = (select id from auth.users where email = 'camille.revue@test.be')").catch(() => {});
   await ask(A, day, "09:00");
   await A.click(".sg-hq-lead [data-go=publier]"); await sleep(800);
-  await A.fill("#lv-rdv", "Grand-Place de Tournai, devant le beffroi");
+  await A.fill("#lv-rdv", "Grand-Place de Tournai, devant le beffroi"); await A.evaluate(() => { SG_PINS.ride = {lat:50.606414, lng:3.388203}; });
   await A.click("#f button[type=submit]"); await sleep(2500);
   const ride = await one("select id, leader from rides order by created_at desc limit 1");
   ok(!!ride.id, "Camille lance son groupe depuis « Rien ne colle »");

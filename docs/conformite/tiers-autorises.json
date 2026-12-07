@@ -2,7 +2,8 @@
   "_lisezmoi": "Liste des domaines externes que le code a le droit de citer. 'requete' = le navigateur du visiteur les contacte tout seul (son adresse IP part chez ce tiers) : le tiers DOIT être nommé dans sports/legal/confidentialite.html (champ 'nom_dans_politique'). 'lien' = seulement un lien que la personne clique. 'reference' = espace de noms XML ou URL citée dans un texte, jamais contactée. Ajouter un domaine ici = mettre à jour la politique de confidentialité et le registre des traitements (voir docs/conformite/checklist.md).",
   "requete": {
     "pakolkhmykjyonmcgweg.supabase.co": "Supabase",
-    "api.open-meteo.com": "Open-Meteo"
+    "api.open-meteo.com": "Open-Meteo",
+    "tile.openstreetmap.org": "OpenStreetMap"
   },
   "lien": [
     "www.google.com",
@@ -25,7 +26,8 @@
     "tennispadelwalloniebruxelles.be",
     "aftnet.be",
     "tennisenpadelvlaanderen.be",
-    "tennisvlaanderen.be"
+    "tennisvlaanderen.be",
+    "www.openstreetmap.org"
   ],
   "reference": [
     "www.w3.org",

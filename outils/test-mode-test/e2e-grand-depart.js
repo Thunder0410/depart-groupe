@@ -53,7 +53,7 @@ const go = async (p, h) => { await p.evaluate(x => { location.hash = x; }, h); a
   ok(await a.evaluate(() => SG_LV.S.form.route.cut > 0 && /Raccourci possible au km/.test(document.querySelector(".rt-box").textContent)), "raccourci marqué en touchant le tracé");
   await a.fill("[data-rt-link]", "https://www.komoot.com/tour/123456"); await a.dispatchEvent("[data-rt-link]", "change");
   await a.click("label:has([data-sup='balai'])"); await a.click("label:has([data-sup='ravito'])"); await sleep(200);
-  await a.fill("#ride-name", "Boucle de la Meuse"); await a.fill("#lv-rdv", "Pont de Jambes");
+  await a.fill("#ride-name", "Boucle de la Meuse"); await a.fill("#lv-rdv", "Pont de Jambes"); await a.evaluate(() => { SG_PINS.ride = {lat:50.461937, lng:4.869713}; });
   await a.click("#f button[type=submit]"); await sleep(2500);
   let row = (await db.query("select * from rides where leader=$1", [ids.Martin])).rows[0];
   ok(row && row.route && row.route.km === r.km && row.route.url === "https://www.komoot.com/tour/123456" && row.route.cut > 0 && row.deniv === r.dplus, "sortie enregistrée avec parcours, lien Komoot, raccourci et dénivelé");
