@@ -629,6 +629,29 @@ html[data-sport="padel"] .wx,html[data-sport="padel"] .chip:has(>.wx:only-child)
 .sg-cal-b .btn{flex:1 1 140px;padding:9px 12px;font-size:14px;text-align:center}
 .sg-cal-all{align-self:flex-start;padding:9px 12px;font-size:14px}
 
+/* Bouton « + » : deux choix, et avertissement « Je participe » sur un RDV très chargé (sports/choix.js) */
+.sg-ch-ov{position:fixed;inset:0;z-index:9999;background:rgba(10,14,20,.6);display:grid;place-items:center;padding:16px}
+.sg-ch-dlg{position:relative;background:var(--surface,#fff);color:var(--fg);border-radius:18px;padding:22px 18px 18px;width:min(440px,100%);max-height:calc(100vh - 32px);overflow:auto;display:flex;flex-direction:column;gap:12px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.sg-ch-dlg h2{margin:0;padding-right:28px;font-size:20px}
+.sg-ch-x{position:absolute;top:8px;right:8px;width:36px;height:36px;border:0;border-radius:999px;background:transparent;color:var(--muted);font-size:24px;line-height:1;cursor:pointer}
+.sg-ch-x:hover{background:var(--line)}
+.sg-ch-opt{display:grid;grid-template-columns:48px 1fr;gap:12px;align-items:center;padding:16px 14px;border:2px solid var(--line);border-radius:14px;color:var(--fg);text-decoration:none;background:var(--surface)}
+.sg-ch-opt:hover,.sg-ch-opt:focus-visible{border-color:var(--accent)}
+.sg-ch-opt b{display:block;font-size:17px}
+.sg-ch-opt small{display:block;color:var(--muted);font-size:14px;margin-top:2px}
+.sg-ch-ico{width:48px;height:48px;border-radius:12px;display:grid;place-items:center;font-size:24px;background:var(--line)}
+.sg-ch-opt.c .sg-ch-ico{background:var(--accent);color:var(--accent-ink);font-weight:800}
+.sg-ch-warn .sg-ch-dlg{border-top:8px solid var(--warn,#c2410c)}
+.sg-ch-big{font-size:48px;line-height:1;color:var(--warn,#c2410c);text-align:center}
+.sg-ch-warn h2{color:var(--warn,#c2410c);text-align:center;padding:0 20px}
+.sg-ch-n{margin:0;font-weight:700;text-align:center}
+.sg-ch-list{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:15px}
+.sg-ch-resp{margin:0;font-size:13.5px;color:var(--muted)}
+.sg-ch-acts{display:flex;flex-direction:column;gap:8px}
+.sg-ch-acts .btn{width:100%;text-align:center}
+.sg-ch-go{background:transparent;border:2px solid var(--warn,#c2410c);color:var(--warn,#c2410c);font-weight:700}
+.rsvp button.sg-rsvp-full{border-color:var(--warn,#c2410c);color:var(--warn,#c2410c);font-weight:700}
+
 /* ---------- Profil public d'un membre et photo de profil (sports/profile.js, sports/photo.js) ---------- */
 a.mlink{color:inherit;text-decoration:none;border-radius:4px}
 a.mlink:hover{text-decoration:underline;text-underline-offset:3px;color:var(--brand)}
@@ -1898,7 +1921,7 @@ fr:{
   sensWhy:c=>`Un inscrit est attentif à « ${c} », ton point à travailler`, joinTrust:(lv,sc)=>`🛡 Tu rejoins ce groupe au niveau ${lv} (${sc}/100). Sortie sans signalement : +2 points.`,
   profSens:"Les signalements servent aussi au tri : tant que tu travailles un point, on évite de te placer avec quelqu'un de très attentif à ce point. Ça ne se voit que dans tes propositions.",
   gaugeLab:n=>`${n} prévus pour la prochaine date`, gaugeMax:"max 30",
-  gaugeTxt:["Taille idéale : on roule en un seul groupe.",(h,h2)=>`Beaucoup de monde : on fait 2 groupes par allure, départs à ${h} et ${h2}. Un grand peloton sur route ouverte gêne les autres usagers et devient dangereux.`,"Complet pour cette date : au-delà de 30, on ne roule plus en sécurité sur route ouverte. Rejoins un autre RDV ou un groupe proche, ou décale ton départ."],
+  gaugeTxt:["Taille idéale : on roule en un seul groupe.",(h,h2)=>`Beaucoup de monde : on fait 2 groupes par allure, départs à ${h} et ${h2}. Un grand peloton sur route ouverte gêne les autres usagers et devient dangereux.`,"Trop de monde pour cette date : au-delà de 30, un seul peloton sur route ouverte n'est plus sûr. Mieux vaut un autre RDV, un groupe proche ou un départ décalé."],
   gaugeAlt:"Voir les groupes proches", fullGo:"Complet",
   rsvp:["Je participe","Peut-être","Je ne viens pas"], gaugeLab2:(n,m)=>`${n} ${pl(n,"participe","participent")} · ${m} peut-être`, splitPick:"Choisis ton groupe pour équilibrer :", splitN:(l,h,n)=>`Groupe ${l} · ${h} · ${n}`,
   maybeOn:"Tu as répondu « peut-être » : on te le rappelle la veille. Ta place n'est pas réservée.", leaveBtn:"Je ne viens plus", maybeCount:m=>`${m} peut-être`,
@@ -2083,7 +2106,7 @@ nl:{
   sensWhy:c=>`Een deelnemer let sterk op „${c}”, jouw werkpunt`, joinTrust:(lv,sc)=>`🛡 Je rijdt mee op niveau ${lv} (${sc}/100). Rit zonder melding: +2 punten.`,
   profSens:"Meldingen dienen ook om te sorteren: zolang je aan een punt werkt, zetten we je liever niet bij iemand die daar sterk op let. Dat zie je alleen in je voorstellen.",
   gaugeLab:n=>`${n} verwacht voor de volgende datum`, gaugeMax:"max 30",
-  gaugeTxt:["Ideale grootte: we rijden in één groep.",(h,h2)=>`Veel volk: we maken 2 groepen per tempo, vertrek om ${h} en ${h2}. Een groot peloton op de open weg hindert andere weggebruikers en wordt gevaarlijk.`,"Volzet voor deze datum: boven 30 rijden we niet meer veilig op de open weg. Kies een andere afspraak of een groep in de buurt, of vertrek later."],
+  gaugeTxt:["Ideale grootte: we rijden in één groep.",(h,h2)=>`Veel volk: we maken 2 groepen per tempo, vertrek om ${h} en ${h2}. Een groot peloton op de open weg hindert andere weggebruikers en wordt gevaarlijk.`,"Te druk voor deze datum: boven 30 is één peloton op de open weg niet meer veilig. Kies liever een andere afspraak, een groep in de buurt of vertrek later."],
   gaugeAlt:"Groepen in de buurt bekijken", fullGo:"Volzet",
   rsvp:["Ik doe mee","Misschien","Ik kom niet"], gaugeLab2:(n,m)=>`${n} ${pl(n,"doet mee","doen mee")} · ${m} misschien`, splitPick:"Kies je groep om te verdelen:", splitN:(l,h,n)=>`Groep ${l} · ${h} · ${n}`,
   maybeOn:"Je antwoordde „misschien”: we herinneren je de avond voordien. Je plaats is niet gereserveerd.", leaveBtn:"Ik kom niet meer", maybeCount:m=>`${m} misschien`,
@@ -2268,7 +2291,7 @@ en:{
   sensWhy:c=>`A rider here is strict about “${c}”, your point to work on`, joinTrust:(lv,sc)=>`🛡 You join this group at ${lv} level (${sc}/100). Ride with no flag: +2 points.`,
   profSens:"Flags also help sorting: while you work on a point, we avoid placing you with someone who is strict about it. It only shows in your suggestions.",
   gaugeLab:n=>`${n} expected for the next date`, gaugeMax:"max 30",
-  gaugeTxt:["Ideal size: we ride as one group.",(h,h2)=>`Busy: we split into 2 groups per pace, starting at ${h} and ${h2}. A big bunch on open roads bothers other road users and becomes dangerous.`,"Full for this date: above 30, riding on open roads is no longer safe. Join another meetup or a nearby group, or start later."],
+  gaugeTxt:["Ideal size: we ride as one group.",(h,h2)=>`Busy: we split into 2 groups per pace, starting at ${h} and ${h2}. A big bunch on open roads bothers other road users and becomes dangerous.`,"Too busy for this date: above 30, a single bunch on open roads is no longer safe. Better pick another meetup, a nearby group or a later start."],
   gaugeAlt:"See nearby groups", fullGo:"Full",
   rsvp:["I'm in","Maybe","Can't make it"], gaugeLab2:(n,m)=>`${n} going · ${m} maybe`, splitPick:"Pick your group to balance things out:", splitN:(l,h,n)=>`Group ${l} · ${h} · ${n}`,
   maybeOn:"You answered “maybe”: we'll remind you the evening before. Your spot isn't held.", leaveBtn:"I can't come any more", maybeCount:m=>`${m} maybe`,
@@ -2453,7 +2476,7 @@ de:{
   sensWhy:c=>`Ein Teilnehmer achtet sehr auf „${c}“, dein Schwachpunkt`, joinTrust:(lv,sc)=>`🛡 Du trittst auf Stufe ${lv} bei (${sc}/100). Ausfahrt ohne Meldung: +2 Punkte.`,
   profSens:"Meldungen helfen auch beim Sortieren: Solange du an einem Punkt arbeitest, setzen wir dich nicht zu jemandem, der darauf sehr achtet. Das siehst nur du in deinen Vorschlägen.",
   gaugeLab:n=>`${n} erwartet für den nächsten Termin`, gaugeMax:"max. 30",
-  gaugeTxt:["Ideale Größe: Wir fahren als eine Gruppe.",(h,h2)=>`Viel los: Wir bilden 2 Gruppen pro Tempo, Start um ${h} und ${h2}. Ein großes Feld auf offener Straße stört andere Verkehrsteilnehmer und wird gefährlich.`,"Voll für diesen Termin: Über 30 fährt man auf offener Straße nicht mehr sicher. Wähle einen anderen Treff oder eine Gruppe in der Nähe, oder starte später."],
+  gaugeTxt:["Ideale Größe: Wir fahren als eine Gruppe.",(h,h2)=>`Viel los: Wir bilden 2 Gruppen pro Tempo, Start um ${h} und ${h2}. Ein großes Feld auf offener Straße stört andere Verkehrsteilnehmer und wird gefährlich.`,"Zu voll für diesen Termin: Über 30 ist ein einziges Feld auf offener Straße nicht mehr sicher. Besser ein anderer Treff, eine Gruppe in der Nähe oder ein späterer Start."],
   gaugeAlt:"Gruppen in der Nähe ansehen", fullGo:"Voll",
   rsvp:["Ich bin dabei","Vielleicht","Ich komme nicht"], gaugeLab2:(n,m)=>`${n} dabei · ${m} vielleicht`, splitPick:"Wähle deine Gruppe zum Ausgleichen:", splitN:(l,h,n)=>`Gruppe ${l} · ${h} · ${n}`,
   maybeOn:"Du hast „vielleicht“ geantwortet: Wir erinnern dich am Vorabend. Dein Platz ist nicht reserviert.", leaveBtn:"Ich komme nicht mehr", maybeCount:m=>`${m} vielleicht`,
@@ -9842,6 +9865,123 @@ function SG_RV_FORM(f){
   });
 })();
 
+/* ---------- Bouton « + » et « Je participe » sur un RDV très chargé (Martin, 03/12/2026) ----------
+   1. Le « + » de la barre du bas (et son équivalent sur ordinateur) ouvre une fenêtre avec deux choix clairs :
+      rejoindre un groupe (#trouver) ou créer un groupe (#publier). Au padel : une partie.
+   2. RDV habituel à plus de 30 « Je participe » : avant, le bouton était grisé (« Complet »). Maintenant on peut
+      quand même dire « Je participe », mais une grande fenêtre d'avertissement s'ouvre d'abord (sécurité sur la
+      route, groupes séparés, Code de la route, SportsGroup n'organise pas le RDV : CGU, règle 7 de CLAUDE.md).
+      Rien n'est enregistré tant que la personne n'a pas confirmé. La base n'a jamais eu de plafond à 30 : seul
+      l'affichage change. Aucune nouvelle donnée, aucun stockage dans le navigateur.
+   Injecté par sports/build.py après sports/rdv-filtre.js. */
+var SG_CH_T = {
+  fr:{q:"Que veux-tu faire ?", join:"Rejoindre un groupe", create:"Créer un groupe", joinP:"Rejoindre une partie", createP:"Créer une partie",
+      joinSub:"Trouver un groupe qui part déjà, au bon moment et à ton allure", createSub:"Proposer ta sortie : les autres te rejoignent",
+      joinSubP:"Trouver une partie qui se forme, au bon moment et à ton niveau", createSubP:"Proposer ta partie : les autres te rejoignent", close:"Fermer",
+      wT:"Attention : ce RDV dépasse 30 participants", wN:function(n){ return n + " personnes ont déjà répondu « Je participe » pour cette date."; },
+      wRoad:["Au-delà de 30, un seul peloton sur route ouverte gêne les autres usagers et devient dangereux.",
+             "Si tu viens quand même : roulez en plusieurs groupes séparés (15 au plus chacun), avec des départs décalés de quelques minutes.",
+             "Respectez le Code de la route : au plus à deux de front, et en file dès qu'un véhicule veut dépasser."],
+      wOther:["Au-delà de 30, il risque de manquer de place sur place et le RDV devient difficile à suivre.",
+              "Si tu viens quand même : prévois de te répartir en plusieurs groupes sur place."],
+      wResp:"SportsGroup n'organise pas ce RDV : chacun y va sous sa propre responsabilité.",
+      wAlt:"Voir les groupes proches", wGo:"Je participe quand même", wBtn:"⚠ Je participe"},
+  nl:{q:"Wat wil je doen?", join:"Aansluiten bij een groep", create:"Een groep maken", joinP:"Meedoen aan een match", createP:"Een match maken",
+      joinSub:"Een groep vinden die al vertrekt, op het juiste moment en aan jouw tempo", createSub:"Je rit voorstellen: de anderen sluiten aan",
+      joinSubP:"Een match vinden die zich vormt, op het juiste moment en op jouw niveau", createSubP:"Je match voorstellen: de anderen doen mee", close:"Sluiten",
+      wT:"Let op: deze afspraak telt meer dan 30 deelnemers", wN:function(n){ return n + " personen hebben al « Ik doe mee » geantwoord voor deze datum."; },
+      wRoad:["Boven 30 hindert één peloton op de open weg de andere weggebruikers en wordt het gevaarlijk.",
+             "Kom je toch: rijd in meerdere aparte groepen (elk hoogstens 15), met enkele minuten tussen de vertrekken.",
+             "Respecteer de wegcode: hoogstens met twee naast elkaar, en achter elkaar zodra een voertuig wil inhalen."],
+      wOther:["Boven 30 is er ter plaatse misschien te weinig plaats en wordt de afspraak moeilijk te volgen.",
+              "Kom je toch: verdeel jullie ter plaatse in meerdere groepen."],
+      wResp:"SportsGroup organiseert deze afspraak niet: iedereen gaat op eigen verantwoordelijkheid.",
+      wAlt:"Groepen in de buurt bekijken", wGo:"Ik doe toch mee", wBtn:"⚠ Ik doe mee"},
+  en:{q:"What do you want to do?", join:"Join a group", create:"Create a group", joinP:"Join a match", createP:"Create a match",
+      joinSub:"Find a group that's already going, at the right time and your pace", createSub:"Propose your ride: others join you",
+      joinSubP:"Find a match that's forming, at the right time and your level", createSubP:"Propose your match: others join you", close:"Close",
+      wT:"Warning: this meetup has more than 30 riders", wN:function(n){ return n + " people have already answered “I'm in” for this date."; },
+      wRoad:["Above 30, a single bunch on open roads bothers other road users and becomes dangerous.",
+             "If you still come: ride in several separate groups (15 at most each), starting a few minutes apart.",
+             "Follow the highway code: no more than two abreast, and single file as soon as a vehicle wants to overtake."],
+      wOther:["Above 30, there may not be enough room on site and the meetup becomes hard to follow.",
+              "If you still come: plan to split into several groups on site."],
+      wResp:"SportsGroup does not organise this meetup: everyone goes at their own responsibility.",
+      wAlt:"See nearby groups", wGo:"I'm in anyway", wBtn:"⚠ I'm in"},
+  de:{q:"Was möchtest du tun?", join:"Einer Gruppe beitreten", create:"Eine Gruppe erstellen", joinP:"Einem Spiel beitreten", createP:"Ein Spiel erstellen",
+      joinSub:"Eine Gruppe finden, die schon startet, zur richtigen Zeit und in deinem Tempo", createSub:"Deine Ausfahrt vorschlagen: die anderen kommen dazu",
+      joinSubP:"Ein Spiel finden, das sich bildet, zur richtigen Zeit und auf deinem Niveau", createSubP:"Dein Spiel vorschlagen: die anderen kommen dazu", close:"Schließen",
+      wT:"Achtung: Dieser Treff hat mehr als 30 Teilnehmende", wN:function(n){ return n + " Personen haben für diesen Termin schon „Ich bin dabei“ geantwortet."; },
+      wRoad:["Über 30 stört ein einziges Feld auf offener Straße die anderen Verkehrsteilnehmer und wird gefährlich.",
+             "Wenn du trotzdem kommst: Fahrt in mehreren getrennten Gruppen (jeweils höchstens 15), mit ein paar Minuten Abstand beim Start.",
+             "Haltet euch an die Straßenverkehrsordnung: höchstens zu zweit nebeneinander, und hintereinander, sobald ein Fahrzeug überholen will."],
+      wOther:["Über 30 fehlt vor Ort vielleicht der Platz und der Treff wird unübersichtlich.",
+              "Wenn du trotzdem kommst: Teilt euch vor Ort in mehrere Gruppen auf."],
+      wResp:"SportsGroup organisiert diesen Treff nicht: Jede Person kommt auf eigene Verantwortung.",
+      wAlt:"Gruppen in der Nähe ansehen", wGo:"Ich bin trotzdem dabei", wBtn:"⚠ Ich bin dabei"}};
+function SG_CH_TX(k){ var t = SG_CH_T[LANG] || SG_CH_T.fr; return t[k]; }
+var SG_RDV_MAX = 30;            /* même seuil que la jauge des RDV (src/demo.html, rdvCard) */
+var SG_CH_OK = null;            /* bouton dont l'avertissement vient d'être confirmé (laisse passer ce clic-là) */
+
+/* Fenêtre commune : contenu HTML, retourne l'élément ; Échap, clic à côté ou × ferment, le focus revient au bouton d'origine */
+function SG_CH_OPEN(cls, html, from){
+  var old = document.querySelector(".sg-ch-ov"); if (old) old.remove();
+  var ov = document.createElement("div"); ov.className = "sg-ch-ov " + cls; ov.setAttribute("data-nofix", "");
+  ov.innerHTML = '<div class="sg-ch-dlg" role="dialog" aria-modal="true" aria-labelledby="sg-ch-t">' +
+    '<button type="button" class="sg-ch-x" data-ch-close aria-label="' + SG_CH_TX("close") + '">×</button>' + html + "</div>";
+  document.body.appendChild(ov);
+  var close = function(){ ov.remove(); document.removeEventListener("keydown", key, true); if (from && from.isConnected) from.focus(); };
+  var key = function(e){ if (e.key === "Escape") { e.preventDefault(); close(); }
+    if (e.key === "Tab") { var f = ov.querySelectorAll("button,a[href]"), a = f[0], z = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); } } };
+  document.addEventListener("keydown", key, true);
+  ov.addEventListener("click", function(e){ if (e.target === ov || e.target.closest("[data-ch-close]")) close(); });
+  ov.close = close;
+  var first = ov.querySelector("[data-ch-first]") || ov.querySelector("button"); if (first) first.focus();
+  return ov;
+}
+
+/* 1. Le « + » : deux choix */
+function SG_CH_PLUS(from){
+  var P = SPORT_KEY === "padel", s = P ? "P" : "";
+  var opt = function(h, ico, k, sub, cl){ return '<a href="#' + h + '" class="sg-ch-opt ' + cl + '"' + (cl === "j" ? " data-ch-first" : "") + '><span class="sg-ch-ico" aria-hidden="true">' + ico + "</span>" +
+    "<span><b>" + SG_CH_TX(k + s) + "</b><small>" + SG_CH_TX(sub + s) + "</small></span></a>"; };
+  var ov = SG_CH_OPEN("sg-ch-plus", '<h2 id="sg-ch-t">' + SG_CH_TX("q") + "</h2>" +
+    opt("trouver", "🔎", "join", "joinSub", "j") + opt("publier", "＋", "create", "createSub", "c"), from);
+  ov.querySelectorAll(".sg-ch-opt").forEach(function(a){ a.addEventListener("click", function(){ ov.remove(); }); });
+}
+document.addEventListener("click", function(e){
+  var a = e.target.closest && e.target.closest("#tabs a.pub, #topnav a.pub");
+  if (!a || e.button || e.metaKey || e.ctrlKey || e.shiftKey) return;
+  e.preventDefault(); SG_CH_PLUS(a);
+}, true);
+
+/* 2. RDV très chargé : « Je participe » reste possible, derrière un avertissement */
+(function(){
+  if (typeof rdvCard !== "function") return;
+  var baseCard = rdvCard;
+  rdvCard = function(r){
+    var html = baseCard(r);
+    return html.replace(/<button type="button" data-rsvp="([^"|]+)\|yes" aria-pressed="false" disabled>[^<]*<\/button>/, function(m, id){
+      return '<button type="button" class="sg-rsvp-full" data-rsvp="' + id + '|yes" aria-pressed="false">' + SG_CH_TX("wBtn") + "</button>"; });
+  };
+})();
+window.addEventListener("click", function(e){
+  var b = e.target.closest && e.target.closest("button.sg-rsvp-full[data-rsvp]");
+  if (!b) return;
+  if (SG_CH_OK === b) { SG_CH_OK = null; return; }
+  e.preventDefault(); e.stopImmediatePropagation();
+  var id = b.dataset.rsvp.split("|")[0], r = RDVS.filter(function(x){ return String(x.id) === id; })[0] || {};
+  var n = (r.going || 0), road = ["velo", "course", "rando"].indexOf(SPORT_KEY) >= 0;
+  var ov = SG_CH_OPEN("sg-ch-warn", '<div class="sg-ch-big" aria-hidden="true">⚠</div><h2 id="sg-ch-t">' + SG_CH_TX("wT") + "</h2>" +
+    '<p class="sg-ch-n num">' + esc(SG_CH_TX("wN")(n)) + "</p>" +
+    '<ul class="sg-ch-list">' + SG_CH_TX(road ? "wRoad" : "wOther").map(function(t){ return "<li>" + esc(t) + "</li>"; }).join("") + "</ul>" +
+    '<p class="sg-ch-resp">' + esc(SG_CH_TX("wResp")) + "</p>" +
+    '<div class="sg-ch-acts"><a class="btn btn-main" href="#trouver" data-ch-first>' + SG_CH_TX("wAlt") + '</a><button type="button" class="btn sg-ch-go" data-ch-go>' + SG_CH_TX("wGo") + "</button></div>", b);
+  ov.querySelector("a.btn-main").addEventListener("click", function(){ ov.remove(); });
+  ov.querySelector("[data-ch-go]").addEventListener("click", function(){ ov.close(); SG_CH_OK = b; b.click(); });
+}, true);
+
 /* ---------- Mode d'emploi intégré et finitions du test entre amis ----------
    Injecté par sports/build.py après sports/accueil.js (et avant SG_FLAGS_INSTALL).
    • Mode d'emploi : un panneau court qui explique chaque écran et ses boutons, ouvert depuis le menu ☰,
@@ -9870,6 +10010,7 @@ var SG_GUIDE = {
       ["Infos pratiques", "Messages au groupe pour la logistique du jour. Boutons rapides : « 5 min de retard », « Je confirme », « J'annule ». Les autres membres reçoivent une notification (réglable dans Mon profil)."],
       ["Si tu as lancé le groupe", "« Modifier le groupe » (jour, heure, lieu et allure jusqu'à 24 h avant le départ ; les membres sont prévenus), « Annuler la sortie » ou « Me retirer du groupe » : un autre membre peut alors reprendre le rôle de chef de file."]]},
     {h:"➕ Rouler : lancer mon groupe", i:[
+      ["Le bouton +", "Il ouvre une petite fenêtre avec deux choix : rejoindre un groupe qui part déjà, ou créer le tien."],
       ["Le formulaire", "Jour, heure, commune, point de rendez-vous précis (un lieu public : parking, église, café…), allure et durée, puis « Publier ».", "v"],
       ["Le formulaire", "Jour, heure, club ou salle, niveau et durée, puis « Publier ». Le site complète la partie jusqu'à 4 joueurs.", "p"],
       ["Refaire ma dernière sortie", "Remplit le formulaire avec ta sortie précédente : il ne reste qu'à choisir le jour."]]},
@@ -9882,7 +10023,7 @@ var SG_GUIDE = {
     {h:"📍 RDV habituels", i:[
       ["Les rendez-vous connus du coin", "Des rendez-vous réguliers sans organisateur. Lis d'abord les conseils de prudence, puis « J'ai compris, afficher les RDV »."],
       ["Trouver les bons RDV", "Dis quel jour, vers quelle heure, d'où et à quelle allure : les RDV qui collent passent en premier, et chaque RDV dit ce qui s'écarte de ta recherche."],
-      ["Je participe · Peut-être · Je ne viens pas", "Ta réponse vaut pour la prochaine date seulement, écrite sous la carte (par exemple « dimanche 6 décembre à 09:00 ») ; la sortie s'ajoute alors à tes sorties prévues sur l'accueil. La jauge montre combien de personnes viennent."]]},
+      ["Je participe · Peut-être · Je ne viens pas", "Ta réponse vaut pour la prochaine date seulement, écrite sous la carte (par exemple « dimanche 6 décembre à 09:00 ») ; la sortie s'ajoute alors à tes sorties prévues sur l'accueil. La jauge montre combien de personnes viennent. Au-delà de 30, tu peux encore répondre « Je participe », après un avertissement."]]},
     {h:"🗓 Mes sorties", i:[
       ["Tes sorties", "À venir et passées, avec un lien pour les mettre toutes dans ton agenda (.ics)."],
       ["Ma vitesse cible", "L'allure affichée dans les groupes, pour que chacun sache à quoi s'attendre.", "v"],
@@ -9922,6 +10063,7 @@ var SG_GUIDE = {
       ["Praktische info", "Berichten aan de groep voor de logistiek van de dag. Snelknoppen: « 5 min te laat », « Ik bevestig », « Ik zeg af ». De andere leden krijgen een melding (instelbaar in Mijn profiel)."],
       ["Als jij de groep startte", "« Groep aanpassen » (dag, uur, plek en tempo tot 24 u voor het vertrek; de leden worden verwittigd), « Rit annuleren » of je terugtrekken: een ander lid kan dan de rol van kopman overnemen."]]},
     {h:"➕ Rijden: mijn groep starten", i:[
+      ["De knop +", "Die opent een klein venster met twee keuzes: aansluiten bij een groep die al vertrekt, of je eigen groep maken."],
       ["Het formulier", "Dag, uur, gemeente, precies afspraakpunt (een openbare plek: parking, kerk, café…), tempo en duur, dan « Publiceren ».", "v"],
       ["Het formulier", "Dag, uur, club of zaal, niveau en duur, dan « Publiceren ». De site vult de match aan tot 4 spelers.", "p"],
       ["Mijn laatste rit opnieuw", "Vult het formulier in met je vorige rit: je kiest alleen nog de dag."]]},
@@ -9934,7 +10076,7 @@ var SG_GUIDE = {
     {h:"📍 Vaste afspraken", i:[
       ["Gekende afspraken in de buurt", "Regelmatige afspraken zonder organisator. Lees eerst de veiligheidstips, dan « Begrepen, toon de afspraken »."],
       ["De juiste afspraken vinden", "Zeg welke dag, rond hoe laat, van waar en aan welk tempo: de afspraken die passen staan bovenaan, en elke afspraak zegt wat afwijkt van je zoekopdracht."],
-      ["Ik doe mee · Misschien · Ik kom niet", "Je antwoord geldt alleen voor de volgende datum, die onder de kaart staat (bijvoorbeeld « zondag 6 december om 09:00 »); de rit komt dan bij je geplande ritten op de home. De meter toont hoeveel mensen komen."]]},
+      ["Ik doe mee · Misschien · Ik kom niet", "Je antwoord geldt alleen voor de volgende datum, die onder de kaart staat (bijvoorbeeld « zondag 6 december om 09:00 »); de rit komt dan bij je geplande ritten op de home. De meter toont hoeveel mensen komen. Boven 30 kun je nog « Ik doe mee » antwoorden, na een waarschuwing."]]},
     {h:"🗓 Mijn ritten", i:[
       ["Je ritten", "Komende en voorbije, met een link om ze allemaal in je agenda te zetten (.ics)."],
       ["Mijn doelsnelheid", "Het tempo dat in de groepen getoond wordt, zodat iedereen weet wat te verwachten.", "v"],
@@ -9974,6 +10116,7 @@ var SG_GUIDE = {
       ["Practical info", "Messages to the group for the day's logistics. Quick buttons: \"5 min late\", \"I confirm\", \"I'm out\". The other members get a notification (adjustable in My profile)."],
       ["If you started the group", "\"Edit the group\" (day, time, place and pace up to 24 h before the start; members are told), \"Cancel the ride\" or step down: another member can then take over as ride leader."]]},
     {h:"➕ Ride: start my group", i:[
+      ["The + button", "It opens a small window with two choices: join a group that's already going, or create your own."],
       ["The form", "Day, time, town, exact meeting point (a public place: car park, church, café…), pace and duration, then \"Publish\".", "v"],
       ["The form", "Day, time, club or venue, level and duration, then \"Publish\". The site fills the match up to 4 players.", "p"],
       ["Redo my last ride", "Fills the form with your previous ride: you only pick the day."]]},
@@ -9986,7 +10129,7 @@ var SG_GUIDE = {
     {h:"📍 Regular meet-ups", i:[
       ["Well-known local meet-ups", "Regular meet-ups with no organiser. Read the safety tips first, then \"Got it, show the meetups\"."],
       ["Find the right meet-ups", "Say which day, around what time, where from and at what pace: the meet-ups that fit come first, and each one shows what differs from your search."],
-      ["I'm in · Maybe · Can't make it", "Your answer is only for the next date, written under the card (for example \"Sunday 6 December at 09:00\"); the ride then appears in your planned rides on the home page. The gauge shows how many people are coming."]]},
+      ["I'm in · Maybe · Can't make it", "Your answer is only for the next date, written under the card (for example \"Sunday 6 December at 09:00\"); the ride then appears in your planned rides on the home page. The gauge shows how many people are coming. Above 30, you can still answer “I'm in”, after a warning."]]},
     {h:"🗓 My rides", i:[
       ["Your rides", "Upcoming and past, with a link to add them all to your calendar (.ics)."],
       ["My target speed", "The pace shown in groups, so everyone knows what to expect.", "v"],
@@ -10026,6 +10169,7 @@ var SG_GUIDE = {
       ["Praktische Infos", "Nachrichten an die Gruppe für die Organisation des Tages. Schnellknöpfe: „5 Min. später“, „Ich bestätige“, „Ich sage ab“. Die anderen Mitglieder bekommen eine Benachrichtigung (einstellbar in Mein Profil)."],
       ["Wenn du die Gruppe gestartet hast", "„Gruppe bearbeiten“ (Tag, Uhrzeit, Ort und Tempo bis 24 Std. vor dem Start; die Mitglieder werden benachrichtigt), „Ausfahrt absagen“ oder zurücktreten: ein anderes Mitglied kann dann die Rolle des Gruppenleiters übernehmen."]]},
     {h:"➕ Fahren: meine Gruppe starten", i:[
+      ["Der Knopf +", "Er öffnet ein kleines Fenster mit zwei Möglichkeiten: einer Gruppe beitreten, die schon fährt, oder deine eigene erstellen."],
       ["Das Formular", "Tag, Uhrzeit, Gemeinde, genauer Treffpunkt (ein öffentlicher Ort: Parkplatz, Kirche, Café…), Tempo und Dauer, dann „Veröffentlichen“.", "v"],
       ["Das Formular", "Tag, Uhrzeit, Verein oder Halle, Niveau und Dauer, dann „Veröffentlichen“. Die Seite füllt das Spiel bis zu 4 Spielern auf.", "p"],
       ["Meine letzte Ausfahrt wiederholen", "Füllt das Formular mit deiner vorigen Ausfahrt: du wählst nur noch den Tag."]]},
@@ -10038,7 +10182,7 @@ var SG_GUIDE = {
     {h:"📍 Feste Treffs", i:[
       ["Bekannte Treffs in der Gegend", "Regelmäßige Treffs ohne Veranstalter. Lies zuerst die Sicherheitstipps, dann „Verstanden, Treffs anzeigen“."],
       ["Die passenden Treffs finden", "Sag welcher Tag, ungefähr wann, von wo und in welchem Tempo: Die passenden Treffs stehen oben, und jeder Treff zeigt, was von deiner Suche abweicht."],
-      ["Ich bin dabei · Vielleicht · Ich komme nicht", "Deine Antwort gilt nur für den nächsten Termin, der unter der Karte steht (zum Beispiel „Sonntag, 6. Dezember um 09:00“); die Ausfahrt erscheint dann bei deinen geplanten Ausfahrten auf der Startseite. Die Anzeige zeigt, wie viele kommen."]]},
+      ["Ich bin dabei · Vielleicht · Ich komme nicht", "Deine Antwort gilt nur für den nächsten Termin, der unter der Karte steht (zum Beispiel „Sonntag, 6. Dezember um 09:00“); die Ausfahrt erscheint dann bei deinen geplanten Ausfahrten auf der Startseite. Die Anzeige zeigt, wie viele kommen. Über 30 kannst du nach einem Warnhinweis trotzdem „Ich bin dabei“ antworten."]]},
     {h:"🗓 Meine Ausfahrten", i:[
       ["Deine Ausfahrten", "Kommende und vergangene, mit einem Link, um alle in deinen Kalender zu übernehmen (.ics)."],
       ["Mein Zieltempo", "Das Tempo, das in den Gruppen angezeigt wird, damit jeder weiß, was ihn erwartet.", "v"],
