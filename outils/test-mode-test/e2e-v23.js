@@ -82,9 +82,9 @@ async function signup(p, prenom, nom, email) {
   ok(/1 participe · 1 peut-être/.test(tb) && await b.evaluate(() => rdvResp.size === 1), "B voit sa réponse gardée et le peut-être de C");
   await b.click('[data-rsvp$="|yes"]'); await sleep(2000);
   r = await db.query("select count(*)::int n from rdv_responses"); ok(r.rows[0].n === 1, "B retire sa réponse");
-  // Visiteur : un clic RSVP ouvre l'inscription
-  const v = await newPage(browser, "visiteur"); await go(v, "rdv"); await v.click('[data-rsvp$="|yes"]'); await sleep(500);
-  ok(await v.evaluate(() => !document.getElementById("sglegal").hidden && rdvResp.size === 0), "visiteur : RSVP refusé, inscription ouverte");
+  // Visiteur : écran « Connecte-toi » par-dessus tout (connexion obligatoire), aucun RSVP possible
+  const v = await newPage(browser, "visiteur"); await go(v, "rdv"); await v.click('[data-rsvp$="|yes"]', { timeout: 1500 }).catch(() => {}); await sleep(300);
+  ok(await v.evaluate(() => !!document.getElementById("sg-gate") && document.querySelector(".app").inert && rdvResp.size === 0), "visiteur : écran de connexion, RSVP impossible");
   console.log("ERREURS JS :", errors.length ? "\n" + errors.join("\n") : "aucune");
   await browser.close(); await db.end();
 })().catch(e => { console.error(e); process.exit(1); });

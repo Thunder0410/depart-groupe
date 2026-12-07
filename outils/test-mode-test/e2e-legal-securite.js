@@ -33,7 +33,7 @@ const X = n => `<img src=x onerror="window.__x=(window.__x||'')+'${n}'">`;
   ok(await p.evaluate(() => document.fonts.check("16px 'Space Grotesk'") || [...document.fonts].some(f => f.status === "loaded")), "polices locales chargées");
   // 3. Inscription : 18 ans et conditions obligatoires, même avec Strava
   await p.evaluate(() => { document.getElementById("sglegal").hidden = true; SG_SIGNUP(1); }); await sleep(200);
-  ok((await p.evaluate(() => document.querySelector("label[for],#sglegal").innerText)).includes("18 ans"), "case « 18 ans ou plus »");
+  ok((await p.evaluate(() => document.querySelector("#sglegal").innerText)).includes("18 ans"), "case « 18 ans ou plus »");
   await p.fill("#a-first", "Alice");
   if (await p.$("#sglegal [data-strava]")) { // bouton absent en mode test (Strava arrive plus tard)
     await p.click("#sglegal [data-strava]"); await sleep(200);

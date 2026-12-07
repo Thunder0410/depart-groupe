@@ -2632,12 +2632,71 @@ var SG_INVCANDS = null;
       toast(hold ? "Compte suspendu" + (cancel ? " · " + (+n || 0) + " groupe(s) annulé(s)" : "") + "." : "Compte ouvert."); S.admMemAt = 0; loadAdmMembers(true); }, function(err){ b.disabled = false; fail(err); });
   });
 
+  /* ---------- Connexion obligatoire (Martin, 02/12/2026) ----------
+     Pendant la phase de test, un visiteur non connecté ne voit que cet écran : se connecter, créer un compte,
+     voir la présentation, lire les pages légales (mentions, CGU, CGV, confidentialité, cookies, accessibilité, contact).
+     But : que personne ne croie avoir encodé une dispo ou rejoint un groupe alors que rien n'est enregistré.
+     Le reste du site est rendu inerte derrière (clavier et lecteurs d'écran compris). Aucune donnée ni clé de stockage en plus :
+     on regarde seulement si le jeton de session Supabase (sb-…-auth-token, déjà listé dans cookies.html) existe, pour ne pas
+     faire clignoter l'écran chez un membre déjà connecté pendant que la session se charge. */
+  var GT = {
+    fr:{t:"Connecte-toi pour trouver ton groupe", lead:"SportsGroup forme des groupes de sportifs qui partent au même moment, près de chez eux. L'inscription est gratuite.",
+      why:"Le site ne marche qu'avec un compte : sans être connecté, rien de ce que tu choisis n'est enregistré. Connecte-toi d'abord, tu retrouveras ensuite tes groupes et tes dispos sur tous tes appareils.",
+      signup:"Créer mon compte", login:"Me connecter", tour:"Voir comment ça marche", age:"Réservé aux personnes de 18 ans et plus.", langs:"Langue", legal:"Informations légales"},
+    nl:{t:"Log in om je groep te vinden", lead:"SportsGroup vormt groepen sporters die op hetzelfde moment vertrekken, dicht bij huis. Inschrijven is gratis.",
+      why:"De site werkt alleen met een account: zonder in te loggen wordt niets van wat je kiest bewaard. Log eerst in, dan vind je je groepen en beschikbaarheden terug op al je toestellen.",
+      signup:"Account aanmaken", login:"Inloggen", tour:"Bekijk hoe het werkt", age:"Enkel voor personen van 18 jaar en ouder.", langs:"Taal", legal:"Juridische informatie"},
+    en:{t:"Log in to find your group", lead:"SportsGroup forms groups of people who head out at the same time, close to home. Signing up is free.",
+      why:"The site only works with an account: if you're not logged in, nothing you choose is saved. Log in first, then you'll find your groups and availability on all your devices.",
+      signup:"Create my account", login:"Log in", tour:"See how it works", age:"For people aged 18 and over only.", langs:"Language", legal:"Legal information"},
+    de:{t:"Melde dich an, um deine Gruppe zu finden", lead:"SportsGroup bildet Gruppen von Sportlern, die zur gleichen Zeit in ihrer Nähe starten. Die Anmeldung ist kostenlos.",
+      why:"Die Seite funktioniert nur mit einem Konto: Ohne Anmeldung wird nichts gespeichert, was du auswählst. Melde dich zuerst an, dann findest du deine Gruppen und Verfügbarkeiten auf all deinen Geräten wieder.",
+      signup:"Konto erstellen", login:"Anmelden", tour:"So funktioniert's", age:"Nur für Personen ab 18 Jahren.", langs:"Sprache", legal:"Rechtliche Hinweise"}};
+  function GTX(k){ var t = GT[LANG] || GT.fr; return t[k]; }
+  function storedSession(){ try { for (var i = 0; i < localStorage.length; i++) if (/^sb-.+-auth-token$/.test(localStorage.key(i) || "")) return true; } catch(e) {} return false; }
+  var gateLang = "";
+  function gateDraw(el){
+    var L = LEGAL[LANG] || LEGAL.fr, SP_ = SPORTS[SPORT_KEY] || {};
+    el.innerHTML = '<div class="sg-gate-card">' +
+      '<div class="sg-gate-langs" role="group" aria-label="' + esc(GTX("langs")) + '">' + ["fr","nl","en","de"].map(function(l){ return '<button type="button" data-gate-lang="' + l + '" lang="' + l + '" aria-pressed="' + (l === LANG) + '">' + l.toUpperCase() + "</button>"; }).join("") + "</div>" +
+      '<div class="sg-gate-brand"><span class="emb" aria-hidden="true">' + (SPORT_EMBLEM[SPORT_KEY] || "") + "</span><b>" + esc(SPORT_BUILD.brand + (SP_.tag ? " " + SP_.tag : "")) + "</b></div>" +
+      '<h1 id="sg-gate-t">' + esc(GTX("t")) + '</h1><p class="sg-gate-lead">' + esc(GTX("lead")) + "</p>" +
+      '<div class="sg-gate-acts"><button type="button" class="btn btn-main" data-gate="signup">' + esc(GTX("signup")) + '</button><button type="button" class="btn btn-ghost" data-gate="login">' + esc(GTX("login")) + "</button></div>" +
+      '<p class="sg-gate-why">' + esc(GTX("why")) + "</p>" +
+      (typeof showIntro === "function" ? '<button type="button" class="sg-gate-tour" data-gate="tour">' + esc(GTX("tour")) + "</button>" : "") +
+      '<p class="sg-gate-age">' + esc(GTX("age")) + "</p>" +
+      '<nav class="sg-gate-legal" aria-label="' + esc(GTX("legal")) + '">' + SG_FOOT_KEYS.filter(function(k){ return L.pages[k]; }).map(function(k){ return '<button type="button" data-legal="' + k + '">' + L.foot[k] + "</button>"; }).join("") + "</nav></div>";
+    gateLang = LANG;
+    el.querySelectorAll("[data-gate-lang]").forEach(function(b){ b.addEventListener("click", function(){
+      LANG = b.dataset.gateLang; try { localStorage.setItem("dg-lang", LANG); } catch(e) {} rerender(); gateSync(); var nb = el.querySelector('[data-gate-lang="' + LANG + '"]'); if (nb) nb.focus(); }); });
+    el.querySelectorAll("[data-legal]").forEach(function(b){ b.addEventListener("click", function(){ SG_LEGAL(b.dataset.legal); }); });
+    el.querySelector('[data-gate="signup"]').addEventListener("click", function(){ SG_SIGNUP(1); });
+    el.querySelector('[data-gate="login"]').addEventListener("click", function(){ SG_LOGIN(); });
+    var tr = el.querySelector('[data-gate="tour"]'); if (tr) tr.addEventListener("click", function(){ showIntro(0); });
+  }
+  function gateSync(){
+    var want = S.started ? !S.uid : !storedSession(), el = document.getElementById("sg-gate"), root = document.documentElement;
+    root.classList.toggle("sg-gated", want);
+    [".app", "#tabs"].forEach(function(s){ var x = document.querySelector(s); if (x) { if (want) x.setAttribute("inert", ""); else x.removeAttribute("inert"); } });
+    if (!want) { if (el) el.remove(); gateLang = ""; return; }
+    var fresh = !el;
+    if (fresh) { el = document.createElement("div"); el.id = "sg-gate"; el.className = "sg-gate"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-labelledby", "sg-gate-t"); el.setAttribute("data-nofix", ""); document.body.appendChild(el); }
+    if (fresh || gateLang !== LANG) gateDraw(el);
+    if (fresh) { var lg = document.getElementById("sglegal"), it = document.getElementById("intro");
+      if ((!lg || lg.hidden) && (!it || it.hidden)) { var b0 = el.querySelector('[data-gate="signup"]'); if (b0) b0.focus({preventScroll:true}); } }
+  }
+  SG_LV.gate = gateSync;
+  var _renderGate = render;
+  render = function(){ _renderGate.apply(this, arguments); if (document.documentElement.classList.contains("sg-gated") && gateLang && gateLang !== LANG) gateSync(); };
+  gateSync();
+
   /* ---------- Session ---------- */
   function setUser(user){
     var id = user ? user.id : null, changed = id !== S.uid || !S.started; S.started = true;
     S.user = user || null; S.uid = id;
     if (changed) { S.people.clear(); S.byKey.clear(); S.photoUrl = {}; S.photoPath = {}; S.admin = null; S.adminRdv = []; S.adminClubs = []; S.admMem = null; S.admMemOpen = false; S.admMemQ = ""; S.ready = false; S.lieuSet = false; reload(); }
     if (changed) { S.mfa = null; if (id) mfaRefresh(); }
+    gateSync();
   }
   /* Langue des e-mails de sécurité (confirmation, mot de passe oublié, changement d'e-mail, lien de connexion) :
      les modèles Supabase lisent user_metadata.lang ({{ .Data.lang }}) et n'affichent que cette langue.
