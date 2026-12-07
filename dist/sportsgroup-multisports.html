@@ -969,6 +969,33 @@ html.sg-gd-open{overflow:hidden}
 /* Cibles tactiles d'au moins 44 px pour les boutons souvent touchés au doigt (revue du 02/12/2026) */
 .sg-hq-guide,[data-intro],.back[data-gd-open]{min-height:44px}
 .week .slots button{min-height:44px}
+
+/* ---------- Connexion obligatoire (sports/live.js, gateSync) : écran d'arrivée d'un visiteur non connecté ----------
+   Sous les fenêtres de connexion, d'inscription et des pages légales (#sglegal, z-index 40) et de la présentation (#intro, 39), au-dessus du reste. */
+.sg-gate{position:fixed;inset:0;z-index:38;overflow-y:auto;background:var(--hero, #0f3b44);color:#fff;display:grid;place-items:center;padding:max(16px,env(safe-area-inset-top,0px)) 16px max(16px,env(safe-area-inset-bottom,0px))}
+.sg-gate-card{width:min(520px,100%);display:flex;flex-direction:column;gap:14px;text-align:center}
+.sg-gate-langs{display:flex;justify-content:center;gap:4px}
+.sg-gate-langs button{border:0;background:transparent;color:inherit;opacity:.8;font:700 14px/1 inherit;font-family:inherit;letter-spacing:.04em;padding:8px 10px;border-radius:8px;min-width:40px;min-height:36px;cursor:pointer}
+.sg-gate-langs button[aria-pressed="true"]{background:rgba(255,255,255,.2);opacity:1}
+.sg-gate-brand{display:flex;align-items:center;justify-content:center;gap:10px;font-size:18px}
+.sg-gate-brand .emb{width:44px;height:44px;flex:none}
+.sg-gate-brand .emb svg{width:100%;height:100%;display:block}
+.sg-gate h1{margin:4px 0 0;font-size:clamp(26px,7vw,36px);line-height:1.1;color:#fff}
+.sg-gate-lead{margin:0;font-size:16px;line-height:1.5;opacity:.95}
+.sg-gate-acts{display:flex;flex-direction:column;gap:10px;margin-top:6px}
+.sg-gate-acts .btn{width:100%;justify-content:center;font-size:17px;min-height:48px}
+.sg-gate .sg-gate-acts .btn.btn-ghost{background:rgba(255,255,255,.1)!important;color:#fff!important;border:1.5px solid rgba(255,255,255,.6)!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+.sg-gate-why{margin:0;font-size:14px;line-height:1.5;background:rgba(0,0,0,.18);border-radius:12px;padding:10px 14px;text-align:left}
+.sg-gate-tour{all:unset;cursor:pointer;align-self:center;font-weight:600;text-decoration:underline;padding:6px 4px}
+.sg-gate-age{margin:0;font-size:13px;opacity:.85}
+.sg-gate-legal{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;border-top:1px solid rgba(255,255,255,.25);padding-top:12px;font-size:13px}
+.sg-gate-legal button{all:unset;cursor:pointer;padding:4px 0;opacity:.9}
+.sg-gate button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.sg-gate-legal button:hover,.sg-gate-tour:hover{text-decoration:underline;opacity:1}
+html.sg-gated body{overflow:hidden}
+html.sg-gated .intro{z-index:39}
+html.sg-gated .toast{z-index:45}
+html.sg-gated .dasw,html.sg-gated .sg-fr,html.sg-gated .sg-gd,html.sg-gated .sgm-sheet{display:none!important}
 /* RDV habituels classés selon la recherche (sports/rdv-filtre.js) */
 .sg-rv-sec{margin:6px 0 0}
 h2.sg-rv-sec{font-size:17px}
@@ -8630,12 +8657,71 @@ var SG_INVCANDS = null;
       toast(hold ? "Compte suspendu" + (cancel ? " · " + (+n || 0) + " groupe(s) annulé(s)" : "") + "." : "Compte ouvert."); S.admMemAt = 0; loadAdmMembers(true); }, function(err){ b.disabled = false; fail(err); });
   });
 
+  /* ---------- Connexion obligatoire (Martin, 02/12/2026) ----------
+     Pendant la phase de test, un visiteur non connecté ne voit que cet écran : se connecter, créer un compte,
+     voir la présentation, lire les pages légales (mentions, CGU, CGV, confidentialité, cookies, accessibilité, contact).
+     But : que personne ne croie avoir encodé une dispo ou rejoint un groupe alors que rien n'est enregistré.
+     Le reste du site est rendu inerte derrière (clavier et lecteurs d'écran compris). Aucune donnée ni clé de stockage en plus :
+     on regarde seulement si le jeton de session Supabase (sb-…-auth-token, déjà listé dans cookies.html) existe, pour ne pas
+     faire clignoter l'écran chez un membre déjà connecté pendant que la session se charge. */
+  var GT = {
+    fr:{t:"Connecte-toi pour trouver ton groupe", lead:"SportsGroup forme des groupes de sportifs qui partent au même moment, près de chez eux. L'inscription est gratuite.",
+      why:"Le site ne marche qu'avec un compte : sans être connecté, rien de ce que tu choisis n'est enregistré. Connecte-toi d'abord, tu retrouveras ensuite tes groupes et tes dispos sur tous tes appareils.",
+      signup:"Créer mon compte", login:"Me connecter", tour:"Voir comment ça marche", age:"Réservé aux personnes de 18 ans et plus.", langs:"Langue", legal:"Informations légales"},
+    nl:{t:"Log in om je groep te vinden", lead:"SportsGroup vormt groepen sporters die op hetzelfde moment vertrekken, dicht bij huis. Inschrijven is gratis.",
+      why:"De site werkt alleen met een account: zonder in te loggen wordt niets van wat je kiest bewaard. Log eerst in, dan vind je je groepen en beschikbaarheden terug op al je toestellen.",
+      signup:"Account aanmaken", login:"Inloggen", tour:"Bekijk hoe het werkt", age:"Enkel voor personen van 18 jaar en ouder.", langs:"Taal", legal:"Juridische informatie"},
+    en:{t:"Log in to find your group", lead:"SportsGroup forms groups of people who head out at the same time, close to home. Signing up is free.",
+      why:"The site only works with an account: if you're not logged in, nothing you choose is saved. Log in first, then you'll find your groups and availability on all your devices.",
+      signup:"Create my account", login:"Log in", tour:"See how it works", age:"For people aged 18 and over only.", langs:"Language", legal:"Legal information"},
+    de:{t:"Melde dich an, um deine Gruppe zu finden", lead:"SportsGroup bildet Gruppen von Sportlern, die zur gleichen Zeit in ihrer Nähe starten. Die Anmeldung ist kostenlos.",
+      why:"Die Seite funktioniert nur mit einem Konto: Ohne Anmeldung wird nichts gespeichert, was du auswählst. Melde dich zuerst an, dann findest du deine Gruppen und Verfügbarkeiten auf all deinen Geräten wieder.",
+      signup:"Konto erstellen", login:"Anmelden", tour:"So funktioniert's", age:"Nur für Personen ab 18 Jahren.", langs:"Sprache", legal:"Rechtliche Hinweise"}};
+  function GTX(k){ var t = GT[LANG] || GT.fr; return t[k]; }
+  function storedSession(){ try { for (var i = 0; i < localStorage.length; i++) if (/^sb-.+-auth-token$/.test(localStorage.key(i) || "")) return true; } catch(e) {} return false; }
+  var gateLang = "";
+  function gateDraw(el){
+    var L = LEGAL[LANG] || LEGAL.fr, SP_ = SPORTS[SPORT_KEY] || {};
+    el.innerHTML = '<div class="sg-gate-card">' +
+      '<div class="sg-gate-langs" role="group" aria-label="' + esc(GTX("langs")) + '">' + ["fr","nl","en","de"].map(function(l){ return '<button type="button" data-gate-lang="' + l + '" lang="' + l + '" aria-pressed="' + (l === LANG) + '">' + l.toUpperCase() + "</button>"; }).join("") + "</div>" +
+      '<div class="sg-gate-brand"><span class="emb" aria-hidden="true">' + (SPORT_EMBLEM[SPORT_KEY] || "") + "</span><b>" + esc(SPORT_BUILD.brand + (SP_.tag ? " " + SP_.tag : "")) + "</b></div>" +
+      '<h1 id="sg-gate-t">' + esc(GTX("t")) + '</h1><p class="sg-gate-lead">' + esc(GTX("lead")) + "</p>" +
+      '<div class="sg-gate-acts"><button type="button" class="btn btn-main" data-gate="signup">' + esc(GTX("signup")) + '</button><button type="button" class="btn btn-ghost" data-gate="login">' + esc(GTX("login")) + "</button></div>" +
+      '<p class="sg-gate-why">' + esc(GTX("why")) + "</p>" +
+      (typeof showIntro === "function" ? '<button type="button" class="sg-gate-tour" data-gate="tour">' + esc(GTX("tour")) + "</button>" : "") +
+      '<p class="sg-gate-age">' + esc(GTX("age")) + "</p>" +
+      '<nav class="sg-gate-legal" aria-label="' + esc(GTX("legal")) + '">' + SG_FOOT_KEYS.filter(function(k){ return L.pages[k]; }).map(function(k){ return '<button type="button" data-legal="' + k + '">' + L.foot[k] + "</button>"; }).join("") + "</nav></div>";
+    gateLang = LANG;
+    el.querySelectorAll("[data-gate-lang]").forEach(function(b){ b.addEventListener("click", function(){
+      LANG = b.dataset.gateLang; try { localStorage.setItem("dg-lang", LANG); } catch(e) {} rerender(); gateSync(); var nb = el.querySelector('[data-gate-lang="' + LANG + '"]'); if (nb) nb.focus(); }); });
+    el.querySelectorAll("[data-legal]").forEach(function(b){ b.addEventListener("click", function(){ SG_LEGAL(b.dataset.legal); }); });
+    el.querySelector('[data-gate="signup"]').addEventListener("click", function(){ SG_SIGNUP(1); });
+    el.querySelector('[data-gate="login"]').addEventListener("click", function(){ SG_LOGIN(); });
+    var tr = el.querySelector('[data-gate="tour"]'); if (tr) tr.addEventListener("click", function(){ showIntro(0); });
+  }
+  function gateSync(){
+    var want = S.started ? !S.uid : !storedSession(), el = document.getElementById("sg-gate"), root = document.documentElement;
+    root.classList.toggle("sg-gated", want);
+    [".app", "#tabs"].forEach(function(s){ var x = document.querySelector(s); if (x) { if (want) x.setAttribute("inert", ""); else x.removeAttribute("inert"); } });
+    if (!want) { if (el) el.remove(); gateLang = ""; return; }
+    var fresh = !el;
+    if (fresh) { el = document.createElement("div"); el.id = "sg-gate"; el.className = "sg-gate"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-labelledby", "sg-gate-t"); el.setAttribute("data-nofix", ""); document.body.appendChild(el); }
+    if (fresh || gateLang !== LANG) gateDraw(el);
+    if (fresh) { var lg = document.getElementById("sglegal"), it = document.getElementById("intro");
+      if ((!lg || lg.hidden) && (!it || it.hidden)) { var b0 = el.querySelector('[data-gate="signup"]'); if (b0) b0.focus({preventScroll:true}); } }
+  }
+  SG_LV.gate = gateSync;
+  var _renderGate = render;
+  render = function(){ _renderGate.apply(this, arguments); if (document.documentElement.classList.contains("sg-gated") && gateLang && gateLang !== LANG) gateSync(); };
+  gateSync();
+
   /* ---------- Session ---------- */
   function setUser(user){
     var id = user ? user.id : null, changed = id !== S.uid || !S.started; S.started = true;
     S.user = user || null; S.uid = id;
     if (changed) { S.people.clear(); S.byKey.clear(); S.photoUrl = {}; S.photoPath = {}; S.admin = null; S.adminRdv = []; S.adminClubs = []; S.admMem = null; S.admMemOpen = false; S.admMemQ = ""; S.ready = false; S.lieuSet = false; reload(); }
     if (changed) { S.mfa = null; if (id) mfaRefresh(); }
+    gateSync();
   }
   /* Langue des e-mails de sécurité (confirmation, mot de passe oublié, changement d'e-mail, lien de connexion) :
      les modèles Supabase lisent user_metadata.lang ({{ .Data.lang }}) et n'affichent que cette langue.
@@ -9716,6 +9802,7 @@ var SG_GUIDE = {
       ["🔔 Cloche", "Ce qui a changé dans tes groupes."],
       ["Ton initiale (en haut à droite) · Mon profil", "Photo, « Comment me reconnaître » (seuls les membres de tes sorties le voient), mot de passe, double authentification, exporter mes données, supprimer mon compte, se déconnecter."]]},
     {h:"🔑 Se connecter", i:[
+      ["Compte obligatoire", "Sans être connecté, le site montre seulement l'écran « Connecte-toi » (avec la présentation et les pages légales) : rien ne s'enregistre sans compte."],
       ["Adresse e-mail et mot de passe", "Ceux choisis à l'inscription."],
       ["Code à 6 chiffres", "Seulement si tu as activé la double authentification : après le mot de passe, tape le code affiché pour SportsGroup dans ton appli d'authentification."],
       ["Mot de passe oublié", "Un lien arrive par e-mail. Ouvre-le sur le même appareil et dans le même navigateur, dans l'heure. Pas d'e-mail ? Regarde dans les indésirables."]]},
@@ -9768,6 +9855,7 @@ var SG_GUIDE = {
       ["🔔 Bel", "Wat er veranderd is in je groepen."],
       ["Je initiaal (rechtsboven) · Mijn profiel", "Foto, « Hoe herken je mij » (alleen de leden van je ritten zien het), wachtwoord, tweestapsverificatie, mijn gegevens exporteren, mijn account verwijderen, afmelden."]]},
     {h:"🔑 Aanmelden", i:[
+      ["Account verplicht", "Zonder in te loggen toont de site alleen het scherm « Log in » (met de uitleg en de juridische pagina's): zonder account wordt niets bewaard."],
       ["E-mailadres en wachtwoord", "Die je koos bij de inschrijving."],
       ["Code van 6 cijfers", "Alleen als je tweestapsverificatie hebt aangezet: na het wachtwoord typ je de code voor SportsGroup uit je authenticatie-app."],
       ["Wachtwoord vergeten", "Je krijgt een link per e-mail. Open hem op hetzelfde toestel en in dezelfde browser, binnen het uur. Geen e-mail? Kijk bij ongewenste berichten."]]},
@@ -9820,6 +9908,7 @@ var SG_GUIDE = {
       ["🔔 Bell", "What changed in your groups."],
       ["Your initial (top right) · My profile", "Photo, \"How to recognise me\" (only members of your rides see it), password, two-factor authentication, export my data, delete my account, log out."]]},
     {h:"🔑 Logging in", i:[
+      ["Account required", "If you're not logged in, the site only shows the \"Log in\" screen (with the tour and the legal pages): nothing is saved without an account."],
       ["Email address and password", "The ones you chose when signing up."],
       ["6-digit code", "Only if you turned on two-factor authentication: after the password, type the code shown for SportsGroup in your authenticator app."],
       ["Forgot your password", "A link arrives by email. Open it on the same device and in the same browser, within the hour. No email? Check your spam."]]},
@@ -9872,6 +9961,7 @@ var SG_GUIDE = {
       ["🔔 Glocke", "Was sich in deinen Gruppen geändert hat."],
       ["Dein Anfangsbuchstabe (oben rechts) · Mein Profil", "Foto, „Woran man mich erkennt“ (nur Mitglieder deiner Ausfahrten sehen es), Passwort, Zwei-Faktor-Authentifizierung, meine Daten exportieren, mein Konto löschen, abmelden."]]},
     {h:"🔑 Anmelden", i:[
+      ["Konto erforderlich", "Ohne Anmeldung zeigt die Seite nur den Bildschirm „Anmelden“ (mit der Einführung und den rechtlichen Seiten): Ohne Konto wird nichts gespeichert."],
       ["E-Mail-Adresse und Passwort", "Die du bei der Registrierung gewählt hast."],
       ["6-stelliger Code", "Nur wenn du die Zwei-Faktor-Authentifizierung aktiviert hast: nach dem Passwort den Code für SportsGroup aus deiner Authenticator-App eingeben."],
       ["Passwort vergessen", "Ein Link kommt per E-Mail. Öffne ihn auf demselben Gerät und im selben Browser, innerhalb einer Stunde. Keine E-Mail? Schau im Spam-Ordner nach."]]},
