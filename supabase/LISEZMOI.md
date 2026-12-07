@@ -31,6 +31,37 @@ Pas encore réel : connexion Strava (boutons masqués), notifications par e-mail
 
 Si l'envoi des e-mails passe un jour par Brevo ou un autre service, mettre à jour `SG_ORG.EMAIL_PRESTATAIRE` dans `sports/legal.js` et `docs/conformite/registre-des-traitements.md` (c'est un nouveau sous-traitant).
 
+## E-mails de sécurité en français, néerlandais, anglais et allemand
+
+Par défaut, Supabase envoie les e-mails de confirmation, de mot de passe oublié et de changement d'adresse en anglais.
+Les modèles de `supabase/emails/` n'affichent que la langue du membre : celle qu'il a choisie sur le site
+(le site l'enregistre dans son compte à l'inscription, à chaque connexion et quand il change de langue).
+Si la langue est inconnue (compte créé par invitation), l'e-mail montre les quatre langues l'une sous l'autre.
+
+À faire une fois (5 minutes), dans **Authentication → Emails → Templates** :
+
+1. Ouvrir l'onglet **Confirm signup**.
+2. Dans **Subject**, tout effacer et coller la ligne qui suit « Confirm signup » dans `supabase/emails/sujets.txt`.
+3. Dans **Message body** (vue « Source »), tout effacer et coller tout le contenu de `supabase/emails/1-confirmer-inscription.html`. Cliquer **Save changes**.
+4. Recommencer pour les autres onglets :
+
+| Onglet Supabase | Fichier à coller |
+|---|---|
+| Confirm signup | `1-confirmer-inscription.html` |
+| Invite user | `2-inviter.html` |
+| Magic Link | `3-lien-de-connexion.html` |
+| Change Email Address | `4-changer-adresse.html` |
+| Reset Password | `5-mot-de-passe-oublie.html` |
+| Reauthentication | `6-code-de-confirmation.html` |
+
+5. Vérifier : site en néerlandais, « Mot de passe oublié » avec ton adresse ; l'e-mail arrive en néerlandais seulement.
+   Ton compte prend la langue du site à la connexion : si tu n'étais pas connecté depuis, connecte-toi une fois en néerlandais avant.
+
+Limite : « mot de passe oublié » se fait sans être connecté ; l'e-mail part dans la dernière langue utilisée par le membre
+une fois connecté (pas forcément celle de la page à ce moment-là). Pour modifier un texte, changer `supabase/emails/fabriquer.py`,
+lancer `python3 supabase/emails/fabriquer.py`, puis recoller le fichier. Les modèles n'insèrent jamais le prénom
+(quelqu'un pourrait s'inscrire avec l'adresse d'une autre personne et un « prénom » piégé) et ne chargent aucune image.
+
 ## Connexion avec Google (facultatif)
 
 Le bouton « Continuer avec Google » apparaît sur l'inscription et la connexion. Il ne marche qu'une fois ces réglages faits :
