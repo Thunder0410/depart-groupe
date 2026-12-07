@@ -258,6 +258,10 @@ nav.tabs svg{width:22px;height:22px}
 .slots button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:700}
 .formed{background:var(--ok-soft);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;font-size:14px}
 .formed.ok{color:var(--ok);font-weight:700;text-decoration:none}
+.day-plan{gap:8px;padding:10px;border-radius:12px;background:var(--ok-soft)}
+.day-plan-h{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--ok)}
+.slot-plan{display:block;font-size:12px;line-height:1}
+.vh{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .hero-2{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.7)}
 @media (min-width:960px){.hero-btns{flex-direction:row}.hero-btns .btn{width:auto;padding:14px 28px}}
 .modes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -900,6 +904,10 @@ input.mf-code{font-size:1.4rem;letter-spacing:.3em;font-variant-numeric:tabular-
 .score.lo{background:var(--line, #e3e6ea);color:var(--muted)}
 .sg-hq-rdv{text-decoration:none;color:inherit}
 .sg-hq-see{font-size:13.5px;font-weight:600;color:var(--brand)}
+.sg-rdv-when{font-size:14px;margin:6px 0 2px;color:var(--muted)}
+.sg-rdv-when.on{color:var(--ok);font-weight:700}
+.sg-hq-plan{gap:12px}
+.sg-hq-addhead{margin-top:6px}
 /* Propositions permissives : écarts avec le filtre (sports/accueil.js, SG_PR_DIFF) */
 .why li.tol::before{content:"≈ ";color:var(--muted)}
 .why li.off::before{content:"≠ ";color:var(--warn)}
@@ -1840,7 +1848,7 @@ fr:{
   topPlaces:"Points de départ les plus actifs", bikesMix:"Vélos utilisés", trustMix:"Niveaux de confiance des cyclos", funnelTitle:"Du premier groupe à Plus",
   funnel:["inscrits","ont rejoint un groupe","3 sorties ou plus","abonnés Plus"], repRate:(a,h)=>`Signalements : ${a} % des sorties · traités en ${h} h en moyenne`, ridesN2:n=>`${n} sorties`,
   weekTitle:"Ma semaine", weekLead:"Coche quand tu peux rouler. Le réseau forme les groupes avec les cyclos dispos au même moment, à ton allure, près de chez toi.",
-  weekModeSub:"Donner mes dispos, le réseau forme le groupe", slots:["Matin","Midi","Après-midi","Soir"], weekFor:(p,v)=>`Autour de ${p} · ${v} km/h`,
+  planDay:"Prévu", planRdv:v=>`RDV habituel à ${v} : tu participes`, planRdvMaybe:v=>`RDV habituel à ${v} : peut-être`, weekModeSub:"Donner mes dispos, le réseau forme le groupe", slots:["Matin","Midi","Après-midi","Soir"], weekFor:(p,v)=>`Autour de ${p} · ${v} km/h`,
   formed:(n,v,h,p)=>`✨ Groupe formé : ${n} cyclos dispos · ~${v} km/h · départ ${h} à ${p}`, formedFav:w=>`dont ${w} ★`, confirmBtn:"Je roule avec eux", formedOk:"✓ Tu roules avec ce groupe",
   waitingSlot:n=>`${n} ${n>1?"cyclos dispos":"cyclo dispo"} pour l'instant, il en faut 3. On te prévient dès que le groupe se forme.`,
   meteoOpt:"Sous réserve de météo", meteoHint:"Confirmée ou annulée la veille à 20 h selon la météo. Les inscrits sont prévenus.", meteoTag:"☂ sous réserve de météo",
@@ -2025,7 +2033,7 @@ nl:{
   topPlaces:"Actiefste vertrekpunten", bikesMix:"Gebruikte fietsen", trustMix:"Vertrouwensniveaus van de fietsers", funnelTitle:"Van eerste groep tot Plus",
   funnel:["ingeschreven","reden mee in een groep","3 ritten of meer","Plus-abonnees"], repRate:(a,h)=>`Meldingen: ${a} % van de ritten · gemiddeld behandeld in ${h} u`, ridesN2:n=>`${n} ritten`,
   weekTitle:"Mijn week", weekLead:"Vink aan wanneer je kunt rijden. Het netwerk vormt groepen met fietsers die op hetzelfde moment kunnen, aan jouw tempo, in je buurt.",
-  weekModeSub:"Mijn beschikbaarheid geven, het netwerk vormt de groep", slots:["Ochtend","Middag","Namiddag","Avond"], weekFor:(p,v)=>`Rond ${p} · ${v} km/u`,
+  planDay:"Gepland", planRdv:v=>`Vaste afspraak in ${v}: je doet mee`, planRdvMaybe:v=>`Vaste afspraak in ${v}: misschien`, weekModeSub:"Mijn beschikbaarheid geven, het netwerk vormt de groep", slots:["Ochtend","Middag","Namiddag","Avond"], weekFor:(p,v)=>`Rond ${p} · ${v} km/u`,
   formed:(n,v,h,p)=>`✨ Groep gevormd: ${n} fietsers beschikbaar · ~${v} km/u · vertrek ${h} in ${p}`, formedFav:w=>`waaronder ${w} ★`, confirmBtn:"Ik rijd mee", formedOk:"✓ Je rijdt mee met deze groep",
   waitingSlot:n=>`Voorlopig ${n} ${n>1?"fietsers":"fietser"} beschikbaar, er zijn er 3 nodig. We verwittigen je zodra de groep er is.`,
   meteoOpt:"Onder voorbehoud van het weer", meteoHint:"Bevestigd of geannuleerd de avond voordien om 20 u, afhankelijk van het weer. Ingeschrevenen worden verwittigd.", meteoTag:"☂ onder voorbehoud van het weer",
@@ -2210,7 +2218,7 @@ en:{
   topPlaces:"Busiest starting points", bikesMix:"Bikes used", trustMix:"Riders' trust levels", funnelTitle:"From first group to Plus",
   funnel:["signed up","joined a group","3+ rides","Plus subscribers"], repRate:(a,h)=>`Reports: ${a}% of rides · handled in ${h} h on average`, ridesN2:n=>`${n} rides`,
   weekTitle:"My week", weekLead:"Tick when you can ride. The network forms groups with riders free at the same time, at your pace, near you.",
-  weekModeSub:"Give my availability, the network forms the group", slots:["Morning","Midday","Afternoon","Evening"], weekFor:(p,v)=>`Around ${p} · ${v} km/h`,
+  planDay:"Planned", planRdv:v=>`Regular meet-up in ${v}: you're going`, planRdvMaybe:v=>`Regular meet-up in ${v}: maybe`, weekModeSub:"Give my availability, the network forms the group", slots:["Morning","Midday","Afternoon","Evening"], weekFor:(p,v)=>`Around ${p} · ${v} km/h`,
   formed:(n,v,h,p)=>`✨ Group formed: ${n} riders free · ~${v} km/h · start ${h} in ${p}`, formedFav:w=>`including ${w} ★`, confirmBtn:"Ride with them", formedOk:"✓ You're riding with this group",
   waitingSlot:n=>`${n} ${n>1?"riders":"rider"} free so far, 3 needed. We'll let you know as soon as the group forms.`,
   meteoOpt:"Weather permitting", meteoHint:"Confirmed or cancelled the evening before at 8 pm depending on the weather. Riders are notified.", meteoTag:"☂ weather permitting",
@@ -2395,7 +2403,7 @@ de:{
   topPlaces:"Aktivste Startpunkte", bikesMix:"Genutzte Räder", trustMix:"Vertrauensstufen der Fahrer", funnelTitle:"Von der ersten Gruppe zu Plus",
   funnel:["registriert","einer Gruppe beigetreten","3+ Ausfahrten","Plus-Abonnenten"], repRate:(a,h)=>`Meldungen: ${a} % der Ausfahrten · im Schnitt in ${h} Std. bearbeitet`, ridesN2:n=>`${n} Ausfahrten`,
   weekTitle:"Meine Woche", weekLead:"Kreuze an, wann du fahren kannst. Das Netzwerk bildet Gruppen mit Fahrern, die zur selben Zeit können, in deinem Tempo, in deiner Nähe.",
-  weekModeSub:"Verfügbarkeit angeben, das Netzwerk bildet die Gruppe", slots:["Morgen","Mittag","Nachmittag","Abend"], weekFor:(p,v)=>`Rund um ${p} · ${v} km/h`,
+  planDay:"Geplant", planRdv:v=>`Fester Treff in ${v}: du bist dabei`, planRdvMaybe:v=>`Fester Treff in ${v}: vielleicht`, weekModeSub:"Verfügbarkeit angeben, das Netzwerk bildet die Gruppe", slots:["Morgen","Mittag","Nachmittag","Abend"], weekFor:(p,v)=>`Rund um ${p} · ${v} km/h`,
   formed:(n,v,h,p)=>`✨ Gruppe gebildet: ${n} Fahrer verfügbar · ~${v} km/h · Start ${h} in ${p}`, formedFav:w=>`darunter ${w} ★`, confirmBtn:"Mit ihnen fahren", formedOk:"✓ Du fährst mit dieser Gruppe",
   waitingSlot:n=>`Bisher ${n} Fahrer verfügbar, 3 nötig. Wir melden uns, sobald die Gruppe steht.`,
   meteoOpt:"Wetterabhängig", meteoHint:"Am Vorabend um 20 Uhr je nach Wetter bestätigt oder abgesagt. Angemeldete werden benachrichtigt.", meteoTag:"☂ wetterabhängig",
@@ -2577,6 +2585,8 @@ const FAVFIRST_MIN_RIDES=20, FAVFIRST_MAX_RATIO=8;
 const favFirstOk=()=>{const rides=GROUPES.filter(g=>!isVirt(g)&&WEEK.includes(g.jour)).length;if(!favs.size||rides<FAVFIRST_MIN_RIDES)return false;const dispo=WEEK.reduce((s,k)=>s+[0,1,2,3].reduce((a,i)=>a+(+slotCount(k,i)||0),0),0);return dispo<FAVFIRST_MAX_RATIO*rides};
 const POOL=[["Céline","D.",27,48],["Thibault","R.",28,30],["Joke","V.",25,26],["Hugo","E.",28,15],["Nadia","R.",26,11],["Elke","V.",28,7],["Sam","V.",28,30],["Lea","W.",26,8],["Karim","B.",27,18],["Julie","M.",27,22],["Sophie","L.",28,42],["Ann","D.",26,33]];
 let dispos=new Set(["mer2|3","sam5|0","dim6|0"]), dispoMeteo=new Set(["sam5","dim6"]), formed={};
+/* Créneau (0 matin, 1 midi, 2 après-midi, 3 soir) d'une heure de départ */
+const slotOf=h=>{const m=mins(h);return m<660?0:m<810?1:m<1050?2:3};
 const slotCount=(k,i)=>{const v=SG_SLOTS(k,i);if(v!=null)return v;const d=WEEK.indexOf(k);return d>=5?[[9,4,6,0],[12,3,5,0]][d-5][i]:[1,2,1,3][i]+(d===2&&i===3?1:0)};
 const modesRow=m=>`<div class="modes">${[["semaine",T("weekTitle"),T("weekModeSub")],["trouver",T("find"),T("modeFindSub")],["publier",T("publish"),T("modeLeadSub")]].map(([h,b,sm])=>`<a href="#${h}" ${h===m?'aria-current="page"':""}><b>${b}</b><small>${sm}</small></a>`).join("")}</div>`;
 function vSemaine(){
@@ -2585,17 +2595,20 @@ function vSemaine(){
     <p class="num" style="font-size:14px"><b>${T("weekFor")(lieu(lk),ME.cible).replace(/km\/h/g,T("kmh"))}</b> · <span class="muted">${T("mySlotsCount")(dispos.size)}${wxSrc(lk)?" · "+wxSrc(lk):""}</span></p></div>
   <div class="week">${WEEK.map(k=>{
     const on=[0,1,2,3].filter(i=>dispos.has(k+"|"+i)), w=wxOf(k,lk), rainy=w&&w[2]>=60;
-    const mine=GROUPES.filter(g=>joined.has(g.id)&&g.jour===k&&!Object.values(formed).includes(g.id));
+    /* Sorties prévues ce jour-là (groupes rejoints ou lancés, RDV habituels avec « Je participe ») : en tête du jour, et 📌 sur leur créneau */
+    const mine=GROUPES.filter(g=>joined.has(g.id)&&g.jour===k).sort((a,b)=>a.heure.localeCompare(b.heure)), wd=new Date(JOURS[k]+"T12:00:00").getDay();
+    const rdvGo=(typeof RDVS!=="undefined"?RDVS:[]).filter(r=>/^(yes|maybe)$/.test(rdvResp.get(r.id)||"")&&(r.jour?r.jour===JOURS[k]:r.wd===wd));
+    const busy=new Set([...mine.map(g=>slotOf(g.heure)),...rdvGo.map(r=>slotOf(r.h))]);
     return `<section class="card day stack">
       <div class="row" style="justify-content:space-between"><h3>${jour(k)}</h3>${wxChip(k,lk)}</div>
-      <div class="slots">${sl.map((t,i)=>`<button type="button" data-slot="${k}|${i}" aria-pressed="${dispos.has(k+"|"+i)}">${t}</button>`).join("")}</div>
+      ${mine.length||rdvGo.length?`<div class="day-plan stack"><span class="day-plan-h">📌 ${T("planDay")}</span>${mine.map(rideTile).join("")}${rdvGo.map(r=>`<a class="formed ok" href="#rdv">${esc(r.h)} · ${T(rdvResp.get(r.id)==="yes"?"planRdv":"planRdvMaybe")(esc(r.ville))} →</a>`).join("")}</div>`:""}
+      <div class="slots">${sl.map((t,i)=>`<button type="button" data-slot="${k}|${i}" aria-pressed="${dispos.has(k+"|"+i)}">${t}${busy.has(i)?`<span class="slot-plan" title="${T("planDay")}"><span aria-hidden="true">📌</span><span class="vh">${T("planDay")}</span></span>`:""}</button>`).join("")}</div>
       ${on.length?`<label class="check" for="dm-${k}"><input type="checkbox" id="dm-${k}" data-dmeteo="${k}" ${dispoMeteo.has(k)?"checked":""}><span>${T("meteoOpt")}</span></label>`:""}
       ${on.length&&rainy&&dispoMeteo.has(k)?`<p class="hint">☂ ${T("rainNote")}</p>`:""}
       ${on.map(i=>{const sk=k+"|"+i,n=slotCount(k,i);
-        if(formed[sk]) return `<a class="formed ok" href="#groupe-${formed[sk]}">${T("formedOk")} · ${SLOTH[i]} →</a>`;
+        if(formed[sk]) return mine.some(g=>g.id===formed[sk])?"":`<a class="formed ok" href="#groupe-${formed[sk]}">${T("formedOk")} · ${SLOTH[i]} →</a>`;
         return n>=3?`<div class="formed"><p>${T("formed")(n,ME.cible,SLOTH[i],lieu(lk)).replace(/km\/h/g,T("kmh"))}${n>=6&&!SG_LIVE_ON?` · <b style="color:var(--warn)">${T("formedFav")("Sophie L.")}</b>`:""}</p><button class="btn btn-main" data-form="${sk}">${T("confirmBtn")}</button></div>`
           :`<p class="hint">${sl[i]} · ${T("waitingSlot")(n)}</p>`}).join("")}
-      ${mine.map(rideTile).join("")}
     </section>`}).join("")}</div>`;
 }
 const favRides=()=>GROUPES.filter(g=>!hasBlocked(g)&&favsIn(g).length).sort((a,b)=>(JOURS[a.jour]+a.heure).localeCompare(JOURS[b.jour]+b.heure));
@@ -9158,28 +9171,28 @@ var SG_HQ_T = {
       go:"Voir mes propositions", res:function(n){ return n === 1 ? "1 proposition pour toi" : n + " propositions pour toi"; }, none:"Rien ne colle pour l'instant",
       sort:"Du plus adapté au moins adapté.", forming:"Groupe en formation", club:"Sortie de club", rdv:"RDV habituel", rdvSee:"Voir le RDV",
       every:function(d){ return "Chaque " + d; }, near:"Proche de ton créneau", alt:"Autres façons de rouler", week:"Ma semaine", rdvAll:"RDV habituels", edit:"Changer",
-      nudge:"Pour qu'on te reconnaisse au départ : ajoute une photo ou une phrase (« maillot rouge, vélo gris »). Seuls les membres de tes sorties la voient.", nudgeGo:"Compléter mon profil"},
+      nudge:"Pour qu'on te reconnaisse au départ : ajoute une photo ou une phrase (« maillot rouge, vélo gris »). Seuls les membres de tes sorties la voient.", nudgeGo:"Compléter mon profil", plan:"Tes sorties prévues", planp:"Tes parties prévues", planSub:"Les groupes que tu as rejoints ou lancés, et les RDV habituels où tu as répondu « Je participe » ou « Peut-être ». Le plus proche en premier.", lead:"Tu es chef de file", going:"Tu y vas", rdvGo:"RDV habituel · tu participes", rdvMaybe:"RDV habituel · peut-être", forDate:function(w){ return "Ta réponse vaut pour " + w + "."; }, goDate:function(w){ return "Tu participes " + w + "."; }, maybeDate:function(w){ return "Peut-être " + w + "."; }, at:" à ", add:"Ajouter une sortie", addp:"Ajouter une partie"},
   nl:{q:"Wanneer wil je fietsen?", qp:"Wanneer wil je spelen?", sub:"Zeg ons wanneer, van waar en aan welk tempo: we tonen je de groepen die op hetzelfde moment vertrekken.",
       subp:"Zeg ons wanneer, van waar en op welk niveau: we tonen je de matchen die zich op hetzelfde moment vormen.",
       day:"Welke dag?", time:"Rond hoe laat?", from:"Van waar?", pace:"Aan welk tempo?", level:"Op welk niveau?",
       go:"Toon mijn voorstellen", res:function(n){ return n === 1 ? "1 voorstel voor jou" : n + " voorstellen voor jou"; }, none:"Nog niets dat past",
       sort:"Van best passend tot minst passend.", forming:"Groep in vorming", club:"Clubrit", rdv:"Vaste afspraak", rdvSee:"Bekijk de afspraak",
       every:function(d){ return "Elke " + d; }, near:"Dicht bij je tijdslot", alt:"Andere manieren om te fietsen", week:"Mijn week", rdvAll:"Vaste afspraken", edit:"Wijzigen",
-      nudge:"Zodat ze je herkennen bij het vertrek: voeg een foto of een zin toe (« rood shirt, grijze fiets »). Enkel de leden van je ritten zien dit.", nudgeGo:"Mijn profiel aanvullen"},
+      nudge:"Zodat ze je herkennen bij het vertrek: voeg een foto of een zin toe (« rood shirt, grijze fiets »). Enkel de leden van je ritten zien dit.", nudgeGo:"Mijn profiel aanvullen", plan:"Je geplande ritten", planp:"Je geplande matchen", planSub:"De groepen waar je bij bent of die je startte, en de vaste afspraken waarvoor je « Ik doe mee » of « Misschien » antwoordde. Het dichtstbije eerst.", lead:"Jij bent kopman", going:"Je gaat mee", rdvGo:"Vaste afspraak · je doet mee", rdvMaybe:"Vaste afspraak · misschien", forDate:function(w){ return "Je antwoord geldt voor " + w + "."; }, goDate:function(w){ return "Je doet mee op " + w + "."; }, maybeDate:function(w){ return "Misschien op " + w + "."; }, at:" om ", add:"Een rit toevoegen", addp:"Een match toevoegen"},
   en:{q:"When do you want to ride?", qp:"When do you want to play?", sub:"Tell us when, where from and at what pace: we show you the groups leaving at the same time.",
       subp:"Tell us when, where from and at what level: we show you the matches forming at the same time.",
       day:"Which day?", time:"Around what time?", from:"Where from?", pace:"What pace?", level:"What level?",
       go:"See my suggestions", res:function(n){ return n === 1 ? "1 suggestion for you" : n + " suggestions for you"; }, none:"Nothing fits yet",
       sort:"Best match first.", forming:"Group forming", club:"Club ride", rdv:"Regular meet-up", rdvSee:"See the meet-up",
       every:function(d){ return "Every " + d; }, near:"Close to your slot", alt:"Other ways to ride", week:"My week", rdvAll:"Regular meet-ups", edit:"Change",
-      nudge:"So people recognise you at the start: add a photo or a line (\"red jersey, grey bike\"). Only members of your rides see it.", nudgeGo:"Complete my profile"},
+      nudge:"So people recognise you at the start: add a photo or a line (\"red jersey, grey bike\"). Only members of your rides see it.", nudgeGo:"Complete my profile", plan:"Your planned rides", planp:"Your planned matches", planSub:"The groups you joined or started, and the regular meet-ups where you answered \"I'm in\" or \"Maybe\". Soonest first.", lead:"You're the ride leader", going:"You're going", rdvGo:"Regular meet-up · you're going", rdvMaybe:"Regular meet-up · maybe", forDate:function(w){ return "Your answer is for " + w + "."; }, goDate:function(w){ return "You're going on " + w + "."; }, maybeDate:function(w){ return "Maybe on " + w + "."; }, at:" at ", add:"Add a ride", addp:"Add a match"},
   de:{q:"Wann willst du fahren?", qp:"Wann willst du spielen?", sub:"Sag uns wann, von wo und in welchem Tempo: Wir zeigen dir die Gruppen, die zur gleichen Zeit starten.",
       subp:"Sag uns wann, von wo und auf welchem Niveau: Wir zeigen dir die Spiele, die sich zur gleichen Zeit bilden.",
       day:"Welcher Tag?", time:"Ungefähr wann?", from:"Von wo?", pace:"Welches Tempo?", level:"Welches Niveau?",
       go:"Meine Vorschläge anzeigen", res:function(n){ return n === 1 ? "1 Vorschlag für dich" : n + " Vorschläge für dich"; }, none:"Noch nichts Passendes",
       sort:"Am besten passend zuerst.", forming:"Gruppe bildet sich", club:"Clubausfahrt", rdv:"Fester Treff", rdvSee:"Treff ansehen",
       every:function(d){ return "Jeden " + d; }, near:"Nah an deinem Zeitfenster", alt:"Andere Wege zu fahren", week:"Meine Woche", rdvAll:"Feste Treffs", edit:"Ändern",
-      nudge:"Damit man dich am Start erkennt: füge ein Foto oder einen Satz hinzu („rotes Trikot, graues Rad“). Nur Mitglieder deiner Ausfahrten sehen es.", nudgeGo:"Profil ergänzen"}};
+      nudge:"Damit man dich am Start erkennt: füge ein Foto oder einen Satz hinzu („rotes Trikot, graues Rad“). Nur Mitglieder deiner Ausfahrten sehen es.", nudgeGo:"Profil ergänzen", plan:"Deine geplanten Ausfahrten", planp:"Deine geplanten Spiele", planSub:"Die Gruppen, denen du beigetreten bist oder die du gestartet hast, und die festen Treffs, bei denen du „Ich bin dabei“ oder „Vielleicht“ geantwortet hast. Das Nächste zuerst.", lead:"Du bist Gruppenleiter", going:"Du bist dabei", rdvGo:"Fester Treff · du bist dabei", rdvMaybe:"Fester Treff · vielleicht", forDate:function(w){ return "Deine Antwort gilt für " + w + "."; }, goDate:function(w){ return "Du bist dabei am " + w + "."; }, maybeDate:function(w){ return "Vielleicht am " + w + "."; }, at:" um ", add:"Ausfahrt hinzufügen", addp:"Spiel hinzufügen"}};
 /* ---------- Propositions permissives (Martin, 02/12/2026) ----------
    Toujours au moins une proposition ; idéalement trois ; jusqu'à dix quand cinq sorties ou plus collent au filtre.
    Le filtre est souple : ±2 km/h d'allure (±2 crans de niveau au padel), ±30 min, ambiance à un cran près, départ
@@ -9341,10 +9354,56 @@ function SG_HQ_NUDGE(){
   if (!a || a.photo || a.look) return "";
   return '<aside class="card sg-hq-nudge"><p>' + SG_HQ_TX("nudge") + '</p><button type="button" class="btn btn-ghost" data-hq-prof>' + SG_HQ_TX("nudgeGo") + "</button></aside>";
 }
+/* ---------- Sorties prévues en tête de l'accueil (Martin, 02/12/2026) ----------
+   Dès que le membre s'est engagé (groupe rejoint ou lancé, RDV habituel avec « Je participe »), l'accueil s'ouvre sur
+   ses sorties prévues, en cartes, de la plus proche à la plus lointaine. La question « Quand veux-tu rouler ? » reste
+   juste en dessous, sous le titre « Ajouter une sortie ». Sans engagement, l'accueil ne change pas. */
+function SG_HQ_WHEN(jourKey, h){ return ((typeof JOURS !== "undefined" && JOURS[jourKey]) || jourKey || "") + " " + (h || ""); }
+function SG_HQ_RDVDATE(r){       /* prochaine date du RDV dans la semaine affichée (clé de WEEK), sinon "" */
+  for (var i = 0; i < WEEK.length; i++) { var d = new Date(JOURS[WEEK[i]] + "T12:00:00"); if (!isNaN(d) && d.getDay() === r.wd) return WEEK[i]; }
+  return "";
+}
+/* Une réponse à un RDV habituel vaut pour UNE date, la prochaine (r.jour en mode réel, sports/live.js) : on la dit en toutes lettres */
+function SG_RDV_ISO(r){ return r.jour || (JOURS[SG_HQ_RDVDATE(r)] || ""); }
+function SG_RDV_WHEN(r){
+  var iso = SG_RDV_ISO(r), d = new Date(iso + "T12:00:00"); if (isNaN(d)) return wdName(r.wd) + SG_HQ_TX("at") + r.h;
+  return new Intl.DateTimeFormat(LANGS[LANG], {weekday:"long", day:"numeric", month:"long"}).format(d) + SG_HQ_TX("at") + r.h;
+}
+var _rdvCardHQ = rdvCard;
+rdvCard = function(r){
+  var h = _rdvCardHQ.apply(this, arguments), at = h.indexOf('<div class="rsvp">'); if (at < 0) return h;
+  var resp = rdvResp.get(r.id), w = esc(SG_RDV_WHEN(r));
+  var line = '<p class="sg-rdv-when' + (resp === "yes" || resp === "maybe" ? " on" : "") + '">📅 ' + (resp === "yes" ? SG_HQ_TX("goDate")(w) : resp === "maybe" ? SG_HQ_TX("maybeDate")(w) : SG_HQ_TX("forDate")(w)) + "</p>";
+  return h.slice(0, at) + line + h.slice(at);
+};
+function SG_HQ_PLANNED(){
+  var out = GROUPES.filter(function(g){ return joined.has(g.id); }).map(function(g){ return {g:g, at:SG_HQ_WHEN(g.jour, g.heure)}; });
+  (typeof RDVS !== "undefined" ? RDVS : []).forEach(function(r){
+    var resp = typeof rdvResp !== "undefined" ? rdvResp.get(r.id) : null;
+    if (resp === "yes" || resp === "maybe") { var iso = SG_RDV_ISO(r); out.push({rdv:r, maybe:resp === "maybe", at:(iso || "9999") + " " + r.h}); }
+  });
+  return out.sort(function(a, b){ return a.at.localeCompare(b.at); });
+}
+function SG_HQ_PLANVIEW(list){
+  return '<section class="stack sg-hq-plan" id="sg-hq-plan">' + list.map(function(x){
+    if (x.rdv) { var r = x.rdv;
+      return '<div class="sg-hq-item"><span class="sg-hq-kind">' + SG_HQ_TX(x.maybe ? "rdvMaybe" : "rdvGo") + '</span><a class="card ride sg-hq-rdv" href="#rdv"><div class="time num"><b>' + esc(r.h) + "</b><small>" + wdName(r.wd, "short").replace(".", "") + "</small></div>" +
+        '<div class="meta"><h3>' + esc(r.ville) + '</h3><p class="muted" style="font-size:14px">' + esc(r.spot) + "</p>" +
+        '<p class="sg-rdv-when on">📅 ' + esc(SG_RDV_WHEN(r)) + "</p>" +
+        (r.allure ? '<div class="chips"><span class="chip num">≈ ' + (SPORT_KEY === "velo" ? kmh(r.allure) : SPORT_NUM(r.allure)) + "</span></div>" : "") +
+        '<span class="sg-hq-see">' + SG_HQ_TX("rdvSee") + " →</span></div></a></div>"; }
+    return '<div class="sg-hq-item"><span class="sg-hq-kind">' + SG_HQ_TX(x.g.leaderMe ? "lead" : "going") + "</span>" + rideTile(x.g) + "</div>";
+  }).join("") + "</section>";
+}
 function SG_HQ_VIEW(){
-  var P = SG_HQ_PADEL(), hello = typeof ME !== "undefined" && ME.prenom ? T("hello")(esc(ME.prenom)) : "";
-  return '<section class="hero sg-hq-hero">' + (hello ? '<span class="eyebrow" style="color:#ffcc1f">' + hello + "</span>" : "") +
-    "<h1>" + SG_HQ_TX(P ? "qp" : "q") + "</h1><p>" + SG_HQ_TX(P ? "subp" : "sub") + "</p></section>" +
+  var P = SG_HQ_PADEL(), hello = typeof ME !== "undefined" && ME.prenom ? T("hello")(esc(ME.prenom)) : "", plan = SG_HQ_PLANNED();
+  var eyebrow = hello ? '<span class="eyebrow" style="color:#ffcc1f">' + hello + "</span>" : "";
+  var top = plan.length
+    ? '<section class="hero sg-hq-hero sg-hq-hero-plan">' + eyebrow + "<h1>" + SG_HQ_TX(P ? "planp" : "plan") + "</h1><p>" + SG_HQ_TX("planSub") + "</p></section>" +
+      SG_HQ_PLANVIEW(plan) +
+      '<div class="stack sg-hq-addhead" style="gap:2px"><h2>' + SG_HQ_TX(P ? "addp" : "add") + '</h2><p class="muted" style="font-size:14px">' + SG_HQ_TX(P ? "qp" : "q") + " " + SG_HQ_TX(P ? "subp" : "sub") + "</p></div>"
+    : '<section class="hero sg-hq-hero">' + eyebrow + "<h1>" + SG_HQ_TX(P ? "qp" : "q") + "</h1><p>" + SG_HQ_TX(P ? "subp" : "sub") + "</p></section>";
+  return top +
     SG_HQ_FORM() + SG_HQ_RESULTS() + SG_HQ_NUDGE() +
     '<nav class="sg-hq-alt" aria-label="' + SG_HQ_TX("alt") + '"><a href="#semaine">📅 ' + SG_HQ_TX("week") + '</a><a href="#rdv">📍 ' + SG_HQ_TX("rdvAll") + "</a></nav>";
 }
@@ -9504,6 +9563,7 @@ var SG_GUIDE = {
       lead:"SportsGroup forme des groupes pour partir ensemble. Voici chaque écran et ses boutons, en bref.",
       s:[
     {h:"🏠 Accueil : « Quand veux-tu rouler ? »", i:[
+      ["Tes sorties prévues", "Dès que tu as rejoint ou lancé un groupe, ou répondu « Je participe » ou « Peut-être » à un RDV habituel, l'accueil commence par ces sorties, en cartes, de la plus proche à la plus lointaine. Juste en dessous : « Ajouter une sortie »."],
       ["Le jour, l'heure, d'où tu pars et ton allure", "Décris la sortie que tu as en tête."],
       ["Voir mes propositions", "Le site te montre, dans une seule liste, les groupes en formation, les RDV habituels et les sorties de club qui collent, du plus adapté au moins adapté. Le pourcentage dit à quel point ça colle."],
       ["Lance ton propre groupe", "N'apparaît que si rien ne colle : tu crées le groupe et les autres le trouvent à leur tour."],
@@ -9522,13 +9582,14 @@ var SG_GUIDE = {
       ["Refaire ma dernière sortie", "Remplit le formulaire avec ta sortie précédente : il ne reste qu'à choisir le jour."]]},
     {h:"📅 Ma semaine", i:[
       ["Matin · Midi · Après-midi · Soir", "Coche les moments où tu es libre cette semaine. Rien n'est publié à ton nom."],
+      ["📌 Prévu", "Tes sorties de ce jour-là (groupes et RDV habituels) s'affichent en tête du jour, et 📌 marque leur créneau."],
       ["Sous réserve de météo", "Pour ne compter que s'il fait beau.", "v"],
       ["Je roule avec eux", "Dès que 3 personnes sont libres au même moment près de chez toi, le site propose le groupe : un appui et tu en fais partie."],
       ["Padel", "Le site forme des parties de 4 joueurs de niveau proche. La réservation du terrain se fait comme d'habitude, auprès du club.", "p"]]},
     {h:"📍 RDV habituels", i:[
       ["Les rendez-vous connus du coin", "Des rendez-vous réguliers sans organisateur. Lis d'abord les conseils de prudence, puis « J'ai compris, afficher les RDV »."],
       ["Trouver les bons RDV", "Dis quel jour, vers quelle heure, d'où et à quelle allure : les RDV qui collent passent en premier, et chaque RDV dit ce qui s'écarte de ta recherche."],
-      ["Je participe · Peut-être · Je ne viens pas", "Ta réponse pour la prochaine date. La jauge montre combien de personnes viennent."]]},
+      ["Je participe · Peut-être · Je ne viens pas", "Ta réponse vaut pour la prochaine date seulement, écrite sous la carte (par exemple « dimanche 6 décembre à 09:00 ») ; la sortie s'ajoute alors à tes sorties prévues sur l'accueil. La jauge montre combien de personnes viennent."]]},
     {h:"🗓 Mes sorties", i:[
       ["Tes sorties", "À venir et passées, avec un lien pour les mettre toutes dans ton agenda (.ics)."],
       ["Ma vitesse cible", "L'allure affichée dans les groupes, pour que chacun sache à quoi s'attendre.", "v"],
@@ -9553,6 +9614,7 @@ var SG_GUIDE = {
       lead:"SportsGroup vormt groepen om samen te vertrekken. Hier elk scherm en zijn knoppen, in het kort.",
       s:[
     {h:"🏠 Home: « Wanneer wil je fietsen? »", i:[
+      ["Je geplande ritten", "Zodra je bij een groep bent of er een startte, of « Ik doe mee » of « Misschien » antwoordde op een vaste afspraak, begint de home met die ritten, als kaarten, de dichtstbije eerst. Net eronder: « Een rit toevoegen »."],
       ["De dag, het uur, je vertrekpunt en je tempo", "Beschrijf de rit die je in gedachten hebt."],
       ["Toon mijn voorstellen", "De site toont in één lijst de groepen in vorming, de vaste afspraken en de clubritten die passen, van best tot minst passend. Het percentage zegt hoe goed het past."],
       ["Start je eigen groep", "Verschijnt alleen als niets past: jij maakt de groep, de anderen vinden hem op hun beurt."],
@@ -9571,13 +9633,14 @@ var SG_GUIDE = {
       ["Mijn laatste rit opnieuw", "Vult het formulier in met je vorige rit: je kiest alleen nog de dag."]]},
     {h:"📅 Mijn week", i:[
       ["Ochtend · Middag · Namiddag · Avond", "Vink de momenten aan waarop je deze week vrij bent. Er wordt niets op jouw naam gepubliceerd."],
+      ["📌 Gepland", "Je ritten van die dag (groepen en vaste afspraken) staan bovenaan de dag, en 📌 markeert hun tijdslot."],
       ["Onder voorbehoud van het weer", "Telt alleen mee bij mooi weer.", "v"],
       ["Ik rijd mee", "Zodra 3 mensen op hetzelfde moment vrij zijn in je buurt, stelt de site de groep voor: één tik en je bent erbij."],
       ["Padel", "De site vormt matchen van 4 spelers van een gelijkaardig niveau. Het terrein reserveer je zoals gewoonlijk bij de club.", "p"]]},
     {h:"📍 Vaste afspraken", i:[
       ["Gekende afspraken in de buurt", "Regelmatige afspraken zonder organisator. Lees eerst de veiligheidstips, dan « Begrepen, toon de afspraken »."],
       ["De juiste afspraken vinden", "Zeg welke dag, rond hoe laat, van waar en aan welk tempo: de afspraken die passen staan bovenaan, en elke afspraak zegt wat afwijkt van je zoekopdracht."],
-      ["Ik doe mee · Misschien · Ik kom niet", "Je antwoord voor de volgende datum. De meter toont hoeveel mensen komen."]]},
+      ["Ik doe mee · Misschien · Ik kom niet", "Je antwoord geldt alleen voor de volgende datum, die onder de kaart staat (bijvoorbeeld « zondag 6 december om 09:00 »); de rit komt dan bij je geplande ritten op de home. De meter toont hoeveel mensen komen."]]},
     {h:"🗓 Mijn ritten", i:[
       ["Je ritten", "Komende en voorbije, met een link om ze allemaal in je agenda te zetten (.ics)."],
       ["Mijn doelsnelheid", "Het tempo dat in de groepen getoond wordt, zodat iedereen weet wat te verwachten.", "v"],
@@ -9602,6 +9665,7 @@ var SG_GUIDE = {
       lead:"SportsGroup forms groups so you can head out together. Here is each screen and its buttons, in short.",
       s:[
     {h:"🏠 Home: \"When do you want to ride?\"", i:[
+      ["Your planned rides", "Once you've joined or started a group, or answered \"I'm in\" or \"Maybe\" to a regular meet-up, the home page starts with those rides as cards, soonest first. Just below: \"Add a ride\"."],
       ["The day, the time, where you start from and your pace", "Describe the ride you have in mind."],
       ["See my suggestions", "The site shows, in one list, the groups forming, the regular meet-ups and the club rides that fit, best match first. The percentage says how well it fits."],
       ["Start your own group", "Only appears when nothing fits: you create the group and others find it in turn."],
@@ -9620,13 +9684,14 @@ var SG_GUIDE = {
       ["Redo my last ride", "Fills the form with your previous ride: you only pick the day."]]},
     {h:"📅 My week", i:[
       ["Morning · Midday · Afternoon · Evening", "Tick the times you're free this week. Nothing is published under your name."],
+      ["📌 Planned", "Your rides on that day (groups and regular meet-ups) show at the top of the day, and 📌 marks their slot."],
       ["Weather permitting", "Only counts if the weather is good.", "v"],
       ["Ride with them", "As soon as 3 people are free at the same time near you, the site suggests the group: one tap and you're in."],
       ["Padel", "The site forms matches of 4 players of a similar level. You book the court as usual, with the club.", "p"]]},
     {h:"📍 Regular meet-ups", i:[
       ["Well-known local meet-ups", "Regular meet-ups with no organiser. Read the safety tips first, then \"Got it, show the meetups\"."],
       ["Find the right meet-ups", "Say which day, around what time, where from and at what pace: the meet-ups that fit come first, and each one shows what differs from your search."],
-      ["I'm in · Maybe · Can't make it", "Your answer for the next date. The gauge shows how many people are coming."]]},
+      ["I'm in · Maybe · Can't make it", "Your answer is only for the next date, written under the card (for example \"Sunday 6 December at 09:00\"); the ride then appears in your planned rides on the home page. The gauge shows how many people are coming."]]},
     {h:"🗓 My rides", i:[
       ["Your rides", "Upcoming and past, with a link to add them all to your calendar (.ics)."],
       ["My target speed", "The pace shown in groups, so everyone knows what to expect.", "v"],
@@ -9651,6 +9716,7 @@ var SG_GUIDE = {
       lead:"SportsGroup bildet Gruppen, damit ihr zusammen startet. Hier jeder Bildschirm und seine Knöpfe, kurz erklärt.",
       s:[
     {h:"🏠 Start: „Wann willst du fahren?“", i:[
+      ["Deine geplanten Ausfahrten", "Sobald du einer Gruppe beigetreten bist oder eine gestartet hast, oder bei einem festen Treff „Ich bin dabei“ oder „Vielleicht“ geantwortet hast, beginnt die Startseite mit diesen Ausfahrten als Karten, die nächste zuerst. Direkt darunter: „Ausfahrt hinzufügen“."],
       ["Der Tag, die Uhrzeit, dein Startort und dein Tempo", "Beschreibe die Ausfahrt, die du im Kopf hast."],
       ["Meine Vorschläge anzeigen", "Die Seite zeigt in einer einzigen Liste die Gruppen, die sich bilden, die festen Treffs und die Clubausfahrten, die passen, am besten passend zuerst. Der Prozentsatz sagt, wie gut es passt."],
       ["Eigene Gruppe starten", "Erscheint nur, wenn nichts passt: Du legst die Gruppe an, die anderen finden sie dann."],
@@ -9669,13 +9735,14 @@ var SG_GUIDE = {
       ["Meine letzte Ausfahrt wiederholen", "Füllt das Formular mit deiner vorigen Ausfahrt: du wählst nur noch den Tag."]]},
     {h:"📅 Meine Woche", i:[
       ["Morgen · Mittag · Nachmittag · Abend", "Hake die Zeiten an, an denen du diese Woche frei bist. Nichts wird unter deinem Namen veröffentlicht."],
+      ["📌 Geplant", "Deine Ausfahrten an diesem Tag (Gruppen und feste Treffs) stehen oben im Tag, und 📌 markiert ihr Zeitfenster."],
       ["Wetterabhängig", "Zählt nur bei schönem Wetter.", "v"],
       ["Mit ihnen fahren", "Sobald 3 Personen in deiner Nähe zur gleichen Zeit frei sind, schlägt die Seite die Gruppe vor: ein Tipp und du bist dabei."],
       ["Padel", "Die Seite bildet Spiele mit 4 Spielern ähnlichen Niveaus. Den Platz reservierst du wie gewohnt beim Verein.", "p"]]},
     {h:"📍 Feste Treffs", i:[
       ["Bekannte Treffs in der Gegend", "Regelmäßige Treffs ohne Veranstalter. Lies zuerst die Sicherheitstipps, dann „Verstanden, Treffs anzeigen“."],
       ["Die passenden Treffs finden", "Sag welcher Tag, ungefähr wann, von wo und in welchem Tempo: Die passenden Treffs stehen oben, und jeder Treff zeigt, was von deiner Suche abweicht."],
-      ["Ich bin dabei · Vielleicht · Ich komme nicht", "Deine Antwort für den nächsten Termin. Die Anzeige zeigt, wie viele kommen."]]},
+      ["Ich bin dabei · Vielleicht · Ich komme nicht", "Deine Antwort gilt nur für den nächsten Termin, der unter der Karte steht (zum Beispiel „Sonntag, 6. Dezember um 09:00“); die Ausfahrt erscheint dann bei deinen geplanten Ausfahrten auf der Startseite. Die Anzeige zeigt, wie viele kommen."]]},
     {h:"🗓 Meine Ausfahrten", i:[
       ["Deine Ausfahrten", "Kommende und vergangene, mit einem Link, um alle in deinen Kalender zu übernehmen (.ics)."],
       ["Mein Zieltempo", "Das Tempo, das in den Gruppen angezeigt wird, damit jeder weiß, was ihn erwartet.", "v"],

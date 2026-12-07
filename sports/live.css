@@ -193,6 +193,10 @@ input.mf-code{font-size:1.4rem;letter-spacing:.3em;font-variant-numeric:tabular-
 .score.lo{background:var(--line, #e3e6ea);color:var(--muted)}
 .sg-hq-rdv{text-decoration:none;color:inherit}
 .sg-hq-see{font-size:13.5px;font-weight:600;color:var(--brand)}
+.sg-rdv-when{font-size:14px;margin:6px 0 2px;color:var(--muted)}
+.sg-rdv-when.on{color:var(--ok);font-weight:700}
+.sg-hq-plan{gap:12px}
+.sg-hq-addhead{margin-top:6px}
 /* Propositions permissives : écarts avec le filtre (sports/accueil.js, SG_PR_DIFF) */
 .why li.tol::before{content:"≈ ";color:var(--muted)}
 .why li.off::before{content:"≠ ";color:var(--warn)}
