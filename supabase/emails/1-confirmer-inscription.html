@@ -1,0 +1,88 @@
+{{ $l := "" }}{{ with .Data }}{{ with .lang }}{{ $l = printf "%v" . }}{{ end }}{{ end }}<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
+<body style="margin:0;padding:24px 12px;background:#eef3f2;font-family:Arial,Helvetica,sans-serif">
+<div style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:12px;padding:28px 24px;border-top:6px solid #72d6b0">
+<p style="margin:0 0 18px;font-size:13px;font-weight:bold;letter-spacing:1px;color:#123b43">SPORTSGROUP</p>
+{{ if eq $l "fr" }}
+<div lang="fr">
+<h1 style="margin:0 0 14px;font-size:21px;line-height:1.3;color:#123b43">Confirme ton adresse e-mail</h1>
+<p style="margin:0 0 14px;font-size:15px;line-height:1.55;color:#1d2b2e">Merci pour ton inscription sur SportsGroup. Appuie sur le bouton pour confirmer ton adresse et activer ton compte.</p>
+<p style="margin:22px 0"><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#123b43;color:#ffffff;text-decoration:none;font-weight:bold;font-size:15px;padding:13px 22px;border-radius:8px">Confirmer mon adresse</a></p>
+<p style="margin:0 0 4px;font-size:13px;color:#4a5a5d">Le bouton ne marche pas ? Copie ce lien dans ton navigateur :</p>
+<p style="margin:0 0 18px;font-size:13px;word-break:break-all"><a href="{{ .ConfirmationURL }}" style="color:#123b43">{{ .ConfirmationURL }}</a></p>
+<p style="margin:0 0 6px;font-size:13px;line-height:1.5;color:#4a5a5d">Tu n'as pas créé de compte sur SportsGroup ? Ignore cet e-mail : rien ne sera activé.</p>
+<p style="margin:18px 0 0;padding-top:12px;border-top:1px solid #dfe7e6;font-size:12px;line-height:1.5;color:#6b7a7d">SportsGroup met des sportifs en relation pour partir en groupe. E-mail automatique, merci de ne pas y répondre. Contact : contact@sportsgroup.be</p>
+</div>
+{{ else if eq $l "nl" }}
+<div lang="nl">
+<h1 style="margin:0 0 14px;font-size:21px;line-height:1.3;color:#123b43">Bevestig je e-mailadres</h1>
+<p style="margin:0 0 14px;font-size:15px;line-height:1.55;color:#1d2b2e">Bedankt voor je inschrijving bij SportsGroup. Klik op de knop om je adres te bevestigen en je account te activeren.</p>
+<p style="margin:22px 0"><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#123b43;color:#ffffff;text-decoration:none;font-weight:bold;font-size:15px;padding:13px 22px;border-radius:8px">Mijn adres bevestigen</a></p>
+<p style="margin:0 0 4px;font-size:13px;color:#4a5a5d">Werkt de knop niet? Kopieer deze link in je browser:</p>
+<p style="margin:0 0 18px;font-size:13px;word-break:break-all"><a href="{{ .ConfirmationURL }}" style="color:#123b43">{{ .ConfirmationURL }}</a></p>
+<p style="margin:0 0 6px;font-size:13px;line-height:1.5;color:#4a5a5d">Heb je geen account aangemaakt bij SportsGroup? Negeer dan deze e-mail: er wordt niets geactiveerd.</p>
+<p style="margin:18px 0 0;padding-top:12px;border-top:1px solid #dfe7e6;font-size:12px;line-height:1.5;color:#6b7a7d">SportsGroup brengt sporters met elkaar in contact om in groep te vertrekken. Automatische e-mail, gelieve niet te antwoorden. Contact: contact@sportsgroup.be</p>
+</div>
+{{ else if eq $l "en" }}
+<div lang="en">
+<h1 style="margin:0 0 14px;font-size:21px;line-height:1.3;color:#123b43">Confirm your email address</h1>
+<p style="margin:0 0 14px;font-size:15px;line-height:1.55;color:#1d2b2e">Thanks for signing up to SportsGroup. Tap the button to confirm your address and activate your account.</p>
+<p style="margin:22px 0"><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#123b43;color:#ffffff;text-decoration:none;font-weight:bold;font-size:15px;padding:13px 22px;border-radius:8px">Confirm my address</a></p>
+<p style="margin:0 0 4px;font-size:13px;color:#4a5a5d">Button not working? Copy this link into your browser:</p>
+<p style="margin:0 0 18px;font-size:13px;word-break:break-all"><a href="{{ .ConfirmationURL }}" style="color:#123b43">{{ .ConfirmationURL }}</a></p>
+<p style="margin:0 0 6px;font-size:13px;line-height:1.5;color:#4a5a5d">Didn't create a SportsGroup account? Ignore this email: nothing will be activated.</p>
+<p style="margin:18px 0 0;padding-top:12px;border-top:1px solid #dfe7e6;font-size:12px;line-height:1.5;color:#6b7a7d">SportsGroup connects people who want to head out in a group. Automatic email, please do not reply. Contact: contact@sportsgroup.be</p>
+</div>
+{{ else if eq $l "de" }}
+<div lang="de">
+<h1 style="margin:0 0 14px;font-size:21px;line-height:1.3;color:#123b43">Bestätige deine E-Mail-Adresse</h1>
+<p style="margin:0 0 14px;font-size:15px;line-height:1.55;color:#1d2b2e">Danke für deine Anmeldung bei SportsGroup. Tippe auf die Schaltfläche, um deine Adresse zu bestätigen und dein Konto zu aktivieren.</p>
+<p style="margin:22px 0"><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#123b43;color:#ffffff;text-decoration:none;font-weight:bold;font-size:15px;padding:13px 22px;border-radius:8px">Adresse bestätigen</a></p>
+<p style="margin:0 0 4px;font-size:13px;color:#4a5a5d">Die Schaltfläche funktioniert nicht? Kopiere diesen Link in deinen Browser:</p>
+<p style="margin:0 0 18px;font-size:13px;word-break:break-all"><a href="{{ .ConfirmationURL }}" style="color:#123b43">{{ .ConfirmationURL }}</a></p>
+<p style="margin:0 0 6px;font-size:13px;line-height:1.5;color:#4a5a5d">Du hast kein Konto bei SportsGroup erstellt? Ignoriere diese E-Mail: Es wird nichts aktiviert.</p>
+<p style="margin:18px 0 0;padding-top:12px;border-top:1px solid #dfe7e6;font-size:12px;line-height:1.5;color:#6b7a7d">SportsGroup bringt Sportler zusammen, um in der Gruppe loszuziehen. Automatische E-Mail, bitte nicht antworten. Kontakt: contact@sportsgroup.be</p>
+</div>
+{{ else }}
+<div lang="fr">
+<h1 style="margin:0 0 14px;font-size:21px;line-height:1.3;color:#123b43">Confirme ton adresse e-mail</h1>
+<p style="margin:0 0 14px;font-size:15px;line-height:1.55;color:#1d2b2e">Merci pour ton inscription sur SportsGroup. Appuie sur le bouton pour confirmer ton adresse et activer ton compte.</p>
+<p style="margin:22px 0"><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#123b43;color:#ffffff;text-decoration:none;font-weight:bold;font-size:15px;padding:13px 22px;border-radius:8px">Confirmer mon adresse</a></p>
+<p style="margin:0 0 4px;font-size:13px;color:#4a5a5d">Le bouton ne marche pas ? Copie ce lien dans ton navigateur :</p>
+<p style="margin:0 0 18px;font-size:13px;word-break:break-all"><a href="{{ .ConfirmationURL }}" style="color:#123b43">{{ .ConfirmationURL }}</a></p>
+<p style="margin:0 0 6px;font-size:13px;line-height:1.5;color:#4a5a5d">Tu n'as pas créé de compte sur SportsGroup ? Ignore cet e-mail : rien ne sera activé.</p>
+<p style="margin:18px 0 0;padding-top:12px;border-top:1px solid #dfe7e6;font-size:12px;line-height:1.5;color:#6b7a7d">SportsGroup met des sportifs en relation pour partir en groupe. E-mail automatique, merci de ne pas y répondre. Contact : contact@sportsgroup.be</p>
+</div>
+<hr style="border:0;border-top:2px solid #72d6b0;margin:28px 0">
+<div lang="nl">
+<h1 style="margin:0 0 14px;font-size:21px;line-height:1.3;color:#123b43">Bevestig je e-mailadres</h1>
+<p style="margin:0 0 14px;font-size:15px;line-height:1.55;color:#1d2b2e">Bedankt voor je inschrijving bij SportsGroup. Klik op de knop om je adres te bevestigen en je account te activeren.</p>
+<p style="margin:22px 0"><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#123b43;color:#ffffff;text-decoration:none;font-weight:bold;font-size:15px;padding:13px 22px;border-radius:8px">Mijn adres bevestigen</a></p>
+<p style="margin:0 0 4px;font-size:13px;color:#4a5a5d">Werkt de knop niet? Kopieer deze link in je browser:</p>
+<p style="margin:0 0 18px;font-size:13px;word-break:break-all"><a href="{{ .ConfirmationURL }}" style="color:#123b43">{{ .ConfirmationURL }}</a></p>
+<p style="margin:0 0 6px;font-size:13px;line-height:1.5;color:#4a5a5d">Heb je geen account aangemaakt bij SportsGroup? Negeer dan deze e-mail: er wordt niets geactiveerd.</p>
+<p style="margin:18px 0 0;padding-top:12px;border-top:1px solid #dfe7e6;font-size:12px;line-height:1.5;color:#6b7a7d">SportsGroup brengt sporters met elkaar in contact om in groep te vertrekken. Automatische e-mail, gelieve niet te antwoorden. Contact: contact@sportsgroup.be</p>
+</div>
+<hr style="border:0;border-top:2px solid #72d6b0;margin:28px 0">
+<div lang="en">
+<h1 style="margin:0 0 14px;font-size:21px;line-height:1.3;color:#123b43">Confirm your email address</h1>
+<p style="margin:0 0 14px;font-size:15px;line-height:1.55;color:#1d2b2e">Thanks for signing up to SportsGroup. Tap the button to confirm your address and activate your account.</p>
+<p style="margin:22px 0"><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#123b43;color:#ffffff;text-decoration:none;font-weight:bold;font-size:15px;padding:13px 22px;border-radius:8px">Confirm my address</a></p>
+<p style="margin:0 0 4px;font-size:13px;color:#4a5a5d">Button not working? Copy this link into your browser:</p>
+<p style="margin:0 0 18px;font-size:13px;word-break:break-all"><a href="{{ .ConfirmationURL }}" style="color:#123b43">{{ .ConfirmationURL }}</a></p>
+<p style="margin:0 0 6px;font-size:13px;line-height:1.5;color:#4a5a5d">Didn't create a SportsGroup account? Ignore this email: nothing will be activated.</p>
+<p style="margin:18px 0 0;padding-top:12px;border-top:1px solid #dfe7e6;font-size:12px;line-height:1.5;color:#6b7a7d">SportsGroup connects people who want to head out in a group. Automatic email, please do not reply. Contact: contact@sportsgroup.be</p>
+</div>
+<hr style="border:0;border-top:2px solid #72d6b0;margin:28px 0">
+<div lang="de">
+<h1 style="margin:0 0 14px;font-size:21px;line-height:1.3;color:#123b43">Bestätige deine E-Mail-Adresse</h1>
+<p style="margin:0 0 14px;font-size:15px;line-height:1.55;color:#1d2b2e">Danke für deine Anmeldung bei SportsGroup. Tippe auf die Schaltfläche, um deine Adresse zu bestätigen und dein Konto zu aktivieren.</p>
+<p style="margin:22px 0"><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#123b43;color:#ffffff;text-decoration:none;font-weight:bold;font-size:15px;padding:13px 22px;border-radius:8px">Adresse bestätigen</a></p>
+<p style="margin:0 0 4px;font-size:13px;color:#4a5a5d">Die Schaltfläche funktioniert nicht? Kopiere diesen Link in deinen Browser:</p>
+<p style="margin:0 0 18px;font-size:13px;word-break:break-all"><a href="{{ .ConfirmationURL }}" style="color:#123b43">{{ .ConfirmationURL }}</a></p>
+<p style="margin:0 0 6px;font-size:13px;line-height:1.5;color:#4a5a5d">Du hast kein Konto bei SportsGroup erstellt? Ignoriere diese E-Mail: Es wird nichts aktiviert.</p>
+<p style="margin:18px 0 0;padding-top:12px;border-top:1px solid #dfe7e6;font-size:12px;line-height:1.5;color:#6b7a7d">SportsGroup bringt Sportler zusammen, um in der Gruppe loszuziehen. Automatische E-Mail, bitte nicht antworten. Kontakt: contact@sportsgroup.be</p>
+</div>
+{{ end }}
+</div>
+</body></html>
