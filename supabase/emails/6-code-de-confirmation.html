@@ -1,0 +1,72 @@
+{{ $l := "" }}{{ with .Data }}{{ with .lang }}{{ $l = printf "%v" . }}{{ end }}{{ end }}<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
+<body style="margin:0;padding:24px 12px;background:#eef3f2;font-family:Arial,Helvetica,sans-serif">
+<div style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:12px;padding:28px 24px;border-top:6px solid #72d6b0">
+<p style="margin:0 0 18px;font-size:13px;font-weight:bold;letter-spacing:1px;color:#123b43">SPORTSGROUP</p>
+{{ if eq $l "fr" }}
+<div lang="fr">
+<h1 style="margin:0 0 14px;font-size:21px;line-height:1.3;color:#123b43">Code de confirmation</h1>
+<p style="margin:0 0 14px;font-size:15px;line-height:1.55;color:#1d2b2e">Pour confirmer cette action sur ton compte SportsGroup, saisis ce code :</p>
+<p style="margin:6px 0 18px;font-size:30px;letter-spacing:6px;font-weight:bold;color:#123b43;font-family:Consolas,Menlo,monospace">{{ .Token }}</p>
+<p style="margin:0 0 6px;font-size:13px;line-height:1.5;color:#4a5a5d">Ne le donne à personne. Tu n'as rien demandé ? Ignore cet e-mail et change ton mot de passe.</p>
+<p style="margin:18px 0 0;padding-top:12px;border-top:1px solid #dfe7e6;font-size:12px;line-height:1.5;color:#6b7a7d">SportsGroup met des sportifs en relation pour partir en groupe. E-mail automatique, merci de ne pas y répondre. Contact : contact@sportsgroup.be</p>
+</div>
+{{ else if eq $l "nl" }}
+<div lang="nl">
+<h1 style="margin:0 0 14px;font-size:21px;line-height:1.3;color:#123b43">Bevestigingscode</h1>
+<p style="margin:0 0 14px;font-size:15px;line-height:1.55;color:#1d2b2e">Voer deze code in om deze actie op je SportsGroup-account te bevestigen:</p>
+<p style="margin:6px 0 18px;font-size:30px;letter-spacing:6px;font-weight:bold;color:#123b43;font-family:Consolas,Menlo,monospace">{{ .Token }}</p>
+<p style="margin:0 0 6px;font-size:13px;line-height:1.5;color:#4a5a5d">Geef hem aan niemand. Heb je niets gevraagd? Negeer deze e-mail en wijzig je wachtwoord.</p>
+<p style="margin:18px 0 0;padding-top:12px;border-top:1px solid #dfe7e6;font-size:12px;line-height:1.5;color:#6b7a7d">SportsGroup brengt sporters met elkaar in contact om in groep te vertrekken. Automatische e-mail, gelieve niet te antwoorden. Contact: contact@sportsgroup.be</p>
+</div>
+{{ else if eq $l "en" }}
+<div lang="en">
+<h1 style="margin:0 0 14px;font-size:21px;line-height:1.3;color:#123b43">Confirmation code</h1>
+<p style="margin:0 0 14px;font-size:15px;line-height:1.55;color:#1d2b2e">To confirm this action on your SportsGroup account, enter this code:</p>
+<p style="margin:6px 0 18px;font-size:30px;letter-spacing:6px;font-weight:bold;color:#123b43;font-family:Consolas,Menlo,monospace">{{ .Token }}</p>
+<p style="margin:0 0 6px;font-size:13px;line-height:1.5;color:#4a5a5d">Don't share it with anyone. Didn't ask for this? Ignore this email and change your password.</p>
+<p style="margin:18px 0 0;padding-top:12px;border-top:1px solid #dfe7e6;font-size:12px;line-height:1.5;color:#6b7a7d">SportsGroup connects people who want to head out in a group. Automatic email, please do not reply. Contact: contact@sportsgroup.be</p>
+</div>
+{{ else if eq $l "de" }}
+<div lang="de">
+<h1 style="margin:0 0 14px;font-size:21px;line-height:1.3;color:#123b43">Bestätigungscode</h1>
+<p style="margin:0 0 14px;font-size:15px;line-height:1.55;color:#1d2b2e">Um diese Aktion in deinem SportsGroup-Konto zu bestätigen, gib diesen Code ein:</p>
+<p style="margin:6px 0 18px;font-size:30px;letter-spacing:6px;font-weight:bold;color:#123b43;font-family:Consolas,Menlo,monospace">{{ .Token }}</p>
+<p style="margin:0 0 6px;font-size:13px;line-height:1.5;color:#4a5a5d">Gib ihn niemandem weiter. Du hast nichts verlangt? Ignoriere diese E-Mail und ändere dein Passwort.</p>
+<p style="margin:18px 0 0;padding-top:12px;border-top:1px solid #dfe7e6;font-size:12px;line-height:1.5;color:#6b7a7d">SportsGroup bringt Sportler zusammen, um in der Gruppe loszuziehen. Automatische E-Mail, bitte nicht antworten. Kontakt: contact@sportsgroup.be</p>
+</div>
+{{ else }}
+<div lang="fr">
+<h1 style="margin:0 0 14px;font-size:21px;line-height:1.3;color:#123b43">Code de confirmation</h1>
+<p style="margin:0 0 14px;font-size:15px;line-height:1.55;color:#1d2b2e">Pour confirmer cette action sur ton compte SportsGroup, saisis ce code :</p>
+<p style="margin:6px 0 18px;font-size:30px;letter-spacing:6px;font-weight:bold;color:#123b43;font-family:Consolas,Menlo,monospace">{{ .Token }}</p>
+<p style="margin:0 0 6px;font-size:13px;line-height:1.5;color:#4a5a5d">Ne le donne à personne. Tu n'as rien demandé ? Ignore cet e-mail et change ton mot de passe.</p>
+<p style="margin:18px 0 0;padding-top:12px;border-top:1px solid #dfe7e6;font-size:12px;line-height:1.5;color:#6b7a7d">SportsGroup met des sportifs en relation pour partir en groupe. E-mail automatique, merci de ne pas y répondre. Contact : contact@sportsgroup.be</p>
+</div>
+<hr style="border:0;border-top:2px solid #72d6b0;margin:28px 0">
+<div lang="nl">
+<h1 style="margin:0 0 14px;font-size:21px;line-height:1.3;color:#123b43">Bevestigingscode</h1>
+<p style="margin:0 0 14px;font-size:15px;line-height:1.55;color:#1d2b2e">Voer deze code in om deze actie op je SportsGroup-account te bevestigen:</p>
+<p style="margin:6px 0 18px;font-size:30px;letter-spacing:6px;font-weight:bold;color:#123b43;font-family:Consolas,Menlo,monospace">{{ .Token }}</p>
+<p style="margin:0 0 6px;font-size:13px;line-height:1.5;color:#4a5a5d">Geef hem aan niemand. Heb je niets gevraagd? Negeer deze e-mail en wijzig je wachtwoord.</p>
+<p style="margin:18px 0 0;padding-top:12px;border-top:1px solid #dfe7e6;font-size:12px;line-height:1.5;color:#6b7a7d">SportsGroup brengt sporters met elkaar in contact om in groep te vertrekken. Automatische e-mail, gelieve niet te antwoorden. Contact: contact@sportsgroup.be</p>
+</div>
+<hr style="border:0;border-top:2px solid #72d6b0;margin:28px 0">
+<div lang="en">
+<h1 style="margin:0 0 14px;font-size:21px;line-height:1.3;color:#123b43">Confirmation code</h1>
+<p style="margin:0 0 14px;font-size:15px;line-height:1.55;color:#1d2b2e">To confirm this action on your SportsGroup account, enter this code:</p>
+<p style="margin:6px 0 18px;font-size:30px;letter-spacing:6px;font-weight:bold;color:#123b43;font-family:Consolas,Menlo,monospace">{{ .Token }}</p>
+<p style="margin:0 0 6px;font-size:13px;line-height:1.5;color:#4a5a5d">Don't share it with anyone. Didn't ask for this? Ignore this email and change your password.</p>
+<p style="margin:18px 0 0;padding-top:12px;border-top:1px solid #dfe7e6;font-size:12px;line-height:1.5;color:#6b7a7d">SportsGroup connects people who want to head out in a group. Automatic email, please do not reply. Contact: contact@sportsgroup.be</p>
+</div>
+<hr style="border:0;border-top:2px solid #72d6b0;margin:28px 0">
+<div lang="de">
+<h1 style="margin:0 0 14px;font-size:21px;line-height:1.3;color:#123b43">Bestätigungscode</h1>
+<p style="margin:0 0 14px;font-size:15px;line-height:1.55;color:#1d2b2e">Um diese Aktion in deinem SportsGroup-Konto zu bestätigen, gib diesen Code ein:</p>
+<p style="margin:6px 0 18px;font-size:30px;letter-spacing:6px;font-weight:bold;color:#123b43;font-family:Consolas,Menlo,monospace">{{ .Token }}</p>
+<p style="margin:0 0 6px;font-size:13px;line-height:1.5;color:#4a5a5d">Gib ihn niemandem weiter. Du hast nichts verlangt? Ignoriere diese E-Mail und ändere dein Passwort.</p>
+<p style="margin:18px 0 0;padding-top:12px;border-top:1px solid #dfe7e6;font-size:12px;line-height:1.5;color:#6b7a7d">SportsGroup bringt Sportler zusammen, um in der Gruppe loszuziehen. Automatische E-Mail, bitte nicht antworten. Kontakt: contact@sportsgroup.be</p>
+</div>
+{{ end }}
+</div>
+</body></html>

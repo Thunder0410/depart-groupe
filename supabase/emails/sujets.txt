@@ -1,0 +1,19 @@
+Sujets à coller dans Supabase (Authentication → Emails → Templates → champ « Subject »).
+
+Confirm signup  (1-confirmer-inscription.html)
+{{ $l := "" }}{{ with .Data }}{{ with .lang }}{{ $l = printf "%v" . }}{{ end }}{{ end }}{{ if eq $l "fr" }}Confirme ton adresse e-mail – SportsGroup{{ else if eq $l "nl" }}Bevestig je e-mailadres – SportsGroup{{ else if eq $l "en" }}Confirm your email address – SportsGroup{{ else if eq $l "de" }}Bestätige deine E-Mail-Adresse – SportsGroup{{ else }}Confirme ton adresse e-mail · Bevestig je e-mailadres – SportsGroup{{ end }}
+
+Invite user  (2-inviter.html)
+{{ $l := "" }}{{ with .Data }}{{ with .lang }}{{ $l = printf "%v" . }}{{ end }}{{ end }}{{ if eq $l "fr" }}Invitation à rejoindre SportsGroup{{ else if eq $l "nl" }}Uitnodiging voor SportsGroup{{ else if eq $l "en" }}Invitation to join SportsGroup{{ else if eq $l "de" }}Einladung zu SportsGroup{{ else }}Invitation à rejoindre SportsGroup · Uitnodiging voor SportsGroup{{ end }}
+
+Magic Link  (3-lien-de-connexion.html)
+{{ $l := "" }}{{ with .Data }}{{ with .lang }}{{ $l = printf "%v" . }}{{ end }}{{ end }}{{ if eq $l "fr" }}Ton lien de connexion – SportsGroup{{ else if eq $l "nl" }}Je inloglink – SportsGroup{{ else if eq $l "en" }}Your sign-in link – SportsGroup{{ else if eq $l "de" }}Dein Anmeldelink – SportsGroup{{ else }}Ton lien de connexion · Je inloglink – SportsGroup{{ end }}
+
+Change Email Address  (4-changer-adresse.html)
+{{ $l := "" }}{{ with .Data }}{{ with .lang }}{{ $l = printf "%v" . }}{{ end }}{{ end }}{{ if eq $l "fr" }}Confirme ta nouvelle adresse e-mail – SportsGroup{{ else if eq $l "nl" }}Bevestig je nieuwe e-mailadres – SportsGroup{{ else if eq $l "en" }}Confirm your new email address – SportsGroup{{ else if eq $l "de" }}Bestätige deine neue E-Mail-Adresse – SportsGroup{{ else }}Confirme ta nouvelle adresse e-mail · Bevestig je nieuwe e-mailadres – SportsGroup{{ end }}
+
+Reset Password  (5-mot-de-passe-oublie.html)
+{{ $l := "" }}{{ with .Data }}{{ with .lang }}{{ $l = printf "%v" . }}{{ end }}{{ end }}{{ if eq $l "fr" }}Choisis un nouveau mot de passe – SportsGroup{{ else if eq $l "nl" }}Kies een nieuw wachtwoord – SportsGroup{{ else if eq $l "en" }}Choose a new password – SportsGroup{{ else if eq $l "de" }}Wähle ein neues Passwort – SportsGroup{{ else }}Choisis un nouveau mot de passe · Kies een nieuw wachtwoord – SportsGroup{{ end }}
+
+Reauthentication  (6-code-de-confirmation.html)
+{{ $l := "" }}{{ with .Data }}{{ with .lang }}{{ $l = printf "%v" . }}{{ end }}{{ end }}{{ if eq $l "fr" }}Ton code de confirmation – SportsGroup{{ else if eq $l "nl" }}Je bevestigingscode – SportsGroup{{ else if eq $l "en" }}Your confirmation code – SportsGroup{{ else if eq $l "de" }}Dein Bestätigungscode – SportsGroup{{ else }}Ton code de confirmation · Je bevestigingscode – SportsGroup{{ end }}
