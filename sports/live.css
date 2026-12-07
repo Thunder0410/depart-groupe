@@ -260,3 +260,9 @@ html.sg-gd-open{overflow:hidden}
 /* Cibles tactiles d'au moins 44 px pour les boutons souvent touchés au doigt (revue du 02/12/2026) */
 .sg-hq-guide,[data-intro],.back[data-gd-open]{min-height:44px}
 .week .slots button{min-height:44px}
+/* RDV habituels classés selon la recherche (sports/rdv-filtre.js) */
+.sg-rv-sec{margin:6px 0 0}
+h2.sg-rv-sec{font-size:17px}
+.sg-rv-match{display:flex;gap:10px;align-items:flex-start;padding-bottom:8px;border-bottom:1px solid var(--line,#dde)}
+.sg-rv-match .score{flex:none;font-size:13px}
+.sg-rv-match .sg-pr-why{padding:0;margin:0;flex:1;min-width:0}

@@ -37,6 +37,7 @@ var SG_GUIDE = {
       ["Padel", "Le site forme des parties de 4 joueurs de niveau proche. La réservation du terrain se fait comme d'habitude, auprès du club.", "p"]]},
     {h:"📍 RDV habituels", i:[
       ["Les rendez-vous connus du coin", "Des rendez-vous réguliers sans organisateur. Lis d'abord les conseils de prudence, puis « J'ai compris, afficher les RDV »."],
+      ["Trouver les bons RDV", "Dis quel jour, vers quelle heure, d'où et à quelle allure : les RDV qui collent passent en premier, et chaque RDV dit ce qui s'écarte de ta recherche."],
       ["Je participe · Peut-être · Je ne viens pas", "Ta réponse vaut pour la prochaine date seulement, écrite sous la carte (par exemple « dimanche 6 décembre à 09:00 ») ; la sortie s'ajoute alors à tes sorties prévues sur l'accueil. La jauge montre combien de personnes viennent."]]},
     {h:"🗓 Mes sorties", i:[
       ["Tes sorties", "À venir et passées, avec un lien pour les mettre toutes dans ton agenda (.ics)."],
@@ -87,6 +88,7 @@ var SG_GUIDE = {
       ["Padel", "De site vormt matchen van 4 spelers van een gelijkaardig niveau. Het terrein reserveer je zoals gewoonlijk bij de club.", "p"]]},
     {h:"📍 Vaste afspraken", i:[
       ["Gekende afspraken in de buurt", "Regelmatige afspraken zonder organisator. Lees eerst de veiligheidstips, dan « Begrepen, toon de afspraken »."],
+      ["De juiste afspraken vinden", "Zeg welke dag, rond hoe laat, van waar en aan welk tempo: de afspraken die passen staan bovenaan, en elke afspraak zegt wat afwijkt van je zoekopdracht."],
       ["Ik doe mee · Misschien · Ik kom niet", "Je antwoord geldt alleen voor de volgende datum, die onder de kaart staat (bijvoorbeeld « zondag 6 december om 09:00 »); de rit komt dan bij je geplande ritten op de home. De meter toont hoeveel mensen komen."]]},
     {h:"🗓 Mijn ritten", i:[
       ["Je ritten", "Komende en voorbije, met een link om ze allemaal in je agenda te zetten (.ics)."],
@@ -137,6 +139,7 @@ var SG_GUIDE = {
       ["Padel", "The site forms matches of 4 players of a similar level. You book the court as usual, with the club.", "p"]]},
     {h:"📍 Regular meet-ups", i:[
       ["Well-known local meet-ups", "Regular meet-ups with no organiser. Read the safety tips first, then \"Got it, show the meetups\"."],
+      ["Find the right meet-ups", "Say which day, around what time, where from and at what pace: the meet-ups that fit come first, and each one shows what differs from your search."],
       ["I'm in · Maybe · Can't make it", "Your answer is only for the next date, written under the card (for example \"Sunday 6 December at 09:00\"); the ride then appears in your planned rides on the home page. The gauge shows how many people are coming."]]},
     {h:"🗓 My rides", i:[
       ["Your rides", "Upcoming and past, with a link to add them all to your calendar (.ics)."],
@@ -187,6 +190,7 @@ var SG_GUIDE = {
       ["Padel", "Die Seite bildet Spiele mit 4 Spielern ähnlichen Niveaus. Den Platz reservierst du wie gewohnt beim Verein.", "p"]]},
     {h:"📍 Feste Treffs", i:[
       ["Bekannte Treffs in der Gegend", "Regelmäßige Treffs ohne Veranstalter. Lies zuerst die Sicherheitstipps, dann „Verstanden, Treffs anzeigen“."],
+      ["Die passenden Treffs finden", "Sag welcher Tag, ungefähr wann, von wo und in welchem Tempo: Die passenden Treffs stehen oben, und jeder Treff zeigt, was von deiner Suche abweicht."],
       ["Ich bin dabei · Vielleicht · Ich komme nicht", "Deine Antwort gilt nur für den nächsten Termin, der unter der Karte steht (zum Beispiel „Sonntag, 6. Dezember um 09:00“); die Ausfahrt erscheint dann bei deinen geplanten Ausfahrten auf der Startseite. Die Anzeige zeigt, wie viele kommen."]]},
     {h:"🗓 Meine Ausfahrten", i:[
       ["Deine Ausfahrten", "Kommende und vergangene, mit einem Link, um alle in deinen Kalender zu übernehmen (.ics)."],
