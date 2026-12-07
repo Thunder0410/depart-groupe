@@ -208,3 +208,26 @@ html[data-sport="padel"] .wx,html[data-sport="padel"] .chip:has(>.wx:only-child)
 .sg-cal-b{display:flex;gap:8px;flex-wrap:wrap}
 .sg-cal-b .btn{flex:1 1 140px;padding:9px 12px;font-size:14px;text-align:center}
 .sg-cal-all{align-self:flex-start;padding:9px 12px;font-size:14px}
+
+/* Bouton « + » : deux choix, et avertissement « Je participe » sur un RDV très chargé (sports/choix.js) */
+.sg-ch-ov{position:fixed;inset:0;z-index:9999;background:rgba(10,14,20,.6);display:grid;place-items:center;padding:16px}
+.sg-ch-dlg{position:relative;background:var(--surface,#fff);color:var(--fg);border-radius:18px;padding:22px 18px 18px;width:min(440px,100%);max-height:calc(100vh - 32px);overflow:auto;display:flex;flex-direction:column;gap:12px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.sg-ch-dlg h2{margin:0;padding-right:28px;font-size:20px}
+.sg-ch-x{position:absolute;top:8px;right:8px;width:36px;height:36px;border:0;border-radius:999px;background:transparent;color:var(--muted);font-size:24px;line-height:1;cursor:pointer}
+.sg-ch-x:hover{background:var(--line)}
+.sg-ch-opt{display:grid;grid-template-columns:48px 1fr;gap:12px;align-items:center;padding:16px 14px;border:2px solid var(--line);border-radius:14px;color:var(--fg);text-decoration:none;background:var(--surface)}
+.sg-ch-opt:hover,.sg-ch-opt:focus-visible{border-color:var(--accent)}
+.sg-ch-opt b{display:block;font-size:17px}
+.sg-ch-opt small{display:block;color:var(--muted);font-size:14px;margin-top:2px}
+.sg-ch-ico{width:48px;height:48px;border-radius:12px;display:grid;place-items:center;font-size:24px;background:var(--line)}
+.sg-ch-opt.c .sg-ch-ico{background:var(--accent);color:var(--accent-ink);font-weight:800}
+.sg-ch-warn .sg-ch-dlg{border-top:8px solid var(--warn,#c2410c)}
+.sg-ch-big{font-size:48px;line-height:1;color:var(--warn,#c2410c);text-align:center}
+.sg-ch-warn h2{color:var(--warn,#c2410c);text-align:center;padding:0 20px}
+.sg-ch-n{margin:0;font-weight:700;text-align:center}
+.sg-ch-list{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:15px}
+.sg-ch-resp{margin:0;font-size:13.5px;color:var(--muted)}
+.sg-ch-acts{display:flex;flex-direction:column;gap:8px}
+.sg-ch-acts .btn{width:100%;text-align:center}
+.sg-ch-go{background:transparent;border:2px solid var(--warn,#c2410c);color:var(--warn,#c2410c);font-weight:700}
+.rsvp button.sg-rsvp-full{border-color:var(--warn,#c2410c);color:var(--warn,#c2410c);font-weight:700}

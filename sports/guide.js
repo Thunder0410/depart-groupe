@@ -25,6 +25,7 @@ var SG_GUIDE = {
       ["Infos pratiques", "Messages au groupe pour la logistique du jour. Boutons rapides : « 5 min de retard », « Je confirme », « J'annule »."],
       ["Si tu as lancé le groupe", "« Modifier le groupe » (jour, heure, lieu et allure jusqu'à 24 h avant le départ ; les membres sont prévenus), « Annuler la sortie » ou « Me retirer du groupe » : un autre membre peut alors reprendre le rôle de chef de file."]]},
     {h:"➕ Rouler : lancer mon groupe", i:[
+      ["Le bouton +", "Il ouvre une petite fenêtre avec deux choix : rejoindre un groupe qui part déjà, ou créer le tien."],
       ["Le formulaire", "Jour, heure, commune, point de rendez-vous précis (un lieu public : parking, église, café…), allure et durée, puis « Publier ».", "v"],
       ["Le formulaire", "Jour, heure, club ou salle, niveau et durée, puis « Publier ». Le site complète la partie jusqu'à 4 joueurs.", "p"],
       ["Refaire ma dernière sortie", "Remplit le formulaire avec ta sortie précédente : il ne reste qu'à choisir le jour."]]},
@@ -36,7 +37,7 @@ var SG_GUIDE = {
     {h:"📍 RDV habituels", i:[
       ["Les rendez-vous connus du coin", "Des rendez-vous réguliers sans organisateur. Lis d'abord les conseils de prudence, puis « J'ai compris, afficher les RDV »."],
       ["Trouver les bons RDV", "Dis quel jour, vers quelle heure, d'où et à quelle allure : les RDV qui collent passent en premier, et chaque RDV dit ce qui s'écarte de ta recherche."],
-      ["Je participe · Peut-être · Je ne viens pas", "Ta réponse pour la prochaine date. La jauge montre combien de personnes viennent."]]},
+      ["Je participe · Peut-être · Je ne viens pas", "Ta réponse pour la prochaine date. La jauge montre combien de personnes viennent. Au-delà de 30, tu peux encore répondre « Je participe », après un avertissement."]]},
     {h:"🗓 Mes sorties", i:[
       ["Tes sorties", "À venir et passées, avec un lien pour les mettre toutes dans ton agenda (.ics)."],
       ["Ma vitesse cible", "L'allure affichée dans les groupes, pour que chacun sache à quoi s'attendre.", "v"],
@@ -74,6 +75,7 @@ var SG_GUIDE = {
       ["Praktische info", "Berichten aan de groep voor de logistiek van de dag. Snelknoppen: « 5 min te laat », « Ik bevestig », « Ik zeg af »."],
       ["Als jij de groep startte", "« Groep aanpassen » (dag, uur, plek en tempo tot 24 u voor het vertrek; de leden worden verwittigd), « Rit annuleren » of je terugtrekken: een ander lid kan dan de rol van kopman overnemen."]]},
     {h:"➕ Rijden: mijn groep starten", i:[
+      ["De knop +", "Die opent een klein venster met twee keuzes: aansluiten bij een groep die al vertrekt, of je eigen groep maken."],
       ["Het formulier", "Dag, uur, gemeente, precies afspraakpunt (een openbare plek: parking, kerk, café…), tempo en duur, dan « Publiceren ».", "v"],
       ["Het formulier", "Dag, uur, club of zaal, niveau en duur, dan « Publiceren ». De site vult de match aan tot 4 spelers.", "p"],
       ["Mijn laatste rit opnieuw", "Vult het formulier in met je vorige rit: je kiest alleen nog de dag."]]},
@@ -85,7 +87,7 @@ var SG_GUIDE = {
     {h:"📍 Vaste afspraken", i:[
       ["Gekende afspraken in de buurt", "Regelmatige afspraken zonder organisator. Lees eerst de veiligheidstips, dan « Begrepen, toon de afspraken »."],
       ["De juiste afspraken vinden", "Zeg welke dag, rond hoe laat, van waar en aan welk tempo: de afspraken die passen staan bovenaan, en elke afspraak zegt wat afwijkt van je zoekopdracht."],
-      ["Ik doe mee · Misschien · Ik kom niet", "Je antwoord voor de volgende datum. De meter toont hoeveel mensen komen."]]},
+      ["Ik doe mee · Misschien · Ik kom niet", "Je antwoord voor de volgende datum. De meter toont hoeveel mensen komen. Boven 30 kun je nog « Ik doe mee » antwoorden, na een waarschuwing."]]},
     {h:"🗓 Mijn ritten", i:[
       ["Je ritten", "Komende en voorbije, met een link om ze allemaal in je agenda te zetten (.ics)."],
       ["Mijn doelsnelheid", "Het tempo dat in de groepen getoond wordt, zodat iedereen weet wat te verwachten.", "v"],
@@ -123,6 +125,7 @@ var SG_GUIDE = {
       ["Practical info", "Messages to the group for the day's logistics. Quick buttons: \"5 min late\", \"I confirm\", \"I'm out\"."],
       ["If you started the group", "\"Edit the group\" (day, time, place and pace up to 24 h before the start; members are told), \"Cancel the ride\" or step down: another member can then take over as ride leader."]]},
     {h:"➕ Ride: start my group", i:[
+      ["The + button", "It opens a small window with two choices: join a group that's already going, or create your own."],
       ["The form", "Day, time, town, exact meeting point (a public place: car park, church, café…), pace and duration, then \"Publish\".", "v"],
       ["The form", "Day, time, club or venue, level and duration, then \"Publish\". The site fills the match up to 4 players.", "p"],
       ["Redo my last ride", "Fills the form with your previous ride: you only pick the day."]]},
@@ -134,7 +137,7 @@ var SG_GUIDE = {
     {h:"📍 Regular meet-ups", i:[
       ["Well-known local meet-ups", "Regular meet-ups with no organiser. Read the safety tips first, then \"Got it, show the meetups\"."],
       ["Find the right meet-ups", "Say which day, around what time, where from and at what pace: the meet-ups that fit come first, and each one shows what differs from your search."],
-      ["I'm in · Maybe · Can't make it", "Your answer for the next date. The gauge shows how many people are coming."]]},
+      ["I'm in · Maybe · Can't make it", "Your answer for the next date. The gauge shows how many people are coming. Above 30, you can still answer “I'm in”, after a warning."]]},
     {h:"🗓 My rides", i:[
       ["Your rides", "Upcoming and past, with a link to add them all to your calendar (.ics)."],
       ["My target speed", "The pace shown in groups, so everyone knows what to expect.", "v"],
@@ -172,6 +175,7 @@ var SG_GUIDE = {
       ["Praktische Infos", "Nachrichten an die Gruppe für die Organisation des Tages. Schnellknöpfe: „5 Min. später“, „Ich bestätige“, „Ich sage ab“."],
       ["Wenn du die Gruppe gestartet hast", "„Gruppe bearbeiten“ (Tag, Uhrzeit, Ort und Tempo bis 24 Std. vor dem Start; die Mitglieder werden benachrichtigt), „Ausfahrt absagen“ oder zurücktreten: ein anderes Mitglied kann dann die Rolle des Gruppenleiters übernehmen."]]},
     {h:"➕ Fahren: meine Gruppe starten", i:[
+      ["Der Knopf +", "Er öffnet ein kleines Fenster mit zwei Möglichkeiten: einer Gruppe beitreten, die schon fährt, oder deine eigene erstellen."],
       ["Das Formular", "Tag, Uhrzeit, Gemeinde, genauer Treffpunkt (ein öffentlicher Ort: Parkplatz, Kirche, Café…), Tempo und Dauer, dann „Veröffentlichen“.", "v"],
       ["Das Formular", "Tag, Uhrzeit, Verein oder Halle, Niveau und Dauer, dann „Veröffentlichen“. Die Seite füllt das Spiel bis zu 4 Spielern auf.", "p"],
       ["Meine letzte Ausfahrt wiederholen", "Füllt das Formular mit deiner vorigen Ausfahrt: du wählst nur noch den Tag."]]},
@@ -183,7 +187,7 @@ var SG_GUIDE = {
     {h:"📍 Feste Treffs", i:[
       ["Bekannte Treffs in der Gegend", "Regelmäßige Treffs ohne Veranstalter. Lies zuerst die Sicherheitstipps, dann „Verstanden, Treffs anzeigen“."],
       ["Die passenden Treffs finden", "Sag welcher Tag, ungefähr wann, von wo und in welchem Tempo: Die passenden Treffs stehen oben, und jeder Treff zeigt, was von deiner Suche abweicht."],
-      ["Ich bin dabei · Vielleicht · Ich komme nicht", "Deine Antwort für den nächsten Termin. Die Anzeige zeigt, wie viele kommen."]]},
+      ["Ich bin dabei · Vielleicht · Ich komme nicht", "Deine Antwort für den nächsten Termin. Die Anzeige zeigt, wie viele kommen. Über 30 kannst du nach einem Warnhinweis trotzdem „Ich bin dabei“ antworten."]]},
     {h:"🗓 Meine Ausfahrten", i:[
       ["Deine Ausfahrten", "Kommende und vergangene, mit einem Link, um alle in deinen Kalender zu übernehmen (.ics)."],
       ["Mein Zieltempo", "Das Tempo, das in den Gruppen angezeigt wird, damit jeder weiß, was ihn erwartet.", "v"],
