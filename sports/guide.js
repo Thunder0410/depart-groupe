@@ -23,7 +23,7 @@ var SG_GUIDE = {
       ["Je ne viens plus", "Tu te retires. Préviens le groupe dans la discussion si c'est proche du départ."],
       ["Google Agenda · Apple, Outlook (.ics)", "Ajoute la sortie à ton agenda."],
       ["★ · ⊘ · ⚑ à côté d'un membre", "★ favori : ses groupes passent en tête de tes propositions. ⊘ éviter : vous ne vous retrouvez plus dans les mêmes groupes, sans qu'il le sache. ⚑ signaler : prévient l'équipe de modération."],
-      ["Infos pratiques", "Messages au groupe pour la logistique du jour. Boutons rapides : « 5 min de retard », « Je confirme », « J'annule »."],
+      ["Infos pratiques", "Messages au groupe pour la logistique du jour. Boutons rapides : « 5 min de retard », « Je confirme », « J'annule ». Les autres membres reçoivent une notification (réglable dans Mon profil)."],
       ["Si tu as lancé le groupe", "« Modifier le groupe » (jour, heure, lieu et allure jusqu'à 24 h avant le départ ; les membres sont prévenus), « Annuler la sortie » ou « Me retirer du groupe » : un autre membre peut alors reprendre le rôle de chef de file."]]},
     {h:"➕ Rouler : lancer mon groupe", i:[
       ["Le bouton +", "Il ouvre une petite fenêtre avec deux choix : rejoindre un groupe qui part déjà, ou créer le tien."],
@@ -76,7 +76,7 @@ var SG_GUIDE = {
       ["Ik kom niet meer", "Je trekt je terug. Verwittig de groep in het gesprek als het vertrek dichtbij is."],
       ["Google Agenda · Apple, Outlook (.ics)", "Zet de rit in je agenda."],
       ["★ · ⊘ · ⚑ naast een lid", "★ favoriet: zijn groepen komen bovenaan je voorstellen. ⊘ vermijden: jullie komen niet meer in dezelfde groepen, zonder dat hij het weet. ⚑ melden: verwittigt het moderatieteam."],
-      ["Praktische info", "Berichten aan de groep voor de logistiek van de dag. Snelknoppen: « 5 min te laat », « Ik bevestig », « Ik zeg af »."],
+      ["Praktische info", "Berichten aan de groep voor de logistiek van de dag. Snelknoppen: « 5 min te laat », « Ik bevestig », « Ik zeg af ». De andere leden krijgen een melding (instelbaar in Mijn profiel)."],
       ["Als jij de groep startte", "« Groep aanpassen » (dag, uur, plek en tempo tot 24 u voor het vertrek; de leden worden verwittigd), « Rit annuleren » of je terugtrekken: een ander lid kan dan de rol van kopman overnemen."]]},
     {h:"➕ Rijden: mijn groep starten", i:[
       ["De knop +", "Die opent een klein venster met twee keuzes: aansluiten bij een groep die al vertrekt, of je eigen groep maken."],
@@ -129,7 +129,7 @@ var SG_GUIDE = {
       ["I can't come any more", "You drop out. Tell the group in the chat if the start is close."],
       ["Google Calendar · Apple, Outlook (.ics)", "Add the ride to your calendar."],
       ["★ · ⊘ · ⚑ next to a member", "★ favourite: their groups come first in your suggestions. ⊘ avoid: you won't end up in the same groups, without them knowing. ⚑ flag: alerts the moderation team."],
-      ["Practical info", "Messages to the group for the day's logistics. Quick buttons: \"5 min late\", \"I confirm\", \"I'm out\"."],
+      ["Practical info", "Messages to the group for the day's logistics. Quick buttons: \"5 min late\", \"I confirm\", \"I'm out\". The other members get a notification (adjustable in My profile)."],
       ["If you started the group", "\"Edit the group\" (day, time, place and pace up to 24 h before the start; members are told), \"Cancel the ride\" or step down: another member can then take over as ride leader."]]},
     {h:"➕ Ride: start my group", i:[
       ["The + button", "It opens a small window with two choices: join a group that's already going, or create your own."],
@@ -182,7 +182,7 @@ var SG_GUIDE = {
       ["Ich komme nicht mehr", "Du trittst zurück. Sag der Gruppe im Chat Bescheid, wenn der Start nah ist."],
       ["Google Kalender · Apple, Outlook (.ics)", "Trag die Ausfahrt in deinen Kalender ein."],
       ["★ · ⊘ · ⚑ neben einem Mitglied", "★ Favorit: seine Gruppen stehen oben in deinen Vorschlägen. ⊘ meiden: ihr landet nicht mehr in denselben Gruppen, ohne dass er es erfährt. ⚑ melden: benachrichtigt das Moderationsteam."],
-      ["Praktische Infos", "Nachrichten an die Gruppe für die Organisation des Tages. Schnellknöpfe: „5 Min. später“, „Ich bestätige“, „Ich sage ab“."],
+      ["Praktische Infos", "Nachrichten an die Gruppe für die Organisation des Tages. Schnellknöpfe: „5 Min. später“, „Ich bestätige“, „Ich sage ab“. Die anderen Mitglieder bekommen eine Benachrichtigung (einstellbar in Mein Profil)."],
       ["Wenn du die Gruppe gestartet hast", "„Gruppe bearbeiten“ (Tag, Uhrzeit, Ort und Tempo bis 24 Std. vor dem Start; die Mitglieder werden benachrichtigt), „Ausfahrt absagen“ oder zurücktreten: ein anderes Mitglied kann dann die Rolle des Gruppenleiters übernehmen."]]},
     {h:"➕ Fahren: meine Gruppe starten", i:[
       ["Der Knopf +", "Er öffnet ein kleines Fenster mit zwei Möglichkeiten: einer Gruppe beitreten, die schon fährt, oder deine eigene erstellen."],
