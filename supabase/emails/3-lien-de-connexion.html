@@ -1,0 +1,88 @@
+{{ $l := "" }}{{ with .Data }}{{ with .lang }}{{ $l = printf "%v" . }}{{ end }}{{ end }}<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
+<body style="margin:0;padding:24px 12px;background:#eef3f2;font-family:Arial,Helvetica,sans-serif">
+<div style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:12px;padding:28px 24px;border-top:6px solid #72d6b0">
+<p style="margin:0 0 18px;font-size:13px;font-weight:bold;letter-spacing:1px;color:#123b43">SPORTSGROUP</p>
+{{ if eq $l "fr" }}
+<div lang="fr">
+<h1 style="margin:0 0 14px;font-size:21px;line-height:1.3;color:#123b43">Connexion à SportsGroup</h1>
+<p style="margin:0 0 14px;font-size:15px;line-height:1.55;color:#1d2b2e">Appuie sur le bouton pour te connecter à ton compte SportsGroup. Le lien ne sert qu'une fois et expire bientôt.</p>
+<p style="margin:22px 0"><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#123b43;color:#ffffff;text-decoration:none;font-weight:bold;font-size:15px;padding:13px 22px;border-radius:8px">Me connecter</a></p>
+<p style="margin:0 0 4px;font-size:13px;color:#4a5a5d">Le bouton ne marche pas ? Copie ce lien dans ton navigateur :</p>
+<p style="margin:0 0 18px;font-size:13px;word-break:break-all"><a href="{{ .ConfirmationURL }}" style="color:#123b43">{{ .ConfirmationURL }}</a></p>
+<p style="margin:0 0 6px;font-size:13px;line-height:1.5;color:#4a5a5d">Tu n'as rien demandé ? Ignore cet e-mail : personne ne peut se connecter sans ce lien.</p>
+<p style="margin:18px 0 0;padding-top:12px;border-top:1px solid #dfe7e6;font-size:12px;line-height:1.5;color:#6b7a7d">SportsGroup met des sportifs en relation pour partir en groupe. E-mail automatique, merci de ne pas y répondre. Contact : contact@sportsgroup.be</p>
+</div>
+{{ else if eq $l "nl" }}
+<div lang="nl">
+<h1 style="margin:0 0 14px;font-size:21px;line-height:1.3;color:#123b43">Inloggen bij SportsGroup</h1>
+<p style="margin:0 0 14px;font-size:15px;line-height:1.55;color:#1d2b2e">Klik op de knop om in te loggen op je SportsGroup-account. De link werkt maar één keer en verloopt snel.</p>
+<p style="margin:22px 0"><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#123b43;color:#ffffff;text-decoration:none;font-weight:bold;font-size:15px;padding:13px 22px;border-radius:8px">Inloggen</a></p>
+<p style="margin:0 0 4px;font-size:13px;color:#4a5a5d">Werkt de knop niet? Kopieer deze link in je browser:</p>
+<p style="margin:0 0 18px;font-size:13px;word-break:break-all"><a href="{{ .ConfirmationURL }}" style="color:#123b43">{{ .ConfirmationURL }}</a></p>
+<p style="margin:0 0 6px;font-size:13px;line-height:1.5;color:#4a5a5d">Heb je niets gevraagd? Negeer deze e-mail: niemand kan inloggen zonder deze link.</p>
+<p style="margin:18px 0 0;padding-top:12px;border-top:1px solid #dfe7e6;font-size:12px;line-height:1.5;color:#6b7a7d">SportsGroup brengt sporters met elkaar in contact om in groep te vertrekken. Automatische e-mail, gelieve niet te antwoorden. Contact: contact@sportsgroup.be</p>
+</div>
+{{ else if eq $l "en" }}
+<div lang="en">
+<h1 style="margin:0 0 14px;font-size:21px;line-height:1.3;color:#123b43">Sign in to SportsGroup</h1>
+<p style="margin:0 0 14px;font-size:15px;line-height:1.55;color:#1d2b2e">Tap the button to sign in to your SportsGroup account. The link works only once and expires soon.</p>
+<p style="margin:22px 0"><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#123b43;color:#ffffff;text-decoration:none;font-weight:bold;font-size:15px;padding:13px 22px;border-radius:8px">Sign in</a></p>
+<p style="margin:0 0 4px;font-size:13px;color:#4a5a5d">Button not working? Copy this link into your browser:</p>
+<p style="margin:0 0 18px;font-size:13px;word-break:break-all"><a href="{{ .ConfirmationURL }}" style="color:#123b43">{{ .ConfirmationURL }}</a></p>
+<p style="margin:0 0 6px;font-size:13px;line-height:1.5;color:#4a5a5d">Didn't ask for this? Ignore this email: nobody can sign in without this link.</p>
+<p style="margin:18px 0 0;padding-top:12px;border-top:1px solid #dfe7e6;font-size:12px;line-height:1.5;color:#6b7a7d">SportsGroup connects people who want to head out in a group. Automatic email, please do not reply. Contact: contact@sportsgroup.be</p>
+</div>
+{{ else if eq $l "de" }}
+<div lang="de">
+<h1 style="margin:0 0 14px;font-size:21px;line-height:1.3;color:#123b43">Bei SportsGroup anmelden</h1>
+<p style="margin:0 0 14px;font-size:15px;line-height:1.55;color:#1d2b2e">Tippe auf die Schaltfläche, um dich bei deinem SportsGroup-Konto anzumelden. Der Link gilt nur einmal und läuft bald ab.</p>
+<p style="margin:22px 0"><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#123b43;color:#ffffff;text-decoration:none;font-weight:bold;font-size:15px;padding:13px 22px;border-radius:8px">Anmelden</a></p>
+<p style="margin:0 0 4px;font-size:13px;color:#4a5a5d">Die Schaltfläche funktioniert nicht? Kopiere diesen Link in deinen Browser:</p>
+<p style="margin:0 0 18px;font-size:13px;word-break:break-all"><a href="{{ .ConfirmationURL }}" style="color:#123b43">{{ .ConfirmationURL }}</a></p>
+<p style="margin:0 0 6px;font-size:13px;line-height:1.5;color:#4a5a5d">Du hast nichts verlangt? Ignoriere diese E-Mail: Ohne diesen Link kann sich niemand anmelden.</p>
+<p style="margin:18px 0 0;padding-top:12px;border-top:1px solid #dfe7e6;font-size:12px;line-height:1.5;color:#6b7a7d">SportsGroup bringt Sportler zusammen, um in der Gruppe loszuziehen. Automatische E-Mail, bitte nicht antworten. Kontakt: contact@sportsgroup.be</p>
+</div>
+{{ else }}
+<div lang="fr">
+<h1 style="margin:0 0 14px;font-size:21px;line-height:1.3;color:#123b43">Connexion à SportsGroup</h1>
+<p style="margin:0 0 14px;font-size:15px;line-height:1.55;color:#1d2b2e">Appuie sur le bouton pour te connecter à ton compte SportsGroup. Le lien ne sert qu'une fois et expire bientôt.</p>
+<p style="margin:22px 0"><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#123b43;color:#ffffff;text-decoration:none;font-weight:bold;font-size:15px;padding:13px 22px;border-radius:8px">Me connecter</a></p>
+<p style="margin:0 0 4px;font-size:13px;color:#4a5a5d">Le bouton ne marche pas ? Copie ce lien dans ton navigateur :</p>
+<p style="margin:0 0 18px;font-size:13px;word-break:break-all"><a href="{{ .ConfirmationURL }}" style="color:#123b43">{{ .ConfirmationURL }}</a></p>
+<p style="margin:0 0 6px;font-size:13px;line-height:1.5;color:#4a5a5d">Tu n'as rien demandé ? Ignore cet e-mail : personne ne peut se connecter sans ce lien.</p>
+<p style="margin:18px 0 0;padding-top:12px;border-top:1px solid #dfe7e6;font-size:12px;line-height:1.5;color:#6b7a7d">SportsGroup met des sportifs en relation pour partir en groupe. E-mail automatique, merci de ne pas y répondre. Contact : contact@sportsgroup.be</p>
+</div>
+<hr style="border:0;border-top:2px solid #72d6b0;margin:28px 0">
+<div lang="nl">
+<h1 style="margin:0 0 14px;font-size:21px;line-height:1.3;color:#123b43">Inloggen bij SportsGroup</h1>
+<p style="margin:0 0 14px;font-size:15px;line-height:1.55;color:#1d2b2e">Klik op de knop om in te loggen op je SportsGroup-account. De link werkt maar één keer en verloopt snel.</p>
+<p style="margin:22px 0"><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#123b43;color:#ffffff;text-decoration:none;font-weight:bold;font-size:15px;padding:13px 22px;border-radius:8px">Inloggen</a></p>
+<p style="margin:0 0 4px;font-size:13px;color:#4a5a5d">Werkt de knop niet? Kopieer deze link in je browser:</p>
+<p style="margin:0 0 18px;font-size:13px;word-break:break-all"><a href="{{ .ConfirmationURL }}" style="color:#123b43">{{ .ConfirmationURL }}</a></p>
+<p style="margin:0 0 6px;font-size:13px;line-height:1.5;color:#4a5a5d">Heb je niets gevraagd? Negeer deze e-mail: niemand kan inloggen zonder deze link.</p>
+<p style="margin:18px 0 0;padding-top:12px;border-top:1px solid #dfe7e6;font-size:12px;line-height:1.5;color:#6b7a7d">SportsGroup brengt sporters met elkaar in contact om in groep te vertrekken. Automatische e-mail, gelieve niet te antwoorden. Contact: contact@sportsgroup.be</p>
+</div>
+<hr style="border:0;border-top:2px solid #72d6b0;margin:28px 0">
+<div lang="en">
+<h1 style="margin:0 0 14px;font-size:21px;line-height:1.3;color:#123b43">Sign in to SportsGroup</h1>
+<p style="margin:0 0 14px;font-size:15px;line-height:1.55;color:#1d2b2e">Tap the button to sign in to your SportsGroup account. The link works only once and expires soon.</p>
+<p style="margin:22px 0"><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#123b43;color:#ffffff;text-decoration:none;font-weight:bold;font-size:15px;padding:13px 22px;border-radius:8px">Sign in</a></p>
+<p style="margin:0 0 4px;font-size:13px;color:#4a5a5d">Button not working? Copy this link into your browser:</p>
+<p style="margin:0 0 18px;font-size:13px;word-break:break-all"><a href="{{ .ConfirmationURL }}" style="color:#123b43">{{ .ConfirmationURL }}</a></p>
+<p style="margin:0 0 6px;font-size:13px;line-height:1.5;color:#4a5a5d">Didn't ask for this? Ignore this email: nobody can sign in without this link.</p>
+<p style="margin:18px 0 0;padding-top:12px;border-top:1px solid #dfe7e6;font-size:12px;line-height:1.5;color:#6b7a7d">SportsGroup connects people who want to head out in a group. Automatic email, please do not reply. Contact: contact@sportsgroup.be</p>
+</div>
+<hr style="border:0;border-top:2px solid #72d6b0;margin:28px 0">
+<div lang="de">
+<h1 style="margin:0 0 14px;font-size:21px;line-height:1.3;color:#123b43">Bei SportsGroup anmelden</h1>
+<p style="margin:0 0 14px;font-size:15px;line-height:1.55;color:#1d2b2e">Tippe auf die Schaltfläche, um dich bei deinem SportsGroup-Konto anzumelden. Der Link gilt nur einmal und läuft bald ab.</p>
+<p style="margin:22px 0"><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#123b43;color:#ffffff;text-decoration:none;font-weight:bold;font-size:15px;padding:13px 22px;border-radius:8px">Anmelden</a></p>
+<p style="margin:0 0 4px;font-size:13px;color:#4a5a5d">Die Schaltfläche funktioniert nicht? Kopiere diesen Link in deinen Browser:</p>
+<p style="margin:0 0 18px;font-size:13px;word-break:break-all"><a href="{{ .ConfirmationURL }}" style="color:#123b43">{{ .ConfirmationURL }}</a></p>
+<p style="margin:0 0 6px;font-size:13px;line-height:1.5;color:#4a5a5d">Du hast nichts verlangt? Ignoriere diese E-Mail: Ohne diesen Link kann sich niemand anmelden.</p>
+<p style="margin:18px 0 0;padding-top:12px;border-top:1px solid #dfe7e6;font-size:12px;line-height:1.5;color:#6b7a7d">SportsGroup bringt Sportler zusammen, um in der Gruppe loszuziehen. Automatische E-Mail, bitte nicht antworten. Kontakt: contact@sportsgroup.be</p>
+</div>
+{{ end }}
+</div>
+</body></html>
