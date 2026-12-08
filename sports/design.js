@@ -355,6 +355,22 @@ function SG_BANDS(){
       bar.classList.add("sgb-five");
     }
   }
+  /* Place de « Défis » (compétition éteinte pendant le test) : bouton « Amis » vers la page Mes amis (Martin, 08/12/2026).
+     Si l'admin rallume la compétition, « Défis » reprend sa place et « Amis » reste dans le menu ☰. */
+  if (bar) {
+    var fr = bar.querySelector(".sgb-friends"), wantFr = typeof SG_ON !== "function" || !SG_ON("competition");
+    if (wantFr && !fr) {
+      fr = document.createElement("a"); fr.href = "#cyclos"; fr.className = "sgb-friends";
+      var five = bar.querySelector(".sgb-rec"); if (five) bar.insertBefore(fr, five); else bar.appendChild(fr);
+    } else if (!wantFr && fr) { fr.remove(); fr = null; }
+    if (fr) {
+      var lab = {fr:"Amis", nl:"Vrienden", en:"Friends", de:"Freunde"}[LANG] || "Amis";
+      var html = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3.5 2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg>' + lab;
+      if (fr.innerHTML !== html) fr.innerHTML = html;
+      if (location.hash === "#cyclos") { [].forEach.call(bar.querySelectorAll("a[aria-current]"), function(x){ x.removeAttribute("aria-current"); }); fr.setAttribute("aria-current", "page"); }
+      else fr.removeAttribute("aria-current");
+    }
+  }
   if (SG_REC && location.hash === "#mes-sorties") SG_GOREC();
 }
 function SG_GOREC(){
