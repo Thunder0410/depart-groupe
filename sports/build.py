@@ -195,7 +195,7 @@ def build(src, sport, mode, depth):
     html = patch(html, "if(!!d.virt!==isVirt(g)) return null;", 'if(!!d.virt!==isVirt(g)) return null;\n  if(isVirt(g)&&!SG_ON("virtuel")) return null;', "drapeau : virtuel dans la recherche", required=True)
 
     # 3. Styles : couleurs par sport + photo d'accueil (photo si présente, sinon illustration)
-    css = (HERE / "layer.css").read_text() + "\n" + (HERE / "profile.css").read_text() + "\n" + (HERE / "live.css").read_text() + "\n" + (HERE / "carte-rdv.css").read_text() + "\n" + identities_css()
+    css = (HERE / "layer.css").read_text() + "\n" + (HERE / "profile.css").read_text() + "\n" + (HERE / "live.css").read_text() + "\n" + (HERE / "carte-rdv.css").read_text() + "\n" + (HERE / "padel-parties.css").read_text() + "\n" + identities_css()
     if not DA_SWITCH:  # version officielle : pas de styles du sélecteur
         css = css.split("/* ---------- 5. Sélecteur d'identité")[0]
     for s in SPORTS if mode == "single" else [sport]:
@@ -247,6 +247,8 @@ def build(src, sport, mode, depth):
              + "\n" + (HERE / "choix.js").read_text()
              + "\n" + (HERE / "guide.js").read_text()
              + "\n" + (HERE / "membres.js").read_text()
+             + "\n" + (HERE / "padel-clubs.js").read_text()
+             + "\n" + (HERE / "padel-parties.js").read_text()
              + "\nSG_FLAGS_INSTALL();\n")
     html = patch(html, 'window.addEventListener("hashchange",render);',
                  layer + '\nwindow.addEventListener("hashchange",render);', "injection", required=True)

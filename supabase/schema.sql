@@ -1172,15 +1172,25 @@ end $$;
 revoke all on function public.sg_wave_leader(uuid, uuid) from public, anon;
 grant execute on function public.sg_wave_leader(uuid, uuid) to authenticated;
 
--- ---------- Padel : classement officiel (points Elo, catégorie, fiche) et catégorie réellement jouée ----------
--- Les points sous-estiment souvent le niveau (un joueur classé P200 peut jouer en P300) : la recherche utilise la catégorie jouée.
+-- ---------- Padel : classement officiel (série, niveau, points Elo, fiche facultative) et niveau réellement joué ----------
+-- Les points sous-estiment souvent le niveau (un joueur classé 200 peut jouer en 300) : la recherche utilise le niveau joué.
+-- Niveaux wallons (Piet, 08/12/2026) : série MD, WD ou MX (facultative, jamais un filtre) et niveau 100, 150, 200, 300, 400,
+-- 500 ou 700, au lieu de P50 à P1000 (notation française). Le lien vers la fiche officielle devient facultatif ; s'il est
+-- donné, il doit pointer vers un site officiel (AFPadel, Padel Wallonie-Bruxelles, Tennis en Padel Vlaanderen).
 alter table public.profiles add column if not exists padel jsonb;
 alter table public.profiles drop constraint if exists profiles_padel_check;
+update public.profiles p set padel = p.padel
+    || jsonb_build_object('play', case p.padel->>'play' when 'P25' then '100' when 'P50' then '100' when 'P100' then '100' when 'P200' then '200' when 'P300' then '300'
+                                    when 'P400' then '400' when 'P500' then '500' when 'P700' then '700' when 'P1000' then '700' else p.padel->>'play' end,
+                          'cat',  case coalesce(p.padel->>'cat', 'NC') when 'P25' then '100' when 'P50' then '100' when 'P100' then '100' when 'P200' then '200' when 'P300' then '300'
+                                    when 'P400' then '400' when 'P500' then '500' when 'P700' then '700' when 'P1000' then '700' else coalesce(p.padel->>'cat', 'NC') end)
+ where p.padel is not null and (coalesce(p.padel->>'play', '') like 'P%' or coalesce(p.padel->>'cat', '') like 'P%');
 alter table public.profiles add constraint profiles_padel_check check (padel is null or (pg_column_size(padel) < 600
-  and coalesce(padel->>'play', '') in ('P50','P100','P200','P300','P400','P500','P700','P1000')
-  and coalesce(padel->>'cat', 'NC') in ('NC','P50','P100','P200','P300','P400','P500','P700','P1000')
+  and coalesce(padel->>'play', '') in ('100','150','200','300','400','500','700')
+  and coalesce(padel->>'cat', 'NC') in ('NC','100','150','200','300','400','500','700')
+  and (padel->>'serie' is null or padel->>'serie' in ('MD','WD','MX'))
   and (padel->>'pts' is null or (padel->>'pts') ~ '^[0-9]{1,4}$')
-  and (coalesce(padel->>'cat', 'NC') = 'NC' or (char_length(padel->>'url') <= 200 and padel->>'url' ~
+  and (padel->>'url' is null or (char_length(padel->>'url') <= 200 and padel->>'url' ~
        '^https://([a-z0-9-]+\.)*(tppwb\.be|tennispadelwalloniebruxelles\.be|afpadel\.be|aftnet\.be|tennisenpadelvlaanderen\.be|tennisvlaanderen\.be)/[^\s<>"'']+$'))));
 
 -- ---------- Agenda partagé avec mes amis, et disponibilités pour piloter le service ------
@@ -1474,6 +1484,11 @@ begin
   delete from public.ride_invites i using public.rides r where r.id = i.ride_id and public.sg_ride_end(r) < now() - interval '30 days';
   get diagnostics n_inv = row_count;
   delete from public.ride_maybe x using public.rides r where r.id = x.ride_id and public.sg_ride_end(r) < now() - interval '30 days';
+  -- padel : « ajouté par » (ami qui t'a inscrit) effacé 30 jours après la partie, comme les invitations (08/12/2026)
+  perform set_config('sg.add_friend', '1', true);
+  update public.ride_members m set added_by = null from public.rides r
+   where r.id = m.ride_id and m.added_by is not null and public.sg_ride_end(r) < now() - interval '30 days';
+  perform set_config('sg.add_friend', '', true);
   -- « je maintiens » : 30 jours après la sortie ; retraits de chef de file et retards annoncés : 90 jours (au-delà, ils ne comptent plus)
   delete from public.ride_keep x using public.rides r where r.id = x.ride_id and public.sg_ride_end(r) < now() - interval '30 days';
   delete from public.leader_withdrawals where created_at < now() - interval '90 days';
@@ -2172,6 +2187,85 @@ language sql stable security definer set search_path = public as $$
 $$;
 revoke all on function public.sg_find_members(text) from public, anon;
 grant execute on function public.sg_find_members(text) to authenticated;
+
+-- ---------- Padel : créneaux de 1 h 30, clubs et amis déjà partants (idées de Piet, feu vert de Martin le 08/12/2026) ----------
+-- 1. Une partie peut garder d'autres créneaux encore possibles (« rides.creneaux ») tant que le terrain n'est pas réservé ;
+--    le chef de file fixe ensuite l'heure (sg_padel_fix_slot). Seulement des heures de début de créneau (08:30 … 21:00).
+alter table public.rides add column if not exists creneaux time[];
+alter table public.rides drop constraint if exists rides_creneaux_check;
+alter table public.rides add constraint rides_creneaux_check check (creneaux is null or (sport = 'padel' and cardinality(creneaux) <= 10
+  and creneaux <@ array['08:30','10:00','10:30','12:00','13:30','15:00','16:30','18:00','19:30','21:00']::time[]));
+-- 2. Amis déjà partants : le chef de file d'une partie de padel ajoute des amis (favoris réciproques) qui lui ont dit oui.
+--    « added_by » dit qui t'a ajouté ; il n'est posé que par sg_padel_add_friends (un membre ne peut pas l'inventer).
+--    Même durée de conservation que l'inscription à la partie (effacée avec elle, sg_purge).
+alter table public.ride_members add column if not exists added_by uuid references public.profiles on delete set null;
+create or replace function public.sg_member_added_by() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if coalesce(current_setting('sg.add_friend', true), '') <> '1' then
+    if tg_op = 'INSERT' then new.added_by := null; else new.added_by := old.added_by; end if;
+  end if;
+  return new;
+end $$;
+drop trigger if exists sg_member_added_by on public.ride_members;
+create trigger sg_member_added_by before insert or update on public.ride_members
+  for each row execute function public.sg_member_added_by();
+
+create or replace function public.sg_padel_add_friends(p_ride uuid, p_ids uuid[])
+returns int language plpgsql security definer set search_path = public as $$
+declare me uuid := auth.uid(); r public.rides; n int; f uuid; added int := 0;
+begin
+  if me is null or not public.sg_aal_ok() then raise exception 'Connexion requise' using errcode = 'insufficient_privilege'; end if;
+  select * into r from public.rides where id = p_ride for update;
+  if r.id is null or r.leader <> me or r.sport <> 'padel' or r.cancelled then
+    raise exception 'Réservé au chef de file de la partie' using errcode = 'insufficient_privilege'; end if;
+  if (r.jour + r.heure) at time zone 'Europe/Brussels' < now() then raise exception 'Partie déjà commencée' using errcode = 'check_violation'; end if;
+  if p_ids is null or cardinality(p_ids) = 0 then return 0; end if;
+  select count(*) into n from public.ride_members where ride_id = p_ride;
+  -- au moins une place doit rester à trouver (sinon il n'y a rien à chercher sur le site)
+  if n + cardinality(p_ids) > r.max - 1 then raise exception 'Laisse au moins une place à trouver' using errcode = 'check_violation'; end if;
+  perform set_config('sg.add_friend', '1', true);
+  foreach f in array p_ids loop
+    if f = me then continue; end if;
+    -- ami = favori réciproque ; jamais quelqu'un qui évite le chef de file (ou que le chef de file évite), ni un compte en pause
+    if not exists (select 1 from public.lists a join public.lists b on b.owner = a.target and b.target = a.owner and b.kind = 'fav'
+                    where a.owner = me and a.target = f and a.kind = 'fav') then
+      raise exception 'Seulement des amis (favoris réciproques)' using errcode = 'insufficient_privilege'; end if;
+    if exists (select 1 from public.lists l where l.kind = 'block' and ((l.owner = f and l.target = me) or (l.owner = me and l.target = f)))
+       or exists (select 1 from public.account_holds h where h.user_id = f) then
+      raise exception 'Ce membre ne peut pas être ajouté' using errcode = 'check_violation'; end if;
+    insert into public.ride_members (ride_id, user_id, added_by) values (p_ride, f, me) on conflict do nothing;
+    if found then added := added + 1; end if;
+  end loop;
+  perform set_config('sg.add_friend', '', true);
+  return added;
+end $$;
+revoke all on function public.sg_padel_add_friends(uuid, uuid[]) from public, anon;
+grant execute on function public.sg_padel_add_friends(uuid, uuid[]) to authenticated;
+
+-- 3. Fixer le créneau : le chef de file choisit une des heures encore possibles ; les membres voient « modifié : heure ».
+--    Permis jusqu'au début du créneau choisi, même dans les dernières 24 h : l'heure faisait partie de l'annonce.
+create or replace function public.sg_padel_fix_slot(p_ride uuid, p_heure time)
+returns boolean language plpgsql security definer set search_path = public as $$
+declare me uuid := auth.uid(); r public.rides;
+begin
+  if me is null or not public.sg_aal_ok() then raise exception 'Connexion requise' using errcode = 'insufficient_privilege'; end if;
+  select * into r from public.rides where id = p_ride for update;
+  if r.id is null or r.leader <> me or r.sport <> 'padel' or r.cancelled or r.orphan_since is not null then
+    raise exception 'Réservé au chef de file de la partie' using errcode = 'insufficient_privilege'; end if;
+  if p_heure is distinct from r.heure and not (p_heure = any(coalesce(r.creneaux, '{}'))) then
+    raise exception 'Ce créneau ne faisait pas partie de la partie' using errcode = 'check_violation'; end if;
+  if (r.jour + least(r.heure, p_heure)) at time zone 'Europe/Brussels' < now() then raise exception 'Partie déjà commencée' using errcode = 'check_violation'; end if;
+  perform set_config('sg.sys', '1', true);
+  update public.rides set heure = p_heure, creneaux = null,
+         edited_at = case when p_heure is distinct from r.heure and exists (select 1 from public.ride_members m where m.ride_id = r.id and m.user_id <> r.leader) then now() else edited_at end,
+         edit_fields = case when p_heure is distinct from r.heure and exists (select 1 from public.ride_members m where m.ride_id = r.id and m.user_id <> r.leader) then array['heure'] else edit_fields end
+   where id = p_ride;
+  perform set_config('sg.sys', '', true);
+  return true;
+end $$;
+revoke all on function public.sg_padel_fix_slot(uuid, time) from public, anon;
+grant execute on function public.sg_padel_fix_slot(uuid, time) to authenticated;
 
 -- ---------- Toi, administrateur ---------------------------------------------------------
 -- Après t'être inscrit sur le site, relance seulement cette ligne en remplaçant l'adresse :

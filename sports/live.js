@@ -244,6 +244,7 @@ var SG_INVCANDS = null;
 
   /* ---------- Chargement ---------- */
   var loading = null;
+  SG_LV.reload = function(){ return reload(); };
   function reload(){ S.faces = {}; if (loading) { loading.again = true; return loading; } loading = load().catch(function(e){ console.warn("SportsGroup", e); toast(LV("netErr")); })
     .then(function(){ var a = loading && loading.again; loading = null; if (a) return reload(); }); return loading; }
 
@@ -607,6 +608,8 @@ var SG_INVCANDS = null;
           Object.keys(formed).forEach(function(k){ if (formed[k] === old) formed[k] = r.id; });
           if (location.hash === "#groupe-" + old) history.replaceState(null, "", "#groupe-" + r.id);
           S.form.rdv = ""; S.form.adr = ""; S.form.route = null; S.form.support = null; S.form.prefilled = false; demande.place = null; if (typeof SG_PINS !== "undefined") SG_PINS.ride = null;
+          /* Padel (sports/padel-parties.js) : créneaux encore possibles et amis déjà partants, enregistrés une fois la partie créée */
+          if (typeof SG_AFTER_RIDE === "function") { try { SG_AFTER_RIDE(g, r.id); } catch(e) { console.warn("SportsGroup", e); } }
           if (invIds.length) return sb.from("ride_invites").insert(invIds.map(function(u){ return {ride_id:r.id, user_id:u}; })).then(chk);
         })); }
     });
@@ -2007,58 +2010,68 @@ var SG_INVCANDS = null;
     var ic = document.querySelector("#main [data-install-card]"); if (ic && !ic.dataset.b) { ic.dataset.b = 1; ic.addEventListener("click", function(){ SG_INSTALL(); }); }
     var il = document.querySelector("#main [data-install-later]"); if (il && !il.dataset.b) { il.dataset.b = 1; il.addEventListener("click", function(){ insSave({later:Date.now()}); var c = il.closest(".sg-ins-card"); if (c) c.remove(); }); } };
 
-  /* ---------- Padel : points officiels, catégorie officielle, fiche officielle et catégorie réellement jouée ---------- */
+  /* ---------- Padel : série (MD, WD, MX), niveau officiel, points, fiche officielle facultative et niveau réellement joué ----------
+     Niveaux wallons 100 à 700 (Piet, 08/12/2026). Le lien vers la fiche officielle (AFPadel, Padel Wallonie-Bruxelles,
+     Tennis en Padel Vlaanderen) est facultatif et saisi par le membre lui-même : le site ne lit rien sur ces sites. */
   var PD = {
-    fr:{t:"Mon classement padel", sub:"Les points officiels sous-estiment souvent le niveau : indique aussi la catégorie dans laquelle tu joues vraiment. C'est elle qui sert à trouver tes partenaires.",
-      pts:"Mes points officiels (Elo)", cat:"Ma catégorie officielle", nc:"Pas encore classé·e", url:"Lien vers ma fiche officielle", urlPh:"https://app-padel.tppwb.be/Players/Detail/…",
-      urlHint:"Ta fiche sur le site de Padel Wallonie-Bruxelles, de l'AFPadel ou de Tennis en Padel Vlaanderen.", play:"Je joue vraiment en", save:"Enregistrer", saved:"Classement enregistré.",
-      needUrl:"Ajoute le lien vers ta fiche officielle (obligatoire quand tu es classé·e).", badUrl:"Ce lien n'est pas une fiche officielle (Padel Wallonie-Bruxelles, AFPadel ou Tennis en Padel Vlaanderen).",
-      needPlay:"Choisis la catégorie dans laquelle tu joues vraiment.", sheet:"Fiche officielle", official:"officiel", playsIn:"joue en", ask:"Indique ton classement padel pour qu'on te propose des parties à ton niveau.", askBtn:"Indiquer mon classement"},
-    nl:{t:"Mijn padelklassement", sub:"Officiële punten onderschatten vaak het niveau: geef ook aan in welke categorie je echt speelt. Daarmee zoeken we je partners.",
-      pts:"Mijn officiële punten (Elo)", cat:"Mijn officiële categorie", nc:"Nog niet geklasseerd", url:"Link naar mijn officiële fiche", urlPh:"https://…",
-      urlHint:"Je fiche bij Tennis en Padel Vlaanderen, Padel Wallonie-Bruxelles of AFPadel.", play:"Ik speel echt in", save:"Bewaren", saved:"Klassement bewaard.",
-      needUrl:"Voeg de link naar je officiële fiche toe (verplicht als je geklasseerd bent).", badUrl:"Deze link is geen officiële fiche (Tennis en Padel Vlaanderen, Padel Wallonie-Bruxelles of AFPadel).",
-      needPlay:"Kies de categorie waarin je echt speelt.", sheet:"Officiële fiche", official:"officieel", playsIn:"speelt in", ask:"Geef je padelklassement op, dan stellen we matchen op jouw niveau voor.", askBtn:"Mijn klassement opgeven"},
-    en:{t:"My padel ranking", sub:"Official points often underestimate the level: also say which category you really play in. That's what we use to find your partners.",
-      pts:"My official points (Elo)", cat:"My official category", nc:"Not ranked yet", url:"Link to my official profile", urlPh:"https://…",
-      urlHint:"Your profile on the Padel Wallonie-Bruxelles, AFPadel or Tennis en Padel Vlaanderen site.", play:"I really play in", save:"Save", saved:"Ranking saved.",
-      needUrl:"Add the link to your official profile (required when you are ranked).", badUrl:"This link is not an official profile (Padel Wallonie-Bruxelles, AFPadel or Tennis en Padel Vlaanderen).",
-      needPlay:"Choose the category you really play in.", sheet:"Official profile", official:"official", playsIn:"plays in", ask:"Add your padel ranking so we can suggest matches at your level.", askBtn:"Add my ranking"},
-    de:{t:"Meine Padel-Rangliste", sub:"Offizielle Punkte unterschätzen oft das Niveau: Gib auch an, in welcher Kategorie du wirklich spielst. Damit suchen wir deine Partner.",
-      pts:"Meine offiziellen Punkte (Elo)", cat:"Meine offizielle Kategorie", nc:"Noch nicht eingestuft", url:"Link zu meinem offiziellen Profil", urlPh:"https://…",
-      urlHint:"Dein Profil bei Padel Wallonie-Bruxelles, AFPadel oder Tennis en Padel Vlaanderen.", play:"Ich spiele wirklich in", save:"Speichern", saved:"Rangliste gespeichert.",
-      needUrl:"Füge den Link zu deinem offiziellen Profil hinzu (Pflicht, wenn du eingestuft bist).", badUrl:"Dieser Link ist kein offizielles Profil (Padel Wallonie-Bruxelles, AFPadel oder Tennis en Padel Vlaanderen).",
-      needPlay:"Wähle die Kategorie, in der du wirklich spielst.", sheet:"Offizielles Profil", official:"offiziell", playsIn:"spielt in", ask:"Gib deine Padel-Einstufung an, damit wir dir Spiele auf deinem Niveau vorschlagen.", askBtn:"Einstufung angeben"}
+    fr:{t:"Mon classement padel", sub:"Les points officiels sous-estiment souvent le niveau : indique aussi le niveau auquel tu joues vraiment. C'est lui qui sert à trouver tes partenaires.",
+      serie:"Ma série", serieNone:"—", series:{MD:"MD (messieurs)", WD:"WD (dames)", MX:"MX (mixte)"},
+      pts:"Mes points officiels (Elo)", cat:"Mon niveau officiel", nc:"Pas encore classé·e", url:"Lien vers ma fiche officielle (facultatif)", urlPh:"https://…afpadel.be/…",
+      urlHint:"Ta fiche AFPadel, Padel Wallonie-Bruxelles ou Tennis en Padel Vlaanderen. Facultatif : les joueurs de tes parties pourront l'ouvrir. SportsGroup ne lit rien sur ces sites.", play:"Je joue vraiment en", save:"Enregistrer", saved:"Classement enregistré.",
+      badUrl:"Ce lien n'est pas une fiche officielle (AFPadel, Padel Wallonie-Bruxelles ou Tennis en Padel Vlaanderen).",
+      needPlay:"Choisis le niveau auquel tu joues vraiment.", sheet:"Fiche officielle", official:"officiel", playsIn:"joue en", ask:"Indique ton niveau padel pour qu'on te propose des parties à ton niveau.", askBtn:"Indiquer mon niveau"},
+    nl:{t:"Mijn padelklassement", sub:"Officiële punten onderschatten vaak het niveau: geef ook aan op welk niveau je echt speelt. Daarmee zoeken we je partners.",
+      serie:"Mijn reeks", serieNone:"—", series:{MD:"MD (heren)", WD:"WD (dames)", MX:"MX (gemengd)"},
+      pts:"Mijn officiële punten (Elo)", cat:"Mijn officiële niveau", nc:"Nog niet geklasseerd", url:"Link naar mijn officiële fiche (optioneel)", urlPh:"https://…",
+      urlHint:"Je fiche bij Tennis en Padel Vlaanderen, Padel Wallonie-Bruxelles of AFPadel. Optioneel: de spelers van je matchen kunnen ze openen. SportsGroup leest niets op die sites.", play:"Ik speel echt op", save:"Bewaren", saved:"Klassement bewaard.",
+      badUrl:"Deze link is geen officiële fiche (Tennis en Padel Vlaanderen, Padel Wallonie-Bruxelles of AFPadel).",
+      needPlay:"Kies het niveau waarop je echt speelt.", sheet:"Officiële fiche", official:"officieel", playsIn:"speelt op", ask:"Geef je padelniveau op, dan stellen we matchen op jouw niveau voor.", askBtn:"Mijn niveau opgeven"},
+    en:{t:"My padel ranking", sub:"Official points often underestimate the level: also say the level you really play at. That's what we use to find your partners.",
+      serie:"My series", serieNone:"—", series:{MD:"MD (men)", WD:"WD (women)", MX:"MX (mixed)"},
+      pts:"My official points (Elo)", cat:"My official level", nc:"Not ranked yet", url:"Link to my official profile (optional)", urlPh:"https://…",
+      urlHint:"Your AFPadel, Padel Wallonie-Bruxelles or Tennis en Padel Vlaanderen profile. Optional: the players in your matches can open it. SportsGroup reads nothing on those sites.", play:"I really play at", save:"Save", saved:"Ranking saved.",
+      badUrl:"This link is not an official profile (AFPadel, Padel Wallonie-Bruxelles or Tennis en Padel Vlaanderen).",
+      needPlay:"Choose the level you really play at.", sheet:"Official profile", official:"official", playsIn:"plays at", ask:"Add your padel level so we can suggest matches at your level.", askBtn:"Add my level"},
+    de:{t:"Meine Padel-Rangliste", sub:"Offizielle Punkte unterschätzen oft das Niveau: Gib auch an, auf welcher Stufe du wirklich spielst. Damit suchen wir deine Partner.",
+      serie:"Meine Serie", serieNone:"—", series:{MD:"MD (Herren)", WD:"WD (Damen)", MX:"MX (Mixed)"},
+      pts:"Meine offiziellen Punkte (Elo)", cat:"Meine offizielle Stufe", nc:"Noch nicht eingestuft", url:"Link zu meinem offiziellen Profil (freiwillig)", urlPh:"https://…",
+      urlHint:"Dein Profil bei AFPadel, Padel Wallonie-Bruxelles oder Tennis en Padel Vlaanderen. Freiwillig: Die Spieler deiner Spiele können es öffnen. SportsGroup liest nichts auf diesen Seiten.", play:"Ich spiele wirklich auf", save:"Speichern", saved:"Rangliste gespeichert.",
+      badUrl:"Dieser Link ist kein offizielles Profil (AFPadel, Padel Wallonie-Bruxelles oder Tennis en Padel Vlaanderen).",
+      needPlay:"Wähle die Stufe, auf der du wirklich spielst.", sheet:"Offizielles Profil", official:"offiziell", playsIn:"spielt auf", ask:"Gib deine Padel-Stufe an, damit wir dir Spiele auf deinem Niveau vorschlagen.", askBtn:"Stufe angeben"}
   };
   function PDT(k){ var t = PD[LANG] || PD.fr; return t[k] != null ? t[k] : PD.fr[k]; }
   var PADEL_URL_RX = /^https:\/\/([a-z0-9-]+\.)*(tppwb\.be|tennispadelwalloniebruxelles\.be|afpadel\.be|aftnet\.be|tennisenpadelvlaanderen\.be|tennisvlaanderen\.be)\/[^\s<>"']+$/i;
   function isPadel(){ return SPORT_KEY === "padel" && typeof PADEL_CATS !== "undefined"; }
   function padelLine(pd, link){
     if (!pd || !pd.play) return "";
-    var off = pd.cat && pd.cat !== "NC" ? esc(pd.cat) + " " + PDT("official") + (pd.pts ? " · " + esc(String(pd.pts)) + " pts" : "") : PDT("nc");
-    return '<span class="pd-line"><b class="pd-play">' + PDT("playsIn") + " " + esc(pd.play) + "</b> · " + off + (link && pd.url ? ' · <a href="' + esc(pd.url) + '" target="_blank" rel="noopener noreferrer">' + PDT("sheet") + " ↗</a>" : "") + "</span>";
+    var ser = pd.serie && PADEL_SERIES.indexOf(pd.serie) >= 0 ? pd.serie + " " : "", cat = PADEL_NORM(pd.cat);
+    var off = cat && cat !== "NC" ? esc(ser + cat) + " " + PDT("official") + (pd.pts ? " · " + esc(String(pd.pts)) + " pts" : "") : PDT("nc");
+    return '<span class="pd-line"><b class="pd-play">' + PDT("playsIn") + " " + esc(PADEL_NORM(pd.play)) + "</b> · " + off + (link && pd.url && PADEL_URL_RX.test(pd.url) ? ' · <a href="' + esc(pd.url) + '" target="_blank" rel="noopener noreferrer">' + PDT("sheet") + " ↗</a>" : "") + "</span>";
   }
   function padelForm(){
-    var pd = (S.prof && S.prof.padel) || {}, cats = PADEL_CATS.map(function(c){ return c[0]; });
+    var pd = (S.prof && S.prof.padel) || {}, cats = PADEL_CATS.map(function(c){ return c[0]; }), cat0 = PADEL_NORM(pd.cat || "NC") || "NC", play0 = PADEL_NORM(pd.play || "");
     var opt = function(sel, withNc){ return (withNc ? '<option value="NC"' + (sel === "NC" || !sel ? " selected" : "") + ">" + PDT("nc") + "</option>" : '<option value="">—</option>') +
       cats.map(function(c){ return '<option value="' + c + '"' + (c === sel ? " selected" : "") + ">" + c + "</option>"; }).join(""); };
+    var sers = PDT("series");
     return '<div class="pd-form stack" style="gap:10px"><h3>🎾 ' + PDT("t") + '</h3><p class="hint">' + PDT("sub") + "</p>" +
-      '<div class="two"><label>' + PDT("cat") + '<select data-pd="cat">' + opt(pd.cat || "NC", true) + '</select></label><label>' + PDT("pts") + '<input type="number" inputmode="numeric" min="0" max="9999" step="1" data-pd="pts" value="' + esc(pd.pts != null ? pd.pts : "") + '"></label></div>' +
+      '<div class="two"><label>' + PDT("serie") + '<select data-pd="serie"><option value="">' + PDT("serieNone") + "</option>" + PADEL_SERIES.map(function(x){ return '<option value="' + x + '"' + (pd.serie === x ? " selected" : "") + ">" + esc(sers[x]) + "</option>"; }).join("") + "</select></label>" +
+      '<label>' + PDT("cat") + '<select data-pd="cat">' + opt(cat0, true) + "</select></label></div>" +
+      '<label class="pd-pts">' + PDT("pts") + '<input type="number" inputmode="numeric" min="0" max="9999" step="1" data-pd="pts" value="' + esc(pd.pts != null ? pd.pts : "") + '"></label>' +
       '<label class="pd-url">' + PDT("url") + '<input type="url" inputmode="url" data-pd="url" placeholder="' + PDT("urlPh") + '" value="' + esc(pd.url || "") + '"><small class="hint">' + PDT("urlHint") + "</small></label>" +
-      '<label>' + PDT("play") + '<select data-pd="play">' + opt(pd.play || "", false) + "</select></label>" +
+      '<label>' + PDT("play") + '<select data-pd="play">' + opt(play0, false) + "</select></label>" +
       '<p class="sga-err pd-err" hidden></p><button type="button" class="btn btn-main" data-pd-save>' + PDT("save") + "</button></div>";
   }
   function bindPadelForm(root){
     var f = root.querySelector(".pd-form"); if (!f) return;
     var g = function(k){ return f.querySelector('[data-pd="' + k + '"]'); }, err = f.querySelector(".pd-err");
-    var sync = function(){ var nc = g("cat").value === "NC"; f.querySelector(".pd-url").hidden = nc; g("pts").disabled = nc;
+    var sync = function(){ var nc = g("cat").value === "NC"; f.querySelector(".pd-pts").hidden = nc; g("pts").disabled = nc;
       if (!g("play").value && !nc) g("play").value = g("cat").value; };
     g("cat").addEventListener("change", sync); sync();
     f.querySelector("[data-pd-save]").addEventListener("click", function(){
-      var cat = g("cat").value, url = g("url").value.trim(), play = g("play").value, pts = g("pts").value === "" ? null : Math.max(0, Math.min(9999, Math.round(+g("pts").value)));
-      var e = !play ? PDT("needPlay") : cat !== "NC" && !url ? PDT("needUrl") : cat !== "NC" && !PADEL_URL_RX.test(url) ? PDT("badUrl") : "";
+      var cat = g("cat").value, url = g("url").value.trim(), play = g("play").value, serie = g("serie").value, pts = g("pts").value === "" ? null : Math.max(0, Math.min(9999, Math.round(+g("pts").value)));
+      var e = !play ? PDT("needPlay") : url && (url.length > 200 || !PADEL_URL_RX.test(url)) ? PDT("badUrl") : "";
       err.textContent = e; err.hidden = !e; if (e) return;
-      var v = {cat:cat, play:play}; if (cat !== "NC") { v.url = url; if (pts != null) v.pts = String(pts); }
+      var v = {cat:cat, play:play}; if (serie) v.serie = serie; if (url) v.url = url; if (cat !== "NC" && pts != null) v.pts = String(pts);
       var c = Object.assign({}, (S.prof && S.prof.cibles) || {}); c.padel = PADEL_VAL(play);
       sb.from("profiles").update({padel:v, cibles:c}).eq("id", S.uid).then(chk).then(function(){
         S.prof.padel = v; S.prof.cibles = c; ME.cible = c.padel; demande.allure = c.padel; var me = S.people.get(S.uid); if (me) { me.padel = v; me.cibles = c; }
@@ -2074,6 +2087,7 @@ var SG_INVCANDS = null;
   };
   function padelAskCard(){ if (!isPadel() || !S.uid || !S.prof || (S.prof.padel && S.prof.padel.play)) return "";
     return '<section class="card stack pd-ask"><p>🎾 ' + PDT("ask") + '</p><button class="btn btn-main" data-pd-open>' + PDT("askBtn") + "</button></section>"; }
+  SG_LV.padelAsk = padelAskCard;   /* aussi montrée par l'accueil à une question (sports/padel-parties.js) */
   var _vAccueil5 = vAccueil;
   vAccueil = function(){ var h = _vAccueil5.apply(this, arguments), c = padelAskCard(); if (!c) return h; var at = h.indexOf("<section"); return at >= 0 ? h.slice(0, at) + c + h.slice(at) : h + c; };
   var _finish4 = finish;
@@ -2088,7 +2102,9 @@ var SG_INVCANDS = null;
       var k = a.dataset.member ? MP_SEEN[a.dataset.member] || null : null, id = k ? idOfKey(k) : null;
       if (!a.dataset.member) { var mm = gq && gq.membres.find(function(x){ return key(x) === a.textContent.trim(); }); id = mm ? mm[4] : (a.closest(".member") && a.closest(".member").querySelector(".av.me") ? S.uid : null); }
       var p = id && (id === S.uid ? S.prof : S.people.get(id)); if (!p || !p.padel || !p.padel.play) return;
-      var t = document.createElement("span"); t.className = "pd-tag"; t.textContent = p.padel.play; t.title = PDT("playsIn") + " " + p.padel.play; (a.nextElementSibling && a.nextElementSibling.classList.contains("sg-jer") ? a.nextElementSibling : a).after(t); });
+      var t = document.createElement("span"); t.className = "pd-tag"; t.textContent = (p.padel.serie ? p.padel.serie + " " : "") + PADEL_NORM(p.padel.play); t.title = PDT("playsIn") + " " + PADEL_NORM(p.padel.play); (a.nextElementSibling && a.nextElementSibling.classList.contains("sg-jer") ? a.nextElementSibling : a).after(t);
+      /* Fiche officielle donnée par le joueur lui-même : celui qui rejoint voit avec qui il va jouer */
+      if (p.padel.url && PADEL_URL_RX.test(p.padel.url)) { var lk = document.createElement("a"); lk.className = "pd-sheet"; lk.href = p.padel.url; lk.target = "_blank"; lk.rel = "noopener noreferrer"; lk.textContent = PDT("sheet") + " ↗"; t.after(lk); } });
     if (/^#membre-/.test(location.hash)) { var e = MP_FIND(location.hash.slice(8)), h1 = document.querySelector("#main h1"), p = e && (e.id === S.uid ? S.prof : S.people.get(e.id));
       if (h1 && p && p.padel && p.padel.play && !document.querySelector("#main .pd-member")) { var d = document.createElement("p"); d.className = "pd-member"; d.innerHTML = padelLine(p.padel, true); h1.after(d); } }
   };

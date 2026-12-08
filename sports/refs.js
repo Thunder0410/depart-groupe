@@ -37,7 +37,7 @@ function REF_EST(k, v){
   if (k === "natation") { var q = 360 / (v * 0.111); return {t100:REF_FMT_TIME(q * 0.85), t1k:REF_FMT_TIME(q * 10.4)}; }
   if (k === "rando") return {dplus:Math.round((300 + (v - 18) * 90) / 50) * 50, km:Math.round(12 + (v - 18) * 1.5)};
   if (k === "muscu") return {bench:Math.round((40 + (v - 18) * 5.5) / 2.5) * 2.5, squat:Math.round((55 + (v - 18) * 7) / 5) * 5, dead:Math.round((70 + (v - 18) * 8) / 5) * 5};
-  if (k === "padel") { var lv = SPORT_LEVEL(v); return {cls:["P25","P50","P100","P200","P300"][lv - 1], pts:[20,60,150,320,600][lv - 1]}; }
+  if (k === "padel") { var lv = SPORT_LEVEL(v); return {cls:["100","150","200","300","400"][lv - 1], pts:[20,60,150,320,600][lv - 1]}; }
   return {};
 }
 /* Valeur courte montrée aux autres */
