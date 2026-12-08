@@ -2193,8 +2193,8 @@ grant execute on function public.sg_find_members(text) to authenticated;
 --    le chef de file fixe ensuite l'heure (sg_padel_fix_slot). Seulement des heures de début de créneau (08:30 … 21:00).
 alter table public.rides add column if not exists creneaux time[];
 alter table public.rides drop constraint if exists rides_creneaux_check;
-alter table public.rides add constraint rides_creneaux_check check (creneaux is null or (sport = 'padel' and cardinality(creneaux) <= 10
-  and creneaux <@ array['08:30','10:00','10:30','12:00','13:30','15:00','16:30','18:00','19:30','21:00']::time[]));
+alter table public.rides add constraint rides_creneaux_check check (creneaux is null or (sport = 'padel' and cardinality(creneaux) <= 9
+  and creneaux <@ array['08:30','10:30','12:00','13:30','15:00','16:30','18:00','19:30','21:00']::time[]));
 -- 2. Amis déjà partants : le chef de file d'une partie de padel ajoute des amis (favoris réciproques) qui lui ont dit oui.
 --    « added_by » dit qui t'a ajouté ; il n'est posé que par sg_padel_add_friends (un membre ne peut pas l'inventer).
 --    Même durée de conservation que l'inscription à la partie (effacée avec elle, sg_purge).

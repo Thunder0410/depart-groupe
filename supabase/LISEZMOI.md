@@ -112,7 +112,7 @@ Rappel juridique : pour le Grand Départ, SportsGroup est l'organisateur. Avant 
 
 **Recolle tout `schema.sql` AVANT de fusionner la PR** (sinon la création d'une partie avec plusieurs créneaux ou des amis échoue ; le reste du site fonctionne). Il ajoute :
 
-- `rides.creneaux` : les autres créneaux encore possibles d'une partie (seulement au padel, seulement 08:30, 10:00, 10:30, 12:00, 13:30, 15:00, 16:30, 18:00, 19:30, 21:00).
+- `rides.creneaux` : les autres créneaux encore possibles d'une partie (seulement au padel, seulement 08:30, 10:30, 12:00, 13:30, 15:00, 16:30, 18:00, 19:30, 21:00).
 - `ride_members.added_by` : l'ami qui t'a inscrit à sa partie. Posé seulement par la base ; effacé 30 jours après la partie.
 - `sg_padel_add_friends` : le chef de file ajoute jusqu'à 2 amis (favoris réciproques), jamais une personne qui l'évite ou un compte en pause, et laisse toujours au moins une place à trouver.
 - `sg_padel_fix_slot` : le chef de file fixe l'heure parmi les créneaux annoncés ; les joueurs voient « modifié : heure ».

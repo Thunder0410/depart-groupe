@@ -39,8 +39,8 @@ const uid = async email => (await db.query("select id from auth.users where emai
     slot: !!document.querySelector('#sg-hq [data-pp-dd="slot"]'), club: !!document.querySelector('#sg-hq [data-pp-dd="club"]'),
     nSlots: document.querySelectorAll('#sg-hq [data-pp-slot]').length, create: !!document.querySelector('#main .pp-create a[href="#publier"]') }));
   ok(hq.time === "hidden" && hq.from === "hidden" && hq.slot && hq.club, "accueil : menus des créneaux et des clubs à la place de l'horloge et de la ville");
-  ok(hq.nSlots === 10, "accueil : 10 créneaux de 1 h 30 (08h30 à 22h30)");
-  ok(await paula.evaluate(() => document.querySelector('#sg-hq [data-pp-slot="10:00"]').closest("label").textContent.includes("10h00 – 11h30")), "créneau affiché « 10h00 – 11h30 »");
+  ok(hq.nSlots === 9, "accueil : 9 créneaux de 1 h 30 sans chevauchement (08h30 à 22h30)");
+  ok(await paula.evaluate(() => document.querySelector('#sg-hq [data-pp-slot="10:30"]').closest("label").textContent.includes("10h30 – 12h00")), "créneau affiché « 10h30 – 12h00 »");
   ok(hq.create, "accueil : bouton « Créer ma partie directement »");
   if (SHOTS) await paula.screenshot({ path: SHOTS + "/padel-accueil.png", fullPage: true });
 
@@ -59,7 +59,7 @@ const uid = async email => (await db.query("select id from auth.users where emai
   await paula.click('#f [data-pp-dd="slot"] .pp-btn'); await sleep(200);
   await paula.check('#f [data-pp-slot="18:00"]'); await sleep(100);
   await paula.click('#f [data-pp-dd="slot"] .pp-done'); await sleep(200);
-  ok(await paula.evaluate(() => /10h00 – 11h30, 18h00 – 19h30/.test(document.querySelector('#f [data-pp-dd="slot"] .pp-sum').textContent)), "deux créneaux cochés : 10h00 et 18h00");
+  ok(await paula.evaluate(() => /10h30 – 12h00, 18h00 – 19h30/.test(document.querySelector('#f [data-pp-dd="slot"] .pp-sum').textContent)), "deux créneaux cochés : 10h30 et 18h00");
   await paula.click('#f [data-pp-dd="club"] .pp-btn'); await sleep(200);
   await paula.fill('#f [data-pp-dd="club"] .pp-search', "vaulx"); await sleep(200);
   const shown = await paula.evaluate(() => [...document.querySelectorAll('#f [data-pp-dd="club"] .pp-opt')].filter(o => !o.hidden).map(o => o.textContent));
@@ -78,14 +78,14 @@ const uid = async email => (await db.query("select id from auth.users where emai
   const r = (await db.query("select id, rdv, adr, lat, lng, max, duree, heure::text, creneaux::text[] cr, edited_at from rides where sport = 'padel'")).rows;
   ok(r.length === 1 && r[0].rdv === "Vautour Tennis & Padel Club" && /Trondeloire/.test(r[0].adr) && Math.abs(r[0].lat - 50.5925) < .01, "partie enregistrée au Vautour, avec l'adresse et la position du club");
   ok(r[0] && r[0].max === 4 && +r[0].duree === 1.5, "partie de 4, 1 h 30");
-  ok(r[0] && r[0].heure === "10:00:00" && JSON.stringify(r[0].cr) === '["18:00:00"]', "heure 10:00, 18:00 gardé comme créneau encore possible");
+  ok(r[0] && r[0].heure === "10:30:00" && JSON.stringify(r[0].cr) === '["18:00:00"]', "heure 10:30, 18:00 gardé comme créneau encore possible");
   const rid = r[0] && r[0].id;
   const mem = (await db.query("select user_id, added_by from ride_members where ride_id = $1", [rid])).rows;
   ok(mem.length === 3 && mem.filter(m => m.added_by === P).length === 2 && chosen.every(c => mem.some(m => m.user_id === c)), "les 2 amis sont inscrits, « ajoutés par Paula »");
   await paula.evaluate(id => { location.hash = "groupe-" + id; }, rid); await sleep(1500);
   ok(await paula.evaluate(() => { const i = document.querySelector("#main .pp-info"); return !!i && /Vautour/.test(i.textContent) && /18h00 – 19h30/.test(i.textContent) && !!i.querySelector('a.pp-site[href="https://www.vautour.be/"][rel~="noopener"]'); }),
     "page de la partie : club, adresse, lien vers le site du club, créneaux encore possibles");
-  ok(await paula.evaluate(() => document.querySelectorAll("#main [data-pp-fix]").length === 2), "chef de file : boutons « Fixer 10h00 » et « Fixer 18h00 »");
+  ok(await paula.evaluate(() => document.querySelectorAll("#main [data-pp-fix]").length === 2), "chef de file : boutons « Fixer 10h30 » et « Fixer 18h00 »");
 
   // 3. Zoé cherche une partie au Vautour, 18h00 : elle la trouve, voit avec qui elle va jouer, et rejoint
   const omar = await person(browser, "Omar", "Test", "omar@test.be");

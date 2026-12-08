@@ -12,7 +12,7 @@
    Aucune nouvelle clé de stockage du navigateur : les « derniers clubs » viennent des parties du membre.
    Base : rides.creneaux (créneaux encore possibles), ride_members.added_by (ami qui t'a ajouté), sg_padel_add_friends,
    sg_padel_fix_slot (supabase/schema.sql). Injecté par sports/build.py après sports/padel-clubs.js. */
-var PP_SLOTS = ["08:30", "10:00", "10:30", "12:00", "13:30", "15:00", "16:30", "18:00", "19:30", "21:00"];
+var PP_SLOTS = ["08:30", "10:30", "12:00", "13:30", "15:00", "16:30", "18:00", "19:30", "21:00"];
 var PP_T = {
   fr:{slots:"Quel(s) créneau(x) ?", slotsCreate:"Créneau(x) possible(s)", slotsHint:"Une partie dure 1 h 30. Coche tous les créneaux qui te vont.",
       slotsCreateHint:"Un seul créneau si le terrain est déjà réservé. Plusieurs si tu es flexible : tu fixeras l'heure quand la partie est complète.",
@@ -133,7 +133,7 @@ function PP_RECENT(){
 function PP_DEFAULT_CLUB(){ var r = PP_RECENT(); if (r.length) return r[0]; var h = PP_HOME(), best = null, bk = 1e9;
   PADEL_CLUBS.forEach(function(c){ var d = PP_KM(h, c); if (d < bk) { bk = d; best = c.id; } }); return best; }
 function PP_DEFAULTS(){
-  if (!demande.slots || !demande.slots.length) { var m = PP_MIN(demande.heure || "10:00"), best = PP_SLOTS[0];
+  if (!demande.slots || !demande.slots.length) { var m = PP_MIN(demande.heure || "10:30"), best = PP_SLOTS[0];
     PP_SLOTS.forEach(function(h){ if (Math.abs(PP_MIN(h) - m) < Math.abs(PP_MIN(best) - m)) best = h; }); demande.slots = [best]; }
   if (!demande.clubs || !demande.clubs.length) { var c = PP_DEFAULT_CLUB(); demande.clubs = c ? [c] : []; }
   demande.slots = PP_SLOTS.filter(function(h){ return demande.slots.indexOf(h) >= 0; });

@@ -46,7 +46,7 @@ SPORT_LEX.padel = {
   de:[["Cyclo-club Les Mosans","Padelclub Maastal"],["Wie schnell Radfahrer fahren","Wer auf welcher Stufe spielt"],["Fahrtechnik","Technik"],["Zielgeschwindigkeit","Zielstufe"],["Zieltempo","Zielstufe"],["Tempo","Stufe"],["im Sattel","auf dem Platz"],["Höhenmeter","Plätze"],["Radfahrern","Spielern"],["Radfahrer","Spieler"],["Radfahren","Padel"],["Radlern","Spielern"],["Radler","Spieler"],["Fahrern","Spielern"],["Fahrer","Spieler"],["Vereinsausfahrt","Vereinsspiel"],["Gruppenausfahrten","Gruppenspiele"],["Freundeskreisausfahrten","Freundeskreis-Spiele"],["Mitfahrer","Mitspieler"],["mitfahren","mitspielen"],["gefahren","gespielt"],["Ausfahrten","Spiele"],["Ausfahrt","Spiel"],["Fahrradtyp","Spielart"],["Radtyp","Spielart"],["Räder","Spielarten"],["Fahrt","Spiel"],["fahren","spielen"],["fährst","spielst"],["fährt","spielt"],["fahre","spiele"],["Rad","Spielart"],["im Feld","in der Gruppe"]]
 };
 SPORT_DATA.padel = {
-  demande:{duree:1.5, heure:"10:00", max:4},
+  demande:{duree:1.5, heure:"10:30", max:4},
   pace:{N:3870, velo:{route:[24,4,.55],gravel:[28,3.5,.25],vtt:[25,3,.12],vae:[18,3,.08]}},
   saison:{sorties:41, km:0, deniv:41, heures:62, allure:25.6, croises:46,
     mois:[["2026-03",14,3],["2026-04",18,4],["2026-05",20,5],["2026-06",22,6],["2026-07",16,4],["2026-08",15,3],["2026-09",24,5],["2026-10",28,6],["2026-11",29,5]],
@@ -56,7 +56,7 @@ SPORT_DATA.padel = {
   trustRide:"Partie du vendredi à Kain",
   lieux:{namur:{rdv:"Padel Club de Jambes, accueil",adr:"5100 Jambes (Namur)"},bxl:{rdv:"Padel Ixelles, accueil",adr:"1050 Ixelles"},wavre:{rdv:"Padel Club de Wavre, accueil",adr:"1300 Wavre"},lln:{rdv:"Centre sportif du Blocry, terrains de padel",adr:"1348 Louvain-la-Neuve"},liege:{rdv:"Padel Liège Guillemins, accueil",adr:"4000 Liège"},spa:{rdv:"Padel du lac, accueil",adr:"4900 Spa"},gand:{rdv:"Padel Gent-Zuid, onthaal",adr:"9000 Gent"},tournai:{rdv:"Padel Club de Kain, accueil",adr:"7540 Kain (Tournai)"},oudenaarde:{rdv:"Padel Oudenaarde, onthaal",adr:"9700 Oudenaarde"}},
   groupes:[
-  {id:"g1", nom:"Partie amicale à Jambes", lieu:"namur", jour:"dim6", heure:"10:00", duree:1.5, allure:26, max:4, velo:"route", deniv:2, temp:"18 °C",
+  {id:"g1", nom:"Partie amicale à Jambes", lieu:"namur", jour:"dim6", heure:"10:30", duree:1.5, allure:26, max:4, velo:"route", deniv:2, temp:"18 °C",
    membres:[["Sophie","L.",27,42],["Karim","B.",26,18]],
    msgs:[["Karim","Terrain 2 réservé, 10 € chacun."],["Sophie","J'amène un tube de balles neuves."]]},
   {id:"g2", nom:"Initiation du dimanche", lieu:"namur", jour:"dim6", heure:"10:30", duree:1.5, allure:19, max:4, velo:"vae", deniv:4, temp:"18 °C", org:{type:"club",name:"Padel Club mosan",verified:true,open:true},
@@ -71,16 +71,16 @@ SPORT_DATA.padel = {
   {id:"g5", nom:"Early Padel Ixelles", lieu:"bxl", jour:"sam5", heure:"08:30", duree:1.5, allure:27, max:4, velo:"gravel", deniv:1, temp:"18 °C",
    membres:[["Wout","D.",28,80],["Sarah","B.",26,19],["Mehdi","Z.",27,26]],
    msgs:[["Sarah","One more player and we're on!"]]},
-  {id:"g6", nom:"Zaterdagmatch Oudenaarde", lieu:"oudenaarde", jour:"sam5", heure:"10:00", duree:1.5, allure:25, max:4, velo:"route", deniv:2, temp:"18 °C",
+  {id:"g6", nom:"Zaterdagmatch Oudenaarde", lieu:"oudenaarde", jour:"sam5", heure:"10:30", duree:1.5, allure:25, max:4, velo:"route", deniv:2, temp:"18 °C",
    membres:[["Pieter","V.",27,120]],
    msgs:[["Pieter","Nog 3 spelers gezocht, niveau 3 à 4."]]},
-  {id:"g7", nom:"Partie compétitive à Wavre", lieu:"wavre", jour:"dim6", heure:"10:00", duree:1.5, allure:30, max:4, velo:"gravel", deniv:1, temp:"18 °C",
+  {id:"g7", nom:"Partie compétitive à Wavre", lieu:"wavre", jour:"dim6", heure:"10:30", duree:1.5, allure:30, max:4, velo:"gravel", deniv:1, temp:"18 °C",
    membres:[["Antoine","J.",30,36],["Sam","V.",29,28],["Hugo","E.",30,12]],
    msgs:[["Antoine","Niveau tournoi, on joue en 2 sets gagnants."]]},
   {id:"g8", nom:"Padel Guillemins", lieu:"liege", jour:"dim6", heure:"10:30", duree:1.5, allure:24, max:4, velo:"route", deniv:2, temp:"18 °C",
    membres:[["Arnaud","T.",24,25],["Sofia","D.",23,8]],
    msgs:[["Sofia","Wir suchen noch zwei Spieler, Stufe 2 bis 3."]]}],
-  rdvs:{r1:{ville:"Tournai",spot:"Padel Club de Kain",wd:5,h:"15:00",saison:"all",allure:25},r2:{spot:"Padel du centre sportif",wd:3,h:"19:00",allure:25},r3:{spot:"Padel, créneau du matin",h:"08:00",allure:27},r4:{spot:"Padel Club de Ciney",h:"10:00",allure:24},r5:{spot:"Padel Club de Leuze",wd:4,h:"18:00",allure:26}}
+  rdvs:{r1:{ville:"Tournai",spot:"Padel Club de Kain",wd:5,h:"15:00",saison:"all",allure:25},r2:{spot:"Padel du centre sportif",wd:3,h:"19:00",allure:25},r3:{spot:"Padel, créneau du matin",h:"08:00",allure:27},r4:{spot:"Padel Club de Ciney",h:"10:30",allure:24},r5:{spot:"Padel Club de Leuze",wd:4,h:"18:00",allure:26}}
 };
 SPORT_VOCAB.padel = {
   fr:{singles:["En retard au RDV","Annule au dernier moment","Ne partage pas le prix du terrain","Conteste les points sans raison","Joue dangereusement près du partenaire"],
