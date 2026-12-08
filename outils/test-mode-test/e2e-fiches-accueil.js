@@ -31,6 +31,10 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     const alt = await p.$$eval("#main .sg-hq-alt > *", a => a.map(x => (x.getAttribute("href") || "") + (x.dataset.gdOpen !== undefined ? "guide" : "")));
     ok(alt.includes("#semaine") && alt.includes("#rdv") && alt.includes("guide"), W + " · liens gardés : Ma semaine, RDV habituels, Mode d'emploi (" + alt.join(", ") + ")");
     if (SHOTS) await p.screenshot({ path: path.join(SHOTS, "accueil-calendrier-" + W + ".png"), fullPage: true });
+    if (W === "mobile") {
+      const bar = await p.$$eval("#tabs div > a", a => a.map(x => x.getAttribute("href")));
+      ok(bar.length === 5 && bar[3] === "#cyclos", "mobile · barre du bas : « Amis » à la place de Défis (" + bar.join(", ") + ")");
+    }
 
     // Mes sorties : trois chiffres sûrs, plus de km ni d'heures
     await p.evaluate(() => { location.hash = "#mes-sorties"; }); await sleep(250);

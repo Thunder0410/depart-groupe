@@ -34,7 +34,7 @@ Les règles de sécurité restent dans `supabase/schema.sql`.
 | Clé | Fonction | Mode test | Annoncée dans « Bientôt » |
 |---|---|---|---|
 | `confiance` | Confiance détaillée : page Confiance, niveau à côté des prénoms, score à l'inscription à une sortie, tri par sensibilités et profil de roulage. Restent : avis « Rien à signaler / Signaler » après la sortie et retards annoncés | éteinte | oui |
-| `competition` | Défis, classements, Maillot de la commune | éteinte | oui |
+| `competition` | Défis, classements, Maillot de la commune (éteinte : sa place dans la barre du bas devient « Amis ») | éteinte | oui |
 | `plus` | Page Plus, maillot, carnet « Mon peloton », bonus chef de file (et son réglage admin) | éteinte | oui |
 | `stories` | Stories de sortie et choix « apparaître sur les stories » | éteinte | oui |
 | `defiphoto` | Défi photo du mois | éteinte | oui |
