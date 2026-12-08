@@ -66,15 +66,14 @@ function SG_SPORTS_ROW(){
 
 /* Panneau « Ta saison » superposé à la photo d'accueil */
 function SG_STATS(){
-  var S = SAISON, tl = T("tiles"), mx = Math.max.apply(null, S.mois.map(function(m){ return m[1]; }));
+  /* Chiffres sûrs seulement (Martin, 08/12/2026) : groupes rejoints, groupes créés, partenaires ; barres = sorties par mois */
+  var S = SAISON, tl = SG_SURE_LABELS(), mx = Math.max(1, Math.max.apply(null, S.mois.map(function(m){ return m[2]; })));
   var el = document.createElement("a");
   el.className = "sg-stats"; el.href = "#mes-sorties";
   var row = function(ic, v, lab){ return '<div class="sg-st"><span class="sg-st-ic" aria-hidden="true">' + ic + '</span><div><b class="num">' + v + "</b><small>" + lab + "</small></div></div>"; };
-  var isLevel = SP.unit === "level";
   el.innerHTML = '<span class="sg-stats-h">' + T("season") + SG_IC.arrow + "</span>" +
-    '<div class="sg-st-grid">' + row(SG_IC.dist, fmtN(S.km), tl[1]) + row(SG_IC.time, fmtN(S.heures), tl[3]) +
-    (isLevel ? row(SG_IC.groups, fmtN(S.croises), tl[5]) : row(SG_IC.climb, fmtN(S.deniv), tl[2])) + "</div>" +
-    '<div class="sg-bars" aria-hidden="true">' + S.mois.map(function(m, i){ return '<i style="height:' + Math.max(8, Math.round(m[1] / mx * 100)) + '%"' + (i === S.mois.length - 1 ? ' class="now"' : "") + "></i>"; }).join("") + "</div>" +
+    '<div class="sg-st-grid">' + row(SG_IC.groups, fmtN(S.rejoints || 0), tl[0]) + row(SG_IC.rdv, fmtN(S.crees || 0), tl[1]) + row(SG_IC.invite, fmtN(S.croises || 0), tl[2]) + "</div>" +
+    '<div class="sg-bars" aria-hidden="true">' + S.mois.map(function(m, i){ return '<i style="height:' + Math.max(8, Math.round(m[2] / mx * 100)) + '%"' + (i === S.mois.length - 1 ? ' class="now"' : "") + "></i>"; }).join("") + "</div>" +
     '<span class="sg-sr">' + SG_T("goStats") + "</span>";
   return el;
 }

@@ -2129,6 +2129,50 @@ begin
 end $$;
 revoke all on function public.sg_lead_calls(text) from public, anon;
 grant execute on function public.sg_lead_calls(text) to authenticated;
+-- ---------- Fiche membre ouverte à tous les membres et recherche d'amis (08/12/2026) ----------
+-- Fiche : on n'affiche plus de kilomètres ni d'heures estimés (vitesse théorique × durée prévue, trop approximatif).
+-- Seulement trois nombres sûrs, comptés dans la base sur les sorties terminées (non annulées, avec au moins un autre membre) :
+-- groupes rejoints (menés par quelqu'un d'autre), groupes créés (menés par la personne), partenaires différents.
+-- Des totaux, jamais la liste des sorties ni des noms. Ils suivent la durée de conservation des sorties (sg_purge).
+create or replace function public.sg_member_counts(p_id uuid)
+returns table (joined int, led int, partners int)
+language sql stable security definer set search_path = public as $$
+  with mine as (
+    select r.id, r.leader from public.rides r
+      join public.ride_members m on m.ride_id = r.id and m.user_id = p_id
+     where not r.cancelled and r.jour < public.sg_today()
+       and exists (select 1 from public.ride_members o where o.ride_id = r.id and o.user_id <> p_id))
+  select (select count(*) from mine where leader <> p_id)::int,
+         (select count(*) from mine where leader = p_id)::int,
+         (select count(distinct o.user_id) from public.ride_members o join mine on mine.id = o.ride_id where o.user_id <> p_id)::int
+   where auth.uid() is not null and public.sg_aal_ok() and p_id is not null and not public.sg_demo_hide(p_id)
+$$;
+revoke all on function public.sg_member_counts(uuid) from public, anon;
+grant execute on function public.sg_member_counts(uuid) to authenticated;
+
+-- Recherche d'un membre par son prénom (pour l'ajouter en favori ★ ; deux favoris réciproques = amis).
+-- Au moins 2 caractères, 20 résultats au plus, rien pour un visiteur. Jamais : soi-même, un compte en pause (faux profils),
+-- un membre fictif (sauf admin), un membre qui t'évite (l'absence ne trahit rien : on peut aussi refuser d'apparaître),
+-- ni un membre qui a choisi de ne pas apparaître dans la recherche (réglage « findable » dans private_profiles.settings).
+-- Ne renvoie que des identifiants : le site relit ensuite le prénom, l'initiale, les sports et la région, déjà lisibles par les membres.
+create or replace function public.sg_find_members(p_q text)
+returns table (id uuid)
+language sql stable security definer set search_path = public as $$
+  select p.id from public.profiles p join public.private_profiles pp on pp.id = p.id
+   where auth.uid() is not null and public.sg_aal_ok()
+     and char_length(btrim(coalesce(p_q, ''))) between 2 and 40
+     and position(lower(btrim(p_q)) in lower(p.prenom || ' ' || p.initiale)) > 0
+     and p.id <> auth.uid()
+     and coalesce(pp.settings->>'findable', 'true') <> 'false'
+     and not public.sg_demo_hide(p.id)
+     and not exists (select 1 from public.account_holds h where h.user_id = p.id)
+     and not exists (select 1 from public.lists l where l.owner = p.id and l.target = auth.uid() and l.kind = 'block')
+   order by p.prenom, p.initiale, p.created_at
+   limit 20
+$$;
+revoke all on function public.sg_find_members(text) from public, anon;
+grant execute on function public.sg_find_members(text) to authenticated;
+
 -- ---------- Toi, administrateur ---------------------------------------------------------
 -- Après t'être inscrit sur le site, relance seulement cette ligne en remplaçant l'adresse :
 -- update public.profiles set is_admin = true where id = (select id from auth.users where email = 'ton-adresse@exemple.be');

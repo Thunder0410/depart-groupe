@@ -77,6 +77,11 @@ Sur environ 25 grandes fonctions, 9 servent directement le cœur. Les autres son
 
 **Ajout du 2 décembre 2026 (Martin)** : dès qu'un membre s'est engagé (groupe rejoint ou lancé, RDV habituel avec « Je participe » ou « Peut-être »), l'accueil commence par ses sorties prévues en cartes ; la question « Quand veux-tu rouler ? » reste juste en dessous, sous « Ajouter une sortie ». Une réponse à un RDV habituel vaut pour une seule date, écrite en toutes lettres. Sans engagement, l'accueil ne change pas.
 
+**Ajout du 8 décembre 2026 (Martin)** :
+- **Fiche membre ouverte à tous les membres connectés** (plus seulement l'admin), avec une **recherche par prénom** dans « Mes amis » pour ajouter quelqu'un en favori ★ (deux favoris réciproques = amis). Cela remplace le point 4 « pas de profil public à parcourir » : la fiche reste sobre (prénom, initiale, région, sports, allure, ancienneté, trois chiffres sûrs, groupes à venir visibles) ; la photo garde son réglage (membres d'une même sortie ou personne) ; FTP, W/kg, poids, listes et avis restent privés ; un membre peut refuser d'apparaître dans la recherche.
+- **Chiffres sûrs seulement** : plus de kilomètres, d'heures ni de vitesse estimés (vitesse théorique × durée prévue). On compte les groupes rejoints, les groupes créés et les partenaires différents, sur les sorties terminées avec au moins un autre membre.
+- **Accueil d'un membre engagé** : ses sorties prévues, puis le **calendrier de ses favoris sur deux semaines** (ses sorties, les groupes où vont ses favoris, les dispos que ses amis partagent). « Ajouter une sortie » et son formulaire sont retirés : le bouton « + » suffit. Sans engagement, la question « Quand veux-tu rouler ? » reste en tête, le calendrier juste après. Les liens Ma semaine, RDV habituels et Mode d'emploi restent.
+
 ## Périmètre du test
 
 Un test de 3 semaines autour de Tournai et Taintignies, dans deux cercles séparés : le vélo (avec si possible un club) et le padel. Le site garde tout son code. Un réglage masque le reste pendant le test, et on le rallume fonction par fonction.
@@ -84,7 +89,7 @@ Un test de 3 semaines autour de Tournai et Taintignies, dans deux cercles sépar
 | Garder (le cœur) | Simplifier | Masquer pendant le test | Geler |
 | --- | --- | --- | --- |
 | Accueil avec une seule question « Quand veux-tu rouler ? » | Confiance : ponctualité automatique + « rien à signaler / signaler un problème », sans niveau affiché | Plus, maillot, carnet, bonus chef de file, stories, défi photo | Course, rando, natation, muscu ; réservation padel |
-| Regroupement automatique + liste unique de propositions | Profil : prénom + initiale, allure, sorties faites ensemble, photo visible dans le groupe de la sortie | Compétition et classements | Grand Départ |
+| Regroupement automatique + liste unique de propositions | Profil : prénom + initiale, allure, chiffres sûrs, fiche ouverte aux membres (08/12), photo visible dans le groupe de la sortie | Compétition et classements | Grand Départ |
 | Ma semaine | Publier : 4 champs (déjà fait) + « Refaire ma dernière sortie » | Sorties sur invitation, virtuelles | Strava |
 | RDV habituels + jauge, participation à 3 choix | | Courbe des allures, FTP, W/kg | |
 | Favoris et évités, Lancer mon groupe, ambiance (jusqu'à « Nerveux »), météo | | Parrainage récompensé (garder le lien d'invitation) | |

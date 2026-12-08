@@ -911,4 +911,54 @@ do $$ begin
     raise exception 'FAILLE 18m : vague d''inscriptions ou validation par l''équipe sans effet'; end if;
   raise notice 'OK 18m : vague d''inscriptions et « valider chaque compte » mettent en attente';
 end $$;
+
+-- ---------- 20. Fiche membre ouverte et recherche d'amis (08/12/2026) ----------
+reset role;
+select set_config('request.jwt.claims','',true);
+insert into auth.users(id,email,raw_user_meta_data) values
+ ('a0000000-0000-0000-0000-0000000000c1','chantal@t.be','{"prenom":"Chantal"}'),
+ ('a0000000-0000-0000-0000-0000000000c2','charles@t.be','{"prenom":"Charles"}');
+update public.private_profiles set settings = settings || '{"findable":false}' where id = 'a0000000-0000-0000-0000-0000000000c1';
+delete from public.account_holds where user_id in ('a0000000-0000-0000-0000-0000000000c1','a0000000-0000-0000-0000-0000000000c2');
+insert into public.lists(owner,target,kind) values ('a0000000-0000-0000-0000-0000000000c2','a0000000-0000-0000-0000-000000000003','block');
+-- sorties passées (posées sans les contrôles de publication) : une avec un autre membre, une seule, une annulée
+set local session_replication_role = replica;
+insert into public.rides(id,sport,leader,lieu,jour,heure,duree,allure,max,cancelled) values
+ ('b0000000-0000-0000-0000-0000000000c1','velo','a0000000-0000-0000-0000-000000000001','namur',current_date-3,'09:00',2,28,10,false),
+ ('b0000000-0000-0000-0000-0000000000c2','velo','a0000000-0000-0000-0000-000000000001','namur',current_date-4,'09:00',2,28,10,false),
+ ('b0000000-0000-0000-0000-0000000000c3','velo','a0000000-0000-0000-0000-000000000001','namur',current_date-5,'09:00',2,28,10,true);
+insert into public.ride_members(ride_id,user_id) values
+ ('b0000000-0000-0000-0000-0000000000c1','a0000000-0000-0000-0000-000000000001'),('b0000000-0000-0000-0000-0000000000c1','a0000000-0000-0000-0000-000000000002'),
+ ('b0000000-0000-0000-0000-0000000000c2','a0000000-0000-0000-0000-000000000001'),
+ ('b0000000-0000-0000-0000-0000000000c3','a0000000-0000-0000-0000-000000000001'),('b0000000-0000-0000-0000-0000000000c3','a0000000-0000-0000-0000-000000000003');
+set local session_replication_role = origin;
+set local role anon;
+do $$ begin
+  begin perform public.sg_find_members('ch'); raise exception 'FAILLE 20a : un visiteur cherche dans les membres';
+  exception when insufficient_privilege then null; end;
+  begin perform public.sg_member_counts('a0000000-0000-0000-0000-000000000001'); raise exception 'FAILLE 20a : un visiteur lit les chiffres d''une fiche';
+  exception when insufficient_privilege then null; end;
+  raise notice 'OK 20a : recherche et chiffres des fiches refusés aux visiteurs';
+end $$;
+reset role;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000003',true);
+do $$ declare ids uuid[]; r record; begin
+  select array_agg(id) into ids from public.sg_find_members('ch');
+  if not ('a0000000-0000-0000-0000-000000000001' = any(ids)) then raise exception 'FAILLE 20b : la recherche ne trouve pas un membre visible (%)', ids; end if;
+  if 'a0000000-0000-0000-0000-0000000000c1' = any(ids) then raise exception 'FAILLE 20c : un membre qui refuse la recherche apparaît'; end if;
+  if 'a0000000-0000-0000-0000-0000000000c2' = any(ids) then raise exception 'FAILLE 20d : un membre qui m''évite apparaît dans ma recherche'; end if;
+  if exists (select 1 from public.sg_find_members('autre')) then raise exception 'FAILLE 20e : la recherche me renvoie moi-même'; end if;
+  if exists (select 1 from public.sg_find_members('c')) or exists (select 1 from public.sg_find_members(repeat('a', 41))) then raise exception 'FAILLE 20f : recherche d''un seul caractère ou trop longue acceptée'; end if;
+  if exists (select 1 from public.sg_find_members('%') f join public.account_holds h on h.user_id = f.id) then raise exception 'FAILLE 20g : un compte en pause apparaît'; end if;
+  if (select count(*) from public.sg_find_members('a')) > 0 then raise exception 'FAILLE 20f : 1 caractère'; end if;
+  select * into r from public.sg_member_counts('a0000000-0000-0000-0000-000000000001');
+  if r.led <> 1 or r.joined <> 0 or r.partners <> 1 then raise exception 'FAILLE 20h : chiffres du chef faux (créés %, rejoints %, partenaires %)', r.led, r.joined, r.partners; end if;
+  select * into r from public.sg_member_counts('a0000000-0000-0000-0000-000000000002');
+  if r.led <> 0 or r.joined <> 1 or r.partners <> 1 then raise exception 'FAILLE 20h : chiffres de l''invité faux (%)', r; end if;
+  select * into r from public.sg_member_counts(auth.uid());
+  if r.joined <> 0 then raise exception 'FAILLE 20i : une sortie annulée est comptée'; end if;
+  raise notice 'OK 20b-i : recherche (2 à 40 caractères, sans soi, sans refus, sans évitement, sans pause) et chiffres sûrs (sorties terminées avec d''autres)';
+end $$;
+reset role;
 rollback;

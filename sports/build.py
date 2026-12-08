@@ -133,7 +133,6 @@ def build(src, sport, mode, depth):
     html = patch(html, "<b>${g.allure}</b>", "<b>${SPORT_NUM(g.allure)}</b>", "allure fiche")
     html = patch(html, '<span class="chip num">~${Math.round(g.allure*g.duree)} km</span>', "${SPORT_DIST(g)}", "distance tuile")
     html = patch(html, ">${v}</text>`:\"\"}", ">${SPORT_NUM(v)}</text>`:\"\"}", "graduations courbe")
-    html = patch(html, "fmtN(S.allure,1)", '(SPORT_KEY==="velo"?fmtN(S.allure,1):SPORT_NUM(S.allure))', "moyenne saison")
     html = patch(html, '<small class="num">${v}</small></button>', '<small class="num">${SPORT_KEY==="velo"?v:SPORT_NUM(v)}</small></button>', "allure du jour")
     html = patch(html, '<br><small class="num">${T("ridesAt")(m[2],m[3]).replace("km/h",T("kmh"))}</small>', '<br><small class="num">${T("ridesAt")(m[2],m[3]).replace("km/h",T("kmh"))}</small>${SG_REF_MEMBER(m)}', "référence membre")
     html = patch(html, '${T("groupTargets")(a,b,m).replace(/km\\/h/g,T("kmh"))}</p>`', '${T("groupTargets")(a,b,m).replace(/km\\/h/g,T("kmh"))}</p>${SG_REF_GROUP(v)}`', "références groupe")
@@ -247,6 +246,7 @@ def build(src, sport, mode, depth):
              + "\n" + (HERE / "rdv-filtre.js").read_text()
              + "\n" + (HERE / "choix.js").read_text()
              + "\n" + (HERE / "guide.js").read_text()
+             + "\n" + (HERE / "membres.js").read_text()
              + "\nSG_FLAGS_INSTALL();\n")
     html = patch(html, 'window.addEventListener("hashchange",render);',
                  layer + '\nwindow.addEventListener("hashchange",render);', "injection", required=True)

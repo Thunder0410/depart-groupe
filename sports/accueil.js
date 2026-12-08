@@ -236,16 +236,19 @@ function SG_HQ_PLANVIEW(list){
     return '<div class="sg-hq-item"><span class="sg-hq-kind">' + SG_HQ_TX(x.g.leaderMe ? "lead" : "going") + "</span>" + rideTile(x.g) + "</div>";
   }).join("") + "</section>";
 }
+/* Accueil d'un membre engagé (Martin, 08/12/2026) : ses sorties prévues, puis le calendrier de ses favoris sur deux semaines
+   (sports/membres.js, SG_FAVCAL). « Ajouter une sortie » et son formulaire sont retirés : le bouton « + » suffit (rejoindre ou
+   créer un groupe). Sans engagement, la question « Quand veux-tu rouler ? » reste en tête, le calendrier vient juste après. */
 function SG_HQ_VIEW(){
   var P = SG_HQ_PADEL(), hello = typeof ME !== "undefined" && ME.prenom ? T("hello")(esc(ME.prenom)) : "", plan = SG_HQ_PLANNED();
   var eyebrow = hello ? '<span class="eyebrow" style="color:#ffcc1f">' + hello + "</span>" : "";
+  var cal = typeof SG_FAVCAL === "function" ? SG_FAVCAL() : "";
   var top = plan.length
     ? '<section class="hero sg-hq-hero sg-hq-hero-plan">' + eyebrow + "<h1>" + SG_HQ_TX(P ? "planp" : "plan") + "</h1><p>" + SG_HQ_TX("planSub") + "</p></section>" +
-      SG_HQ_PLANVIEW(plan) +
-      '<div class="stack sg-hq-addhead" style="gap:2px"><h2>' + SG_HQ_TX(P ? "addp" : "add") + '</h2><p class="muted" style="font-size:14px">' + SG_HQ_TX(P ? "qp" : "q") + " " + SG_HQ_TX(P ? "subp" : "sub") + "</p></div>"
-    : '<section class="hero sg-hq-hero">' + eyebrow + "<h1>" + SG_HQ_TX(P ? "qp" : "q") + "</h1><p>" + SG_HQ_TX(P ? "subp" : "sub") + "</p></section>";
-  return top +
-    SG_HQ_FORM() + SG_HQ_RESULTS() + SG_HQ_NUDGE() +
+      SG_HQ_PLANVIEW(plan) + cal
+    : '<section class="hero sg-hq-hero">' + eyebrow + "<h1>" + SG_HQ_TX(P ? "qp" : "q") + "</h1><p>" + SG_HQ_TX(P ? "subp" : "sub") + "</p></section>" +
+      SG_HQ_FORM() + SG_HQ_RESULTS() + cal;
+  return top + SG_HQ_NUDGE() +
     '<nav class="sg-hq-alt" aria-label="' + SG_HQ_TX("alt") + '"><a href="#semaine">📅 ' + SG_HQ_TX("week") + '</a><a href="#rdv">📍 ' + SG_HQ_TX("rdvAll") + "</a></nav>";
 }
 function SG_HQ_WIRE(){

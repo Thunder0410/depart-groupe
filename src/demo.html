@@ -488,7 +488,7 @@ fr:{
   stravaConnect:"Connecter mon compte Strava", stravaPitch:"Importe toutes tes sorties, même en solo, pour des stats complètes. Elles restent visibles par toi seul.",
   consentTitle:"Autoriser l'accès à Strava", consentList:["Lire tes activités et leurs statistiques","Lire ton profil public et tes kudos"], consentNever:"Départ groupé ne publiera jamais rien en ton nom.", authorize:"Autoriser (démo)",
   synced:"Synchronisé avec Strava · il y a 2 min", disconnect:"Déconnecter", allRides:"Toute ta saison, solo inclus (Strava)", allTl:["sorties","km au total","m de dénivelé"],
-  groupShare:p=>`${p} % de tes kilomètres se font en groupe.`, sugTitle:"Cyclos que tu pourrais connaître", sugSub:"D'après les sorties et les RDV habituels que vous partagez sur Départ groupé.", viaFav:(f,n)=>`A roulé ${n} fois avec ${f}, ton favori`, sameRdv:(v,n)=>`Vous étiez ${n} fois au RDV de ${v}`, common:n=>`${n} sorties dans les mêmes groupes que toi`, privateLab:"Visible par toi seul", optIn2:"Me proposer aux cyclos avec qui je roule souvent", kudosTitle:"Cyclos que tu pourrais connaître", kudosSub:"Ils ont aussi relié Strava, roulent près de chez toi, et vous échangez des kudos.",
+  groupShare:p=>`${p} % de tes sorties se font en groupe.`, sugTitle:"Cyclos que tu pourrais connaître", sugSub:"D'après les sorties et les RDV habituels que vous partagez sur Départ groupé.", viaFav:(f,n)=>`A roulé ${n} fois avec ${f}, ton favori`, sameRdv:(v,n)=>`Vous étiez ${n} fois au RDV de ${v}`, common:n=>`${n} sorties dans les mêmes groupes que toi`, privateLab:"Visible par toi seul", optIn2:"Me proposer aux cyclos avec qui je roule souvent", kudosTitle:"Cyclos que tu pourrais connaître", kudosSub:"Ils ont aussi relié Strava, roulent près de chez toi, et vous échangez des kudos.",
   kudosLine:(n,a,pl_)=>`${n} kudos échangés · ${a} · ${pl_}`, optIn:"Me proposer aux cyclos avec qui j'échange des kudos",
   tConnected:"Strava connecté. Tes stats sont à jour.", tDisconnected:"Strava déconnecté. Les données importées sont supprimées.",
   orgBy:n=>`Organisé par ${n}`, types:{free:"Entre cyclos",club:"Sortie de club",event:"Événement",virtual:"Sortie virtuelle"}, verified:"✓ Club identifié",
@@ -615,9 +615,9 @@ fr:{
   okBtn:"RAS", reportBtn:"Signaler", reportWhat:"Sur quoi ?", sendRatings:"Envoyer mes avis",
   tRated:"Merci, tes avis anonymes sont envoyés.", tGuide:"Guide lu : +3 points de confiance",
   season:"Ta saison 2026", tiles:["sorties","km en groupe","m de dénivelé","h en selle","km/h de moyenne","cyclos croisés"],
-  kmMonth:"Kilomètres en groupe par mois", chartHint:"Touche une barre pour le détail.", monthRead:(m,k,n)=>`<b>${m}</b> · ${k} km · ${n} ${pl(n,"sortie","sorties")}`,
+  kmMonth:"Sorties de groupe par mois", chartHint:"Touche une barre pour le détail.", monthRead:(m,k,n)=>`<b>${m}</b> · ${n} ${pl(n,"sortie","sorties")}`,
   podiumTitle:"Tes compagnons de route", podiumText:"Les cyclos avec qui tu as le plus roulé cette saison.", together:n=>`${n} sorties ensemble`,
-  recordsTitle:"Tes records", recLabels:["Plus longue sortie","Plus gros dénivelé","Plus rapide","Plus longue série"], streak:n=>`${n} week-ends`, streakCtx:"d'affilée avec un groupe",
+  recordsTitle:"Tes records", recLabels:["Plus grand groupe","Mois le plus actif","Semaine la plus active","Plus longue série"], recPeople:n=>`${n} ${pl(n,"participant","participants")}`, recWeek:d=>`semaine du ${d}`, streak:n=>`${n} week-ends`, streakCtx:"d'affilée avec un groupe",
   startsTitle:"Tes départs", bikesTitle:"Tes vélos", ridesN:n=>`${n} ${pl(n,"sortie","sorties")}`,
   reliability:"Fiabilité", reliabilityText:(a,b)=>`Présent à ${a} sorties sur ${b} confirmées. Les groupes voient ce score.`,
   newGroupName:(n,p)=>`Sortie de ${n} · ${p}`
@@ -673,7 +673,7 @@ nl:{
   stravaConnect:"Mijn Strava-account koppelen", stravaPitch:"Importeer al je ritten, ook solo, voor volledige statistieken. Alleen jij ziet ze.",
   consentTitle:"Toegang tot Strava toestaan", consentList:["Je activiteiten en hun statistieken lezen","Je openbaar profiel en je kudos lezen"], consentNever:"Départ groupé publiceert nooit iets in jouw naam.", authorize:"Toestaan (demo)",
   synced:"Gesynchroniseerd met Strava · 2 min geleden", disconnect:"Ontkoppelen", allRides:"Je hele seizoen, solo inbegrepen (Strava)", allTl:["ritten","km in totaal","hoogtemeters"],
-  groupShare:p=>`${p} % van je kilometers rijd je in groep.`, sugTitle:"Fietsers die je misschien kent", sugSub:"Op basis van de ritten en vaste afspraken die jullie delen op Départ groupé.", viaFav:(f,n)=>`Reed ${n} keer met ${f}, je favoriet`, sameRdv:(v,n)=>`Jullie waren ${n} keer op de afspraak in ${v}`, common:n=>`${n} ritten in dezelfde groepen als jij`, privateLab:"Alleen zichtbaar voor jou", optIn2:"Mij voorstellen aan fietsers met wie ik vaak rijd", kudosTitle:"Fietsers die je misschien kent", kudosSub:"Ze koppelden ook Strava, fietsen in je buurt, en jullie wisselen kudos uit.",
+  groupShare:p=>`${p} % van je ritten rijd je in groep.`, sugTitle:"Fietsers die je misschien kent", sugSub:"Op basis van de ritten en vaste afspraken die jullie delen op Départ groupé.", viaFav:(f,n)=>`Reed ${n} keer met ${f}, je favoriet`, sameRdv:(v,n)=>`Jullie waren ${n} keer op de afspraak in ${v}`, common:n=>`${n} ritten in dezelfde groepen als jij`, privateLab:"Alleen zichtbaar voor jou", optIn2:"Mij voorstellen aan fietsers met wie ik vaak rijd", kudosTitle:"Fietsers die je misschien kent", kudosSub:"Ze koppelden ook Strava, fietsen in je buurt, en jullie wisselen kudos uit.",
   kudosLine:(n,a,pl_)=>`${n} kudos uitgewisseld · ${a} · ${pl_}`, optIn:"Mij voorstellen aan fietsers met wie ik kudos uitwissel",
   tConnected:"Strava gekoppeld. Je statistieken zijn bijgewerkt.", tDisconnected:"Strava ontkoppeld. De geïmporteerde gegevens zijn verwijderd.",
   orgBy:n=>`Georganiseerd door ${n}`, types:{free:"Tussen fietsers",club:"Clubrit",event:"Evenement",virtual:"Virtuele rit"}, verified:"✓ Geïdentificeerde club",
@@ -800,9 +800,9 @@ nl:{
   okBtn:"Oké", reportBtn:"Melden", reportWhat:"Waarover?", sendRatings:"Mijn beoordelingen versturen",
   tRated:"Bedankt, je anonieme beoordelingen zijn verstuurd.", tGuide:"Gids gelezen: +3 vertrouwenspunten",
   season:"Jouw seizoen 2026", tiles:["ritten","km in groep","hoogtemeters","uur op de fiets","km/u gemiddeld","fietsers ontmoet"],
-  kmMonth:"Kilometers in groep per maand", chartHint:"Tik op een staaf voor details.", monthRead:(m,k,n)=>`<b>${m}</b> · ${k} km · ${n} ${pl(n,"rit","ritten")}`,
+  kmMonth:"Groepsritten per maand", chartHint:"Tik op een staaf voor details.", monthRead:(m,k,n)=>`<b>${m}</b> · ${n} ${pl(n,"rit","ritten")}`,
   podiumTitle:"Je vaste fietsmaten", podiumText:"De fietsers met wie je dit seizoen het vaakst reed.", together:n=>`${n} ritten samen`,
-  recordsTitle:"Jouw records", recLabels:["Langste rit","Meeste hoogtemeters","Snelste rit","Langste reeks"], streak:n=>`${n} weekends`, streakCtx:"op rij met een groep",
+  recordsTitle:"Jouw records", recLabels:["Grootste groep","Actiefste maand","Actiefste week","Langste reeks"], recPeople:n=>`${n} ${pl(n,"deelnemer","deelnemers")}`, recWeek:d=>`week van ${d}`, streak:n=>`${n} weekends`, streakCtx:"op rij met een groep",
   startsTitle:"Jouw vertrekplaatsen", bikesTitle:"Jouw fietsen", ridesN:n=>`${n} ${pl(n,"rit","ritten")}`,
   reliability:"Betrouwbaarheid", reliabilityText:(a,b)=>`Aanwezig op ${a} van ${b} bevestigde ritten. Groepen zien deze score.`,
   newGroupName:(n,p)=>`Rit van ${n} · ${p}`
@@ -858,7 +858,7 @@ en:{
   stravaConnect:"Connect my Strava account", stravaPitch:"Import all your rides, solo ones too, for complete stats. Only you can see them.",
   consentTitle:"Allow access to Strava", consentList:["Read your activities and their stats","Read your public profile and your kudos"], consentNever:"Départ groupé will never post anything on your behalf.", authorize:"Allow (demo)",
   synced:"Synced with Strava · 2 min ago", disconnect:"Disconnect", allRides:"Your whole season, solo included (Strava)", allTl:["rides","km in total","m climbed"],
-  groupShare:p=>`${p}% of your kilometres are ridden in a group.`, sugTitle:"Riders you may know", sugSub:"Based on the rides and regular meetups you share on Départ groupé.", viaFav:(f,n)=>`Rode ${n} times with ${f}, your favourite`, sameRdv:(v,n)=>`You were both at the ${v} meetup ${n} times`, common:n=>`${n} rides in the same groups as you`, privateLab:"Only visible to you", optIn2:"Suggest me to riders I often ride with", kudosTitle:"Riders you may know", kudosSub:"They also connected Strava, ride near you, and you swap kudos.",
+  groupShare:p=>`${p}% of your rides are in a group.`, sugTitle:"Riders you may know", sugSub:"Based on the rides and regular meetups you share on Départ groupé.", viaFav:(f,n)=>`Rode ${n} times with ${f}, your favourite`, sameRdv:(v,n)=>`You were both at the ${v} meetup ${n} times`, common:n=>`${n} rides in the same groups as you`, privateLab:"Only visible to you", optIn2:"Suggest me to riders I often ride with", kudosTitle:"Riders you may know", kudosSub:"They also connected Strava, ride near you, and you swap kudos.",
   kudosLine:(n,a,pl_)=>`${n} kudos swapped · ${a} · ${pl_}`, optIn:"Suggest me to riders I swap kudos with",
   tConnected:"Strava connected. Your stats are up to date.", tDisconnected:"Strava disconnected. Imported data has been deleted.",
   orgBy:n=>`Organised by ${n}`, types:{free:"Between riders",club:"Club ride",event:"Event",virtual:"Virtual ride"}, verified:"✓ Identified club",
@@ -985,9 +985,9 @@ en:{
   okBtn:"All good", reportBtn:"Flag", reportWhat:"About what?", sendRatings:"Send my feedback",
   tRated:"Thanks, your anonymous feedback was sent.", tGuide:"Guide read: +3 trust points",
   season:"Your 2026 season", tiles:["rides","km in a group","m climbed","hours riding","km/h average","riders met"],
-  kmMonth:"Group kilometres per month", chartHint:"Tap a bar for details.", monthRead:(m,k,n)=>`<b>${m}</b> · ${k} km · ${n} ${pl(n,"ride","rides")}`,
+  kmMonth:"Group rides per month", chartHint:"Tap a bar for details.", monthRead:(m,k,n)=>`<b>${m}</b> · ${n} ${pl(n,"ride","rides")}`,
   podiumTitle:"Your riding buddies", podiumText:"The riders you've ridden with most this season.", together:n=>`${n} rides together`,
-  recordsTitle:"Your records", recLabels:["Longest ride","Most climbing","Fastest ride","Longest streak"], streak:n=>`${n} weekends`, streakCtx:"in a row with a group",
+  recordsTitle:"Your records", recLabels:["Biggest group","Most active month","Most active week","Longest streak"], recPeople:n=>`${n} ${pl(n,"participant","participants")}`, recWeek:d=>`week of ${d}`, streak:n=>`${n} weekends`, streakCtx:"in a row with a group",
   startsTitle:"Where you start", bikesTitle:"Your bikes", ridesN:n=>`${n} ${pl(n,"ride","rides")}`,
   reliability:"Reliability", reliabilityText:(a,b)=>`Showed up for ${a} of ${b} confirmed rides. Groups can see this score.`,
   newGroupName:(n,p)=>`${n}'s ride · ${p}`
@@ -1043,7 +1043,7 @@ de:{
   stravaConnect:"Mein Strava-Konto verbinden", stravaPitch:"Importiere alle deine Ausfahrten, auch solo, für vollständige Statistiken. Nur du siehst sie.",
   consentTitle:"Zugriff auf Strava erlauben", consentList:["Deine Aktivitäten und ihre Statistiken lesen","Dein öffentliches Profil und deine Kudos lesen"], consentNever:"Départ groupé veröffentlicht nie etwas in deinem Namen.", authorize:"Erlauben (Demo)",
   synced:"Mit Strava synchronisiert · vor 2 Min.", disconnect:"Trennen", allRides:"Deine ganze Saison, solo inklusive (Strava)", allTl:["Ausfahrten","km insgesamt","Höhenmeter"],
-  groupShare:p=>`${p} % deiner Kilometer fährst du in der Gruppe.`, sugTitle:"Fahrer, die du kennen könntest", sugSub:"Basierend auf den Ausfahrten und festen Treffs, die ihr auf Départ groupé teilt.", viaFav:(f,n)=>`Ist ${n}-mal mit ${f} gefahren, deinem Favoriten`, sameRdv:(v,n)=>`Ihr wart ${n}-mal beim Treff in ${v}`, common:n=>`${n} Ausfahrten in denselben Gruppen wie du`, privateLab:"Nur für dich sichtbar", optIn2:"Mich Fahrern vorschlagen, mit denen ich oft fahre", kudosTitle:"Fahrer, die du kennen könntest", kudosSub:"Sie haben auch Strava verbunden, fahren in deiner Nähe, und ihr tauscht Kudos aus.",
+  groupShare:p=>`${p} % deiner Ausfahrten fährst du in der Gruppe.`, sugTitle:"Fahrer, die du kennen könntest", sugSub:"Basierend auf den Ausfahrten und festen Treffs, die ihr auf Départ groupé teilt.", viaFav:(f,n)=>`Ist ${n}-mal mit ${f} gefahren, deinem Favoriten`, sameRdv:(v,n)=>`Ihr wart ${n}-mal beim Treff in ${v}`, common:n=>`${n} Ausfahrten in denselben Gruppen wie du`, privateLab:"Nur für dich sichtbar", optIn2:"Mich Fahrern vorschlagen, mit denen ich oft fahre", kudosTitle:"Fahrer, die du kennen könntest", kudosSub:"Sie haben auch Strava verbunden, fahren in deiner Nähe, und ihr tauscht Kudos aus.",
   kudosLine:(n,a,pl_)=>`${n} Kudos ausgetauscht · ${a} · ${pl_}`, optIn:"Mich Fahrern vorschlagen, mit denen ich Kudos austausche",
   tConnected:"Strava verbunden. Deine Statistiken sind aktuell.", tDisconnected:"Strava getrennt. Importierte Daten wurden gelöscht.",
   orgBy:n=>`Organisiert von ${n}`, types:{free:"Unter Radlern",club:"Vereinsausfahrt",event:"Veranstaltung",virtual:"Virtuelle Ausfahrt"}, verified:"✓ Identifizierter Verein",
@@ -1170,9 +1170,9 @@ de:{
   okBtn:"Alles gut", reportBtn:"Melden", reportWhat:"Worüber?", sendRatings:"Meine Bewertungen senden",
   tRated:"Danke, deine anonymen Bewertungen wurden gesendet.", tGuide:"Leitfaden gelesen: +3 Vertrauenspunkte",
   season:"Deine Saison 2026", tiles:["Ausfahrten","km in der Gruppe","Höhenmeter","Std. im Sattel","km/h Schnitt","Fahrer getroffen"],
-  kmMonth:"Gruppenkilometer pro Monat", chartHint:"Tippe auf einen Balken für Details.", monthRead:(m,k,n)=>`<b>${m}</b> · ${k} km · ${n} ${pl(n,"Ausfahrt","Ausfahrten")}`,
+  kmMonth:"Gruppenausfahrten pro Monat", chartHint:"Tippe auf einen Balken für Details.", monthRead:(m,k,n)=>`<b>${m}</b> · ${n} ${pl(n,"Ausfahrt","Ausfahrten")}`,
   podiumTitle:"Deine Mitfahrer", podiumText:"Die Fahrer, mit denen du diese Saison am häufigsten gefahren bist.", together:n=>`${n} Ausfahrten zusammen`,
-  recordsTitle:"Deine Rekorde", recLabels:["Längste Ausfahrt","Meiste Höhenmeter","Schnellste Ausfahrt","Längste Serie"], streak:n=>`${n} Wochenenden`, streakCtx:"in Folge mit einer Gruppe",
+  recordsTitle:"Deine Rekorde", recLabels:["Größte Gruppe","Aktivster Monat","Aktivste Woche","Längste Serie"], recPeople:n=>`${n} ${pl(n,"Teilnehmer","Teilnehmer")}`, recWeek:d=>`Woche vom ${d}`, streak:n=>`${n} Wochenenden`, streakCtx:"in Folge mit einer Gruppe",
   startsTitle:"Deine Startorte", bikesTitle:"Deine Räder", ridesN:n=>`${n} ${pl(n,"Ausfahrt","Ausfahrten")}`,
   reliability:"Zuverlässigkeit", reliabilityText:(a,b)=>`Bei ${a} von ${b} zugesagten Ausfahrten dabei. Gruppen sehen diesen Wert.`,
   newGroupName:(n,p)=>`${n}s Ausfahrt · ${p}`
@@ -1627,12 +1627,13 @@ function vGroupe(id){
   </section>`;
 }
 
-/* Stats de saison fictives de Martin */
+/* Stats de saison fictives de Martin. Seuls des chiffres sûrs sont affichés (Martin, 08/12/2026) : groupes rejoints,
+   groupes créés, partenaires différents (croises), sorties par mois. km, heures et dénivelé restent pour l'ancien code Strava, jamais affichés. */
 const SAISON = {
-  sorties:12, km:846, deniv:9420, heures:33, allure:25.6, croises:31,
+  sorties:12, rejoints:8, crees:4, km:846, deniv:9420, heures:33, allure:25.6, croises:31,
   mois:[["2026-03",48,1],["2026-04",96,1],["2026-05",132,2],["2026-06",158,2],["2026-07",121,1],["2026-08",84,1],["2026-09",103,2],["2026-10",62,1],["2026-11",42,1]],
   podium:[["Sophie L.",7],["Karim B.",5],["Pieter V.",4],["Elke V.",3],["Antoine J.",3]],
-  records:[{v:"112 km",g:"Hellingen van de Ronde",d:"2026-09-13"},{v:"1 650 m",g:"Boucle des Fagnes",d:"2026-08-02"},{v:"29,1 km/h",g:"Brabant wallon roulant",d:"2026-06-21"},{streak:5}],
+  records:[{n:14,g:"Hellingen van de Ronde",d:"2026-09-13"},{n:2,m:"2026-05"},{n:3,w:"2026-09-07"},{streak:5}],
   departs:[["namur",6],["wavre",3],["oudenaarde",3]], velos:[["route",9],["gravel",2],["vtt",1]], presence:[12,12]
 };
 /* Confiance peloton : avis anonymes, au moins 2 cyclos différents, poids 100 % < 30 j, 50 % < 90 j, puis effacés */
@@ -1674,14 +1675,16 @@ const fmtN = (n,dec=0) => new Intl.NumberFormat(LANGS[LANG],{minimumFractionDigi
 const fmtDate = (iso,o) => new Intl.DateTimeFormat(LANGS[LANG],o).format(new Date(iso+"T12:00:00"));
 
 function kmChart(){
-  const W=360,H=160,top=14,bot=22,left=28, max=200, n=SAISON.mois.length, step=(W-left)/n, bw=Math.min(26,step-8);
+  /* Sorties de groupe par mois : un chiffre sûr (plus de kilomètres estimés, Martin 08/12/2026) */
+  const top0=Math.max(4,...SAISON.mois.map(m=>m[2])), stepV=top0<=4?1:Math.ceil(top0/4), max=stepV*4;
+  const W=360,H=160,top=14,bot=22,left=28, n=SAISON.mois.length, step=(W-left)/n, bw=Math.min(26,step-8);
   const y=v=>top+(H-top-bot)*(1-v/max);
-  const peak=SAISON.mois.reduce((a,b)=>b[1]>a[1]?b:a);
-  let g=[50,100,150,200].map(v=>`<line x1="${left}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-width="1"/><text x="${left-6}" y="${y(v)+4}" text-anchor="end" font-size="10" fill="var(--muted)">${v}</text>`).join("");
+  const peak=SAISON.mois.reduce((a,b)=>b[2]>a[2]?b:a);
+  let g=[1,2,3,4].map(i=>i*stepV).map(v=>`<line x1="${left}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-width="1"/><text x="${left-6}" y="${y(v)+4}" text-anchor="end" font-size="10" fill="var(--muted)">${v}</text>`).join("");
   g+=`<line x1="${left}" x2="${W}" y1="${y(0)}" y2="${y(0)}" stroke="var(--muted)" stroke-opacity=".5" stroke-width="1"/>`;
-  g+=SAISON.mois.map(([m,k,r],i)=>{const x=left+i*step+(step-bw)/2, yt=y(k), h=y(0)-yt, rr=4, lab=fmtDate(m+"-15",{month:"short"}).replace(".","");
+  g+=SAISON.mois.map(([m,k0,r],i)=>{const k=r, x=left+i*step+(step-bw)/2, yt=y(k), h=y(0)-yt, rr=4, lab=fmtDate(m+"-15",{month:"short"}).replace(".","");
     const full=fmtDate(m+"-15",{month:"long"});
-    return `<g class="bar-hit" tabindex="0" role="img" aria-label="${full} : ${k} km, ${T("ridesN")(r)}" data-m="${full}" data-k="${k}" data-r="${r}">
+    return `<g class="bar-hit" tabindex="0" role="img" aria-label="${full} : ${T("ridesN")(r)}" data-m="${full}" data-k="${k}" data-r="${r}">
       <rect class="hit" x="${left+i*step+1}" y="${top}" width="${step-2}" height="${H-top-bot}" fill="transparent" rx="6"/>
       <path class="b" d="M${x} ${y(0)} V${yt+rr} Q${x} ${yt} ${x+rr} ${yt} H${x+bw-rr} Q${x+bw} ${yt} ${x+bw} ${yt+rr} V${y(0)} Z" fill="var(--brand)"/>
       ${m===peak[0]?`<text x="${x+bw/2}" y="${yt-5}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--fg)">${k}</text>`:""}
@@ -1693,7 +1696,7 @@ function stravaBlock(){
   if(strava.state==="off") return `<section class="card stack"><h3>Strava</h3><p class="muted" style="font-size:14px">${T("stravaPitch")}</p><button class="btn btn-ghost" id="st-start">${T("stravaConnect")}</button></section>`;
   if(strava.state==="consent") return `<section class="card stack"><h3>${T("consentTitle")}</h3><div class="consent"><ul>${T("consentList").map(x=>`<li>${x}</li>`).join("")}</ul><b>${T("consentNever")}</b></div>
     <div class="row"><button class="btn btn-ghost" style="flex:1" id="st-cancel">${T("cancel")}</button><button class="btn btn-main" style="flex:1;font-size:16px" id="st-ok">${T("authorize")}</button></div></section>`;
-  const A=STRAVA_ALL, share=Math.round(SAISON.km/A.km*100);
+  const A=STRAVA_ALL, share=Math.round(SAISON.sorties/A.sorties*100);
   return `<section class="card stack">
     <div class="sync"><span>✓ ${T("synced")} · ${T("privateLab")}</span><button class="back" style="font-size:13px" id="st-off">${T("disconnect")}</button></div>
     <h3>${T("allRides")}</h3>
@@ -1711,8 +1714,8 @@ function suggBlock(){
 }
 
 function vMes(){
-  const mine=GROUPES.filter(g=>joined.has(g.id)), S=SAISON, tl=T("tiles");
-  const tiles=[fmtN(S.sorties),fmtN(S.km),fmtN(S.deniv),fmtN(S.heures),fmtN(S.allure,1),fmtN(S.croises)];
+  const mine=GROUPES.filter(g=>joined.has(g.id)), S=SAISON, tl=SG_SURE_LABELS();
+  const tiles=[fmtN(S.rejoints||0),fmtN(S.crees||0),fmtN(S.croises||0)];
   const P=S.podium, order=[1,0,2], hMax=86;
   const podCol=i=>{const [k,c]=P[i], f=favs.has(k);return `<div class="pod ${i===0?"first":""}">
       <span class="av">${k[0]}</span><span class="nm">${esc(k)}${f?` <span style="color:var(--warn)">★</span>`:""}</span><span class="ct num">${T("together")(c)}</span>
@@ -1762,7 +1765,7 @@ function vMes(){
   ${plus?`  <section class="card stack">
     <h2>${T("recordsTitle")}</h2>
     <div class="records num">
-      ${R.slice(0,3).map((r,i)=>`<div class="rec"><small>${rl[i]}</small><b>${r.v.replace(",",LANG==="en"?".":",").replace("km/h",T("kmh"))}</b><span>${esc(r.g)} · ${fmtDate(r.d,{day:"numeric",month:"short"})}</span></div>`).join("")}
+      ${R.slice(0,3).map((r,i)=>`<div class="rec"><small>${rl[i]}</small><b>${i?T("ridesN")(r.n||0):T("recPeople")(r.n||0)}</b><span>${r.m?fmtDate(r.m+"-15",{month:"long",year:"numeric"}):r.w?T("recWeek")(fmtDate(r.w,{day:"numeric",month:"short"})):r.g?esc(r.g)+" · "+fmtDate(r.d,{day:"numeric",month:"short"}):"–"}</span></div>`).join("")}
       <div class="rec"><small>${rl[3]}</small><b>${T("streak")(R[3].streak)}</b><span>${T("streakCtx")}</span></div>
     </div>
   </section>
@@ -1770,7 +1773,7 @@ function vMes(){
   <div class="split">
     <section class="card stack" style="gap:6px"><h3>${T("startsTitle")}</h3>${S.departs.map(([l,n])=>`<div class="kv"><span>${lieu(l)}</span><b>${n}</b></div>`).join("")}</section>
     <section class="card stack" style="gap:6px"><h3>${T("bikesTitle")}</h3>${S.velos.map(([v,n])=>`<div class="kv"><span>${T("bikes")[v]}</span><b>${n}</b></div>`).join("")}</section>
-  </div>`:`<section class="card locked"><h2>${T("recordsTitle")}</h2><div class="records blur" aria-hidden="true">${["112 km","1 650 m","29,1 km/h","5"].map(v=>`<div class="rec"><small>—</small><b>${v}</b></div>`).join("")}</div><p style="font-size:14px">${T("lockedStats")}</p><a class="btn btn-ghost" href="#plus"><span class="plusb">Plus</span> ${T("seePlus")}</a></section>`}
+  </div>`:`<section class="card locked"><h2>${T("recordsTitle")}</h2><div class="records blur" aria-hidden="true">${["14","2","3","5"].map(v=>`<div class="rec"><small>—</small><b>${v}</b></div>`).join("")}</div><p style="font-size:14px">${T("lockedStats")}</p><a class="btn btn-ghost" href="#plus"><span class="plusb">Plus</span> ${T("seePlus")}</a></section>`}
   ${role==="admin"?`<a class="card ride" href="#admin" style="text-decoration:none;grid-template-columns:44px 1fr"><span class="av" style="width:44px;height:44px;background:var(--fg);color:var(--bg);font-size:12px">ADM</span><div class="meta"><h3>${T("adminTitle")}</h3><p class="muted" style="font-size:14px">${T("adminCardSub")}</p></div></a>`:""}
   <button class="back" data-intro>${T("replay")}</button>`;
 }

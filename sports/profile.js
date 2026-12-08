@@ -1,7 +1,9 @@
 /* ---------- Profil public d'un membre (sports/profile.js, injecté par build.py) ----------
    Partout où un membre apparaît (fiche d'un groupe, mes cyclos, compagnons de route, avis, défis, messages),
    sa photo et son nom deviennent un lien vers #membre-<nom>. La page profil montre :
-   - ses sports, son allure cible, sa référence de niveau arrondie, son niveau de confiance (jamais le score) ;
+   - ses sports, son allure cible, sa référence de niveau arrondie, son niveau de confiance (jamais le score ; caché quand
+     le drapeau « confiance » est éteint) et trois chiffres sûrs : groupes rejoints, groupes créés, partenaires différents ;
+   Depuis le 08/12/2026, la fiche est ouverte à tous les membres connectés (drapeau « profil » allumé en mode test).
    - les boutons favoris (liste blanche) et évités (liste noire), visibles par toi seul ;
    - vos sorties en commun et ses prochaines sorties.
    Jamais montré : le poids, le score exact, les avis un par un, ses propres listes. La personne évitée n'en sait rien.
@@ -12,7 +14,7 @@ fr:{eyebrow:"Profil public", meTitle:"Ton profil public", meLead:"Voici ce que l
   since:"Membre depuis", area:"Départs habituels", sportsT:"Sports", refT:"Référence de niveau", refNote:"valeur arrondie", ambT:"Ambiance préférée",
   target:"cible", groupRides:"sorties de groupe", together:"ensemble",
   white:"★ Favoris · liste blanche", black:"Évités · liste noire", avoiding:function(k){ return "Tu évites " + k + "."; }, unavoid:"Ne plus éviter",
-  commonT:"Vos sorties en commun", cRides:"sorties ensemble", cKm:"km ensemble", cHours:"heures ensemble",
+  commonT:"Vos sorties en commun", cRides:"sorties ensemble",
   last:"Dernière sortie ensemble", next:"Prochaine sortie ensemble", none:"Vous n'avez pas encore fait de sortie ensemble.", noneHint:"Rejoins une de ses prochaines sorties pour faire connaissance.",
   upT:"Ses prochaines sorties", meUpT:"Tes prochaines sorties", upNone:"Aucune sortie prévue pour l'instant.", alsoYou:"✓ toi aussi", upHidden:"Tant que tu l'évites, ces groupes ne te sont plus proposés.",
   trustTxt:function(k){ return "Niveau donné par les avis anonymes des cyclos qui ont roulé avec " + k.replace(/\.$/, "") + ". Le score exact n'est jamais affiché."; },
@@ -24,7 +26,7 @@ nl:{eyebrow:"Openbaar profiel", meTitle:"Je openbaar profiel", meLead:"Dit zien 
   since:"Lid sinds", area:"Vaste vertrekplaatsen", sportsT:"Sporten", refT:"Niveaureferentie", refNote:"afgeronde waarde", ambT:"Favoriete sfeer",
   target:"doel", groupRides:"groepsritten", together:"samen",
   white:"★ Favorieten · witte lijst", black:"Vermeden · zwarte lijst", avoiding:function(k){ return "Je vermijdt " + k + "."; }, unavoid:"Niet meer vermijden",
-  commonT:"Jullie gedeelde ritten", cRides:"ritten samen", cKm:"km samen", cHours:"uur samen",
+  commonT:"Jullie gedeelde ritten", cRides:"ritten samen",
   last:"Laatste rit samen", next:"Volgende rit samen", none:"Jullie hebben nog geen rit samen gedaan.", noneHint:"Rij mee met een van zijn of haar volgende ritten om kennis te maken.",
   upT:"Volgende ritten", meUpT:"Je volgende ritten", upNone:"Nog geen rit gepland.", alsoYou:"✓ jij ook", upHidden:"Zolang je deze persoon vermijdt, worden deze groepen je niet meer voorgesteld.",
   trustTxt:function(k){ return "Niveau op basis van de anonieme beoordelingen van wie met " + k + " heeft gereden. De exacte score wordt nooit getoond."; },
@@ -36,7 +38,7 @@ en:{eyebrow:"Public profile", meTitle:"Your public profile", meLead:"This is wha
   since:"Member since", area:"Usual starts", sportsT:"Sports", refT:"Level benchmark", refNote:"rounded value", ambT:"Favourite vibe",
   target:"target", groupRides:"group rides", together:"together",
   white:"★ Favourites · whitelist", black:"Avoided · blacklist", avoiding:function(k){ return "You're avoiding " + k + "."; }, unavoid:"Stop avoiding",
-  commonT:"Your rides together", cRides:"rides together", cKm:"km together", cHours:"hours together",
+  commonT:"Your rides together", cRides:"rides together",
   last:"Last ride together", next:"Next ride together", none:"You haven't ridden together yet.", noneHint:"Join one of their upcoming rides to get to know them.",
   upT:"Upcoming rides", meUpT:"Your upcoming rides", upNone:"No ride planned yet.", alsoYou:"✓ you too", upHidden:"While you avoid them, these groups are no longer suggested to you.",
   trustTxt:function(k){ return "Level based on anonymous reviews from riders who rode with " + k.replace(/\.$/, "") + ". The exact score is never shown."; },
@@ -48,7 +50,7 @@ de:{eyebrow:"Öffentliches Profil", meTitle:"Dein öffentliches Profil", meLead:
   since:"Mitglied seit", area:"Übliche Startorte", sportsT:"Sportarten", refT:"Leistungsreferenz", refNote:"gerundeter Wert", ambT:"Bevorzugte Stimmung",
   target:"Ziel", groupRides:"Gruppenfahrten", together:"zusammen",
   white:"★ Favoriten · weiße Liste", black:"Gemieden · schwarze Liste", avoiding:function(k){ return "Du meidest " + k + "."; }, unavoid:"Nicht mehr meiden",
-  commonT:"Eure gemeinsamen Ausfahrten", cRides:"Ausfahrten zusammen", cKm:"km zusammen", cHours:"Stunden zusammen",
+  commonT:"Eure gemeinsamen Ausfahrten", cRides:"Ausfahrten zusammen",
   last:"Letzte gemeinsame Ausfahrt", next:"Nächste gemeinsame Ausfahrt", none:"Ihr seid noch nicht zusammen gefahren.", noneHint:"Fahr bei einer der nächsten Ausfahrten mit, um euch kennenzulernen.",
   upT:"Nächste Ausfahrten", meUpT:"Deine nächsten Ausfahrten", upNone:"Noch keine Ausfahrt geplant.", alsoYou:"✓ du auch", upHidden:"Solange du diese Person meidest, werden dir diese Gruppen nicht mehr vorgeschlagen.",
   trustTxt:function(k){ return "Stufe aus den anonymen Bewertungen derer, die mit " + k + " gefahren sind. Der genaue Wert wird nie angezeigt."; },
@@ -97,14 +99,23 @@ function MP_COMMON(e){
   var past = MP_DEF("PAST"), inPast = past && past.membres.some(function(m){ return key(m) === k; });
   var n = pod ? pod[1] : (h % 5 === 0 ? 0 : h % 4);
   if (inPast && n < 1) n = 1;
-  var per = function(v){ return S.sorties ? v / S.sorties : 0; };
   var last = null;
   if (inPast) last = {nom:past.nom, d:new Date(past.jour + "T12:00:00")};
   else if (n) { var recs = (S.records || []).filter(function(r){ return r.g; }), nm = recs.length ? recs[h % recs.length].g : (e.groups[0] ? gname(e.groups[0]) : "");
     last = {nom:nm, d:new Date(2026, 5 + (h >>> 3) % 6, 1 + (h >>> 7) % 27, 12)}; }
-  return {n:n, km:Math.round(n * per(S.km || 0)), hours:Math.round(n * per(S.heures || 0)), last:last,
+  return {n:n, last:last,
           next:e.groups.filter(function(g){ return joined.has(g.id); }).sort(MP_SORT)[0] || null};
 }
+/* Chiffres sûrs de la fiche (Martin, 08/12/2026) : groupes rejoints, groupes créés, partenaires différents.
+   Plus de km ni d'heures estimés. Démo : tirés du nom (moi : ma saison) ; mode test : sg_member_counts (sports/live.js). null = en cours. */
+function MP_COUNTS(e){
+  if (e.me) return {joined:SAISON.rejoints || 0, led:SAISON.crees || 0, partners:SAISON.croises || 0};
+  var h = MP_HASH(e.k + "@"), n = e.m[3] || 0, led = Math.round(n * ((h % 4) / 10));
+  return {joined:n - led, led:led, partners:Math.max(n ? 1 : 0, Math.round(n * 0.5) + h % 5)};
+}
+/* Nom affiché → clé du membre (démo : « Prénom I. » ; mode test : tous les prénoms connus, même sans initiale) */
+function MP_KEYOF(txt){ return MP_NAME_RX.test(txt) ? txt : null; }
+function MP_PENDING(){ return false; }
 function MP_SORT(a, b){ return (WEEK.indexOf(a.jour) - WEEK.indexOf(b.jour)) || (a.heure < b.heure ? -1 : 1); }
 function MP_SINCE(e){ if (e.me) { var ac = (typeof SG_LOGGED === "function" && SG_LOGGED()) ? SG_LOAD() : null; return MP_DATE(ac && ac.created ? new Date(ac.created) : new Date(2026, 2, 1), {month:"long", year:"numeric"}); }
   var h = MP_HASH(e.k + "#"), y = e.m[3] > 60 ? 2024 : e.m[3] > 15 ? 2025 : 2026, mo = y === 2026 ? h % 10 : h % 12;
@@ -123,20 +134,22 @@ function MP_REF(e){
 function SG_MEMBER_VIEW(slug){
   var M = MP_T(), e = slug === "moi" ? MP_ME() : MP_FIND(slug);
   if (e && !e.me && e.k === MP_MEKEY()) e = MP_ME();
-  if (!e) return '<button class="back" data-back>' + T("back") + '</button><h1>' + M.notFound + "</h1>";
+  if (!e) return '<button class="back" data-back>' + T("back") + '</button><h1>' + (MP_PENDING(slug) ? "…" : M.notFound) + "</h1>";
   var k = e.k, m = e.m, f = !e.me && favs.has(k), b = !e.me && blocked.has(k);
-  var lvl = e.me ? lvlOfScore(trustScore()) : trustLvl(m), C = e.me ? null : MP_COMMON(e), ref = MP_REF(e), amb = MP_AMB(e), area = MP_AREA(e);
+  var lvl = e.me ? lvlOfScore(trustScore()) : trustLvl(m), C = e.me ? null : MP_COMMON(e), ref = (typeof SG_ON !== "function" || SG_ON("refs")) ? MP_REF(e) : "", amb = MP_AMB(e), area = MP_AREA(e);
+  var trustOn = typeof SG_ON !== "function" || SG_ON("confiance"), N = MP_COUNTS(e), SL = SG_SURE_LABELS(), cnt = function(v){ return v == null ? "…" : fmtN(v); };
   var ups = e.groups.slice().sort(MP_SORT);
   var tags = (f ? ' <span class="tag" style="color:var(--warn)">' + T("favTag") + "</span>" : "") + (b ? ' <span class="tag" style="color:var(--muted)">' + T("avoidedTag") + "</span>" : "") + (e.me ? ' <span class="tag">' + T("you") + "</span>" : "");
   var kv = function(l, v){ return v ? '<div class="kv"><span class="muted">' + l + "</span><b>" + v + "</b></div>" : ""; };
   var head = '<button class="back" data-back>' + T("back") + "</button>" +
     '<div class="mp-head"><span class="av mp-av' + (e.me ? " me" : "") + (f ? " mp-fav" : "") + '" aria-hidden="true">' + esc(m[0][0]) + "</span>" +
     '<div class="stack" style="gap:4px;min-width:0"><span class="eyebrow">' + (e.me ? M.meTitle : M.eyebrow) + "</span><h1>" + esc(k) + "</h1>" +
-    '<div class="mp-badges">' + tBadge(lvl) + (e.me && plus ? ' <span class="plusb">Plus</span>' : "") + tags + "</div>" +
+    '<div class="mp-badges">' + (trustOn ? tBadge(lvl) : "") + (e.me && plus ? ' <span class="plusb">Plus</span>' : "") + tags + "</div>" +
     (e.me && typeof SG_PROFILE === "function" ? '<button class="btn btn-main mp-edit-top" data-mp-edit>✎ ' + M.edit + "</button>" : "") + "</div></div>";
   var facts = '<div class="facts num mp-facts"><div><b>' + SPORT_NUM(m[2]) + "</b><small>" + M.target + " · " + SPORT_UNIT() + "</small></div>" +
-    "<div><b>" + m[3] + "</b><small>" + M.groupRides + "</small></div>" +
-    (C ? "<div><b>" + C.n + "</b><small>" + M.together + "</small></div>" : "") + "</div>";
+    "<div><b>" + cnt(N && N.joined) + "</b><small>" + SL[0] + "</small></div>" +
+    "<div><b>" + cnt(N && N.led) + "</b><small>" + SL[1] + "</small></div>" +
+    "<div><b>" + cnt(N && N.partners) + "</b><small>" + SL[2] + "</small></div>" + "</div>";
   var vis = e.me ? MP_VIS() : "";
   var about = '<section class="card stack mp-about">' + (e.me && !vis ? '<p class="muted" style="font-size:14px">' + M.meLead + "</p>" : "") +
     '<div class="mp-sports" aria-label="' + M.sportsT + '">' + MP_SPORTS(e).map(function(s){ return '<span class="chip mp-sp' + (s === SPORT_KEY ? " on" : "") + '">' + (SPORT_EMBLEM[s] || "") + SPORTS[s].name[LANG] + "</span>"; }).join("") + "</div>" +
@@ -162,9 +175,7 @@ function SG_MEMBER_VIEW(slug){
   var common = "";
   if (C) {
     common = '<section class="card stack mp-common"><h2>' + M.commonT + "</h2>" +
-      (C.n ? '<div class="tiles num"><div class="tile"><b>' + C.n + "</b><small>" + M.cRides + "</small></div>" +
-        (SP.unit !== "level" ? '<div class="tile"><b>' + fmtN(C.km) + "</b><small>" + M.cKm + "</small></div>" : "") +
-        '<div class="tile"><b>' + C.hours + "</b><small>" + M.cHours + "</small></div></div>" +
+      (C.n ? '<div class="tiles num"><div class="tile"><b>' + C.n + "</b><small>" + M.cRides + "</small></div></div>" +
         (C.last ? kv(M.last, esc(C.last.nom) + ' <small class="muted">· ' + MP_DATE(C.last.d) + "</small>") : "")
         : '<p>' + M.none + '</p><p class="muted" style="font-size:13.5px">' + M.noneHint + "</p>") +
       (C.next ? '<a class="kv frow" href="#groupe-' + C.next.id + '"><span class="muted">' + M.next + "</span><b>" + esc(gname(C.next)) + ' <small class="muted num">· ' + jour(C.next.jour) + " " + C.next.heure + "</small></b></a>" : "") +
@@ -175,7 +186,7 @@ function SG_MEMBER_VIEW(slug){
       (!e.me && joined.has(g.id) ? '<span class="fw">' + M.alsoYou + "</span>" : "") + "</a>"; }).join("") || '<p class="muted">' + M.upNone + "</p>") + "</section>";
 
   var crit = T("crit") || [], h = MP_HASH(k), weak = lvl === 1 ? h % crit.length : -1;
-  var trust = '<section class="card stack mp-side mp-trust"><h2>' + T("trustTitle") + "</h2><div>" + tBadge(lvl) + "</div>" +
+  var trust = !trustOn ? "" : '<section class="card stack mp-side mp-trust"><h2>' + T("trustTitle") + "</h2><div>" + tBadge(lvl) + "</div>" +
     '<p class="muted" style="font-size:13.5px">' + (e.me ? M.meTrust : esc(M.trustTxt(k))) + "</p>" +
     (e.me ? "" : lvl === 0 ? '<p class="hint">' + M.critNew + "</p>" : plus ?
       '<ul class="mp-crit">' + crit.map(function(c, i){ return "<li><span>" + c + '</span><b class="' + (i === weak ? "w" : "ok") + '">' + (i === weak ? M.critWork : "✓ " + M.critOk) + "</b></li>"; }).join("") + "</ul>"
@@ -209,7 +220,7 @@ function MP_LINK(root){
     var txt = t.nodeValue.trim(), k = null;
     if (el.matches(".msg > b")) { if (txt === ME.prenom) k = me; else if (g) { var mm = g.membres.filter(function(x){ return x[0] === txt; })[0]; if (mm) k = key(mm); } }
     else if (txt === me) k = me;
-    else if (MP_NAME_RX.test(txt)) k = txt;
+    else k = MP_KEYOF(txt);
     if (!k) return;
     var slug = k === me ? "moi" : MP_SLUG(k); if (slug !== "moi") MP_SEEN[slug] = k;
     var a = document.createElement("a"); a.className = "mlink"; a.href = "#membre-" + slug; a.dataset.member = slug; a.title = MP_T().see(k);
