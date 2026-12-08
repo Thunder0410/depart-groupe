@@ -13,7 +13,7 @@ Le site garde le même code. Tant que la constante `LIVE` de `sports/build.py` e
 - Favoris et évités (privés). Une sortie où quelqu'un t'évite ne t'est plus proposée, sans dire qui.
 - Avis anonymes après une sortie terminée (14 jours max, seulement entre membres de la sortie) et note de confiance calculée par la base (règles de la fiche, version de test).
 - Défis (rassembleurs du mois, coupe des communes), parrainage (lien personnel `?ref=`), RDV habituels proposés puis validés par l'admin, signalement de profil.
-- Espace admin : vrais chiffres, file « À modérer » (signalements regroupés par membre, contestations), fiche de modération (effacer un contenu, avertir, bloquer un champ, suspendre, lever), RDV et clubs à valider. La projection financière reste.
+- Espace admin : vrais chiffres, file « À modérer » (signalements regroupés par membre, contestations), fiche de modération (effacer un contenu, avertir, bloquer un champ, suspendre, lever), mots interdits (liste appliquée par la base : la liste de départ est un fichier privé de l'exploitant, à coller dans « Importer une liste » ; elle n'est pas dans ce dépôt public), RDV et clubs à valider. La projection financière reste.
 - Plus : offert à tous pendant la phase de test (GitHub Pages n'autorise pas la vente).
 - Téléchargement de ses données et suppression du compte (tout est effacé).
 

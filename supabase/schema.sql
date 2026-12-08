@@ -2635,6 +2635,232 @@ end $$;
 revoke all on function public.sg_mod_contest(bigint, text) from public, anon;
 grant execute on function public.sg_mod_contest(bigint, text) to authenticated;
 
+-- ---------- Liste noire de mots (09/12/2026) ----------
+-- L'équipe tient la liste dans l'Espace admin (lisible d'elle seule). La base vérifie chaque texte écrit par un membre :
+-- prénom, nom, « Comment me reconnaître », titre, point et adresse de RDV d'un groupe, messages, RDV habituels, légendes.
+--  * « bloquer » : l'enregistrement est refusé (le mot n'est jamais cité au membre, pour ne pas apprendre à contourner) ;
+--  * « surveiller » : le texte est accepté et un signalement automatique arrive dans la file « À modérer ».
+-- Aucune sanction automatique : une personne de l'équipe décide toujours (fiche de modération).
+-- Avant comparaison : minuscules, sans accents, chiffres et symboles ramenés aux lettres (0→o, 1→i, 3→e, 4→a, 5→s, 7→t, @→a, $→s),
+-- lettres répétées réduites (« ziiizi » → « zizi »), lettres isolées recollées (« z.i.z.i » → « zizi »). Mots entiers seulement
+-- (« con » ne bloque pas « contre »), sauf les termes marqués « aussi dans un mot ». Le reste (périphrases) relève des signalements.
+-- La liste de départ n'est pas dans ce dépôt public : l'équipe la colle dans l'Espace admin (« Importer »).
+create table if not exists public.banned_words (
+  id         bigint generated always as identity primary key,
+  term       text not null check (char_length(term) between 2 and 60),
+  norm       text not null unique,
+  level      text not null default 'block' check (level in ('block','watch')),
+  inside     boolean not null default false,
+  created_at timestamptz not null default now()
+);
+alter table public.banned_words enable row level security;
+revoke all on public.banned_words from anon, authenticated;
+
+alter table public.moderation_log drop constraint if exists moderation_log_action_check;
+alter table public.moderation_log add constraint moderation_log_action_check
+  check (action in ('erase','lock','warn','suspend','lift','dismiss','contest','uphold','revert','words'));
+
+create or replace function public.sg_norm(p text) returns text
+language sql immutable set search_path = public as $$
+  select ' ' || btrim(regexp_replace(regexp_replace(regexp_replace(
+           translate(translate(lower(coalesce(p, '')),
+             'àáâãäåāăąçćčďèéêëēėęěìíîïīįłñńňòóôõöøōőœùúûüūůűÿýžźżšśşßæ',
+             'aaaaaaaaacccdeeeeeeeeiiiiiilnnnooooooooouuuuuuuyyzzzssssa'),
+             '0134578@$€!|', 'oieastbaseii'),
+           '[^a-z]+', ' ', 'g'), '([a-z])\1+', '\1', 'g'), ' +', ' ', 'g')) || ' '
+$$;
+-- Même texte, lettres isolées recollées : « z i z i » → « zizi »
+create or replace function public.sg_norm_join(p text) returns text
+language sql immutable set search_path = public as $$
+  select regexp_replace(public.sg_norm(p), '(?<= [a-z]) (?=[a-z] )', '', 'g')
+$$;
+
+-- Premier mot de la liste trouvé dans un texte (« bloquer » avant « surveiller »)
+create or replace function public.sg_word_hit(p text, out level text, out term text)
+language sql stable security definer set search_path = public as $$
+  with t as (select public.sg_norm(p) a, public.sg_norm_join(p) c)
+  select w.level, w.term from public.banned_words w, t
+   where coalesce(btrim(p), '') <> ''
+     and (position(w.norm in t.a) > 0 or position(w.norm in t.c) > 0
+          or (w.inside and position(replace(btrim(w.norm), ' ', '') in replace(t.a, ' ', '')) > 0))
+   order by (w.level = 'block') desc, w.id limit 1
+$$;
+revoke all on function public.sg_word_hit(text) from public, anon, authenticated;
+revoke all on function public.sg_norm(text), public.sg_norm_join(text) from public, anon;
+
+-- Signalement automatique (mot à surveiller) : visible de l'équipe seule, jamais du membre lui-même
+create or replace function public.sg_word_flag(p_user uuid, p_item text, p_ref text, p_term text) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if p_user is null or exists (select 1 from public.reports where reporter = p_user and target = p_user and status = 'open' and item = p_item and ref = coalesce(p_ref, '')) then return; end if;
+  perform set_config('sg.auto_report', '1', true);
+  insert into public.reports (reporter, target, item, motif, reason, ref)
+  values (p_user, p_user, p_item, 'obscene', left('Automatique : mot à surveiller « ' || p_term || ' »', 500), coalesce(p_ref, ''));
+  perform set_config('sg.auto_report', '', true);
+end $$;
+revoke all on function public.sg_word_flag(uuid, text, text, text) from public, anon, authenticated;
+
+create or replace function public.sg_check_report() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if coalesce(current_setting('sg.auto_report', true), '') = '1' then   -- signalement automatique de la liste noire (sg_word_flag)
+    new.status := 'open'; new.created_at := now(); new.decided_at := null; new.reporter_seen := true; return new; end if;
+  new.reporter := auth.uid(); new.status := 'open'; new.created_at := now(); new.decided_at := null; new.reporter_seen := false;
+  new.ref := left(coalesce(new.ref, ''), 60);
+  if new.reporter = new.target then raise exception 'Signalement impossible' using errcode = 'check_violation'; end if;
+  if (select count(*) from public.reports where reporter = new.reporter and created_at > now() - interval '1 day') >= 10 then
+    raise exception 'Trop de signalements aujourd''hui' using errcode = 'check_violation'; end if;
+  return new;
+end $$;
+drop policy if exists "signalements : équipe" on public.reports;
+create policy "signalements : équipe" on public.reports for select to authenticated using (public.is_admin() or (reporter = auth.uid() and reporter <> target));
+
+-- Contrôle des textes : avant l'écriture (bloquer), après l'écriture (surveiller → signalement automatique)
+create or replace function public.sg_words_guard() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare f text[] := '{}'; it text[] := '{}'; v_user uuid; v_ref text := ''; h record; i int;
+begin
+  if coalesce(current_setting('sg.sys', true), '') = '1' or public.is_admin() then return new; end if;
+  if not exists (select 1 from public.banned_words) then return new; end if;
+  if tg_table_name = 'profiles' then
+    v_user := new.id;
+    if tg_op = 'INSERT' or new.prenom is distinct from old.prenom then f := f || new.prenom; it := it || 'prenom'::text; end if;
+  elsif tg_table_name = 'private_profiles' then
+    v_user := new.id;
+    if tg_op = 'INSERT' or new.nom is distinct from old.nom then f := f || new.nom; it := it || 'prenom'::text; end if;
+    if tg_op = 'INSERT' or (new.settings->>'look') is distinct from (old.settings->>'look') then f := f || coalesce(new.settings->>'look', ''); it := it || 'look'::text; end if;
+  elsif tg_table_name = 'rides' then
+    v_user := new.leader; v_ref := new.id::text;
+    if tg_op = 'INSERT' or (new.nom, new.rdv, new.adr) is distinct from (old.nom, old.rdv, old.adr) then
+      f := f || new.nom || new.rdv || new.adr; it := it || array['groupe','groupe','groupe']; end if;
+  elsif tg_table_name = 'messages' then
+    v_user := new.user_id; v_ref := new.ride_id::text; f := array[new.body]; it := array['message'];
+  elsif tg_table_name = 'rdv_spots' then
+    v_user := new.author; f := array[new.ville, new.spot]; it := array['autre','autre'];
+  elsif tg_table_name = 'photo_contest' then
+    v_user := new.user_id;
+    if tg_op = 'INSERT' or new.caption is distinct from old.caption then f := array[new.caption]; it := array['autre']; end if;
+  end if;
+  for i in 1 .. coalesce(array_length(f, 1), 0) loop
+    select * into h from public.sg_word_hit(f[i]);
+    if h.level is null then continue; end if;
+    if tg_when = 'BEFORE' then
+      -- inscription (pas encore de session) : jamais bloquée, elle passe en signalement automatique (après l'écriture)
+      if h.level = 'block' and auth.uid() is not null then
+        raise exception 'SG_WORD : ce texte contient un mot qui n''est pas accepté' using errcode = 'check_violation'; end if;
+    else
+      perform public.sg_word_flag(v_user, it[i], v_ref, h.term);
+    end if;
+  end loop;
+  return new;
+end $$;
+do $$ declare t text; begin
+  foreach t in array array['profiles','private_profiles','rides','messages','rdv_spots','photo_contest'] loop
+    execute format('drop trigger if exists sg_words_before on public.%I', t);
+    execute format('create trigger sg_words_before before insert or update on public.%I for each row execute function public.sg_words_guard()', t);
+    execute format('drop trigger if exists sg_words_after on public.%I', t);
+    execute format('create trigger sg_words_after after insert or update on public.%I for each row execute function public.sg_words_guard()', t);
+  end loop;
+end $$;
+
+-- Équipe : lire, ajouter, retirer, importer, tester, chercher dans l'existant
+create or replace function public.sg_words() returns setof public.banned_words
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if auth.uid() is null or not public.is_admin() then raise exception 'Réservé à l''équipe' using errcode = 'insufficient_privilege'; end if;
+  return query select * from public.banned_words order by level, term;
+end $$;
+revoke all on function public.sg_words() from public, anon;
+grant execute on function public.sg_words() to authenticated;
+
+create or replace function public.sg_word_set(p_term text, p_level text default 'block', p_inside boolean default false) returns bigint
+language plpgsql security definer set search_path = public as $$
+declare t text := btrim(coalesce(p_term, '')); n text := public.sg_norm(p_term); v bigint;
+begin
+  if auth.uid() is null or not public.is_admin() then raise exception 'Réservé à l''équipe' using errcode = 'insufficient_privilege'; end if;
+  if char_length(t) not between 2 and 60 or char_length(btrim(n)) < 2 then raise exception 'Terme de 2 à 60 caractères (lettres)' using errcode = 'check_violation'; end if;
+  if p_level not in ('block','watch') then raise exception 'Niveau inconnu' using errcode = 'check_violation'; end if;
+  insert into public.banned_words (term, norm, level, inside) values (t, n, p_level, coalesce(p_inside, false))
+  on conflict (norm) do update set level = excluded.level, inside = excluded.inside returning id into v;
+  insert into public.moderation_log (admin_id, action, item, note) values (auth.uid(), 'words', p_level, left('Ajout ou changement : ' || t, 500));
+  return v;
+end $$;
+revoke all on function public.sg_word_set(text, text, boolean) from public, anon;
+grant execute on function public.sg_word_set(text, text, boolean) to authenticated;
+
+create or replace function public.sg_word_del(p_id bigint) returns void
+language plpgsql security definer set search_path = public as $$
+declare t text;
+begin
+  if auth.uid() is null or not public.is_admin() then raise exception 'Réservé à l''équipe' using errcode = 'insufficient_privilege'; end if;
+  delete from public.banned_words where id = p_id returning term into t;
+  if t is not null then insert into public.moderation_log (admin_id, action, note) values (auth.uid(), 'words', left('Retrait : ' || t, 500)); end if;
+end $$;
+revoke all on function public.sg_word_del(bigint) from public, anon;
+grant execute on function public.sg_word_del(bigint) to authenticated;
+
+-- Importer une liste : un terme par ligne ; « [bloquer] » ou « [surveiller] » change le niveau des lignes suivantes ;
+-- « * » à la fin d'un terme = aussi à l'intérieur d'un mot ; lignes vides et « # … » ignorées. Renvoie le nombre de termes lus.
+create or replace function public.sg_words_import(p_text text) returns int
+language plpgsql security definer set search_path = public as $$
+declare l text; lv text := 'block'; n int := 0; ins boolean;
+begin
+  if auth.uid() is null or not public.is_admin() then raise exception 'Réservé à l''équipe' using errcode = 'insufficient_privilege'; end if;
+  if char_length(coalesce(p_text, '')) > 50000 then raise exception 'Liste trop longue (50 000 caractères au plus)' using errcode = 'check_violation'; end if;
+  foreach l in array regexp_split_to_array(coalesce(p_text, ''), E'\\r?\\n') loop
+    l := btrim(l);
+    if l = '' or left(l, 1) = '#' then continue; end if;
+    if lower(l) = '[bloquer]' then lv := 'block'; continue; end if;
+    if lower(l) = '[surveiller]' then lv := 'watch'; continue; end if;
+    ins := right(l, 1) = '*'; if ins then l := btrim(left(l, -1)); end if;
+    if char_length(l) not between 2 and 60 or char_length(btrim(public.sg_norm(l))) < 2 then continue; end if;
+    insert into public.banned_words (term, norm, level, inside) values (l, public.sg_norm(l), lv, ins)
+    on conflict (norm) do update set level = excluded.level, inside = excluded.inside;
+    n := n + 1;
+  end loop;
+  insert into public.moderation_log (admin_id, action, note) values (auth.uid(), 'words', 'Import : ' || n || ' termes');
+  return n;
+end $$;
+revoke all on function public.sg_words_import(text) from public, anon;
+grant execute on function public.sg_words_import(text) to authenticated;
+
+-- Tester une phrase (faux positifs) : niveau et terme trouvés, sans rien enregistrer
+create or replace function public.sg_words_test(p_text text) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare h record;
+begin
+  if auth.uid() is null or not public.is_admin() then raise exception 'Réservé à l''équipe' using errcode = 'insufficient_privilege'; end if;
+  select * into h from public.sg_word_hit(left(p_text, 1000));
+  return jsonb_build_object('level', h.level, 'term', h.term, 'norm', btrim(public.sg_norm(left(p_text, 1000))));
+end $$;
+revoke all on function public.sg_words_test(text) from public, anon;
+grant execute on function public.sg_words_test(text) to authenticated;
+
+-- Chercher dans l'existant : profils, groupes récents, RDV habituels, légendes (pas les messages : pas de lecture systématique
+-- des conversations ; elles s'effacent 30 jours après la sortie). Rien n'est effacé : l'équipe décide sur la fiche.
+create or replace function public.sg_words_scan() returns table (user_id uuid, who text, field text, excerpt text, term text)
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if auth.uid() is null or not public.is_admin() then raise exception 'Réservé à l''équipe' using errcode = 'insufficient_privilege'; end if;
+  return query
+  with src as (
+    select p.id as uid, 'prénom'::text as fld, p.prenom as txt from public.profiles p
+    union all select f.id, 'nom', f.nom from public.private_profiles f where f.nom <> ''
+    union all select f.id, '« Comment me reconnaître »', f.settings->>'look' from public.private_profiles f where coalesce(f.settings->>'look', '') <> ''
+    union all select r.leader, 'groupe du ' || to_char(r.jour, 'DD/MM'), concat_ws(' · ', nullif(r.nom, ''), nullif(r.rdv, ''), nullif(r.adr, '')) from public.rides r
+      where r.jour >= public.sg_today() - 30 and (r.nom <> '' or r.rdv <> '' or r.adr <> '')
+    union all select s.author, 'RDV habituel', s.ville || ' · ' || s.spot from public.rdv_spots s
+    union all select c.user_id, 'légende du défi photo', c.caption from public.photo_contest c where c.caption <> '')
+  select s.uid, p.prenom || ' ' || p.initiale, s.fld, left(s.txt, 160), h.term
+    from src s join public.profiles p on p.id = s.uid
+    cross join lateral public.sg_word_hit(s.txt) h
+   where h.term is not null
+   order by p.prenom, s.fld
+   limit 200;
+end $$;
+revoke all on function public.sg_words_scan() from public, anon;
+grant execute on function public.sg_words_scan() to authenticated;
+
 -- ---------- Toi, administrateur ---------------------------------------------------------
 -- Après t'être inscrit sur le site, relance seulement cette ligne en remplaçant l'adresse :
 -- update public.profiles set is_admin = true where id = (select id from auth.users where email = 'ton-adresse@exemple.be');

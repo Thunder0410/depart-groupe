@@ -310,3 +310,4 @@ h2.sg-rv-sec{font-size:17px}
 .mod-form{display:flex;flex-direction:column;gap:8px;padding:10px;border:1px solid var(--line);border-radius:10px}
 .mod-photo img{width:96px;height:96px;border-radius:50%;object-fit:cover;background:var(--line)}
 .mod-q .q-row .row{flex-wrap:wrap}
+.mod-wt input[type=text]{flex:1;min-width:12em}

@@ -118,6 +118,12 @@ Demande de l'exploitant : traiter un signalement directement sur la fiche du mem
 | L'équipe voit et efface une photo de profil pour la modérer | politiques `sg avatars lire` / `supprimer` (`is_admin()`) | `e2e-moderation.js` |
 | Textes des membres affichés comme du texte dans la fiche et les encarts | `esc()` partout | `e2e-moderation.js` (texte piégé `<img onerror>`) |
 
+| Liste noire de mots appliquée par la base sur prénom, nom, « Comment me reconnaître », groupes, messages, RDV habituels, légendes ; mot jamais cité au membre ; inscription jamais bloquée (signalement automatique) | `banned_words`, `sg_words_guard()` (avant : bloquer ; après : surveiller), `sg_norm()` | `OK 23b` à `23d`, `e2e-mots-interdits.js` |
+| Liste illisible et non modifiable par un membre, ni testable mot par mot ; signalement automatique invisible du membre visé | `sg_words*()` réservées à l'équipe, politique « signalements : équipe » (`reporter <> target`) | `OK 23a`, `23c` |
+| Changements de la liste inscrits au journal | `moderation_log` (action `words`) | `OK 23f` |
+
+Liste noire : elle n'arrête pas une personne décidée (périphrases, fautes volontaires, autre langue) ; elle réduit le gros du bruit, les signalements restent le vrai filet. Faux positifs limités par les mots entiers, le niveau « surveiller » pour les mots à double sens (bite, dick, kanker, bâtard…) et le bouton « Tester une phrase ». La liste de départ n'est pas dans le dépôt (public) : fichier privé de l'exploitant, importé dans l'Espace admin. La recherche dans l'existant ne lit pas les messages.
+
 Limites connues : une seule personne modère pendant le test et répond aussi aux contestations de ses propres décisions
 (admis pour une petite structure, DSA art. 19 ; un deuxième admin est recommandé avant le lancement public). La fiche
 montre les messages signalés, pas la messagerie entière. Aucune image n'est analysée automatiquement (décision du 30/11).
