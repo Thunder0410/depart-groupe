@@ -56,9 +56,13 @@ revoke all on function public.sg_aal_ok() from public;
 grant execute on function public.sg_aal_ok() to anon, authenticated;
 
 -- L'équipe aussi : pas de droits d'admin sans le code quand la 2FA est active
+-- Double authentification OBLIGATOIRE pour l'équipe (décision de Martin, 08/12/2026) : un compte admin n'a ses droits
+-- que dans une session ouverte avec le code (aal2). Un mot de passe volé ne donne donc jamais les pouvoirs de modération.
+-- Seule exception : la base de test locale (outils/test-mode-test/bootstrap.sql) règle sg.admin_2fa = 'off' ; aucune API ne peut le changer.
 create or replace function public.is_admin() returns boolean
 language sql stable security definer set search_path = public as $$
   select coalesce((select is_admin from public.profiles where id = auth.uid()), false) and public.sg_aal_ok()
+     and (coalesce(auth.jwt()->>'aal', 'aal1') = 'aal2' or coalesce(current_setting('sg.admin_2fa', true), '') = 'off')
 $$;
 
 -- Membres fictifs de démonstration (supabase/demo-fictifs.sql) : listés ici, visibles des seuls admins.
@@ -751,7 +755,7 @@ begin
     'places', coalesce((select jsonb_agg(x) from (select lieu as l, count(*) as n from public.rides where not cancelled group by lieu order by 2 desc limit 5) x), '[]'::jsonb),
     'sports', coalesce((select jsonb_agg(x) from (select sport as s, count(*) as n from public.rides where not cancelled group by sport order by 2 desc) x), '[]'::jsonb),
     'reports', coalesce((select jsonb_agg(x order by x.created_at) from (
-        select r.id, r.reason, r.created_at, p.prenom || ' ' || p.initiale as who, q.prenom || ' ' || q.initiale as by
+        select r.id, r.reason, r.created_at, p.prenom || ' ' || p.initiale as who, q.prenom || ' ' || q.initiale as by, r.target, r.item, r.motif
           from public.reports r join public.profiles p on p.id = r.target left join public.profiles q on q.id = r.reporter
          where r.status = 'open') x), '[]'::jsonb),
     'flags', coalesce((select jsonb_agg(x) from (
@@ -971,7 +975,8 @@ create policy "sg avatars lire" on storage.objects for select to authenticated u
   bucket_id = 'avatars' and (
     (storage.foldername(name))[1] = auth.uid()::text
     or exists (select 1 from public.profiles p where p.id::text = (storage.foldername(name))[1]
-               and p.photo_vis < 2 and public.sg_met(p.id, auth.uid()))));
+               and p.photo_vis < 2 and public.sg_met(p.id, auth.uid()))
+    or public.is_admin()));   -- l'équipe voit une photo pour la modérer (fiche de modération, 08/12/2026)
 update public.profiles set photo_vis = 1 where photo_vis = 0;
 alter table public.profiles alter column photo_vis set default 1;
 create policy "sg avatars ajouter" on storage.objects for insert to authenticated
@@ -979,7 +984,7 @@ create policy "sg avatars ajouter" on storage.objects for insert to authenticate
 create policy "sg avatars remplacer" on storage.objects for update to authenticated
   using (bucket_id = 'avatars' and (storage.foldername(name))[1] = auth.uid()::text);
 create policy "sg avatars supprimer" on storage.objects for delete to authenticated
-  using (bucket_id = 'avatars' and (storage.foldername(name))[1] = auth.uid()::text);
+  using (bucket_id = 'avatars' and ((storage.foldername(name))[1] = auth.uid()::text or public.is_admin()));
 
 -- ---------- Maillot (Plus), stories de sortie, défi photo du mois ----------------------
 -- Maillot : deux couleurs et un motif, affiché à côté du prénom (gris uni sans Plus).
@@ -1490,7 +1495,11 @@ begin
    where (to_date(month || '-01', 'YYYY-MM-DD') + interval '1 month') < now() - case when winner then interval '12 months' else interval '3 months' end;
   get diagnostics n_photo = row_count;
   -- pauses anti-robots : levées par l'équipe, sinon effacées au bout de 12 mois (l'équipe décide avant : lever ou supprimer le compte)
-  delete from public.account_holds where created_at < now() - interval '12 months';
+  delete from public.account_holds where created_at < now() - interval '12 months' or until < now();
+  -- modération (08/12/2026) : décisions, contestations, journal et copies des textes retirés 12 mois ; verrous échus
+  delete from public.moderation_decisions where created_at < now() - interval '12 months';
+  delete from public.moderation_log where created_at < now() - interval '12 months';
+  delete from public.field_locks where until < now();
   -- double authentification commencée mais jamais confirmée : effacée après 1 jour (le secret part avec)
   delete from auth.mfa_factors where status::text = 'unverified' and created_at < now() - interval '1 day';
   -- comptes sans connexion depuis 3 ans (la photo éventuelle est à effacer du stockage par l'équipe)
@@ -1875,7 +1884,7 @@ begin
   if u is null or public.is_admin() then return; end if;   -- éditeur SQL, fonctions système, équipe
   if not exists (select 1 from auth.users x where x.id = u and x.email_confirmed_at is not null) then
     raise exception 'SG_MAIL : confirme d''abord ton adresse e-mail (lien reçu à l''inscription)' using errcode = 'check_violation'; end if;
-  select reason into h from public.account_holds where user_id = u;
+  select reason into h from public.account_holds where user_id = u and (until is null or until > now());
   if h is not null then
     raise exception 'SG_HOLD : compte en pause (%) en attendant l''équipe', h using errcode = 'check_violation'; end if;
   if p_kind = 'write' then return; end if;
@@ -2172,6 +2181,365 @@ language sql stable security definer set search_path = public as $$
 $$;
 revoke all on function public.sg_find_members(text) from public, anon;
 grant execute on function public.sg_find_members(text) to authenticated;
+
+-- ---------- Modération : signalements précis, fiche de modération, décisions motivées, recours (08/12/2026) ----------
+-- Règles (CGU art. 7 et 11, DSA art. 16, 17, 20 et 23) :
+--  * un signalement dit quel élément pose problème (photo, prénom, « Comment me reconnaître », message, groupe…) et pourquoi ;
+--  * seule une personne de l'équipe décide : effacer un contenu, avertir, verrouiller un champ, suspendre, lever ;
+--  * chaque décision est motivée et montrée au membre (moderation_decisions), qui peut la contester une fois ;
+--  * le membre qui a signalé apprend que son signalement a été examiné (sans le détail) ;
+--  * chaque geste est inscrit au journal (moderation_log, ajout seulement), avec une copie du texte retiré, effacés après 12 mois.
+-- Tout passe par les fonctions ci-dessous : aucune de ces tables n'est lisible ni modifiable directement depuis le site.
+alter table public.reports add column if not exists item text not null default 'profil';
+alter table public.reports add column if not exists motif text not null default 'autre';
+alter table public.reports add column if not exists ref text not null default '';
+alter table public.reports add column if not exists decided_at timestamptz;
+alter table public.reports add column if not exists reporter_seen boolean not null default false;
+alter table public.reports drop constraint if exists reports_item_check;
+alter table public.reports add constraint reports_item_check check (item in ('profil','photo','prenom','look','message','groupe','autre'));
+alter table public.reports drop constraint if exists reports_motif_check;
+alter table public.reports add constraint reports_motif_check check (motif in ('obscene','haine','harcelement','image','faux','pub','danger','autre'));
+alter table public.reports drop constraint if exists reports_ref_check;
+alter table public.reports add constraint reports_ref_check check (char_length(ref) <= 60);
+-- Le membre qui signale ne choisit ni le statut, ni la date de décision, ni l'accusé de lecture
+revoke update on public.reports from authenticated;
+grant update (status) on public.reports to authenticated;   -- l'équipe seulement (règle « signalements : traiter »)
+
+create or replace function public.sg_check_report() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  new.reporter := auth.uid(); new.status := 'open'; new.created_at := now(); new.decided_at := null; new.reporter_seen := false;
+  new.ref := left(coalesce(new.ref, ''), 60);
+  if new.reporter = new.target then raise exception 'Signalement impossible' using errcode = 'check_violation'; end if;
+  if (select count(*) from public.reports where reporter = new.reporter and created_at > now() - interval '1 day') >= 10 then
+    raise exception 'Trop de signalements aujourd''hui' using errcode = 'check_violation'; end if;
+  return new;
+end $$;
+
+alter table public.account_holds add column if not exists until timestamptz;   -- fin d'une suspension décidée par l'équipe (vide = sans date)
+
+create table if not exists public.field_locks (
+  user_id    uuid not null references public.profiles on delete cascade,
+  field      text not null check (field in ('look','prenom','photo','messages','publier')),
+  until      timestamptz not null,
+  created_at timestamptz not null default now(),
+  primary key (user_id, field)
+);
+create table if not exists public.moderation_decisions (
+  id            bigint generated always as identity primary key,
+  user_id       uuid not null references public.profiles on delete cascade,
+  action        text not null check (action in ('erase','lock','warn','suspend','lift')),
+  item          text not null check (item in ('look','prenom','nom','photo','message','groupe','rdv','legende','messages','publier','compte')),
+  motif         text not null check (motif in ('obscene','haine','harcelement','image','faux','pub','danger','autre')),
+  note          text not null default '' check (char_length(note) <= 500),          -- mot de l'équipe, montré au membre
+  until         timestamptz,
+  removed       jsonb check (removed is null or pg_column_size(removed) < 4000),   -- copie du texte retiré : équipe seulement (preuve, annulation)
+  seen_at       timestamptz,
+  appeal        text not null default '' check (char_length(appeal) <= 500),
+  appeal_at     timestamptz,
+  appeal_status text not null default 'none' check (appeal_status in ('none','pending','upheld','reverted')),
+  appeal_reply  text not null default '' check (char_length(appeal_reply) <= 500),
+  created_at    timestamptz not null default now()
+);
+create index if not exists moderation_decisions_user on public.moderation_decisions (user_id, created_at desc);
+create table if not exists public.moderation_log (
+  id          bigint generated always as identity primary key,
+  admin_id    uuid references public.profiles on delete set null,     -- vide : geste du membre (contestation)
+  target      uuid references public.profiles on delete set null,
+  action      text not null check (action in ('erase','lock','warn','suspend','lift','dismiss','contest','uphold','revert')),
+  item        text not null default 'compte',
+  motif       text not null default 'autre',
+  note        text not null default '' check (char_length(note) <= 500),
+  removed     jsonb check (removed is null or pg_column_size(removed) < 4000),
+  until       timestamptz,
+  decision_id bigint,
+  reports     int not null default 0,
+  created_at  timestamptz not null default now()
+);
+alter table public.field_locks enable row level security;
+alter table public.moderation_decisions enable row level security;
+alter table public.moderation_log enable row level security;
+revoke all on public.field_locks, public.moderation_decisions, public.moderation_log from anon, authenticated;
+-- Le journal ne se corrige pas : même l'éditeur SQL doit passer par la purge des 12 mois pour l'effacer
+create or replace function public.sg_log_frozen() returns trigger
+language plpgsql set search_path = public as $$
+begin
+  if tg_op = 'UPDATE' then
+    -- seule exception : un compte supprimé (le membre ou l'admin) laisse la ligne, sans le lien vers lui
+    if (new.target is null or new.target = old.target) and (new.admin_id is null or new.admin_id = old.admin_id)
+       and (new.id, new.action, new.item, new.motif, new.note, new.removed, new.until, new.decision_id, new.reports, new.created_at)
+           is not distinct from (old.id, old.action, old.item, old.motif, old.note, old.removed, old.until, old.decision_id, old.reports, old.created_at) then
+      return new; end if;
+    raise exception 'Journal de modération : aucune modification' using errcode = 'insufficient_privilege'; end if;
+  if old.created_at > now() - interval '12 months' then
+    raise exception 'Journal de modération : effacé seulement après 12 mois' using errcode = 'insufficient_privilege'; end if;
+  return old;
+end $$;
+drop trigger if exists sg_log_frozen on public.moderation_log;
+create trigger sg_log_frozen before update or delete on public.moderation_log for each row execute function public.sg_log_frozen();
+
+-- Champ verrouillé par l'équipe pour le membre connecté ? (date de fin, ou vide)
+create or replace function public.sg_locked(p_field text) returns timestamptz
+language sql stable security definer set search_path = public as $$
+  select max(until) from public.field_locks where user_id = auth.uid() and field = p_field and until > now()
+$$;
+revoke all on function public.sg_locked(text) from public, anon, authenticated;
+create or replace function public.sg_lock_raise(p_field text) returns void
+language plpgsql stable security definer set search_path = public as $$
+declare u timestamptz;
+begin
+  if auth.uid() is null or public.is_admin() then return; end if;
+  u := public.sg_locked(p_field);
+  if u is not null then
+    raise exception 'SG_LOCK_% : verrouillé par l''équipe jusqu''au %', upper(p_field), to_char(u at time zone 'Europe/Brussels', 'YYYY-MM-DD') using errcode = 'check_violation'; end if;
+end $$;
+revoke all on function public.sg_lock_raise(text) from public, anon, authenticated;
+
+-- Verrous appliqués par la base : « Comment me reconnaître » et nom, prénom, photo, messages, publier (groupes et RDV habituels)
+create or replace function public.sg_lock_private() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if coalesce(new.settings->>'look', '') <> '' and coalesce(new.settings->>'look', '') is distinct from coalesce(old.settings->>'look', '') then perform public.sg_lock_raise('look'); end if;
+  if new.nom is distinct from old.nom and new.nom <> '' then perform public.sg_lock_raise('prenom'); end if;
+  return new;
+end $$;
+drop trigger if exists sg_lock_private on public.private_profiles;
+create trigger sg_lock_private before update on public.private_profiles for each row execute function public.sg_lock_private();
+create or replace function public.sg_lock_profile() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if new.prenom is distinct from old.prenom then perform public.sg_lock_raise('prenom'); end if;
+  if new.photo_path is not null and new.photo_path is distinct from old.photo_path then perform public.sg_lock_raise('photo'); end if;
+  return new;
+end $$;
+drop trigger if exists sg_lock_profile on public.profiles;
+create trigger sg_lock_profile before update on public.profiles for each row execute function public.sg_lock_profile();
+create or replace function public.sg_lock_write() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if tg_table_name = 'messages' then perform public.sg_lock_raise('messages');
+  elsif tg_op = 'INSERT' then perform public.sg_lock_raise('publier');
+  elsif tg_table_name = 'rides' then
+    if (new.nom, new.rdv, new.adr) is distinct from (old.nom, old.rdv, old.adr) then perform public.sg_lock_raise('publier'); end if;
+  end if;
+  return new;
+end $$;
+drop trigger if exists sg_lock_write on public.messages;
+create trigger sg_lock_write before insert on public.messages for each row execute function public.sg_lock_write();
+drop trigger if exists sg_lock_write on public.rides;
+create trigger sg_lock_write before insert or update on public.rides for each row execute function public.sg_lock_write();
+drop trigger if exists sg_lock_write on public.rdv_spots;
+create trigger sg_lock_write before insert on public.rdv_spots for each row execute function public.sg_lock_write();
+
+-- Équipe : file « À modérer » (signalements ouverts regroupés par membre, contestations en attente)
+create or replace function public.sg_mod_queue() returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if auth.uid() is null or not public.is_admin() then raise exception 'Réservé à l''équipe' using errcode = 'insufficient_privilege'; end if;
+  return jsonb_build_object(
+    'reports', coalesce((select jsonb_agg(x order by x.first) from (
+        select r.target as id, p.prenom || ' ' || p.initiale as who, count(distinct r.reporter) as n, min(r.created_at) as first,
+               array_agg(distinct r.item) as items, array_agg(distinct r.motif) as motifs
+          from public.reports r join public.profiles p on p.id = r.target
+         where r.status = 'open' group by r.target, p.prenom, p.initiale) x), '[]'::jsonb),
+    'appeals', coalesce((select jsonb_agg(x order by x.appeal_at) from (
+        select d.id, d.user_id, p.prenom || ' ' || p.initiale as who, d.action, d.item, d.motif, d.note, d.until, d.created_at, d.appeal, d.appeal_at
+          from public.moderation_decisions d join public.profiles p on p.id = d.user_id
+         where d.appeal_status = 'pending') x), '[]'::jsonb));
+end $$;
+revoke all on function public.sg_mod_queue() from public, anon;
+grant execute on function public.sg_mod_queue() to authenticated;
+
+-- Équipe : fiche de modération d'un membre. Tout ce qu'il a publié, y compris ce que seuls ses partenaires voient ;
+-- des messages, seulement ceux des groupes cités dans un signalement (pas de lecture systématique des conversations).
+create or replace function public.sg_mod_member(p_user uuid) returns jsonb
+language plpgsql stable security definer set search_path = public, auth as $$
+declare v jsonb; v_rides uuid[];
+begin
+  if auth.uid() is null or not public.is_admin() then raise exception 'Réservé à l''équipe' using errcode = 'insufficient_privilege'; end if;
+  select coalesce(array_agg(distinct r.ref::uuid), '{}') into v_rides from public.reports r
+   where r.target = p_user and r.item in ('message','groupe') and r.ref ~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$';
+  select jsonb_build_object(
+    'id', p.id, 'prenom', p.prenom, 'initiale', p.initiale, 'nom', f.nom, 'look', coalesce(f.settings->>'look', ''),
+    'photo_path', p.photo_path, 'sports', p.sports, 'created_at', p.created_at, 'is_admin', p.is_admin, 'self', p.id = auth.uid(),
+    'email', (select u.email from auth.users u where u.id = p.id),
+    'hold', (select jsonb_build_object('reason', h.reason, 'note', h.note, 'until', h.until, 'at', h.created_at) from public.account_holds h where h.user_id = p.id),
+    'locks', coalesce((select jsonb_agg(jsonb_build_object('field', l.field, 'until', l.until)) from public.field_locks l where l.user_id = p.id and l.until > now()), '[]'::jsonb),
+    'reports', coalesce((select jsonb_agg(x order by x.created_at desc) from (
+        select r.id, r.item, r.motif, r.reason, r.ref, r.status, r.created_at, q.prenom || ' ' || q.initiale as by,
+               (select coalesce(nullif(g.nom, ''), g.lieu) || ' · ' || to_char(g.jour, 'DD/MM') from public.rides g where g.id::text = r.ref) as ride
+          from public.reports r left join public.profiles q on q.id = r.reporter
+         where r.target = p.id and r.created_at > now() - interval '12 months') x), '[]'::jsonb),
+    'messages', coalesce((select jsonb_agg(x order by x.created_at desc) from (
+        select m.id, m.ride_id, m.body, m.created_at from public.messages m
+         where m.user_id = p.id and m.ride_id = any(v_rides) order by m.created_at desc limit 50) x), '[]'::jsonb),
+    'rides', coalesce((select jsonb_agg(x order by x.jour desc) from (
+        select g.id, g.nom, g.lieu, g.rdv, g.adr, g.jour, g.sport from public.rides g
+         where g.leader = p.id and g.jour >= public.sg_today() - 30 and (g.nom <> '' or g.rdv <> '' or g.adr <> '') order by g.jour desc limit 30) x), '[]'::jsonb),
+    'rdv', coalesce((select jsonb_agg(jsonb_build_object('id', s.id, 'ville', s.ville, 'spot', s.spot, 'approved', s.approved)) from public.rdv_spots s where s.author = p.id), '[]'::jsonb),
+    'captions', coalesce((select jsonb_agg(jsonb_build_object('id', c.id, 'caption', c.caption, 'month', c.month)) from public.photo_contest c where c.user_id = p.id and c.caption <> ''), '[]'::jsonb),
+    'decisions', coalesce((select jsonb_agg(x order by x.created_at desc) from (
+        select d.id, d.action, d.item, d.motif, d.note, d.until, d.removed, d.seen_at, d.appeal, d.appeal_status, d.appeal_reply, d.created_at
+          from public.moderation_decisions d where d.user_id = p.id) x), '[]'::jsonb),
+    'warns', (select count(*) from public.moderation_decisions d where d.user_id = p.id and d.action = 'warn' and d.created_at > now() - interval '12 months'))
+  into v
+  from public.profiles p join public.private_profiles f on f.id = p.id where p.id = p_user;
+  return v;
+end $$;
+revoke all on function public.sg_mod_member(uuid) from public, anon;
+grant execute on function public.sg_mod_member(uuid) to authenticated;
+
+-- Équipe : une décision (une seule fonction, un seul chemin, un seul journal)
+--  erase   : p_item = look | prenom | nom | photo | message (p_ref = id) | groupe (p_ref = id : titre, point et adresse du RDV) | rdv (p_ref) | legende (p_ref)
+--  lock    : p_item = look | prenom | photo | messages | publier, p_days = 7, 30 ou 90
+--  warn    : avertissement motivé, sans autre effet
+--  suspend : pause du compte (p_days = 7 ou 30, 0 = sans date), p_cancel = annuler aussi ses groupes à venir
+--  lift    : lève la suspension et les verrous
+--  dismiss : classe les signalements ouverts sans suite (rien n'est montré au membre signalé)
+create or replace function public.sg_mod_act(p_user uuid, p_action text, p_item text default 'compte', p_motif text default 'autre',
+  p_note text default '', p_ref text default '', p_days int default 0, p_cancel boolean default false)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare v_removed jsonb; v_until timestamptz; v_path text; v_dec bigint; v_n int := 0; v_rows int := 0; v_note text := left(btrim(coalesce(p_note, '')), 500); v_item text := coalesce(p_item, 'compte');
+begin
+  if auth.uid() is null or not public.is_admin() then raise exception 'Réservé à l''équipe' using errcode = 'insufficient_privilege'; end if;
+  if p_user = auth.uid() then raise exception 'Pas sur ton propre compte' using errcode = 'check_violation'; end if;
+  if not exists (select 1 from public.profiles where id = p_user) then raise exception 'Membre introuvable' using errcode = 'check_violation'; end if;
+  if p_action not in ('erase','lock','warn','suspend','lift','dismiss') then raise exception 'Action inconnue' using errcode = 'check_violation'; end if;
+  if p_motif not in ('obscene','haine','harcelement','image','faux','pub','danger','autre') then raise exception 'Motif inconnu' using errcode = 'check_violation'; end if;
+  if p_action in ('warn','suspend') and char_length(v_note) < 5 then raise exception 'Écris la raison montrée au membre' using errcode = 'check_violation'; end if;
+  if p_action = 'erase' then
+    if v_item = 'look' then
+      select jsonb_build_object('look', settings->>'look') into v_removed from public.private_profiles where id = p_user and coalesce(settings->>'look', '') <> '';
+      update public.private_profiles set settings = settings - 'look' where id = p_user and coalesce(settings->>'look', '') <> '';
+    elsif v_item = 'prenom' then
+      select jsonb_build_object('prenom', prenom) into v_removed from public.profiles where id = p_user and prenom <> 'Membre';
+      update public.profiles set prenom = 'Membre' where id = p_user and prenom <> 'Membre';
+    elsif v_item = 'nom' then
+      select jsonb_build_object('nom', nom) into v_removed from public.private_profiles where id = p_user and nom <> '';
+      update public.private_profiles set nom = '' where id = p_user and nom <> '';
+    elsif v_item = 'photo' then
+      select photo_path into v_path from public.profiles where id = p_user and photo_path is not null;
+      update public.profiles set photo_path = null where id = p_user and photo_path is not null;
+      v_removed := jsonb_build_object('photo', true);   -- l'image elle-même n'est pas copiée : seul l'effacement est noté
+    elsif v_item = 'message' then
+      delete from public.messages where id::text = p_ref and user_id = p_user returning jsonb_build_object('message', body, 'ride', ride_id) into v_removed;
+    elsif v_item = 'groupe' then
+      select jsonb_build_object('ride', id, 'nom', nom, 'rdv', rdv, 'adr', adr) into v_removed from public.rides where id::text = p_ref and leader = p_user;
+      update public.rides set nom = '', rdv = '', adr = '' where id::text = p_ref and leader = p_user;
+    elsif v_item = 'rdv' then
+      delete from public.rdv_spots where id::text = p_ref and author = p_user returning jsonb_build_object('rdv', ville || ' · ' || spot) into v_removed;
+    elsif v_item = 'legende' then
+      select jsonb_build_object('legende', caption, 'id', id) into v_removed from public.photo_contest where id::text = p_ref and user_id = p_user and caption <> '';
+      update public.photo_contest set caption = '' where id::text = p_ref and user_id = p_user;
+    else raise exception 'Élément inconnu' using errcode = 'check_violation';
+    end if;
+    get diagnostics v_rows = row_count;
+    if v_rows = 0 or v_removed is null then raise exception 'Rien à effacer (déjà retiré ?)' using errcode = 'check_violation'; end if;
+  elsif p_action = 'lock' then
+    if v_item not in ('look','prenom','photo','messages','publier') then raise exception 'Champ inconnu' using errcode = 'check_violation'; end if;
+    v_until := now() + make_interval(days => case when p_days in (7, 30, 90) then p_days else 30 end);
+    insert into public.field_locks (user_id, field, until) values (p_user, v_item, v_until)
+    on conflict (user_id, field) do update set until = excluded.until, created_at = now();
+  elsif p_action = 'suspend' then
+    v_item := 'compte';
+    v_n := public.sg_admin_hold(p_user, true, left(v_note, 300), coalesce(p_cancel, false));
+    v_until := case when p_days in (7, 30, 90) then now() + make_interval(days => p_days) end;
+    update public.account_holds set until = v_until where user_id = p_user;
+  elsif p_action = 'lift' then
+    v_item := 'compte';
+    delete from public.account_holds where user_id = p_user;
+    delete from public.field_locks where user_id = p_user;
+  else
+    v_item := 'compte';
+  end if;
+  -- Signalements ouverts sur ce membre : examinés (le membre qui a signalé en est informé, sans le détail)
+  update public.reports set status = case when p_action = 'dismiss' then 'dismissed' else 'done' end, decided_at = now()
+   where target = p_user and status = 'open';
+  get diagnostics v_rows = row_count;
+  if p_action <> 'dismiss' then
+    insert into public.moderation_decisions (user_id, action, item, motif, note, until, removed)
+    values (p_user, p_action, v_item, p_motif, v_note, v_until, v_removed) returning id into v_dec;
+  end if;
+  insert into public.moderation_log (admin_id, target, action, item, motif, note, removed, until, decision_id, reports)
+  values (auth.uid(), p_user, p_action, v_item, p_motif, v_note, v_removed, v_until, v_dec, v_rows);
+  return jsonb_build_object('decision', v_dec, 'path', v_path, 'reports', v_rows, 'cancelled', v_n);
+end $$;
+revoke all on function public.sg_mod_act(uuid, text, text, text, text, text, int, boolean) from public, anon;
+grant execute on function public.sg_mod_act(uuid, text, text, text, text, text, int, boolean) to authenticated;
+
+-- Équipe : réponse à une contestation. Maintenir, ou annuler la décision (le texte retiré revient quand c'est possible ;
+-- un message, un RDV habituel ou une photo effacés ne reviennent pas : le membre peut les republier).
+create or replace function public.sg_mod_appeal(p_decision bigint, p_revert boolean, p_reply text default '')
+returns void language plpgsql security definer set search_path = public as $$
+declare d public.moderation_decisions; r jsonb;
+begin
+  if auth.uid() is null or not public.is_admin() then raise exception 'Réservé à l''équipe' using errcode = 'insufficient_privilege'; end if;
+  select * into d from public.moderation_decisions where id = p_decision and appeal_status = 'pending' for update;
+  if d.id is null then raise exception 'Pas de contestation en attente' using errcode = 'check_violation'; end if;
+  if d.user_id = auth.uid() then raise exception 'Pas sur ton propre compte' using errcode = 'check_violation'; end if;
+  if char_length(btrim(coalesce(p_reply, ''))) < 5 then raise exception 'Écris la réponse montrée au membre' using errcode = 'check_violation'; end if;
+  if p_revert then
+    r := coalesce(d.removed, '{}'::jsonb);
+    if d.action = 'erase' then
+      if d.item = 'look' and r ? 'look' then update public.private_profiles set settings = jsonb_set(settings, '{look}', r->'look') where id = d.user_id; end if;
+      if d.item = 'prenom' and r ? 'prenom' then update public.profiles set prenom = r->>'prenom' where id = d.user_id and prenom = 'Membre'; end if;
+      if d.item = 'nom' and r ? 'nom' then update public.private_profiles set nom = r->>'nom' where id = d.user_id and nom = ''; end if;
+      if d.item = 'groupe' and r ? 'ride' then update public.rides set nom = coalesce(r->>'nom', ''), rdv = coalesce(r->>'rdv', ''), adr = coalesce(r->>'adr', '') where id::text = r->>'ride'; end if;
+      if d.item = 'legende' and r ? 'id' then update public.photo_contest set caption = coalesce(r->>'legende', '') where id::text = r->>'id'; end if;
+    elsif d.action = 'lock' then delete from public.field_locks where user_id = d.user_id and field = d.item;
+    elsif d.action = 'suspend' then delete from public.account_holds where user_id = d.user_id and reason = 'admin';
+    end if;
+  end if;
+  update public.moderation_decisions set appeal_status = case when p_revert then 'reverted' else 'upheld' end,
+         appeal_reply = left(btrim(p_reply), 500), seen_at = null where id = d.id;
+  insert into public.moderation_log (admin_id, target, action, item, motif, note, decision_id)
+  values (auth.uid(), d.user_id, case when p_revert then 'revert' else 'uphold' end, d.item, d.motif, left(btrim(p_reply), 500), d.id);
+end $$;
+revoke all on function public.sg_mod_appeal(bigint, boolean, text) from public, anon;
+grant execute on function public.sg_mod_appeal(bigint, boolean, text) to authenticated;
+
+-- Membre : mes décisions de l'équipe (non lues, ou contestation en cours) et la suite de mes signalements.
+-- Jamais la copie du texte retiré ni le nom de qui a signalé.
+create or replace function public.sg_mod_inbox() returns jsonb
+language sql stable security definer set search_path = public as $$
+  select case when auth.uid() is null or not public.sg_aal_ok() then null else jsonb_build_object(
+    'decisions', coalesce((select jsonb_agg(x order by x.created_at) from (
+        select d.id, d.action, d.item, d.motif, d.note, d.until, d.created_at, d.appeal_status, d.appeal_at, d.appeal_reply,
+               d.appeal_status = 'none' and d.action <> 'lift' and d.created_at > now() - interval '6 months' as can_appeal
+          from public.moderation_decisions d
+         where d.user_id = auth.uid() and (d.seen_at is null or d.appeal_status = 'pending')) x), '[]'::jsonb),
+    'reports', coalesce((select jsonb_agg(jsonb_build_object('id', r.id, 'status', r.status, 'created_at', r.created_at) order by r.created_at)
+          from public.reports r where r.reporter = auth.uid() and r.status <> 'open' and not r.reporter_seen), '[]'::jsonb)) end
+$$;
+revoke all on function public.sg_mod_inbox() from public, anon;
+grant execute on function public.sg_mod_inbox() to authenticated;
+
+create or replace function public.sg_mod_seen(p_kind text, p_id bigint) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is null or not public.sg_aal_ok() then raise exception 'Non connecté' using errcode = 'insufficient_privilege'; end if;
+  if p_kind = 'decision' then update public.moderation_decisions set seen_at = now() where id = p_id and user_id = auth.uid();
+  elsif p_kind = 'report' then update public.reports set reporter_seen = true where id = p_id and reporter = auth.uid();
+  end if;
+end $$;
+revoke all on function public.sg_mod_seen(text, bigint) from public, anon;
+grant execute on function public.sg_mod_seen(text, bigint) to authenticated;
+
+-- Membre : contester une décision (une fois, dans les 6 mois, 5 à 500 caractères). Une personne de l'équipe répond.
+create or replace function public.sg_mod_contest(p_decision bigint, p_text text) returns void
+language plpgsql security definer set search_path = public as $$
+declare d public.moderation_decisions; t text := left(btrim(coalesce(p_text, '')), 500);
+begin
+  if auth.uid() is null or not public.sg_aal_ok() then raise exception 'Non connecté' using errcode = 'insufficient_privilege'; end if;
+  if char_length(t) < 5 then raise exception 'SG_APPEAL_SHORT : explique en quelques mots' using errcode = 'check_violation'; end if;
+  select * into d from public.moderation_decisions where id = p_decision and user_id = auth.uid() for update;
+  if d.id is null or d.appeal_status <> 'none' or d.action = 'lift' or d.created_at < now() - interval '6 months' then
+    raise exception 'SG_APPEAL_DONE : cette décision ne peut plus être contestée' using errcode = 'check_violation'; end if;
+  update public.moderation_decisions set appeal = t, appeal_at = now(), appeal_status = 'pending', seen_at = now() where id = d.id;
+  insert into public.moderation_log (admin_id, target, action, item, motif, note, decision_id) values (null, auth.uid(), 'contest', d.item, d.motif, t, d.id);
+end $$;
+revoke all on function public.sg_mod_contest(bigint, text) from public, anon;
+grant execute on function public.sg_mod_contest(bigint, text) to authenticated;
 
 -- ---------- Toi, administrateur ---------------------------------------------------------
 -- Après t'être inscrit sur le site, relance seulement cette ligne en remplaçant l'adresse :

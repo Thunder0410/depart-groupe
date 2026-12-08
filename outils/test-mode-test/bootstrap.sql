@@ -22,3 +22,4 @@ create or replace function auth.jwt() returns jsonb language sql stable as $$ se
 grant execute on function auth.jwt() to anon, authenticated;
 create table if not exists auth.mfa_factors (id uuid primary key, user_id uuid not null references auth.users(id) on delete cascade, friendly_name text, factor_type text default 'totp',
   status text not null default 'unverified', secret text, created_at timestamptz default now(), updated_at timestamptz default now());
+alter database postgres set sg.admin_2fa = 'off';   -- tests : la 2FA obligatoire des admins (is_admin) est vérifiée à part dans test-securite-rls.sql

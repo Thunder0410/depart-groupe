@@ -22,7 +22,7 @@ Légende : ✅ fait · 🟡 fait, à compléter par l'exploitant · ⏳ à faire
 | **CDE – renouvellement** | Information avant reconduction, résiliation facile | `cgv.html` art. renouvellement | ✅ |
 | **Clauses abusives** (CDE art. VI.82-84) | Pas d'exonération totale, pas de modification unilatérale libre | CGU art. 12, art. modifications | ✅ (à relire par un avocat) |
 | **Médiation** | Service de médiation pour le consommateur | `cgv.html` | ✅ |
-| **DSA** (règlement 2022/2065) | Point de contact, signalement de contenus, motivation, recours | CGU, `signalement@`, bouton « Signaler » | ✅ (adresse à créer 🟡) |
+| **DSA** (règlement 2022/2065) | Point de contact, signalement précis (art. 16), motivation de chaque décision (art. 17), recours interne (art. 20, appliqué bien que facultatif pour une micro-entreprise, art. 19), sanctions graduées (art. 23), alerte des autorités (art. 18) | CGU art. 7 et 11, `signalement@`, bouton « Signaler » (élément + motif), fiche de modération, encart « Décision de l'équipe » avec « Contester », journal 12 mois (08/12/2026) | ✅ (adresse à créer 🟡) |
 | **Accessibilité** (loi du 2/4/2024, directive 2019/882) | Déclaration, contact | `accessibilite.html` | ✅ (micro-entreprise : obligation allégée) |
 | **Responsabilité des sorties** | Pas d'organisateur pour les sorties entre membres ; avertissements | CGU art. 5-6, 12 | ✅ |
 | **Grand Départ** (Code de la route art. 43bis, arrêtés communaux) | SportsGroup organisateur : RC, information de la commune et de la police, vagues < 50 | CGU art. 5 bis | ⏳ assurance et démarches avant le premier événement |
