@@ -2700,6 +2700,7 @@ var SG_INVCANDS = null;
       cT:"Contester la décision", cLead:"Explique pourquoi la décision te semble injuste ou erronée. Une personne de l'équipe relit la décision et te répond ici.", cLab:"Ton explication (5 à 500 caractères)", cSend:"Envoyer", cSent:"Contestation envoyée. L'équipe te répond ici.",
       sT:"Ton signalement", sDone:function(d){ return "Ton signalement du " + d + " a été examiné : l'équipe a pris une mesure. Merci."; }, sDismiss:function(d){ return "Ton signalement du " + d + " a été examiné : l'équipe n'a pas trouvé de règle enfreinte et l'a classé."; },
       lock:function(d){ return "L'équipe a bloqué cette modification jusqu'au " + d + ". La raison est sur ton accueil, où tu peux la contester."; }, short:"Explique en quelques mots (5 caractères au moins).", done:"Cette décision ne peut plus être contestée.",
+      word:function(m){ return "Ce texte contient un mot qui n'est pas accepté sur SportsGroup. Reformule-le. C'est une erreur ? Écris à " + m + "."; },
       a2fT:"Active la double authentification", a2f:"Les droits d'administration ne s'ouvrent que dans une session protégée par un code à 6 chiffres (application d'authentification). Un mot de passe volé ne suffit donc jamais à modérer le site.", a2fBtn:"Activer maintenant", a2fAsk:"Tu as déjà la double authentification : reconnecte-toi en donnant ton code."},
     nl:{rT:"Melden", rLead:"Wat is het probleem? Alleen het team leest je melding; de persoon hoort niet wie ze deed.", rWhat:"Welk onderdeel?", rWhy:"Waarom?",
       rTxt:"Toelichting (optioneel)", rSend:"Melding versturen", rCancel:"Annuleren", rNeed:"Kies het onderdeel en de reden.",
@@ -2714,7 +2715,7 @@ var SG_INVCANDS = null;
       dCourt:"Je kunt je ook wenden tot een erkend orgaan voor buitengerechtelijke geschillenbeslechting of tot de rechter.",
       cT:"De beslissing betwisten", cLead:"Leg uit waarom de beslissing je onterecht of fout lijkt. Iemand van het team herbekijkt ze en antwoordt je hier.", cLab:"Je uitleg (5 tot 500 tekens)", cSend:"Versturen", cSent:"Bezwaar verstuurd. Het team antwoordt je hier.",
       sT:"Je melding", sDone:function(d){ return "Je melding van " + d + " is bekeken: het team heeft maatregelen genomen. Bedankt."; }, sDismiss:function(d){ return "Je melding van " + d + " is bekeken: het team vond geen overtreden regel en heeft ze afgesloten."; },
-      lock:function(d){ return "Het team heeft deze wijziging geblokkeerd tot " + d + ". De reden staat op je startpagina, waar je ze kunt betwisten."; }, short:"Leg het in een paar woorden uit (minstens 5 tekens).", done:"Deze beslissing kan niet meer betwist worden."},
+      word:function(m){ return "Deze tekst bevat een woord dat niet aanvaard wordt op SportsGroup. Formuleer het anders. Een vergissing? Schrijf naar " + m + "."; }, lock:function(d){ return "Het team heeft deze wijziging geblokkeerd tot " + d + ". De reden staat op je startpagina, waar je ze kunt betwisten."; }, short:"Leg het in een paar woorden uit (minstens 5 tekens).", done:"Deze beslissing kan niet meer betwist worden."},
     en:{rT:"Report", rLead:"What's the problem? Only the team reads your report; the person isn't told who made it.", rWhat:"Which part?", rWhy:"Why?",
       rTxt:"Details (optional)", rSend:"Send report", rCancel:"Cancel", rNeed:"Choose the part and the reason.",
       rItems:{profil:"The profile in general", photo:"The photo", prenom:"The first name or name", look:"« How to recognise me »", message:"A message in this group", groupe:"This group's title or meeting point", autre:"Something else"},
@@ -2728,7 +2729,7 @@ var SG_INVCANDS = null;
       dCourt:"You may also turn to a certified out-of-court dispute settlement body or to the courts.",
       cT:"Appeal the decision", cLead:"Explain why the decision seems unfair or wrong to you. A person from the team reviews it and replies here.", cLab:"Your explanation (5 to 500 characters)", cSend:"Send", cSent:"Appeal sent. The team will reply here.",
       sT:"Your report", sDone:function(d){ return "Your report of " + d + " was reviewed: the team took action. Thank you."; }, sDismiss:function(d){ return "Your report of " + d + " was reviewed: the team found no rule broken and closed it."; },
-      lock:function(d){ return "The team has blocked this change until " + d + ". The reason is on your home page, where you can appeal."; }, short:"Explain in a few words (at least 5 characters).", done:"This decision can no longer be appealed."},
+      word:function(m){ return "This text contains a word that isn't accepted on SportsGroup. Please rephrase it. A mistake? Write to " + m + "."; }, lock:function(d){ return "The team has blocked this change until " + d + ". The reason is on your home page, where you can appeal."; }, short:"Explain in a few words (at least 5 characters).", done:"This decision can no longer be appealed."},
     de:{rT:"Melden", rLead:"Was ist das Problem? Nur das Team liest deine Meldung; die Person erfährt nicht, wer sie gemacht hat.", rWhat:"Welcher Teil?", rWhy:"Warum?",
       rTxt:"Details (optional)", rSend:"Meldung senden", rCancel:"Abbrechen", rNeed:"Wähle den Teil und den Grund.",
       rItems:{profil:"Das Profil allgemein", photo:"Das Foto", prenom:"Der Vor- oder Nachname", look:"« Woran man mich erkennt »", message:"Eine Nachricht in dieser Gruppe", groupe:"Titel oder Treffpunkt dieser Gruppe", autre:"Etwas anderes"},
@@ -2742,7 +2743,7 @@ var SG_INVCANDS = null;
       dCourt:"Du kannst dich auch an eine zugelassene außergerichtliche Streitbeilegungsstelle oder an ein Gericht wenden.",
       cT:"Der Entscheidung widersprechen", cLead:"Erkläre, warum dir die Entscheidung ungerecht oder falsch erscheint. Eine Person aus dem Team prüft sie und antwortet dir hier.", cLab:"Deine Erklärung (5 bis 500 Zeichen)", cSend:"Senden", cSent:"Widerspruch gesendet. Das Team antwortet dir hier.",
       sT:"Deine Meldung", sDone:function(d){ return "Deine Meldung vom " + d + " wurde geprüft: Das Team hat Maßnahmen ergriffen. Danke."; }, sDismiss:function(d){ return "Deine Meldung vom " + d + " wurde geprüft: Das Team hat keinen Regelverstoß gefunden und sie abgeschlossen."; },
-      lock:function(d){ return "Das Team hat diese Änderung bis zum " + d + " gesperrt. Der Grund steht auf deiner Startseite, wo du widersprechen kannst."; }, short:"Erkläre es in ein paar Worten (mindestens 5 Zeichen).", done:"Dieser Entscheidung kann nicht mehr widersprochen werden."}
+      word:function(m){ return "Dieser Text enthält ein Wort, das auf SportsGroup nicht akzeptiert wird. Formuliere ihn bitte um. Ein Irrtum? Schreib an " + m + "."; }, lock:function(d){ return "Das Team hat diese Änderung bis zum " + d + " gesperrt. Der Grund steht auf deiner Startseite, wo du widersprechen kannst."; }, short:"Erkläre es in ein paar Worten (mindestens 5 Zeichen).", done:"Dieser Entscheidung kann nicht mehr widersprochen werden."}
   };
   function MD(k){ var t = MOD[LANG] || MOD.fr; return t[k] != null ? t[k] : MOD.fr[k]; }
   function modDay(t){ return t ? fmtDate(String(t).slice(0, 10), {day:"numeric", month:"long", year:"numeric"}) : ""; }
@@ -2753,6 +2754,7 @@ var SG_INVCANDS = null;
   var _errTextMod = errText;
   errText = function(e){ var m = String((e && (e.message || e.error_description)) || ""), l = m.match(/SG_LOCK_[A-Z]+.*?(\d{4}-\d{2}-\d{2})/);
     if (l) return MD("lock")(modDay(l[1]));
+    if (/SG_WORD/.test(m)) return MD("word")((typeof SG_ORG !== "undefined" && SG_ORG.EMAIL) || "contact@sportsgroup.be");
     if (/SG_APPEAL_SHORT/.test(m)) return MD("short");
     if (/SG_APPEAL_DONE/.test(m)) return MD("done");
     return _errTextMod(e); };
@@ -2949,6 +2951,48 @@ var SG_INVCANDS = null;
     var rp = document.querySelector("#main [data-mp-report]"); if (!rp || document.querySelector("#main [data-mod-sheet]")) return;
     var mb = document.createElement("button"); mb.type = "button"; mb.className = "mp-report"; mb.dataset.modSheet = ""; mb.textContent = "🛡 Modérer"; rp.after(mb);
   };
+
+  /* ---------- Équipe : liste noire de mots (09/12/2026) ----------
+     Volet replié par défaut (les mots ne s'affichent pas à chaque visite de l'Espace admin). La base applique la liste
+     (sg_words_guard) ; ici l'équipe la lit, la modifie, l'importe, teste une phrase et cherche dans les contenus existants. */
+  S.words = null; S.wordsOpen = false; S.wordsScan = null; S.wordsTest = null;
+  function wordsLoad(){ sb.rpc("sg_words").then(function(res){ S.words = chk(res) || []; soft(); }).catch(function(e){ console.warn(e); }); }
+  function wordsHtml(){
+    var w = S.words, body = "";
+    if (S.wordsOpen) {
+      if (w === null) { setTimeout(wordsLoad, 0); body = '<p class="muted">…</p>'; }
+      else body = '<p class="hint">« Bloquer » : le texte est refusé (le mot n\'est jamais cité au membre). « Surveiller » : le texte passe, un signalement automatique arrive dans « À modérer ». Mots entiers, sans accents ni majuscules ; « 0, 1, 3, 4, @, $ », lettres répétées et lettres séparées par des points sont ramenées au mot. « Aussi dans un mot » : seulement pour un terme qui ne peut pas faire partie d\'un mot innocent. Aucune sanction automatique.</p>' +
+        '<div class="row mod-wt"><input type="text" data-w-test maxlength="300" placeholder="Tester une phrase (faux positifs)" value="' + esc((S.wordsTest && S.wordsTest.q) || "") + '"><button type="button" class="btn btn-ghost" data-w-dotest>Tester</button></div>' +
+        (S.wordsTest && S.wordsTest.r ? '<p class="' + (S.wordsTest.r.level ? "ab-bad" : "muted") + '">' + (S.wordsTest.r.level ? (S.wordsTest.r.level === "block" ? "Bloqué" : "Surveillé") + " par « " + esc(S.wordsTest.r.term) + " »" : "Rien trouvé") + ' <small class="muted">(texte comparé : « ' + esc(S.wordsTest.r.norm) + " »)</small></p>" : "") +
+        '<div class="row mod-wt"><input type="text" data-w-term maxlength="60" placeholder="Nouveau terme ou expression"><select data-w-level><option value="block">Bloquer</option><option value="watch">Surveiller</option></select><label class="mod-radio"><input type="checkbox" data-w-inside> aussi dans un mot</label><button type="button" class="btn btn-main" data-w-add>Ajouter</button></div>' +
+        '<details><summary>Importer une liste</summary><p class="hint">Un terme par ligne. « [bloquer] » ou « [surveiller] » change le niveau des lignes suivantes ; « * » à la fin = aussi dans un mot ; lignes « # … » ignorées. Un terme déjà présent est mis à jour.</p><textarea data-w-import rows="6" maxlength="50000"></textarea><div class="row"><button type="button" class="btn btn-ghost" data-w-doimport>Importer</button></div></details>' +
+        '<div class="row"><button type="button" class="btn btn-ghost" data-w-scan>Chercher dans l\'existant</button><small class="muted">profils, groupes récents, RDV habituels, légendes (pas les messages)</small></div>' +
+        (S.wordsScan ? (S.wordsScan.length ? "<div>" + S.wordsScan.map(function(x){ return '<div class="q-row"><div><b>' + esc(x.who) + "</b> · " + esc(x.field) + " · « " + esc(x.term) + ' »<br><small class="muted">' + esc(x.excerpt) + '</small></div><div class="row"><button class="btn btn-ghost btn-sm" data-mod-open="' + esc(x.user_id) + '">Fiche</button></div></div>'; }).join("") + "</div>" : '<p class="muted">Aucun contenu existant ne contient un terme de la liste.</p>') : "") +
+        "<table class=\"adm-dispo\"><thead><tr><th>Terme</th><th>Niveau</th><th>Dans un mot</th><th></th></tr></thead><tbody>" +
+        (w.length ? w.map(function(x){ return "<tr><td>" + esc(x.term) + "</td><td>" + (x.level === "block" ? "bloquer" : "surveiller") + "</td><td>" + (x.inside ? "oui" : "") + '</td><td><button type="button" class="btn btn-ghost btn-sm" data-w-del="' + x.id + '">Retirer</button></td></tr>'; }).join("") : '<tr><td colspan="4" class="muted">Liste vide : rien n\'est bloqué.</td></tr>') + "</tbody></table>";
+    }
+    return '<section class="card stack mod-words"><details data-w-open' + (S.wordsOpen ? " open" : "") + '><summary><h2>🚫 Mots interdits' + (w ? " (" + w.length + ")" : "") + "</h2></summary>" + body + "</details></section>";
+  }
+  var _vAdminW = vAdmin;
+  vAdmin = function(){
+    var h = _vAdminW.apply(this, arguments); if (role !== "admin" || !S.admin) return h;
+    var at = h.indexOf('<section class="card stack mod-q">'); if (at < 0) return h + wordsHtml();
+    var end = h.indexOf("</section>", at) + 10; return h.slice(0, end) + wordsHtml() + h.slice(end);
+  };
+  document.addEventListener("toggle", function(e){ var d = e.target; if (!d.matches || !d.matches("#main [data-w-open]") || d.open === S.wordsOpen) return;
+    S.wordsOpen = d.open; if (d.open) S.words = null; soft(); }, true);
+  document.addEventListener("click", function(e){
+    var b = e.target.closest && e.target.closest("#main [data-w-dotest], #main [data-w-add], #main [data-w-doimport], #main [data-w-scan], #main [data-w-del]"); if (!b) return;
+    var q = function(sel){ return document.querySelector("#main " + sel); }, done = function(msg){ return function(){ if (msg) toast(msg); S.words = null; S.wordsScan = null; wordsLoad(); }; };
+    if (b.hasAttribute("data-w-dotest")) { var t = q("[data-w-test]").value; sb.rpc("sg_words_test", {p_text:t}).then(chk).then(function(r){ S.wordsTest = {q:t, r:r}; soft(); }, fail); return; }
+    if (b.hasAttribute("data-w-add")) { var term = q("[data-w-term]").value.trim(); if (term.length < 2) { toast("Terme de 2 caractères au moins."); return; }
+      sb.rpc("sg_word_set", {p_term:term, p_level:q("[data-w-level]").value, p_inside:q("[data-w-inside]").checked}).then(chk).then(done("Terme ajouté."), fail); return; }
+    if (b.hasAttribute("data-w-doimport")) { var txt = q("[data-w-import]").value; if (!txt.trim()) return;
+      sb.rpc("sg_words_import", {p_text:txt}).then(chk).then(function(n){ done(n + " terme(s) importé(s).")(); }, fail); return; }
+    if (b.hasAttribute("data-w-scan")) { b.disabled = true; sb.rpc("sg_words_scan").then(chk).then(function(r){ S.wordsScan = r || []; soft(); }, fail); return; }
+    if (b.dataset.wDel) { var x = (S.words || []).find(function(y){ return String(y.id) === b.dataset.wDel; }); if (!confirm("Retirer « " + (x ? x.term : "?") + " » de la liste ?")) return;
+      sb.rpc("sg_word_del", {p_id:+b.dataset.wDel}).then(chk).then(done("Terme retiré."), fail); }
+  });
 
   /* ---------- Connexion obligatoire (Martin, 02/12/2026) ----------
      Pendant la phase de test, un visiteur non connecté ne voit que cet écran : se connecter, créer un compte,
