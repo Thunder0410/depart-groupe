@@ -961,6 +961,79 @@ do $$ declare ids uuid[]; r record; begin
   raise notice 'OK 20b-i : recherche (2 à 40 caractères, sans soi, sans refus, sans évitement, sans pause) et chiffres sûrs (sorties terminées avec d''autres)';
 end $$;
 reset role;
+
+-- ---------- 22. Padel : amis déjà partants, « ajouté par », créneaux, fixer le créneau (08/12/2026) ----------
+-- Comptes neufs (sans 2FA ni pause) : Chef (…e1) et Ami (…e2) sont amis (favoris réciproques) ; Autre (…e3) n'est favori que du chef.
+insert into auth.users(id,email,raw_user_meta_data,last_sign_in_at) values
+ ('a0000000-0000-0000-0000-0000000000e1','pchef@t.be','{"prenom":"PChef"}', now()),('a0000000-0000-0000-0000-0000000000e2','pami@t.be','{"prenom":"PAmi"}', now()),
+ ('a0000000-0000-0000-0000-0000000000e3','pautre@t.be','{"prenom":"PAutre"}', now()),('a0000000-0000-0000-0000-0000000000e4','pqui@t.be','{"prenom":"PQui"}', now());
+insert into public.profiles(id,prenom) select id, raw_user_meta_data->>'prenom' from auth.users where email like 'p%@t.be' on conflict do nothing;
+select set_config('request.jwt.claims','{"aal":"aal1"}',true);
+update public.app_settings set value = value || '{"new_led":99,"new_joined":99,"open_led":99,"open_joined":99,"day_led":99,"review_all":false}' where key = 'anti_bot';
+delete from public.lists where owner in ('a0000000-0000-0000-0000-0000000000e1','a0000000-0000-0000-0000-0000000000e2','a0000000-0000-0000-0000-0000000000e3');
+delete from public.account_holds where user_id in ('a0000000-0000-0000-0000-0000000000e1','a0000000-0000-0000-0000-0000000000e2','a0000000-0000-0000-0000-0000000000e3');
+insert into public.lists(owner,target,kind) values
+ ('a0000000-0000-0000-0000-0000000000e1','a0000000-0000-0000-0000-0000000000e2','fav'),('a0000000-0000-0000-0000-0000000000e2','a0000000-0000-0000-0000-0000000000e1','fav'),
+ ('a0000000-0000-0000-0000-0000000000e1','a0000000-0000-0000-0000-0000000000e3','fav');
+set local role authenticated;
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-0000000000e1',true);
+insert into public.rides(id,sport,leader,lieu,rdv,jour,heure,duree,allure,max,creneaux) values
+ ('b0000000-0000-0000-0000-0000000000d1','padel','a0000000-0000-0000-0000-0000000000e1','tournai','Vautour Tennis & Padel Club',current_date+3,'10:00',1.5,25,4,array['18:00']::time[]);
+do $$ begin
+  begin
+    insert into public.rides(sport,leader,lieu,jour,heure,duree,allure,max,creneaux) values ('padel',auth.uid(),'tournai',current_date+3,'10:00',1.5,25,4,array['10:15']::time[]);
+    raise exception 'FAILLE 22a : créneau hors de la liste accepté';
+  exception when check_violation then null; end;
+  begin
+    insert into public.rides(sport,leader,lieu,jour,heure,duree,allure,max,creneaux) values ('velo',auth.uid(),'tournai',current_date+3,'10:00',2,25,8,array['18:00']::time[]);
+    raise exception 'FAILLE 22a : créneaux sur une sortie vélo';
+  exception when check_violation then null; end;
+  raise notice 'OK 22a : créneaux possibles seulement au padel, et seulement des débuts de créneau';
+  begin perform public.sg_padel_add_friends('b0000000-0000-0000-0000-0000000000d1', array['a0000000-0000-0000-0000-0000000000e3']::uuid[]);
+    raise exception 'FAILLE 22b : le chef ajoute quelqu''un qui ne l''a pas mis en favori';
+  exception when insufficient_privilege then null; end;
+  raise notice 'OK 22b : seulement des amis réciproques';
+  begin perform public.sg_padel_add_friends('b0000000-0000-0000-0000-0000000000d1', array['a0000000-0000-0000-0000-0000000000e2','a0000000-0000-0000-0000-0000000000e3','a0000000-0000-0000-0000-0000000000e4']::uuid[]);
+    raise exception 'FAILLE 22c : la partie est remplie sans place à trouver';
+  exception when check_violation then null; end;
+  raise notice 'OK 22c : au moins une place reste à trouver';
+  if public.sg_padel_add_friends('b0000000-0000-0000-0000-0000000000d1', array['a0000000-0000-0000-0000-0000000000e2']::uuid[]) <> 1 then raise exception 'FAILLE 22d : ami non ajouté'; end if;
+  if (select added_by from public.ride_members where ride_id = 'b0000000-0000-0000-0000-0000000000d1' and user_id = 'a0000000-0000-0000-0000-0000000000e2') <> auth.uid() then
+    raise exception 'FAILLE 22d : « ajouté par » absent'; end if;
+  raise notice 'OK 22d : l''ami est inscrit, « ajouté par » le chef';
+end $$;
+-- l'ami se retire en un clic
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-0000000000e2',true);
+delete from public.ride_members where ride_id = 'b0000000-0000-0000-0000-0000000000d1' and user_id = auth.uid();
+do $$ begin
+  if exists (select 1 from public.ride_members where ride_id = 'b0000000-0000-0000-0000-0000000000d1' and user_id = 'a0000000-0000-0000-0000-0000000000e2') then raise exception 'FAILLE 22e : l''ami ne peut pas se retirer'; end if;
+  raise notice 'OK 22e : l''ami ajouté se retire lui-même';
+  -- un membre qui rejoint ne peut pas prétendre avoir été ajouté par quelqu'un
+  insert into public.ride_members(ride_id,user_id,added_by) values ('b0000000-0000-0000-0000-0000000000d1', auth.uid(), 'a0000000-0000-0000-0000-0000000000e1');
+  if (select added_by from public.ride_members where ride_id = 'b0000000-0000-0000-0000-0000000000d1' and user_id = auth.uid()) is not null then raise exception 'FAILLE 22f : « ajouté par » inventé par le membre'; end if;
+  update public.ride_members set added_by = 'a0000000-0000-0000-0000-0000000000e1' where ride_id = 'b0000000-0000-0000-0000-0000000000d1' and user_id = auth.uid();
+  if (select added_by from public.ride_members where ride_id = 'b0000000-0000-0000-0000-0000000000d1' and user_id = auth.uid()) is not null then raise exception 'FAILLE 22f : « ajouté par » modifié'; end if;
+  raise notice 'OK 22f : « ajouté par » posé seulement par le serveur';
+  begin perform public.sg_padel_add_friends('b0000000-0000-0000-0000-0000000000d1', array['a0000000-0000-0000-0000-0000000000e1']::uuid[]);
+    raise exception 'FAILLE 22g : un membre qui n''est pas chef ajoute des joueurs';
+  exception when insufficient_privilege then null; end;
+  begin perform public.sg_padel_fix_slot('b0000000-0000-0000-0000-0000000000d1', '18:00');
+    raise exception 'FAILLE 22g : un membre qui n''est pas chef fixe le créneau';
+  exception when insufficient_privilege then null; end;
+  raise notice 'OK 22g : seul le chef de file ajoute des amis et fixe le créneau';
+end $$;
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-0000000000e1',true);
+do $$ begin
+  begin perform public.sg_padel_fix_slot('b0000000-0000-0000-0000-0000000000d1', '13:30');
+    raise exception 'FAILLE 22h : créneau qui ne faisait pas partie de la partie';
+  exception when check_violation then null; end;
+  perform public.sg_padel_fix_slot('b0000000-0000-0000-0000-0000000000d1', '18:00');
+  if not exists (select 1 from public.rides where id = 'b0000000-0000-0000-0000-0000000000d1' and heure = '18:00' and creneaux is null and 'heure' = any(edit_fields)) then
+    raise exception 'FAILLE 22h : créneau non fixé ou membres non prévenus'; end if;
+  raise notice 'OK 22h : le chef fixe un des créneaux annoncés ; les membres voient « modifié : heure »';
+end $$;
+reset role;
+
 -- ---------- 21. Modération : signalements précis, fiche, décisions motivées, recours, journal, 2FA obligatoire des admins (08/12/2026) ----------
 insert into auth.users(id,email,raw_user_meta_data,last_sign_in_at) values
  ('a0000000-0000-0000-0000-000000000041','dylan@t.be','{"prenom":"Dylan"}', now()),
@@ -1097,7 +1170,7 @@ do $$ begin
   raise notice 'OK 21k : purge à 12 mois (décisions, journal), suspension échue levée, compte supprimable';
 end $$;
 
--- ---------- 22. Liste noire de mots (09/12/2026) ----------
+-- ---------- 23. Liste noire de mots (09/12/2026) ----------
 insert into auth.users(id,email,raw_user_meta_data,last_sign_in_at) values
  ('a0000000-0000-0000-0000-000000000051','ecrit@t.be','{"prenom":"Ecrit"}', now());
 insert into public.profiles(id,prenom) values ('a0000000-0000-0000-0000-000000000051','Ecrit') on conflict do nothing;
@@ -1107,56 +1180,56 @@ set local role authenticated;
 select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000051',true);
 select set_config('request.jwt.claims','{"sub":"a0000000-0000-0000-0000-000000000051","aal":"aal1"}',true);
 do $$ begin
-  begin perform 1 from public.banned_words; raise exception 'FAILLE 22a : liste noire lisible par un membre'; exception when insufficient_privilege then null; end;
-  begin perform public.sg_words(); raise exception 'FAILLE 22a2 : liste noire lue par la fonction'; exception when insufficient_privilege then null; end;
-  begin perform public.sg_word_set('test', 'block', false); raise exception 'FAILLE 22a3 : un membre modifie la liste'; exception when insufficient_privilege then null; end;
-  begin perform public.sg_words_import('abc'); raise exception 'FAILLE 22a4 : un membre importe une liste'; exception when insufficient_privilege then null; end;
-  begin perform public.sg_word_hit('abc'); raise exception 'FAILLE 22a5 : test d''un mot ouvert à un membre'; exception when insufficient_privilege then null; end;
-  raise notice 'OK 22a : liste noire ni lisible ni modifiable par un membre (ni testable mot par mot)';
+  begin perform 1 from public.banned_words; raise exception 'FAILLE 23a : liste noire lisible par un membre'; exception when insufficient_privilege then null; end;
+  begin perform public.sg_words(); raise exception 'FAILLE 23a2 : liste noire lue par la fonction'; exception when insufficient_privilege then null; end;
+  begin perform public.sg_word_set('test', 'block', false); raise exception 'FAILLE 23a3 : un membre modifie la liste'; exception when insufficient_privilege then null; end;
+  begin perform public.sg_words_import('abc'); raise exception 'FAILLE 23a4 : un membre importe une liste'; exception when insufficient_privilege then null; end;
+  begin perform public.sg_word_hit('abc'); raise exception 'FAILLE 23a5 : test d''un mot ouvert à un membre'; exception when insufficient_privilege then null; end;
+  raise notice 'OK 23a : liste noire ni lisible ni modifiable par un membre (ni testable mot par mot)';
 end $$;
 select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000001',true);
 select set_config('request.jwt.claims','{"sub":"a0000000-0000-0000-0000-000000000001","aal":"aal2"}',true);
 do $$ declare n int; begin
   n := public.sg_words_import(E'# test\n[bloquer]\nzizi\ngros zizi\nconnard\n[surveiller]\nbite\nnazi*\n');
-  if n <> 5 or (select count(*) from public.sg_words()) <> 5 then raise exception 'FAILLE 22b : import incomplet (%)', n; end if;
-  if (public.sg_words_test('Contre-la-montre à Montcuq, je dispute la con-tre')->>'level') is not null then raise exception 'FAILLE 22b2 : faux positif sur un mot entier'; end if;
+  if n <> 5 or (select count(*) from public.sg_words()) <> 5 then raise exception 'FAILLE 23b : import incomplet (%)', n; end if;
+  if (public.sg_words_test('Contre-la-montre à Montcuq, je dispute la con-tre')->>'level') is not null then raise exception 'FAILLE 23b2 : faux positif sur un mot entier'; end if;
   if (public.sg_words_test('j''ai un gros Z.I.Z.I')->>'level') <> 'block' or (public.sg_words_test('CONNNNARD')->>'level') <> 'block'
-     or (public.sg_words_test('c0nn4rd !')->>'level') <> 'block' or (public.sg_words_test('les néonazis')->>'level') <> 'watch' then raise exception 'FAILLE 22b3 : contournement courant non reconnu'; end if;
-  raise notice 'OK 22b : import, mots entiers sans faux positif (contre, Montcuq, dispute), contournements reconnus (points, répétitions, chiffres, « aussi dans un mot »)';
+     or (public.sg_words_test('c0nn4rd !')->>'level') <> 'block' or (public.sg_words_test('les néonazis')->>'level') <> 'watch' then raise exception 'FAILLE 23b3 : contournement courant non reconnu'; end if;
+  raise notice 'OK 23b : import, mots entiers sans faux positif (contre, Montcuq, dispute), contournements reconnus (points, répétitions, chiffres, « aussi dans un mot »)';
 end $$;
 select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000051',true);
 select set_config('request.jwt.claims','{"sub":"a0000000-0000-0000-0000-000000000051","aal":"aal1"}',true);
 do $$ begin
-  begin update public.private_profiles set settings = settings || '{"look":"j''ai un gros z.i.z.i"}' where id = auth.uid(); raise exception 'FAILLE 22c : mot bloqué accepté dans « Comment me reconnaître »';
+  begin update public.private_profiles set settings = settings || '{"look":"j''ai un gros z.i.z.i"}' where id = auth.uid(); raise exception 'FAILLE 23c : mot bloqué accepté dans « Comment me reconnaître »';
   exception when check_violation then if sqlerrm not like 'SG_WORD%' or sqlerrm like '%zizi%' then raise; end if; end;
-  begin update public.profiles set prenom = 'Connard' where id = auth.uid(); raise exception 'FAILLE 22c2 : prénom bloqué accepté';
+  begin update public.profiles set prenom = 'Connard' where id = auth.uid(); raise exception 'FAILLE 23c2 : prénom bloqué accepté';
   exception when check_violation then null; end;
   update public.private_profiles set settings = settings || '{"look":"maillot rouge, vélo de contre-la-montre"}' where id = auth.uid();
   insert into public.rdv_spots(sport,ville,spot,wd,h) values ('velo','Namur','Parking de la bite à Jules',1,'09:00');
-  if exists (select 1 from public.reports where target = auth.uid()) then raise exception 'FAILLE 22c3 : signalement automatique lisible par le membre'; end if;
-  raise notice 'OK 22c : mot bloqué refusé sans être cité, texte normal accepté, mot surveillé accepté sans que le membre voie le signalement';
+  if exists (select 1 from public.reports where target = auth.uid()) then raise exception 'FAILLE 23c3 : signalement automatique lisible par le membre'; end if;
+  raise notice 'OK 23c : mot bloqué refusé sans être cité, texte normal accepté, mot surveillé accepté sans que le membre voie le signalement';
 end $$;
 reset role;
 select set_config('request.jwt.claim.sub','',true), set_config('request.jwt.claims','',true);   -- inscription : pas encore de session
 insert into auth.users(id,email,raw_user_meta_data) values ('a0000000-0000-0000-0000-000000000052','inscrit@t.be','{"prenom":"Zizi","sports":["velo"]}');
 do $$ begin
-  if not exists (select 1 from public.reports where target = 'a0000000-0000-0000-0000-000000000051' and reporter = target and status = 'open' and reason like '%bite%') then raise exception 'FAILLE 22d : mot surveillé sans signalement automatique'; end if;
-  if not exists (select 1 from public.reports where target = 'a0000000-0000-0000-0000-000000000052' and item = 'prenom') then raise exception 'FAILLE 22d2 : inscription avec un mot bloqué non signalée'; end if;
-  raise notice 'OK 22d : signalements automatiques (mot surveillé, inscription), inscription jamais bloquée';
+  if not exists (select 1 from public.reports where target = 'a0000000-0000-0000-0000-000000000051' and reporter = target and status = 'open' and reason like '%bite%') then raise exception 'FAILLE 23d : mot surveillé sans signalement automatique'; end if;
+  if not exists (select 1 from public.reports where target = 'a0000000-0000-0000-0000-000000000052' and item = 'prenom') then raise exception 'FAILLE 23d2 : inscription avec un mot bloqué non signalée'; end if;
+  raise notice 'OK 23d : signalements automatiques (mot surveillé, inscription), inscription jamais bloquée';
 end $$;
 set local role authenticated;
 select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000001',true);
 select set_config('request.jwt.claims','{"sub":"a0000000-0000-0000-0000-000000000001","aal":"aal2"}',true);
 do $$ begin
-  if not exists (select 1 from public.sg_words_scan() x where x.user_id = 'a0000000-0000-0000-0000-000000000052') then raise exception 'FAILLE 22e : recherche dans l''existant sans résultat'; end if;
-  if not exists (select 1 from jsonb_array_elements(public.sg_mod_queue()->'reports') x where x->>'id' = 'a0000000-0000-0000-0000-000000000051') then raise exception 'FAILLE 22e2 : signalement automatique absent de la file'; end if;
+  if not exists (select 1 from public.sg_words_scan() x where x.user_id = 'a0000000-0000-0000-0000-000000000052') then raise exception 'FAILLE 23e : recherche dans l''existant sans résultat'; end if;
+  if not exists (select 1 from jsonb_array_elements(public.sg_mod_queue()->'reports') x where x->>'id' = 'a0000000-0000-0000-0000-000000000051') then raise exception 'FAILLE 23e2 : signalement automatique absent de la file'; end if;
   perform public.sg_word_del((select id from public.sg_words() where term = 'bite'));
-  if exists (select 1 from public.sg_words() where term = 'bite') then raise exception 'FAILLE 22e3 : retrait sans effet'; end if;
-  raise notice 'OK 22e : recherche dans l''existant, file « À modérer », retrait de la liste';
+  if exists (select 1 from public.sg_words() where term = 'bite') then raise exception 'FAILLE 23e3 : retrait sans effet'; end if;
+  raise notice 'OK 23e : recherche dans l''existant, file « À modérer », retrait de la liste';
 end $$;
 reset role;
 do $$ begin
-  if (select count(*) from public.moderation_log where action = 'words') < 2 then raise exception 'FAILLE 22f : changements de la liste absents du journal'; end if;
-  raise notice 'OK 22f : import et retrait inscrits au journal de modération';
+  if (select count(*) from public.moderation_log where action = 'words') < 2 then raise exception 'FAILLE 23f : changements de la liste absents du journal'; end if;
+  raise notice 'OK 23f : import et retrait inscrits au journal de modération';
 end $$;
 rollback;

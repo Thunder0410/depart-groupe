@@ -1,4 +1,4 @@
-// Padel : points officiels (Elo), catégorie officielle, fiche officielle obligatoire si classé, catégorie réellement jouée (sert à la recherche).
+// Padel : série (MD/WD/MX), niveau officiel 100 à 700, points (Elo), fiche officielle facultative, niveau réellement joué (sert à la recherche).
 const { chromium } = require("playwright");
 const { Pool } = require(__dirname + "/node_modules/pg");
 const db = new Pool({ host: "/tmp/pgsg", port: 5499, user: "postgres", database: "postgres" });
@@ -22,21 +22,20 @@ async function person(browser, prenom, nom, email) {
   const a = await person(browser, "Piet", "Dydy", "piet@test.be");
   ok(await a.evaluate(() => !!document.querySelector("#main .pd-ask")), "accueil padel : « Indique ton classement padel »");
   await a.click("#main [data-pd-open]"); await sleep(400);
-  ok(await a.evaluate(() => !!document.querySelector("#sglegal .pd-form") && document.querySelector(".pd-url").hidden), "profil : formulaire de classement (pas classé : pas de lien demandé)");
-  await a.selectOption('[data-pd="cat"]', "P100"); await sleep(100);
-  ok(await a.evaluate(() => !document.querySelector(".pd-url").hidden && document.querySelector('[data-pd="play"]').value === "P100"), "classé P100 : le lien apparaît, catégorie jouée préremplie");
-  await a.fill('[data-pd="pts"]', "412"); await a.selectOption('[data-pd="play"]', "P300"); await a.click("[data-pd-save]"); await sleep(400);
-  ok(/fiche officielle/.test(await a.textContent(".pd-err")), "sans lien vers la fiche officielle : refusé");
+  ok(await a.evaluate(() => !!document.querySelector("#sglegal .pd-form") && document.querySelector(".pd-pts").hidden && !document.querySelector(".pd-url").hidden), "profil : formulaire de classement (pas classé : pas de points ; lien facultatif)");
+  await a.selectOption('[data-pd="serie"]', "MD"); await a.selectOption('[data-pd="cat"]', "100"); await sleep(100);
+  ok(await a.evaluate(() => !document.querySelector(".pd-pts").hidden && document.querySelector('[data-pd="play"]').value === "100"), "classé 100 : les points apparaissent, niveau joué prérempli");
+  await a.fill('[data-pd="pts"]', "412"); await a.selectOption('[data-pd="play"]', "300");
   await a.fill('[data-pd="url"]', "https://www.facebook.com/piet"); await a.click("[data-pd-save]"); await sleep(400);
   ok(/pas une fiche officielle/.test(await a.textContent(".pd-err")), "lien qui n'est pas une fiche officielle : refusé");
   await a.fill('[data-pd="url"]', "https://app-padel.tppwb.be/Players/Detail/6076558"); await a.click("[data-pd-save]"); await sleep(1500);
   const r = (await db.query("select padel, cibles from profiles where prenom='Piet'")).rows[0];
-  ok(r.padel && r.padel.cat === "P100" && r.padel.pts === "412" && r.padel.play === "P300" && /6076558/.test(r.padel.url), "enregistré : P100 officiel, 412 points, fiche, joue en P300");
-  ok(r.cibles && +r.cibles.padel === 25, "la recherche utilise la catégorie jouée (P300)");
+  ok(r.padel && r.padel.serie === "MD" && r.padel.cat === "100" && r.padel.pts === "412" && r.padel.play === "300" && /6076558/.test(r.padel.url), "enregistré : MD 100 officiel, 412 points, fiche, joue en 300");
+  ok(r.cibles && +r.cibles.padel === 25, "la recherche utilise le niveau joué (300)");
   ok(await a.evaluate(() => !document.querySelector("#main .pd-ask")), "la carte « Indique ton classement » disparaît");
   await a.evaluate(() => { location.hash = "publier"; }); await sleep(900);
-  ok(await a.evaluate(() => /P300/.test(document.querySelector("#o-allure").textContent)), "Publier : le niveau s'affiche en catégorie (P300)");
-  const bad = await a.evaluate(async () => (await SG_LV.sb.from("profiles").update({ padel: { cat: "P200", play: "P200", url: "javascript:alert(1)" } }).eq("id", SG_LV.S.uid)).error ? "refusé" : "accepté");
+  ok(await a.evaluate(() => /^300$/.test(document.querySelector("#o-allure").textContent.trim())), "Publier : le niveau s'affiche en 300 (pas P300)");
+  const bad = await a.evaluate(async () => (await SG_LV.sb.from("profiles").update({ padel: { cat: "200", play: "200", url: "javascript:alert(1)" } }).eq("id", SG_LV.S.uid)).error ? "refusé" : "accepté");
   ok(bad === "refusé", "la base refuse un lien de fiche invalide");
   // Une autre joueuse voit la catégorie jouée et la fiche officielle
   const b = await person(browser, "Sophie", "Leroy", "sophie.padel@test.be");
@@ -48,11 +47,16 @@ async function person(browser, prenom, nom, email) {
   await db.query("set session_replication_role = origin");
   await b.reload(); await sleep(2500); await hideIntro(b);
   await b.evaluate(id => { location.hash = "groupe-" + id; }, rid); await sleep(900);
-  ok(await b.evaluate(() => [...document.querySelectorAll("#main .pd-tag")].some(t => t.textContent === "P300")), "page de la partie : « P300 » à côté de Piet");
+  ok(await b.evaluate(() => [...document.querySelectorAll("#main .pd-tag")].some(t => t.textContent === "MD 300")), "page de la partie : « MD 300 » à côté de Piet");
+  ok(await b.evaluate(() => [...document.querySelectorAll("#main a.pd-sheet")].some(a => /tppwb/.test(a.href) && a.rel.includes("noopener"))), "page de la partie : lien vers la fiche officielle de Piet");
   const slug = await b.evaluate(() => Object.keys(MP_SEEN).find(k => /^piet/i.test(k)));
   await b.evaluate(s => { location.hash = "membre-" + s; }, slug); await sleep(900);
   const line = await b.evaluate(() => { const l = document.querySelector("#main .pd-member"); return l ? l.textContent + " | " + (l.querySelector("a") || {}).href : ""; });
-  ok(/joue en P300/.test(line) && /P100 officiel/.test(line) && /412 pts/.test(line) && /app-padel\.tppwb\.be/.test(line), "profil de Piet : joue en P300 · P100 officiel · 412 pts · fiche officielle");
+  ok(/joue en 300/.test(line) && /MD 100 officiel/.test(line) && /412 pts/.test(line) && /app-padel\.tppwb\.be/.test(line), "profil de Piet : joue en 300 · MD 100 officiel · 412 pts · fiche officielle");
+  const old = await b.evaluate(async () => (await SG_LV.sb.from("profiles").update({ padel: { cat: "P200", play: "P200" } }).eq("id", SG_LV.S.uid)).error ? "refusé" : "accepté");
+  ok(old === "refusé", "la base refuse l'ancienne notation P200");
+  const free = await b.evaluate(async () => (await SG_LV.sb.from("profiles").update({ padel: { cat: "200", play: "200" } }).eq("id", SG_LV.S.uid)).error ? "refusé" : "accepté");
+  ok(free === "accepté", "classée sans lien vers la fiche : accepté (lien facultatif)");
   console.log("ERREURS JS :", errors.length ? "\n" + errors.join("\n") : "aucune");
   await browser.close(); await db.end();
 })().catch(e => { console.error(e); process.exit(1); });

@@ -13,7 +13,9 @@ var SG_GUIDE = {
       s:[
     {h:"🏠 Accueil : « Quand veux-tu rouler ? »", i:[
       ["Tes sorties prévues", "Dès que tu as rejoint ou lancé un groupe, ou répondu « Je participe » ou « Peut-être » à un RDV habituel, l'accueil commence par ces sorties, en cartes, de la plus proche à la plus lointaine. Juste en dessous : « Ajouter une sortie »."],
-      ["Le jour, l'heure, d'où tu pars et ton allure", "Décris la sortie que tu as en tête."],
+      ["Le jour, l'heure, d'où tu pars et ton allure", "Décris la sortie que tu as en tête.", "v"],
+      ["Le jour, les créneaux et les clubs", "Coche un ou plusieurs créneaux de 1 h 30 (08h30 – 10h00 … 21h00 – 22h30) et un ou plusieurs clubs (tes derniers clubs sont en tête, la recherche trouve un club par son nom ou sa commune), puis ton niveau.", "p"],
+      ["Créer ma partie directement", "Tu as déjà des partenaires ou un terrain ? Publie ta partie sans passer par la recherche.", "p"],
       ["Voir mes propositions", "Le site te montre, dans une seule liste, les groupes en formation, les RDV habituels et les sorties de club qui collent, du plus adapté au moins adapté. Le pourcentage dit à quel point ça colle."],
       ["Lance ton propre groupe", "N'apparaît que si rien ne colle : tu crées le groupe et les autres le trouvent à leur tour."],
       ["📅 Ma semaine · 📍 RDV habituels", "Deux autres façons de trouver du monde (voir plus bas)."]]},
@@ -28,7 +30,10 @@ var SG_GUIDE = {
     {h:"➕ Rouler : lancer mon groupe", i:[
       ["Le bouton +", "Il ouvre une petite fenêtre avec deux choix : rejoindre un groupe qui part déjà, ou créer le tien."],
       ["Le formulaire", "Jour, heure, commune, point de rendez-vous précis (un lieu public : parking, église, café…), allure et durée, puis « Publier ».", "v"],
-      ["Le formulaire", "Jour, heure, club ou salle, niveau et durée, puis « Publier ». Le site complète la partie jusqu'à 4 joueurs.", "p"],
+      ["Le formulaire", "Jour, un ou plusieurs créneaux possibles, le club (son adresse est reprise toute seule) et le niveau, puis « Proposer la partie ». Une partie dure toujours 1 h 30 et se joue à 4.", "p"],
+      ["Déjà partants avec toi", "Coche jusqu'à 2 amis (vous vous êtes mis en favori ★ tous les deux) qui t'ont déjà dit oui : ils sont inscrits et prévenus, et peuvent se retirer en un clic. Celui qui rejoint voit avec qui il va jouer et leur fiche officielle s'ils l'ont donnée.", "p"],
+      ["Fixer le créneau", "Si tu as proposé plusieurs créneaux : sur la page de la partie, « Fixer 18h00 » dès que vous êtes 4 et que le terrain est réservé. Les joueurs voient la nouvelle heure.", "p"],
+      ["Réserver le terrain", "Toujours auprès du club (site, téléphone ou système du club). SportsGroup ne réserve et ne fait rien payer.", "p"],
       ["Refaire ma dernière sortie", "Remplit le formulaire avec ta sortie précédente : il ne reste qu'à choisir le jour."]]},
     {h:"📅 Ma semaine", i:[
       ["Matin · Midi · Après-midi · Soir", "Coche les moments où tu es libre cette semaine. Rien n'est publié à ton nom."],
@@ -67,7 +72,9 @@ var SG_GUIDE = {
       s:[
     {h:"🏠 Home: « Wanneer wil je fietsen? »", i:[
       ["Je geplande ritten", "Zodra je bij een groep bent of er een startte, of « Ik doe mee » of « Misschien » antwoordde op een vaste afspraak, begint de home met die ritten, als kaarten, de dichtstbije eerst. Net eronder: « Een rit toevoegen »."],
-      ["De dag, het uur, je vertrekpunt en je tempo", "Beschrijf de rit die je in gedachten hebt."],
+      ["De dag, het uur, je vertrekpunt en je tempo", "Beschrijf de rit die je in gedachten hebt.", "v"],
+      ["De dag, de tijdsloten en de clubs", "Vink één of meer tijdsloten van 1 u 30 aan (08u30 – 10u00 … 21u00 – 22u30) en één of meer clubs (je laatste clubs staan bovenaan, zoeken kan op naam of gemeente), dan je niveau.", "p"],
+      ["Mijn match meteen aanmaken", "Heb je al partners of een terrein? Plaats je match zonder eerst te zoeken.", "p"],
       ["Toon mijn voorstellen", "De site toont in één lijst de groepen in vorming, de vaste afspraken en de clubritten die passen, van best tot minst passend. Het percentage zegt hoe goed het past."],
       ["Start je eigen groep", "Verschijnt alleen als niets past: jij maakt de groep, de anderen vinden hem op hun beurt."],
       ["📅 Mijn week · 📍 Vaste afspraken", "Twee andere manieren om mensen te vinden (zie verder)."]]},
@@ -82,7 +89,10 @@ var SG_GUIDE = {
     {h:"➕ Rijden: mijn groep starten", i:[
       ["De knop +", "Die opent een klein venster met twee keuzes: aansluiten bij een groep die al vertrekt, of je eigen groep maken."],
       ["Het formulier", "Dag, uur, gemeente, precies afspraakpunt (een openbare plek: parking, kerk, café…), tempo en duur, dan « Publiceren ».", "v"],
-      ["Het formulier", "Dag, uur, club of zaal, niveau en duur, dan « Publiceren ». De site vult de match aan tot 4 spelers.", "p"],
+      ["Het formulier", "Dag, één of meer mogelijke tijdsloten, de club (het adres wordt automatisch ingevuld) en het niveau. Een match duurt altijd 1 u 30 en wordt met 4 gespeeld.", "p"],
+      ["Al partant met jou", "Vink tot 2 vrienden aan (jullie hebben elkaar allebei als favoriet ★) die al ja zeiden: ze worden ingeschreven en verwittigd, en kunnen zich met één klik terugtrekken. Wie aansluit, ziet met wie hij speelt.", "p"],
+      ["Het tijdslot vastleggen", "Heb je meerdere tijdsloten voorgesteld: op de pagina van de match « 18u00 vastleggen » zodra jullie met 4 zijn en het terrein gereserveerd is.", "p"],
+      ["Het terrein reserveren", "Altijd bij de club (site, telefoon of systeem van de club). SportsGroup reserveert niets en laat niets betalen.", "p"],
       ["Mijn laatste rit opnieuw", "Vult het formulier in met je vorige rit: je kiest alleen nog de dag."]]},
     {h:"📅 Mijn week", i:[
       ["Ochtend · Middag · Namiddag · Avond", "Vink de momenten aan waarop je deze week vrij bent. Er wordt niets op jouw naam gepubliceerd."],
@@ -121,7 +131,9 @@ var SG_GUIDE = {
       s:[
     {h:"🏠 Home: \"When do you want to ride?\"", i:[
       ["Your planned rides", "Once you've joined or started a group, or answered \"I'm in\" or \"Maybe\" to a regular meet-up, the home page starts with those rides as cards, soonest first. Just below: \"Add a ride\"."],
-      ["The day, the time, where you start from and your pace", "Describe the ride you have in mind."],
+      ["The day, the time, where you start from and your pace", "Describe the ride you have in mind.", "v"],
+      ["The day, the time slots and the clubs", "Tick one or more 1 h 30 slots (08h30 – 10h00 … 21h00 – 22h30) and one or more clubs (your recent clubs come first; search by name or town), then your level.", "p"],
+      ["Create my match directly", "Already have partners or a court? Post your match without searching first.", "p"],
       ["See my suggestions", "The site shows, in one list, the groups forming, the regular meet-ups and the club rides that fit, best match first. The percentage says how well it fits."],
       ["Start your own group", "Only appears when nothing fits: you create the group and others find it in turn."],
       ["📅 My week · 📍 Regular meet-ups", "Two more ways to find people (see below)."]]},
@@ -136,7 +148,10 @@ var SG_GUIDE = {
     {h:"➕ Ride: start my group", i:[
       ["The + button", "It opens a small window with two choices: join a group that's already going, or create your own."],
       ["The form", "Day, time, town, exact meeting point (a public place: car park, church, café…), pace and duration, then \"Publish\".", "v"],
-      ["The form", "Day, time, club or venue, level and duration, then \"Publish\". The site fills the match up to 4 players.", "p"],
+      ["The form", "Day, one or more possible slots, the club (its address is filled in for you) and the level. A match always lasts 1 h 30 and is played by 4.", "p"],
+      ["Already in with you", "Tick up to 2 friends (you've both added each other as favourites ★) who already said yes: they are signed up and told, and can drop out in one click. Whoever joins sees who they'll play with.", "p"],
+      ["Set the slot", "If you offered several slots: on the match page, \"Set 18h00\" once you're 4 and the court is booked.", "p"],
+      ["Book the court", "Always with the club (website, phone or the club's own system). SportsGroup books nothing and charges nothing.", "p"],
       ["Redo my last ride", "Fills the form with your previous ride: you only pick the day."]]},
     {h:"📅 My week", i:[
       ["Morning · Midday · Afternoon · Evening", "Tick the times you're free this week. Nothing is published under your name."],
@@ -175,7 +190,9 @@ var SG_GUIDE = {
       s:[
     {h:"🏠 Start: „Wann willst du fahren?“", i:[
       ["Deine geplanten Ausfahrten", "Sobald du einer Gruppe beigetreten bist oder eine gestartet hast, oder bei einem festen Treff „Ich bin dabei“ oder „Vielleicht“ geantwortet hast, beginnt die Startseite mit diesen Ausfahrten als Karten, die nächste zuerst. Direkt darunter: „Ausfahrt hinzufügen“."],
-      ["Der Tag, die Uhrzeit, dein Startort und dein Tempo", "Beschreibe die Ausfahrt, die du im Kopf hast."],
+      ["Der Tag, die Uhrzeit, dein Startort und dein Tempo", "Beschreibe die Ausfahrt, die du im Kopf hast.", "v"],
+      ["Der Tag, die Zeitfenster und die Clubs", "Kreuze ein oder mehrere Zeitfenster von 1 Std. 30 an (08h30 – 10h00 … 21h00 – 22h30) und einen oder mehrere Clubs (deine letzten Clubs stehen oben, Suche nach Name oder Gemeinde), dann deine Stufe.", "p"],
+      ["Mein Spiel direkt erstellen", "Schon Partner oder einen Platz? Veröffentliche dein Spiel, ohne zuerst zu suchen.", "p"],
       ["Meine Vorschläge anzeigen", "Die Seite zeigt in einer einzigen Liste die Gruppen, die sich bilden, die festen Treffs und die Clubausfahrten, die passen, am besten passend zuerst. Der Prozentsatz sagt, wie gut es passt."],
       ["Eigene Gruppe starten", "Erscheint nur, wenn nichts passt: Du legst die Gruppe an, die anderen finden sie dann."],
       ["📅 Meine Woche · 📍 Feste Treffs", "Zwei weitere Wege, Leute zu finden (siehe unten)."]]},
@@ -190,7 +207,10 @@ var SG_GUIDE = {
     {h:"➕ Fahren: meine Gruppe starten", i:[
       ["Der Knopf +", "Er öffnet ein kleines Fenster mit zwei Möglichkeiten: einer Gruppe beitreten, die schon fährt, oder deine eigene erstellen."],
       ["Das Formular", "Tag, Uhrzeit, Gemeinde, genauer Treffpunkt (ein öffentlicher Ort: Parkplatz, Kirche, Café…), Tempo und Dauer, dann „Veröffentlichen“.", "v"],
-      ["Das Formular", "Tag, Uhrzeit, Verein oder Halle, Niveau und Dauer, dann „Veröffentlichen“. Die Seite füllt das Spiel bis zu 4 Spielern auf.", "p"],
+      ["Das Formular", "Tag, ein oder mehrere mögliche Zeitfenster, der Club (seine Adresse wird automatisch übernommen) und die Stufe. Ein Spiel dauert immer 1 Std. 30 und wird zu viert gespielt.", "p"],
+      ["Schon mit dir dabei", "Kreuze bis zu 2 Freunde an (ihr habt euch gegenseitig als Favorit ★ markiert), die schon zugesagt haben: Sie werden eingetragen und benachrichtigt und können sich mit einem Klick zurückziehen. Wer beitritt, sieht, mit wem er spielt.", "p"],
+      ["Zeitfenster festlegen", "Wenn du mehrere Zeitfenster angeboten hast: auf der Seite des Spiels „18h00 festlegen“, sobald ihr zu viert seid und der Platz gebucht ist.", "p"],
+      ["Platz buchen", "Immer beim Club (Website, Telefon oder System des Clubs). SportsGroup bucht nichts und kassiert nichts.", "p"],
       ["Meine letzte Ausfahrt wiederholen", "Füllt das Formular mit deiner vorigen Ausfahrt: du wählst nur noch den Tag."]]},
     {h:"📅 Meine Woche", i:[
       ["Morgen · Mittag · Nachmittag · Abend", "Hake die Zeiten an, an denen du diese Woche frei bist. Nichts wird unter deinem Namen veröffentlicht."],
