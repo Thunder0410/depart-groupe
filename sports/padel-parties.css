@@ -1,0 +1,41 @@
+/* Padel : menus déroulants à choix multiple (créneaux, clubs), amis déjà partants, infos du club (sports/padel-parties.js) */
+.pp-hidden,.pp-hidden[hidden]{display:none!important}
+.pp-dd{position:relative;display:flex;flex-direction:column;gap:6px}
+.pp-lab{font-weight:600;font-size:14px}
+.pp-btn{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:48px;padding:10px 14px;border:1.5px solid var(--line,#dde);
+  border-radius:12px;background:var(--surface,#fff);color:var(--fg,#111);font:inherit;font-size:16px;text-align:left;cursor:pointer}
+.pp-btn:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.pp-btn[aria-expanded="true"]{border-color:var(--brand)}
+.pp-sum{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pp-pan{position:absolute;left:0;right:0;top:100%;z-index:40;margin-top:4px;padding:10px;border:1.5px solid var(--line,#dde);border-radius:12px;
+  background:var(--surface,#fff);box-shadow:0 12px 32px rgba(0,0,0,.18);display:flex;flex-direction:column;gap:8px}
+.pp-pan[hidden]{display:none}
+.pp-list{max-height:min(52vh,360px);overflow:auto;display:flex;flex-direction:column;gap:2px;overscroll-behavior:contain}
+.pp-opt{display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 8px;border-radius:8px;cursor:pointer}
+.pp-opt[hidden]{display:none}
+.pp-opt:hover{background:var(--brand-soft,#eef)}
+.pp-opt input{width:20px;height:20px;flex:none;accent-color:var(--brand)}
+.pp-opt span{display:flex;flex-direction:column;line-height:1.25}
+.pp-opt small{color:var(--muted,#667);font-size:12.5px}
+.pp-sec{margin:6px 8px 2px;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted,#667)}
+.pp-sec[hidden]{display:none}
+.pp-search{min-height:44px}
+.pp-none{margin:6px 8px}
+.pp-missing{margin:0}
+.pp-acts{display:flex;justify-content:flex-end}
+.pp-acts .btn{min-height:44px}
+.pp-err{margin:0}
+.pp-row{gap:12px}
+.pp-friends{border:1.5px solid var(--line,#dde);border-radius:12px;padding:12px;margin:0;display:flex;flex-direction:column;gap:8px}
+.pp-friends legend{font-weight:600;font-size:14px;padding:0 4px}
+.pp-fr-list{display:flex;flex-direction:column;gap:4px}
+.pp-look{margin:0;font-weight:600;color:var(--brand)}
+.pp-create{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.pp-create p{margin:2px 0 0;font-size:14px}
+.pp-info .pp-club{margin:0}
+.pp-info .pp-cr{margin:0}
+.pp-fix .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.pp-fix .btn,.pp-site{min-height:44px}
+.pp-added{color:var(--muted,#667)}
+.pd-sheet{margin-left:6px;font-size:12.5px}
+.pp-alt{display:block;font-size:11px;font-weight:600;opacity:.8}

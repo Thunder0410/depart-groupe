@@ -105,9 +105,20 @@ Recolle encore tout `schema.sql` après la fusion. Il ajoute :
 
 Rappel juridique : pour le Grand Départ, SportsGroup est l'organisateur. Avant le premier, vérifie l'assurance responsabilité civile d'organisateur et demande à la commune s'il faut la prévenir.
 
-## Padel : classement officiel (décembre 2026)
+## Padel : classement officiel (décembre 2026, revu le 08/12)
 
-`profiles.padel` contient les points officiels (Elo), la catégorie officielle (P50 à P1000, ou « pas encore classé »), le lien vers la fiche officielle et la catégorie réellement jouée. Le lien est obligatoire pour un joueur classé, et seules les fiches de Padel Wallonie-Bruxelles (tppwb.be), de l'AFPadel et de Tennis en Padel Vlaanderen sont acceptées. La recherche de partenaires se base sur la catégorie jouée. Ces informations sont visibles des autres membres. Recolle `schema.sql` après la fusion.
+`profiles.padel` contient la série (MD, WD ou MX, facultative), les points officiels (Elo), le niveau officiel (100, 150, 200, 300, 400, 500 ou 700, ou « pas encore classé »), le lien **facultatif** vers la fiche officielle (AFPadel, Padel Wallonie-Bruxelles, Tennis en Padel Vlaanderen : la base refuse tout autre site) et le niveau réellement joué, qui sert à la recherche. Le site ne lit rien sur ces sites. En recollant `schema.sql`, les anciennes valeurs P50 à P1000 sont converties toutes seules (P50 et P100 → 100, P1000 → 700).
+
+## Padel : créneaux, clubs et amis déjà partants (08/12/2026)
+
+**Recolle tout `schema.sql` AVANT de fusionner la PR** (sinon la création d'une partie avec plusieurs créneaux ou des amis échoue ; le reste du site fonctionne). Il ajoute :
+
+- `rides.creneaux` : les autres créneaux encore possibles d'une partie (seulement au padel, seulement 08:30, 10:30, 12:00, 13:30, 15:00, 16:30, 18:00, 19:30, 21:00).
+- `ride_members.added_by` : l'ami qui t'a inscrit à sa partie. Posé seulement par la base ; effacé 30 jours après la partie.
+- `sg_padel_add_friends` : le chef de file ajoute jusqu'à 2 amis (favoris réciproques), jamais une personne qui l'évite ou un compte en pause, et laisse toujours au moins une place à trouver.
+- `sg_padel_fix_slot` : le chef de file fixe l'heure parmi les créneaux annoncés ; les joueurs voient « modifié : heure ».
+
+La liste des clubs est dans `sports/padel-clubs.js` (Hainaut et Bruxelles pour l'instant). Pour ajouter un club, son adresse ou son site de réservation : une ligne dans ce fichier.
 
 ## Double authentification facultative (décembre 2026)
 
