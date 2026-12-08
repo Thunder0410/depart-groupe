@@ -301,3 +301,12 @@ h2.sg-rv-sec{font-size:17px}
 .sg-rv-match{display:flex;gap:10px;align-items:flex-start;padding-bottom:8px;border-bottom:1px solid var(--line,#dde)}
 .sg-rv-match .score{flex:none;font-size:13px}
 .sg-rv-match .sg-pr-why{padding:0;margin:0;flex:1;min-width:0}
+/* Modération (08/12/2026) : signalement précis, décisions de l'équipe, fiche de modération */
+.mod-items{border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:6px}
+.mod-items legend{font-weight:600;margin-bottom:4px}
+.mod-radio{display:flex;align-items:center;gap:8px;font-weight:400}
+.mod-acts{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.mod-acts .row{flex-wrap:wrap;gap:6px;align-items:center}
+.mod-form{display:flex;flex-direction:column;gap:8px;padding:10px;border:1px solid var(--line);border-radius:10px}
+.mod-photo img{width:96px;height:96px;border-radius:50%;object-fit:cover;background:var(--line)}
+.mod-q .q-row .row{flex-wrap:wrap}

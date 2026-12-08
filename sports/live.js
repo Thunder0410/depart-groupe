@@ -324,11 +324,16 @@ var SG_INVCANDS = null;
     ]);
     addPeople(chk(third[0]) || []);
     (chk(third[1]) || []).forEach(function(s){ var p = S.people.get(s.id); if (p) { p.n = s.n_rides; p.lvl = s.lvl; } });
-    if (out.prof.is_admin) {
+    S.adm2fa = false;
+    if (out.prof.is_admin) try {
       var adm = await Promise.all([sb.rpc("sg_admin_stats"), sb.from("rdv_spots").select("*").eq("approved", false).order("created_at"),
         sb.from("rides").select(RIDE_COLS).not("org", "is", null).gte("jour", TODAY).eq("cancelled", false)]);
       var lbc = SG_ON("plus") ? await sb.from("plus_credits").select("weeks,created_at") : null; S.adminCredits = (lbc && lbc.data) || [];
       S.admin = chk(adm[0]); S.adminRdv = chk(adm[1]) || []; S.adminClubs = (chk(adm[2]) || []).filter(function(r){ return r.org && !r.org.verified; });
+    } catch (e) {
+      /* Double authentification obligatoire pour l'équipe (08/12/2026) : sans le code, la base refuse les droits d'admin */
+      if (!/insufficient_privilege|42501|Réservé/i.test(((e && e.code) || "") + " " + ((e && e.message) || ""))) throw e;
+      S.admin = null; S.adm2fa = true;
     }
     out.rides = rides.filter(function(r){ return mineIds.indexOf(r.id) >= 0 || (!hidden.has(r.id) && brussels(r.jour, String(r.heure).slice(0, 5)) > new Date()); });
     out.past = past; out.members = members; out.msgs = msgs; out.rdv = rdv; out.mine = new Set(mineIds);
@@ -851,7 +856,7 @@ var SG_INVCANDS = null;
     return '<div class="stack" style="gap:4px"><span class="eyebrow">Admin</span><h1>' + ADM.t + '</h1><p class="muted">' + ADM.sub + "</p></div>" +
       '<section class="stack">' + tiles([A.members, A.active30, A.rides, A.upcoming], ADM.k) + "</section>" +
       '<section class="stack">' + tiles([A.joins, A.messages, A.reviews, A.flagged], ADM.k2) + "</section>" +
-      '<section class="card stack"><h2>' + ADM.reports + "</h2><div>" + ((A.reports || []).map(function(r){ return '<div class="q-row"><div><b>' + esc(r.who) + "</b><br><small class=\"muted\">" + esc(r.reason || "—") + " · " + ADM.by + " " + esc(r.by || "?") + " · " + fmtDate(String(r.created_at).slice(0, 10), {day:"numeric", month:"short"}) + '</small></div><div class="row">' + b('data-lv-rep="' + r.id + '|done"', ADM.done, true) + b('data-lv-rep="' + r.id + '|dismissed"', ADM.dismiss) + "</div></div>"; }).join("") || '<p class="muted">' + ADM.none + "</p>") + "</div></section>" +
+      '<section class="card stack mod-reports"><h2>' + ADM.reports + "</h2><div>" + ((A.reports || []).map(function(r){ return '<div class="q-row"><div><b>' + esc(r.who) + "</b><br><small class=\"muted\">" + esc(r.reason || "—") + " · " + ADM.by + " " + esc(r.by || "?") + " · " + fmtDate(String(r.created_at).slice(0, 10), {day:"numeric", month:"short"}) + '</small></div><div class="row">' + b('data-lv-rep="' + r.id + '|done"', ADM.done, true) + b('data-lv-rep="' + r.id + '|dismissed"', ADM.dismiss) + "</div></div>"; }).join("") || '<p class="muted">' + ADM.none + "</p>") + "</div></section>" +
       '<section class="card stack"><h2>' + ADM.flags + "</h2><div>" + ((A.flags || []).map(function(f){ return '<div class="q-row"><div><b>' + esc(f.who) + "</b><br><small class=\"muted\">" + ADM.times(f.n) + " · " + esc(f.g) + "</small></div></div>"; }).join("") || '<p class="muted">' + ADM.none + "</p>") + "</div></section>" +
       '<section class="card stack adm-side"><h2>' + ADM.rdv + "</h2><div>" + (S.adminRdv.map(function(r){ return '<div class="q-row"><div><b>' + esc(r.ville) + "</b> · " + wdName(r.wd) + " " + String(r.h).slice(0, 5) + '<br><small class="muted">' + esc(r.spot) + '</small></div><div class="row">' + b('data-lv-rdv="' + r.id + '|ok"', ADM.publish, true) + b('data-lv-rdv="' + r.id + '|no"', ADM.refuse) + "</div></div>"; }).join("") || '<p class="muted">' + ADM.none + "</p>") + "</div></section>" +
       '<section class="card stack adm-side"><h2>' + ADM.clubs + "</h2><div>" + (S.adminClubs.map(function(r){ return '<div class="q-row"><div><b>' + esc(r.org.name || "?") + "</b><br><small class=\"muted\">" + esc(r.nom || "") + " · " + fmtDate(r.jour, {day:"numeric", month:"short"}) + '</small></div><div class="row">' + b('data-lv-club="' + r.id + '"', ADM.verify, true) + "</div></div>"; }).join("") || '<p class="muted">' + ADM.none + "</p>") + "</div></section>" +
@@ -947,8 +952,7 @@ var SG_INVCANDS = null;
     if (rp && /^#membre-/.test(location.hash)) rebind(rp, function(){
       if (!S.uid) { toast(LV("needAcc")); SG_SIGNUP(1); return; }
       var e = MP_FIND(location.hash.slice(8)); if (!e) return;
-      var why = prompt(LV("reportAsk"), ""); if (why === null) return;
-      sb.from("reports").insert({reporter:S.uid, target:e.id, reason:String(why).slice(0, 500)}).then(chk).then(function(){ rp = document.querySelector("#main [data-mp-report]"); if (rp) rp.disabled = true; toast(LV("reported")); }, fail);
+      modReport(e.id, "", function(){ rp = document.querySelector("#main [data-mp-report]"); if (rp) rp.disabled = true; });
     });
     /* Profil public éteint (sports/flags.js) : « Signaler » directement sur chaque membre du groupe (DSA) */
     if (!SG_ON("profil") && /^#groupe-/.test(location.hash)) {
@@ -960,8 +964,7 @@ var SG_INVCANDS = null;
         bt.title = LV("reportBtn"); bt.setAttribute("aria-label", LV("reportBtn") + " " + key(m)); act.appendChild(bt);
         bt.addEventListener("click", function(){
           if (!S.uid) { toast(LV("needAcc")); SG_SIGNUP(1); return; }
-          var why = prompt(LV("reportAsk"), ""); if (why === null) return;
-          sb.from("reports").insert({reporter:S.uid, target:m[4], reason:String(why).slice(0, 500)}).then(chk).then(function(){ bt.disabled = true; toast(LV("reported")); }, fail);
+          modReport(m[4], isUuid(gg.id) ? gg.id : "", function(){ bt.disabled = true; });
         });
       });
     }
@@ -2192,7 +2195,7 @@ var SG_INVCANDS = null;
       var send = function(){
         var code = mfaCodeOf(el, "mf-new"); if (!SG_ERR(el, code.length !== 6 ? MFT("bad") : "")) return;
         ok.disabled = true;
-        mfaVerify(fid, code).then(function(){ done = true; ok.disabled = false; S.mfa = {id:fid}; el.hidden = true; toast("🔐 " + MFT("done")); soft(); },
+        mfaVerify(fid, code).then(function(){ done = true; ok.disabled = false; S.mfa = {id:fid}; el.hidden = true; toast("🔐 " + MFT("done")); soft(); if (S.prof && S.prof.is_admin) { S.sig = null; reload(); } },
           function(e){ ok.disabled = false; inp.value = ""; inp.focus(); SG_ERR(el, mfaErr(e)); });
       };
       ok.addEventListener("click", send);
@@ -2676,6 +2679,276 @@ var SG_INVCANDS = null;
     sb.rpc("sg_admin_hold", {p_user:id, p_hold:hold, p_note:note.trim().slice(0, 300), p_cancel:cancel}).then(chk).then(function(n){
       toast(hold ? "Compte suspendu" + (cancel ? " · " + (+n || 0) + " groupe(s) annulé(s)" : "") + "." : "Compte ouvert."); S.admMemAt = 0; loadAdmMembers(true); }, function(err){ b.disabled = false; fail(err); });
   });
+
+  /* ---------- Modération (08/12/2026) ----------
+     Signalement précis (élément + motif), file « À modérer » et fiche de modération de l'équipe, décisions motivées
+     montrées au membre avec « Contester » (DSA art. 16, 17, 20, 23 ; CGU art. 7 et 11). Tout passe par les fonctions
+     sg_mod_* de la base (supabase/schema.sql) : le site ne lit ni n'écrit directement les tables de modération.
+     Aucune donnée ni clé de stockage du navigateur en plus. L'écran de l'équipe est en français, comme le reste de l'Espace admin. */
+  var MOD = {
+    fr:{rT:"Signaler", rLead:"Qu'est-ce qui pose problème ? Seule l'équipe lit ton signalement ; la personne n'est pas prévenue de qui l'a fait.", rWhat:"Quel élément ?", rWhy:"Pourquoi ?",
+      rTxt:"Précisions (facultatif)", rSend:"Envoyer le signalement", rCancel:"Annuler", rNeed:"Choisis l'élément et le motif.",
+      rItems:{profil:"Le profil en général", photo:"La photo", prenom:"Le prénom ou le nom", look:"« Comment me reconnaître »", message:"Un message dans ce groupe", groupe:"Le titre ou le point de rendez-vous de ce groupe", autre:"Autre chose"},
+      motifs:{obscene:"Propos ou contenu obscène", haine:"Insulte, haine ou discrimination", harcelement:"Harcèlement ou menace", image:"Photo inappropriée ou d'une autre personne", faux:"Faux profil ou usurpation", pub:"Publicité ou spam", danger:"Mise en danger ou contenu illégal", autre:"Autre"},
+      dT:"Décision de l'équipe", dWhat:{erase:"L'équipe a retiré {x}.", lock:"Tu ne peux plus modifier {x} jusqu'au {d}.", warn:"L'équipe t'adresse un avertissement.", suspend:"Ton compte est suspendu jusqu'au {d}.", suspendNo:"Ton compte est suspendu, sans date de fin pour l'instant.", lift:"Ta suspension et tes restrictions sont levées."},
+      dItems:{look:"ton texte « Comment me reconnaître »", prenom:"ton prénom (remplacé par « Membre » : tu peux en choisir un autre)", nom:"ton nom", photo:"ta photo de profil", message:"un de tes messages", groupe:"le titre et le point de rendez-vous d'un de tes groupes", rdv:"un RDV habituel que tu avais proposé", legende:"la légende d'une de tes photos", messages:"écrire des messages", publier:"publier des groupes et des RDV", compte:"ton compte"},
+      dLocks:{look:"ton texte « Comment me reconnaître »", prenom:"ton prénom et ton nom", photo:"ta photo", messages:"écrire des messages", publier:"publier des groupes et des RDV"},
+      dMotif:"Motif : ", dNote:"Message de l'équipe : ", dRule:"Règle concernée : conditions d'utilisation, articles 7 (charte de la communauté) et 11 (modération).",
+      dHuman:"Décision prise par une personne de l'équipe, pas par un automate.", dOk:"J'ai compris", dContest:"Contester",
+      dPending:function(d){ return "Contestation envoyée le " + d + ". Une personne de l'équipe te répond."; }, dUpheld:"Ta contestation a été examinée : la décision est maintenue.", dReverted:"Ta contestation a été acceptée : la décision est annulée.", dReply:"Réponse de l'équipe : ",
+      dCourt:"Tu peux aussi t'adresser à un organisme de règlement extrajudiciaire agréé ou à la justice.",
+      cT:"Contester la décision", cLead:"Explique pourquoi la décision te semble injuste ou erronée. Une personne de l'équipe relit la décision et te répond ici.", cLab:"Ton explication (5 à 500 caractères)", cSend:"Envoyer", cSent:"Contestation envoyée. L'équipe te répond ici.",
+      sT:"Ton signalement", sDone:function(d){ return "Ton signalement du " + d + " a été examiné : l'équipe a pris une mesure. Merci."; }, sDismiss:function(d){ return "Ton signalement du " + d + " a été examiné : l'équipe n'a pas trouvé de règle enfreinte et l'a classé."; },
+      lock:function(d){ return "L'équipe a bloqué cette modification jusqu'au " + d + ". La raison est sur ton accueil, où tu peux la contester."; }, short:"Explique en quelques mots (5 caractères au moins).", done:"Cette décision ne peut plus être contestée.",
+      a2fT:"Active la double authentification", a2f:"Les droits d'administration ne s'ouvrent que dans une session protégée par un code à 6 chiffres (application d'authentification). Un mot de passe volé ne suffit donc jamais à modérer le site.", a2fBtn:"Activer maintenant", a2fAsk:"Tu as déjà la double authentification : reconnecte-toi en donnant ton code."},
+    nl:{rT:"Melden", rLead:"Wat is het probleem? Alleen het team leest je melding; de persoon hoort niet wie ze deed.", rWhat:"Welk onderdeel?", rWhy:"Waarom?",
+      rTxt:"Toelichting (optioneel)", rSend:"Melding versturen", rCancel:"Annuleren", rNeed:"Kies het onderdeel en de reden.",
+      rItems:{profil:"Het profiel in het algemeen", photo:"De foto", prenom:"De voornaam of naam", look:"« Hoe herken je me »", message:"Een bericht in deze groep", groupe:"De titel of afspraakplaats van deze groep", autre:"Iets anders"},
+      motifs:{obscene:"Obscene taal of inhoud", haine:"Belediging, haat of discriminatie", harcelement:"Pesterij of bedreiging", image:"Ongepaste foto of foto van iemand anders", faux:"Nepprofiel of identiteitsfraude", pub:"Reclame of spam", danger:"Gevaar of illegale inhoud", autre:"Andere"},
+      dT:"Beslissing van het team", dWhat:{erase:"Het team heeft {x} verwijderd.", lock:"Je kunt {x} niet meer wijzigen tot {d}.", warn:"Het team geeft je een waarschuwing.", suspend:"Je account is geschorst tot {d}.", suspendNo:"Je account is geschorst, voorlopig zonder einddatum.", lift:"Je schorsing en beperkingen zijn opgeheven."},
+      dItems:{look:"je tekst « Hoe herken je me »", prenom:"je voornaam (vervangen door « Lid »: je kunt een andere kiezen)", nom:"je naam", photo:"je profielfoto", message:"een van je berichten", groupe:"de titel en afspraakplaats van een van je groepen", rdv:"een vaste afspraak die je voorstelde", legende:"het bijschrift van een van je foto's", messages:"berichten schrijven", publier:"groepen en afspraken publiceren", compte:"je account"},
+      dLocks:{look:"je tekst « Hoe herken je me »", prenom:"je voornaam en naam", photo:"je foto", messages:"berichten schrijven", publier:"groepen en afspraken publiceren"},
+      dMotif:"Reden: ", dNote:"Bericht van het team: ", dRule:"Betrokken regel: gebruiksvoorwaarden, artikelen 7 (gemeenschapscharter) en 11 (moderatie).",
+      dHuman:"Beslissing genomen door een persoon van het team, niet door een automaat.", dOk:"Begrepen", dContest:"Betwisten",
+      dPending:function(d){ return "Bezwaar verstuurd op " + d + ". Iemand van het team antwoordt je."; }, dUpheld:"Je bezwaar is bekeken: de beslissing blijft behouden.", dReverted:"Je bezwaar is aanvaard: de beslissing is geschrapt.", dReply:"Antwoord van het team: ",
+      dCourt:"Je kunt je ook wenden tot een erkend orgaan voor buitengerechtelijke geschillenbeslechting of tot de rechter.",
+      cT:"De beslissing betwisten", cLead:"Leg uit waarom de beslissing je onterecht of fout lijkt. Iemand van het team herbekijkt ze en antwoordt je hier.", cLab:"Je uitleg (5 tot 500 tekens)", cSend:"Versturen", cSent:"Bezwaar verstuurd. Het team antwoordt je hier.",
+      sT:"Je melding", sDone:function(d){ return "Je melding van " + d + " is bekeken: het team heeft maatregelen genomen. Bedankt."; }, sDismiss:function(d){ return "Je melding van " + d + " is bekeken: het team vond geen overtreden regel en heeft ze afgesloten."; },
+      lock:function(d){ return "Het team heeft deze wijziging geblokkeerd tot " + d + ". De reden staat op je startpagina, waar je ze kunt betwisten."; }, short:"Leg het in een paar woorden uit (minstens 5 tekens).", done:"Deze beslissing kan niet meer betwist worden."},
+    en:{rT:"Report", rLead:"What's the problem? Only the team reads your report; the person isn't told who made it.", rWhat:"Which part?", rWhy:"Why?",
+      rTxt:"Details (optional)", rSend:"Send report", rCancel:"Cancel", rNeed:"Choose the part and the reason.",
+      rItems:{profil:"The profile in general", photo:"The photo", prenom:"The first name or name", look:"« How to recognise me »", message:"A message in this group", groupe:"This group's title or meeting point", autre:"Something else"},
+      motifs:{obscene:"Obscene words or content", haine:"Insult, hate or discrimination", harcelement:"Harassment or threat", image:"Inappropriate photo or photo of someone else", faux:"Fake profile or impersonation", pub:"Advertising or spam", danger:"Endangering others or illegal content", autre:"Other"},
+      dT:"Team decision", dWhat:{erase:"The team removed {x}.", lock:"You can't change {x} until {d}.", warn:"The team is giving you a warning.", suspend:"Your account is suspended until {d}.", suspendNo:"Your account is suspended, with no end date for now.", lift:"Your suspension and restrictions have been lifted."},
+      dItems:{look:"your « How to recognise me » text", prenom:"your first name (replaced by « Member »: you can choose another)", nom:"your name", photo:"your profile photo", message:"one of your messages", groupe:"the title and meeting point of one of your groups", rdv:"a regular meet-up you had proposed", legende:"the caption of one of your photos", messages:"writing messages", publier:"publishing groups and meet-ups", compte:"your account"},
+      dLocks:{look:"your « How to recognise me » text", prenom:"your first name and name", photo:"your photo", messages:"writing messages", publier:"publishing groups and meet-ups"},
+      dMotif:"Reason: ", dNote:"Message from the team: ", dRule:"Rule concerned: terms of use, articles 7 (community charter) and 11 (moderation).",
+      dHuman:"Decision taken by a person from the team, not by an automated system.", dOk:"Got it", dContest:"Appeal",
+      dPending:function(d){ return "Appeal sent on " + d + ". A person from the team will reply."; }, dUpheld:"Your appeal was reviewed: the decision stands.", dReverted:"Your appeal was accepted: the decision is cancelled.", dReply:"Team's reply: ",
+      dCourt:"You may also turn to a certified out-of-court dispute settlement body or to the courts.",
+      cT:"Appeal the decision", cLead:"Explain why the decision seems unfair or wrong to you. A person from the team reviews it and replies here.", cLab:"Your explanation (5 to 500 characters)", cSend:"Send", cSent:"Appeal sent. The team will reply here.",
+      sT:"Your report", sDone:function(d){ return "Your report of " + d + " was reviewed: the team took action. Thank you."; }, sDismiss:function(d){ return "Your report of " + d + " was reviewed: the team found no rule broken and closed it."; },
+      lock:function(d){ return "The team has blocked this change until " + d + ". The reason is on your home page, where you can appeal."; }, short:"Explain in a few words (at least 5 characters).", done:"This decision can no longer be appealed."},
+    de:{rT:"Melden", rLead:"Was ist das Problem? Nur das Team liest deine Meldung; die Person erfährt nicht, wer sie gemacht hat.", rWhat:"Welcher Teil?", rWhy:"Warum?",
+      rTxt:"Details (optional)", rSend:"Meldung senden", rCancel:"Abbrechen", rNeed:"Wähle den Teil und den Grund.",
+      rItems:{profil:"Das Profil allgemein", photo:"Das Foto", prenom:"Der Vor- oder Nachname", look:"« Woran man mich erkennt »", message:"Eine Nachricht in dieser Gruppe", groupe:"Titel oder Treffpunkt dieser Gruppe", autre:"Etwas anderes"},
+      motifs:{obscene:"Obszöne Worte oder Inhalte", haine:"Beleidigung, Hass oder Diskriminierung", harcelement:"Belästigung oder Drohung", image:"Unangemessenes Foto oder Foto einer anderen Person", faux:"Fake-Profil oder Identitätsmissbrauch", pub:"Werbung oder Spam", danger:"Gefährdung oder illegale Inhalte", autre:"Sonstiges"},
+      dT:"Entscheidung des Teams", dWhat:{erase:"Das Team hat {x} entfernt.", lock:"Du kannst {x} bis zum {d} nicht ändern.", warn:"Das Team erteilt dir eine Verwarnung.", suspend:"Dein Konto ist bis zum {d} gesperrt.", suspendNo:"Dein Konto ist gesperrt, vorerst ohne Enddatum.", lift:"Deine Sperre und Einschränkungen sind aufgehoben."},
+      dItems:{look:"deinen Text « Woran man mich erkennt »", prenom:"deinen Vornamen (ersetzt durch « Mitglied »: du kannst einen anderen wählen)", nom:"deinen Nachnamen", photo:"dein Profilfoto", message:"eine deiner Nachrichten", groupe:"Titel und Treffpunkt einer deiner Gruppen", rdv:"einen regelmäßigen Treffpunkt, den du vorgeschlagen hattest", legende:"die Bildunterschrift eines deiner Fotos", messages:"Nachrichten schreiben", publier:"Gruppen und Treffpunkte veröffentlichen", compte:"dein Konto"},
+      dLocks:{look:"deinen Text « Woran man mich erkennt »", prenom:"deinen Vor- und Nachnamen", photo:"dein Foto", messages:"Nachrichten schreiben", publier:"Gruppen und Treffpunkte veröffentlichen"},
+      dMotif:"Grund: ", dNote:"Nachricht des Teams: ", dRule:"Betroffene Regel: Nutzungsbedingungen, Artikel 7 (Gemeinschaftscharta) und 11 (Moderation).",
+      dHuman:"Entscheidung einer Person aus dem Team, nicht eines Automaten.", dOk:"Verstanden", dContest:"Widersprechen",
+      dPending:function(d){ return "Widerspruch gesendet am " + d + ". Eine Person aus dem Team antwortet dir."; }, dUpheld:"Dein Widerspruch wurde geprüft: Die Entscheidung bleibt bestehen.", dReverted:"Dein Widerspruch wurde angenommen: Die Entscheidung ist aufgehoben.", dReply:"Antwort des Teams: ",
+      dCourt:"Du kannst dich auch an eine zugelassene außergerichtliche Streitbeilegungsstelle oder an ein Gericht wenden.",
+      cT:"Der Entscheidung widersprechen", cLead:"Erkläre, warum dir die Entscheidung ungerecht oder falsch erscheint. Eine Person aus dem Team prüft sie und antwortet dir hier.", cLab:"Deine Erklärung (5 bis 500 Zeichen)", cSend:"Senden", cSent:"Widerspruch gesendet. Das Team antwortet dir hier.",
+      sT:"Deine Meldung", sDone:function(d){ return "Deine Meldung vom " + d + " wurde geprüft: Das Team hat Maßnahmen ergriffen. Danke."; }, sDismiss:function(d){ return "Deine Meldung vom " + d + " wurde geprüft: Das Team hat keinen Regelverstoß gefunden und sie abgeschlossen."; },
+      lock:function(d){ return "Das Team hat diese Änderung bis zum " + d + " gesperrt. Der Grund steht auf deiner Startseite, wo du widersprechen kannst."; }, short:"Erkläre es in ein paar Worten (mindestens 5 Zeichen).", done:"Dieser Entscheidung kann nicht mehr widersprochen werden."}
+  };
+  function MD(k){ var t = MOD[LANG] || MOD.fr; return t[k] != null ? t[k] : MOD.fr[k]; }
+  function modDay(t){ return t ? fmtDate(String(t).slice(0, 10), {day:"numeric", month:"long", year:"numeric"}) : ""; }
+  function modOpts(map, keys, sel){ return keys.map(function(k){ return '<option value="' + k + '"' + (k === sel ? " selected" : "") + ">" + esc(map[k]) + "</option>"; }).join(""); }
+  var MOD_MOTIFS = ["obscene","haine","harcelement","image","faux","pub","danger","autre"];
+
+  /* Messages clairs pour les refus de la base (champ verrouillé, contestation) */
+  var _errTextMod = errText;
+  errText = function(e){ var m = String((e && (e.message || e.error_description)) || ""), l = m.match(/SG_LOCK_[A-Z]+.*?(\d{4}-\d{2}-\d{2})/);
+    if (l) return MD("lock")(modDay(l[1]));
+    if (/SG_APPEAL_SHORT/.test(m)) return MD("short");
+    if (/SG_APPEAL_DONE/.test(m)) return MD("done");
+    return _errTextMod(e); };
+
+  /* Signaler : l'élément et le motif (DSA art. 16), au lieu d'une simple phrase */
+  function modReport(target, ride, done){
+    if (!S.uid) { toast(LV("needAcc")); SG_SIGNUP(1); return; }
+    var items = ["profil","photo","prenom","look"].concat(ride ? ["message","groupe"] : []).concat(["autre"]), I = MD("rItems");
+    var el = SG_PANEL("⚑ " + esc(MD("rT")), '<p class="sga-hint">' + esc(MD("rLead")) + '</p><fieldset class="mod-items"><legend>' + esc(MD("rWhat")) + "</legend>" +
+      items.map(function(k){ return '<label class="mod-radio"><input type="radio" name="mod-item" value="' + k + '"> ' + esc(I[k]) + "</label>"; }).join("") + "</fieldset>" +
+      '<label for="mod-motif">' + esc(MD("rWhy")) + '<select id="mod-motif"><option value=""></option>' + modOpts(MD("motifs"), MOD_MOTIFS) + "</select></label>" +
+      '<label for="mod-txt">' + esc(MD("rTxt")) + '<textarea id="mod-txt" maxlength="500" rows="3"></textarea></label>' +
+      '<p class="sga-err" role="alert" hidden></p><div class="sga-actions"><button type="button" class="btn btn-ghost" data-mod-x>' + esc(MD("rCancel")) + '</button><button type="button" class="btn btn-main" data-mod-send>' + esc(MD("rSend")) + "</button></div>");
+    el.querySelector("[data-mod-x]").addEventListener("click", function(){ el.hidden = true; });
+    var go = el.querySelector("[data-mod-send]");
+    go.addEventListener("click", function(){
+      var it = el.querySelector('input[name="mod-item"]:checked'), mo = el.querySelector("#mod-motif").value;
+      if (!SG_ERR(el, !it || !mo ? MD("rNeed") : "")) return;
+      go.disabled = true;
+      sb.from("reports").insert({reporter:S.uid, target:target, item:it.value, motif:mo, reason:el.querySelector("#mod-txt").value.trim().slice(0, 500), ref:ride || ""}).then(chk)
+        .then(function(){ el.hidden = true; toast(LV("reported")); if (done) done(); }, function(e){ go.disabled = false; SG_ERR(el, errText(e)); });
+    });
+  }
+
+  /* Accueil : décisions de l'équipe (non lues ou contestation en cours) et suite de mes signalements */
+  S.modIn = null; S.modAt = 0; S.modUid = null;
+  function modLoad(force){
+    if (!S.uid) { S.modIn = null; return; }
+    if (!force && S.modUid === S.uid && Date.now() - S.modAt < 60000) return; S.modAt = Date.now(); S.modUid = S.uid;
+    sb.rpc("sg_mod_inbox").then(function(res){ var v = res && !res.error ? res.data : null, ch = JSON.stringify(v) !== JSON.stringify(S.modIn); S.modIn = v; if (ch) soft(); }, function(){});
+  }
+  function modDecisionHtml(d){
+    var W = MD("dWhat"), x = d.action === "lock" ? MD("dLocks")[d.item] || d.item : MD("dItems")[d.item] || d.item;
+    var what = d.action === "suspend" && !d.until ? W.suspendNo : String(W[d.action] || "").replace("{x}", x).replace("{d}", modDay(d.until));
+    var st = d.appeal_status, foot;
+    if (st === "pending") foot = '<p class="hint">' + esc(MD("dPending")(modDay(d.appeal_at))) + "</p>";
+    else {
+      foot = (st === "upheld" || st === "reverted" ? "<p><b>" + esc(MD(st === "upheld" ? "dUpheld" : "dReverted")) + "</b>" + (d.appeal_reply ? "<br>" + esc(MD("dReply")) + esc(d.appeal_reply) : "") + "</p>" : "") +
+        '<div class="row"><button type="button" class="btn btn-main btn-sm" data-mod-seen="decision|' + d.id + '">' + esc(MD("dOk")) + "</button>" +
+        (d.can_appeal ? '<button type="button" class="btn btn-ghost btn-sm" data-mod-contest="' + d.id + '">' + esc(MD("dContest")) + "</button>" : "") + "</div>";
+    }
+    return '<section class="card stack sg-hold mod-dec" role="status"><h2>🛡 ' + esc(MD("dT")) + " · " + esc(modDay(d.created_at)) + "</h2><p><b>" + esc(what) + "</b></p>" +
+      (d.action !== "lift" ? "<p>" + esc(MD("dMotif")) + esc(MD("motifs")[d.motif] || d.motif) + "</p>" : "") + (d.note ? "<p>" + esc(MD("dNote")) + esc(d.note) + "</p>" : "") +
+      (d.action !== "lift" ? '<p class="hint">' + esc(MD("dRule")) + " " + esc(MD("dHuman")) + (d.can_appeal || st !== "none" ? " " + esc(MD("dCourt")) : "") + "</p>" : "") + foot + "</section>";
+  }
+  function modInboxHtml(){
+    if (!S.uid) return ""; setTimeout(modLoad, 0); var v = S.modIn; if (!v || S.modUid !== S.uid) return "";
+    return (v.decisions || []).map(modDecisionHtml).join("") + (v.reports || []).map(function(r){
+      return '<section class="card stack mod-rep" role="status"><p>' + esc(MD(r.status === "dismissed" ? "sDismiss" : "sDone")(modDay(r.created_at))) +
+        '</p><div class="row"><button type="button" class="btn btn-ghost btn-sm" data-mod-seen="report|' + r.id + '">' + esc(MD("dOk")) + "</button></div></section>"; }).join("");
+  }
+  var _hqTopMod = window.SG_HQ_TOP;
+  window.SG_HQ_TOP = function(){ return modInboxHtml() + (_hqTopMod ? _hqTopMod() : ""); };
+  var _vAccueilMod = vAccueil;
+  vAccueil = function(){ var h = _vAccueilMod.apply(this, arguments), c = modInboxHtml(); if (!c) return h; var at = h.indexOf("<section"); return at >= 0 ? h.slice(0, at) + c + h.slice(at) : h + c; };
+  function modContest(id){
+    var el = SG_PANEL("🛡 " + esc(MD("cT")), '<p class="sga-hint">' + esc(MD("cLead")) + '</p><label for="mod-app">' + esc(MD("cLab")) + '<textarea id="mod-app" maxlength="500" rows="4"></textarea></label>' +
+      '<p class="sga-err" role="alert" hidden></p><div class="sga-actions"><button type="button" class="btn btn-ghost" data-mod-x>' + esc(MD("rCancel")) + '</button><button type="button" class="btn btn-main" data-mod-send>' + esc(MD("cSend")) + "</button></div>");
+    el.querySelector("[data-mod-x]").addEventListener("click", function(){ el.hidden = true; });
+    var go = el.querySelector("[data-mod-send]");
+    go.addEventListener("click", function(){
+      var t = el.querySelector("#mod-app").value.trim(); if (!SG_ERR(el, t.length < 5 ? MD("short") : "")) return;
+      go.disabled = true;
+      sb.rpc("sg_mod_contest", {p_decision:+id, p_text:t.slice(0, 500)}).then(chk).then(function(){ el.hidden = true; toast(MD("cSent")); modLoad(true); }, function(e){ go.disabled = false; SG_ERR(el, errText(e)); });
+    });
+  }
+  document.addEventListener("click", function(e){
+    var b = e.target.closest && e.target.closest("#main [data-mod-seen], #main [data-mod-contest]"); if (!b) return;
+    if (b.dataset.modContest) { modContest(b.dataset.modContest); return; }
+    var p = b.dataset.modSeen.split("|"); b.disabled = true;
+    sb.rpc("sg_mod_seen", {p_kind:p[0], p_id:+p[1]}).then(chk).then(function(){ modLoad(true); }, fail);
+  });
+
+  /* ---------- Équipe : file « À modérer » et fiche de modération ---------- */
+  var MOD_ADM = {
+    items:{profil:"profil", photo:"photo", prenom:"prénom ou nom", look:"« Comment me reconnaître »", message:"message", groupe:"titre ou RDV d'un groupe", autre:"autre", nom:"nom", rdv:"RDV habituel", legende:"légende", messages:"écrire des messages", publier:"publier", compte:"compte"},
+    actions:{erase:"Effacé", lock:"Verrou", warn:"Avertissement", suspend:"Suspension", lift:"Levée"},
+    appeal:{none:"", pending:"contestée, en attente", upheld:"contestée, maintenue", reverted:"contestée, annulée"}
+  };
+  function admMotif(m){ return MOD.fr.motifs[m] || m; }
+  S.modQ = null; S.modQAt = 0;
+  function modLoadQueue(force){
+    if (!force && Date.now() - S.modQAt < 30000) return; S.modQAt = Date.now();
+    sb.rpc("sg_mod_queue").then(function(res){ var v = chk(res); var ch = JSON.stringify(v) !== JSON.stringify(S.modQ); S.modQ = v; if (ch && location.hash === "#admin") soft(); }).catch(function(e){ console.warn(e); });
+  }
+  function modQueueHtml(){
+    var q = S.modQ; if (!q) { setTimeout(function(){ modLoadQueue(); }, 0); return '<section class="card stack mod-q"><h2>🛡 À modérer</h2><p class="muted">…</p></section>'; }
+    setTimeout(function(){ modLoadQueue(); }, 0);
+    var rep = (q.reports || []).map(function(r){ return '<div class="q-row"><div><b>' + esc(r.who) + "</b> · " + r.n + " personne" + (r.n > 1 ? "s" : "") + '<br><small class="muted">' +
+        esc((r.items || []).map(function(i){ return MOD_ADM.items[i] || i; }).join(", ")) + " · " + esc((r.motifs || []).map(admMotif).join(", ")) + " · depuis le " + esc(admD(r.first)) + "</small></div>" +
+        '<div class="row"><button class="btn btn-main" data-mod-open="' + esc(r.id) + '">Ouvrir la fiche</button></div></div>'; }).join("");
+    var app = (q.appeals || []).map(function(a){ return '<div class="q-row"><div><b>' + esc(a.who) + "</b> conteste : " + esc(MOD_ADM.actions[a.action] || a.action) + " (" + esc(MOD_ADM.items[a.item] || a.item) + ", " + esc(admMotif(a.motif)) + ") du " + esc(admD(a.created_at)) +
+        '<br><small class="muted">Ta raison : ' + esc(a.note || "—") + "</small><br>« " + esc(a.appeal) + " » <small class=\"muted\">(" + esc(admD(a.appeal_at)) + ")</small></div>" +
+        '<div class="row"><button class="btn btn-ghost" data-mod-appeal="' + a.id + '|0">Maintenir…</button><button class="btn btn-ghost" data-mod-appeal="' + a.id + '|1">Annuler la décision…</button><button class="btn btn-ghost" data-mod-open="' + esc(a.user_id) + '">Fiche</button></div></div>'; }).join("");
+    return '<section class="card stack mod-q"><h2>🛡 À modérer</h2><p class="hint">Signalements ouverts, regroupés par membre (le plus ancien en premier), puis les contestations. Ouvre la fiche pour voir le contenu et décider : chaque décision est motivée, montrée au membre et inscrite au journal (12 mois).</p>' +
+      "<div>" + (rep || '<p class="muted">Aucun signalement ouvert.</p>') + "</div>" + (app ? "<h3>Contestations</h3><div>" + app + "</div>" : "") + "</section>";
+  }
+  /* 2FA obligatoire pour l'équipe : sans session protégée par le code, la base refuse les droits d'admin */
+  function admNeed2faHtml(){
+    return '<div class="stack" style="gap:4px"><span class="eyebrow">Admin</span><h1>' + ADM.t + '</h1></div><section class="card stack sg-hold"><h2>🔐 ' + esc(MOD.fr.a2fT) + "</h2><p>" + esc(MOD.fr.a2f) + "</p>" +
+      (S.mfa ? '<p class="hint">' + esc(MOD.fr.a2fAsk) + "</p>" : '<div class="row"><button type="button" class="btn btn-main" data-mod-2fa>' + esc(MOD.fr.a2fBtn) + "</button></div>") + "</section>";
+  }
+  var _vAdminMod = vAdmin;
+  vAdmin = function(){
+    if (role === "admin" && !S.admin && S.adm2fa) return admNeed2faHtml();
+    var h = _vAdminMod.apply(this, arguments); if (role !== "admin" || !S.admin) return h;
+    var at = h.indexOf('<section class="card stack mod-reports">');
+    if (at >= 0) { var end = h.indexOf("</section>", at) + 10; return h.slice(0, at) + modQueueHtml() + h.slice(end); }
+    return modQueueHtml() + h;
+  };
+
+  /* Fiche de modération (panneau) */
+  S.modSheet = null;
+  function modOpen(id){
+    var el = SG_PANEL("🛡 Fiche de modération", '<p class="muted">…</p>');
+    sb.rpc("sg_mod_member", {p_user:id}).then(chk).then(function(v){
+      if (!v) { el.querySelector(".sgl-body").innerHTML = '<p class="muted">Membre introuvable (compte supprimé ?).</p>'; return; }
+      S.modSheet = v; modDraw(el, v);
+    }, function(e){ el.querySelector(".sgl-body").innerHTML = '<p class="sga-err">' + esc(errText(e)) + "</p>"; });
+  }
+  function modDraw(el, v){
+    var open = (v.reports || []).filter(function(r){ return r.status === "open"; }), mot = {};
+    open.forEach(function(r){ mot[r.motif] = (mot[r.motif] || 0) + 1; });
+    var guess = Object.keys(mot).sort(function(a, b){ return mot[b] - mot[a]; })[0] || (S.modLast && S.modLast.id === v.id ? S.modLast.motif : "");
+    var erase = function(item, ref){ return v.self ? "" : ' <button type="button" class="btn btn-ghost btn-sm" data-mod-do="erase|' + item + "|" + esc(ref || "") + '">Effacer</button>'; };
+    var line = function(lab, val, item, ref){ return '<div class="q-row"><div><small class="muted">' + esc(lab) + "</small><br>" + (val ? esc(val) : '<span class="muted">—</span>') + "</div>" + (val ? '<div class="row">' + erase(item, ref) + "</div>" : "") + "</div>"; };
+    var hold = v.hold, locks = v.locks || [];
+    var state = (hold ? "<p><b class=\"ab-bad\">⏸ Suspendu</b>" + (hold.until ? " jusqu'au " + esc(admD(hold.until)) : " sans date de fin") + (hold.note ? " · « " + esc(hold.note) + " »" : "") + "</p>" : "<p>Compte actif.</p>") +
+      (locks.length ? "<p>🔒 Verrous : " + locks.map(function(l){ return esc(MOD_ADM.items[l.field] || l.field) + " jusqu'au " + esc(admD(l.until)); }).join(", ") + "</p>" : "") +
+      (v.warns ? "<p>" + v.warns + " avertissement" + (v.warns > 1 ? "s" : "") + " en 12 mois" + (v.warns >= 2 ? " : une suspension est envisageable (sanction graduée)." : ".") + "</p>" : "");
+    var html = '<p><b>' + esc(v.prenom + " " + v.initiale) + "</b>" + (v.nom ? " (" + esc(v.nom) + ")" : "") + ' · <small class="muted">' + esc(v.email || "") + " · inscrit le " + esc(admD(v.created_at)) + "</small></p>" +
+      (v.self ? '<p class="sga-err">C\'est ton propre compte : aucune décision possible.</p>' : "") +
+      '<div class="mod-form"><label for="mod-m">Motif de la décision<select id="mod-m"><option value=""></option>' + modOpts(MOD.fr.motifs, MOD_MOTIFS, guess) + "</select></label>" +
+      '<label for="mod-n">Message au membre <small class="muted">(montré tel quel ; obligatoire pour avertir ou suspendre)</small><textarea id="mod-n" maxlength="500" rows="2"></textarea></label>' +
+      '<p class="hint mod-danger"' + (guess === "danger" ? "" : " hidden") + ">Contenu manifestement illégal ou menace pour la vie ou la sécurité de quelqu'un : garde une capture d'écran avant d'effacer et préviens la police (112 en urgence, sinon la police locale). DSA art. 18.</p></div>" +
+      "<h3>Signalements (12 mois)</h3>" + ((v.reports || []).map(function(r){ return '<div class="q-row"><div><b>' + esc(MOD_ADM.items[r.item] || r.item) + "</b> · " + esc(admMotif(r.motif)) + (r.ride ? " · groupe " + esc(r.ride) : "") +
+        '<br><small class="muted">' + esc(r.reason || "—") + " · par " + esc(r.by || "?") + " · " + esc(admD(r.created_at)) + " · " + (r.status === "open" ? "<b>ouvert</b>" : r.status === "done" ? "traité" : "classé") + "</small></div></div>"; }).join("") || '<p class="muted">Aucun.</p>') +
+      "<h3>Contenus publiés</h3>" +
+      '<div class="q-row mod-photo"><div><small class="muted">Photo</small><br>' + (v.photo_path ? '<img alt="" width="96" height="96">' : '<span class="muted">—</span>') + "</div>" + (v.photo_path ? '<div class="row">' + erase("photo") + "</div>" : "") + "</div>" +
+      line("Prénom", v.prenom === "Membre" ? "" : v.prenom, "prenom") + line("Nom (privé)", v.nom, "nom") + line("« Comment me reconnaître » (vu des seuls partenaires de sortie)", v.look, "look") +
+      (v.messages || []).map(function(m){ return line("Message du " + admD(m.created_at) + " (groupe signalé)", m.body, "message", m.id); }).join("") +
+      (v.rides || []).map(function(g){ return line("Groupe du " + admD(g.jour) + " · " + admSp(g.sport), [g.nom, g.rdv, g.adr].filter(Boolean).join(" · "), "groupe", g.id); }).join("") +
+      (v.rdv || []).map(function(r){ return line("RDV habituel" + (r.approved ? "" : " (en attente)"), r.ville + " · " + r.spot, "rdv", r.id); }).join("") +
+      (v.captions || []).map(function(c){ return line("Légende du défi photo " + c.month, c.caption, "legende", c.id); }).join("") +
+      "<h3>Compte</h3>" + state + (v.self ? "" :
+      '<div class="mod-acts"><button type="button" class="btn btn-ghost" data-mod-do="warn">Avertir</button>' +
+      '<span class="row"><select id="mod-lf">' + modOpts(MOD.fr.dLocks, ["look","prenom","photo","messages","publier"]) + '</select><select id="mod-ld"><option value="7">7 jours</option><option value="30" selected>30 jours</option><option value="90">90 jours</option></select><button type="button" class="btn btn-ghost" data-mod-do="lock">Verrouiller</button></span>' +
+      '<span class="row"><select id="mod-sd"><option value="7">7 jours</option><option value="30">30 jours</option><option value="0">sans date</option></select><label class="mod-radio"><input type="checkbox" id="mod-sc"> annuler ses groupes à venir</label><button type="button" class="btn btn-ghost" data-mod-do="suspend">Suspendre</button></span>' +
+      (hold || locks.length ? '<button type="button" class="btn btn-ghost" data-mod-do="lift">Lever suspension et verrous</button>' : "") +
+      (open.length ? '<button type="button" class="btn btn-ghost" data-mod-do="dismiss">Classer les signalements sans suite</button>' : "") + "</div>") +
+      "<h3>Décisions (12 mois)</h3>" + ((v.decisions || []).map(function(d){ var rm = d.removed || {}, txt = rm.look || rm.prenom || rm.nom || rm.message || rm.legende || rm.rdv || [rm.nom, rm.rdv, rm.adr].filter(Boolean).join(" · ");
+        return '<div class="q-row"><div><b>' + esc(MOD_ADM.actions[d.action] || d.action) + "</b> · " + esc(MOD_ADM.items[d.item] || d.item) + " · " + esc(admMotif(d.motif)) + " · " + esc(admD(d.created_at)) + (d.until ? " → " + esc(admD(d.until)) : "") +
+          '<br><small class="muted">' + esc(d.note || "—") + (txt ? " · retiré : « " + esc(txt) + " »" : "") + (d.seen_at ? " · lu" : " · pas encore lu") + (MOD_ADM.appeal[d.appeal_status] ? " · " + MOD_ADM.appeal[d.appeal_status] : "") + "</small></div></div>"; }).join("") || '<p class="muted">Aucune.</p>') +
+      '<p class="sga-err" role="alert" hidden></p>';
+    el.querySelector(".sgl-body").innerHTML = html;
+    var ms = el.querySelector("#mod-m"); ms.addEventListener("change", function(){ el.querySelector(".mod-danger").hidden = ms.value !== "danger"; });
+    if (v.photo_path) sb.storage.from("avatars").createSignedUrl(v.photo_path, 600).then(function(r){ var im = el.querySelector(".mod-photo img"); if (im && r && r.data && r.data.signedUrl) im.src = r.data.signedUrl; }).catch(function(){});
+    el.querySelectorAll("[data-mod-do]").forEach(function(b){ b.addEventListener("click", function(){ modAct(el, v, b); }); });
+  }
+  var MOD_ASK = {erase:"Effacer ce contenu ? Le membre verra la décision et pourra la contester.", warn:"Envoyer cet avertissement au membre ?", lock:"Verrouiller ce champ pour ce membre ?",
+    suspend:"Suspendre ce compte ? Le membre ne pourra plus publier, rejoindre ni écrire.", lift:"Lever la suspension et tous les verrous ?", dismiss:"Classer les signalements ouverts sans suite ? Les membres qui ont signalé en seront informés, sans détail."};
+  function modAct(el, v, b){
+    var p = b.dataset.modDo.split("|"), act = p[0], motif = el.querySelector("#mod-m").value, note = el.querySelector("#mod-n").value.trim(), item = p[1] || "compte", days = 0, cancel = false;
+    if (act !== "lift" && act !== "dismiss" && !SG_ERR(el, motif ? "" : "Choisis le motif de la décision (il est montré au membre).")) return;
+    if ((act === "warn" || act === "suspend") && !SG_ERR(el, note.length >= 5 ? "" : "Écris le message montré au membre (5 caractères au moins).")) return;
+    if (act === "lock") { item = el.querySelector("#mod-lf").value; days = +el.querySelector("#mod-ld").value; }
+    if (act === "suspend") { days = +el.querySelector("#mod-sd").value; cancel = el.querySelector("#mod-sc").checked; }
+    if (!confirm(MOD_ASK[act])) return;
+    b.disabled = true; S.modLast = {id:v.id, motif:motif};   /* garde le motif pour le geste suivant sur la même fiche */
+    sb.rpc("sg_mod_act", {p_user:v.id, p_action:act, p_item:item, p_motif:motif || "autre", p_note:note, p_ref:p[2] || "", p_days:days, p_cancel:cancel}).then(chk).then(function(r){
+      if (r && r.path) sb.storage.from("avatars").remove([r.path]).catch(function(){});
+      toast("Décision enregistrée" + (r && r.reports ? " · " + r.reports + " signalement(s) clos" : "") + (r && r.cancelled ? " · " + r.cancelled + " groupe(s) annulé(s)" : "") + ".");
+      S.modQAt = 0; modLoadQueue(true); S.admMemAt = 0; S.sig = null; reload(); modOpen(v.id);
+    }, function(e){ b.disabled = false; SG_ERR(el, errText(e)); });
+  }
+  document.addEventListener("click", function(e){
+    var b = e.target.closest && e.target.closest("#main [data-mod-open], #main [data-mod-appeal], #main [data-mod-2fa], #main [data-mod-sheet]"); if (!b) return;
+    if (b.dataset.modOpen) { modOpen(b.dataset.modOpen); return; }
+    if (b.dataset.modSheet != null) { var me = MP_FIND(location.hash.slice(8)); if (me && me.id) modOpen(me.id); return; }
+    if (b.hasAttribute("data-mod-2fa")) { mfaEnroll(); return; }
+    var p = b.dataset.modAppeal.split("|"), rev = p[1] === "1";
+    var reply = prompt(rev ? "Annuler la décision. Réponse montrée au membre (le texte retiré revient quand c'est possible) :" : "Maintenir la décision. Réponse motivée montrée au membre :", ""); if (reply === null) return;
+    if (reply.trim().length < 5) { toast("Écris une réponse (5 caractères au moins)."); return; }
+    b.disabled = true;
+    sb.rpc("sg_mod_appeal", {p_decision:+p[0], p_revert:rev, p_reply:reply.trim().slice(0, 500)}).then(chk).then(function(){ toast("Réponse envoyée au membre."); S.modQAt = 0; modLoadQueue(true); S.sig = null; reload(); }, function(err){ b.disabled = false; fail(err); });
+  });
+  /* Liste des membres : accès à la fiche ; profil d'un membre : bouton « Modérer » pour l'équipe */
+  var _abCellMod = abAccountCell;
+  abAccountCell = function(r){ return _abCellMod(r) + (r.id === S.uid ? "" : '<br><button type="button" class="btn btn-ghost btn-sm" data-mod-open="' + esc(r.id) + '">🛡 Fiche</button>'); };
+  var _bindMod = bind;
+  bind = function(h){
+    _bindMod.apply(this, arguments);
+    if (role !== "admin" || !S.admin || !/^#membre-/.test(location.hash) || location.hash === "#membre-moi") return;
+    var rp = document.querySelector("#main [data-mp-report]"); if (!rp || document.querySelector("#main [data-mod-sheet]")) return;
+    var mb = document.createElement("button"); mb.type = "button"; mb.className = "mp-report"; mb.dataset.modSheet = ""; mb.textContent = "🛡 Modérer"; rp.after(mb);
+  };
 
   /* ---------- Connexion obligatoire (Martin, 02/12/2026) ----------
      Pendant la phase de test, un visiteur non connecté ne voit que cet écran : se connecter, créer un compte,
