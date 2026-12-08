@@ -66,6 +66,8 @@ Toutes les tables publiques ont la RLS active (`OK 4`, et vérifié statiquement
 | Photos du défi | 3 mois après la fin du mois ; gagnante 12 mois | § 3 |
 | Comptes sans connexion | 3 ans (sauf équipe) | § 3 |
 | Pauses anti-robots non levées | 12 mois | § 3 |
+| Décisions de modération, contestations, journal, copies des textes retirés | 12 mois | § 3 |
+| Champs bloqués, suspensions datées | à l'échéance | § 3 |
 
 ## Relecture des PR 21 et 22 (01/12/2026)
 
@@ -96,6 +98,29 @@ dans le service. Mesures, toutes côté base (un robot qui appelle l'API directe
 
 Limites connues : le champ piège n'arrête que les robots simples ; la vraie barrière reste « Confirm email » activé dans
 Supabase et ses limites par adresse IP (voir `supabase/LISEZMOI.md`). Pas de captcha (script tiers, transfert d'IP) : en réserve.
+
+## Modération depuis l'Espace admin (08/12/2026)
+
+Demande de l'exploitant : traiter un signalement directement sur la fiche du membre (cas réel : un texte obscène dans
+« Comment me reconnaître », signalé mais impossible à corriger depuis le site).
+
+| Mesure | Où | Preuve |
+|---|---|---|
+| Signalement précis : élément visé et motif dans une liste ; statut, date de décision et accusé de lecture fixés par la base | `reports` (`item`, `motif`, `ref`), `sg_check_report()`, droits par colonne | `OK 21a` |
+| Tables de modération sans aucun accès direct (ni lecture ni écriture) : tout passe par des fonctions | `moderation_decisions`, `moderation_log`, `field_locks` (RLS, `revoke all`) | `OK 21b` |
+| **2FA obligatoire pour les admins** : `is_admin()` exige une session `aal2` ; un mot de passe volé ne donne aucun droit | `is_admin()` (réglage `sg.admin_2fa`, à `off` seulement dans la base de test locale ; aucune API ne peut le changer) | `OK 21c`, `e2e-moderation.js` (avec `SG_ADMIN_2FA=1`) |
+| Fiche de modération : contenus publiés, signalements, historique ; messages des seuls groupes cités dans un signalement | `sg_mod_member()` | `OK 21d`, `e2e-moderation.js` |
+| Une seule fonction pour décider, motif obligatoire, raison écrite pour avertir ou suspendre, jamais sur son propre compte | `sg_mod_act()` | `OK 21d` |
+| Verrous appliqués par la base (« Comment me reconnaître », nom et prénom, photo, messages, publier) | `sg_lock_*()` déclencheurs | `OK 21f` |
+| Décision montrée au membre sans la copie du texte retiré ni l'auteur du signalement ; une contestation par décision, 6 mois | `sg_mod_inbox()`, `sg_mod_contest()` | `OK 21f`, `21g` |
+| Réponse motivée à la contestation ; annulation qui rétablit le texte quand c'est possible | `sg_mod_appeal()` | `OK 21h`, `21i` |
+| Journal en ajout seul : ni modification ni effacement avant 12 mois, même depuis l'éditeur SQL ; un compte supprimé laisse la ligne sans lien | déclencheur `sg_log_frozen()` | `OK 21e`, `21k` |
+| L'équipe voit et efface une photo de profil pour la modérer | politiques `sg avatars lire` / `supprimer` (`is_admin()`) | `e2e-moderation.js` |
+| Textes des membres affichés comme du texte dans la fiche et les encarts | `esc()` partout | `e2e-moderation.js` (texte piégé `<img onerror>`) |
+
+Limites connues : une seule personne modère pendant le test et répond aussi aux contestations de ses propres décisions
+(admis pour une petite structure, DSA art. 19 ; un deuxième admin est recommandé avant le lancement public). La fiche
+montre les messages signalés, pas la messagerie entière. Aucune image n'est analysée automatiquement (décision du 30/11).
 
 ## Risques restants et suivi
 

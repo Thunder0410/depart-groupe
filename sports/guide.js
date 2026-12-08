@@ -65,7 +65,8 @@ var SG_GUIDE = {
     {h:"✅ Bon à savoir", i:[
       ["Réservé aux 18 ans et plus", "Ton e-mail n'est jamais montré aux autres membres."],
       ["Chacun roule sous sa propre responsabilité", "SportsGroup met les sportifs en relation, il n'organise pas les sorties. Code de la route, casque et prudence : ce n'est jamais une course."],
-      ["Un souci ?", "Bouton ⚑ « Signaler » ou la page Contact en bas du site."]]}]},
+      ["Un souci ?", "Bouton ⚑ « Signaler » sur la fiche d'un membre ou dans un groupe : choisis l'élément (photo, prénom, « Comment me reconnaître », message…) et le motif. Tu es prévenu sur ton accueil quand l'équipe l'a examiné. Ou la page Contact en bas du site."],
+      ["Une décision de l'équipe te concerne ?", "Elle s'affiche sur ton accueil avec le motif. Tu peux la contester une fois avec « Contester » : une personne de l'équipe te répond au même endroit."]]}]},
   nl:{btn:"Handleiding", t:"Handleiding", close:"Sluiten",
       lead:"SportsGroup vormt groepen om samen te vertrekken. Hier elk scherm en zijn knoppen, in het kort.",
       s:[
@@ -123,7 +124,8 @@ var SG_GUIDE = {
     {h:"✅ Goed om te weten", i:[
       ["Alleen voor 18 jaar en ouder", "Je e-mailadres wordt nooit aan andere leden getoond."],
       ["Iedereen rijdt op eigen verantwoordelijkheid", "SportsGroup brengt sporters in contact, het organiseert de ritten niet. Verkeersregels, helm en voorzichtigheid: het is nooit een wedstrijd."],
-      ["Een probleem?", "Knop ⚑ « Melden » of de pagina Contact onderaan de site."]]}]},
+      ["Een probleem?", "Knop ⚑ « Melden » op de fiche van een lid of in een groep: kies het onderdeel (foto, voornaam, « Hoe herken je me », bericht…) en de reden. Op je startpagina zie je wanneer het team het bekeken heeft. Of de pagina Contact onderaan de site."],
+      ["Een beslissing van het team over jou?", "Ze verschijnt op je startpagina met de reden. Je kunt ze één keer betwisten met « Betwisten »: iemand van het team antwoordt je op dezelfde plek."]]}]},
   en:{btn:"How it works", t:"How it works", close:"Close",
       lead:"SportsGroup forms groups so you can head out together. Here is each screen and its buttons, in short.",
       s:[
@@ -181,7 +183,8 @@ var SG_GUIDE = {
     {h:"✅ Good to know", i:[
       ["For people aged 18 and over", "Your email is never shown to other members."],
       ["Everyone rides at their own risk", "SportsGroup puts people in touch; it doesn't organise the rides. Highway code, helmet and care: it's never a race."],
-      ["A problem?", "The ⚑ \"Flag\" button or the Contact page at the bottom of the site."]]}]},
+      ["A problem?", "The ⚑ \"Report\" button on a member's page or in a group: choose the part (photo, first name, \"How to recognise me\", message…) and the reason. Your home page tells you when the team has reviewed it. Or the Contact page at the bottom of the site."],
+      ["A team decision about you?", "It appears on your home page with the reason. You can appeal it once with \"Appeal\": a person from the team replies in the same place."]]}]},
   de:{btn:"Anleitung", t:"Anleitung", close:"Schließen",
       lead:"SportsGroup bildet Gruppen, damit ihr zusammen startet. Hier jeder Bildschirm und seine Knöpfe, kurz erklärt.",
       s:[
@@ -239,7 +242,8 @@ var SG_GUIDE = {
     {h:"✅ Gut zu wissen", i:[
       ["Nur ab 18 Jahren", "Deine E-Mail-Adresse wird anderen Mitgliedern nie gezeigt."],
       ["Jeder fährt auf eigene Verantwortung", "SportsGroup bringt Sportler zusammen, organisiert die Ausfahrten aber nicht. Verkehrsregeln, Helm und Vorsicht: es ist nie ein Rennen."],
-      ["Ein Problem?", "Der Knopf ⚑ „Melden“ oder die Seite Kontakt unten auf der Website."]]}]}
+      ["Ein Problem?", "Der Knopf ⚑ „Melden“ auf der Seite eines Mitglieds oder in einer Gruppe: Wähle den Teil (Foto, Vorname, „Woran man mich erkennt“, Nachricht…) und den Grund. Auf deiner Startseite siehst du, wann das Team sie geprüft hat. Oder die Seite Kontakt unten auf der Website."],
+      ["Eine Entscheidung des Teams betrifft dich?", "Sie erscheint auf deiner Startseite mit dem Grund. Du kannst ihr einmal mit „Widersprechen“ widersprechen: Eine Person aus dem Team antwortet dir an derselben Stelle."]]}]}
 };
 function SG_GUIDE_TX(){ return SG_GUIDE[typeof LANG !== "undefined" ? LANG : "fr"] || SG_GUIDE.fr; }
 function SG_GUIDE_HTML(){

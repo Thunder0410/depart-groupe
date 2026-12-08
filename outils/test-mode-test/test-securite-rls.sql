@@ -962,7 +962,7 @@ do $$ declare ids uuid[]; r record; begin
 end $$;
 reset role;
 
--- ---------- 21. Padel : amis déjà partants, « ajouté par », créneaux, fixer le créneau (08/12/2026) ----------
+-- ---------- 22. Padel : amis déjà partants, « ajouté par », créneaux, fixer le créneau (08/12/2026) ----------
 -- Comptes neufs (sans 2FA ni pause) : Chef (…e1) et Ami (…e2) sont amis (favoris réciproques) ; Autre (…e3) n'est favori que du chef.
 insert into auth.users(id,email,raw_user_meta_data,last_sign_in_at) values
  ('a0000000-0000-0000-0000-0000000000e1','pchef@t.be','{"prenom":"PChef"}', now()),('a0000000-0000-0000-0000-0000000000e2','pami@t.be','{"prenom":"PAmi"}', now()),
@@ -982,55 +982,191 @@ insert into public.rides(id,sport,leader,lieu,rdv,jour,heure,duree,allure,max,cr
 do $$ begin
   begin
     insert into public.rides(sport,leader,lieu,jour,heure,duree,allure,max,creneaux) values ('padel',auth.uid(),'tournai',current_date+3,'10:00',1.5,25,4,array['10:15']::time[]);
-    raise exception 'FAILLE 21a : créneau hors de la liste accepté';
+    raise exception 'FAILLE 22a : créneau hors de la liste accepté';
   exception when check_violation then null; end;
   begin
     insert into public.rides(sport,leader,lieu,jour,heure,duree,allure,max,creneaux) values ('velo',auth.uid(),'tournai',current_date+3,'10:00',2,25,8,array['18:00']::time[]);
-    raise exception 'FAILLE 21a : créneaux sur une sortie vélo';
+    raise exception 'FAILLE 22a : créneaux sur une sortie vélo';
   exception when check_violation then null; end;
-  raise notice 'OK 21a : créneaux possibles seulement au padel, et seulement des débuts de créneau';
+  raise notice 'OK 22a : créneaux possibles seulement au padel, et seulement des débuts de créneau';
   begin perform public.sg_padel_add_friends('b0000000-0000-0000-0000-0000000000d1', array['a0000000-0000-0000-0000-0000000000e3']::uuid[]);
-    raise exception 'FAILLE 21b : le chef ajoute quelqu''un qui ne l''a pas mis en favori';
+    raise exception 'FAILLE 22b : le chef ajoute quelqu''un qui ne l''a pas mis en favori';
   exception when insufficient_privilege then null; end;
-  raise notice 'OK 21b : seulement des amis réciproques';
+  raise notice 'OK 22b : seulement des amis réciproques';
   begin perform public.sg_padel_add_friends('b0000000-0000-0000-0000-0000000000d1', array['a0000000-0000-0000-0000-0000000000e2','a0000000-0000-0000-0000-0000000000e3','a0000000-0000-0000-0000-0000000000e4']::uuid[]);
-    raise exception 'FAILLE 21c : la partie est remplie sans place à trouver';
+    raise exception 'FAILLE 22c : la partie est remplie sans place à trouver';
   exception when check_violation then null; end;
-  raise notice 'OK 21c : au moins une place reste à trouver';
-  if public.sg_padel_add_friends('b0000000-0000-0000-0000-0000000000d1', array['a0000000-0000-0000-0000-0000000000e2']::uuid[]) <> 1 then raise exception 'FAILLE 21d : ami non ajouté'; end if;
+  raise notice 'OK 22c : au moins une place reste à trouver';
+  if public.sg_padel_add_friends('b0000000-0000-0000-0000-0000000000d1', array['a0000000-0000-0000-0000-0000000000e2']::uuid[]) <> 1 then raise exception 'FAILLE 22d : ami non ajouté'; end if;
   if (select added_by from public.ride_members where ride_id = 'b0000000-0000-0000-0000-0000000000d1' and user_id = 'a0000000-0000-0000-0000-0000000000e2') <> auth.uid() then
-    raise exception 'FAILLE 21d : « ajouté par » absent'; end if;
-  raise notice 'OK 21d : l''ami est inscrit, « ajouté par » le chef';
+    raise exception 'FAILLE 22d : « ajouté par » absent'; end if;
+  raise notice 'OK 22d : l''ami est inscrit, « ajouté par » le chef';
 end $$;
 -- l'ami se retire en un clic
 select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-0000000000e2',true);
 delete from public.ride_members where ride_id = 'b0000000-0000-0000-0000-0000000000d1' and user_id = auth.uid();
 do $$ begin
-  if exists (select 1 from public.ride_members where ride_id = 'b0000000-0000-0000-0000-0000000000d1' and user_id = 'a0000000-0000-0000-0000-0000000000e2') then raise exception 'FAILLE 21e : l''ami ne peut pas se retirer'; end if;
-  raise notice 'OK 21e : l''ami ajouté se retire lui-même';
+  if exists (select 1 from public.ride_members where ride_id = 'b0000000-0000-0000-0000-0000000000d1' and user_id = 'a0000000-0000-0000-0000-0000000000e2') then raise exception 'FAILLE 22e : l''ami ne peut pas se retirer'; end if;
+  raise notice 'OK 22e : l''ami ajouté se retire lui-même';
   -- un membre qui rejoint ne peut pas prétendre avoir été ajouté par quelqu'un
   insert into public.ride_members(ride_id,user_id,added_by) values ('b0000000-0000-0000-0000-0000000000d1', auth.uid(), 'a0000000-0000-0000-0000-0000000000e1');
-  if (select added_by from public.ride_members where ride_id = 'b0000000-0000-0000-0000-0000000000d1' and user_id = auth.uid()) is not null then raise exception 'FAILLE 21f : « ajouté par » inventé par le membre'; end if;
+  if (select added_by from public.ride_members where ride_id = 'b0000000-0000-0000-0000-0000000000d1' and user_id = auth.uid()) is not null then raise exception 'FAILLE 22f : « ajouté par » inventé par le membre'; end if;
   update public.ride_members set added_by = 'a0000000-0000-0000-0000-0000000000e1' where ride_id = 'b0000000-0000-0000-0000-0000000000d1' and user_id = auth.uid();
-  if (select added_by from public.ride_members where ride_id = 'b0000000-0000-0000-0000-0000000000d1' and user_id = auth.uid()) is not null then raise exception 'FAILLE 21f : « ajouté par » modifié'; end if;
-  raise notice 'OK 21f : « ajouté par » posé seulement par le serveur';
+  if (select added_by from public.ride_members where ride_id = 'b0000000-0000-0000-0000-0000000000d1' and user_id = auth.uid()) is not null then raise exception 'FAILLE 22f : « ajouté par » modifié'; end if;
+  raise notice 'OK 22f : « ajouté par » posé seulement par le serveur';
   begin perform public.sg_padel_add_friends('b0000000-0000-0000-0000-0000000000d1', array['a0000000-0000-0000-0000-0000000000e1']::uuid[]);
-    raise exception 'FAILLE 21g : un membre qui n''est pas chef ajoute des joueurs';
+    raise exception 'FAILLE 22g : un membre qui n''est pas chef ajoute des joueurs';
   exception when insufficient_privilege then null; end;
   begin perform public.sg_padel_fix_slot('b0000000-0000-0000-0000-0000000000d1', '18:00');
-    raise exception 'FAILLE 21g : un membre qui n''est pas chef fixe le créneau';
+    raise exception 'FAILLE 22g : un membre qui n''est pas chef fixe le créneau';
   exception when insufficient_privilege then null; end;
-  raise notice 'OK 21g : seul le chef de file ajoute des amis et fixe le créneau';
+  raise notice 'OK 22g : seul le chef de file ajoute des amis et fixe le créneau';
 end $$;
 select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-0000000000e1',true);
 do $$ begin
   begin perform public.sg_padel_fix_slot('b0000000-0000-0000-0000-0000000000d1', '13:30');
-    raise exception 'FAILLE 21h : créneau qui ne faisait pas partie de la partie';
+    raise exception 'FAILLE 22h : créneau qui ne faisait pas partie de la partie';
   exception when check_violation then null; end;
   perform public.sg_padel_fix_slot('b0000000-0000-0000-0000-0000000000d1', '18:00');
   if not exists (select 1 from public.rides where id = 'b0000000-0000-0000-0000-0000000000d1' and heure = '18:00' and creneaux is null and 'heure' = any(edit_fields)) then
-    raise exception 'FAILLE 21h : créneau non fixé ou membres non prévenus'; end if;
-  raise notice 'OK 21h : le chef fixe un des créneaux annoncés ; les membres voient « modifié : heure »';
+    raise exception 'FAILLE 22h : créneau non fixé ou membres non prévenus'; end if;
+  raise notice 'OK 22h : le chef fixe un des créneaux annoncés ; les membres voient « modifié : heure »';
 end $$;
 reset role;
+
+-- ---------- 21. Modération : signalements précis, fiche, décisions motivées, recours, journal, 2FA obligatoire des admins (08/12/2026) ----------
+insert into auth.users(id,email,raw_user_meta_data,last_sign_in_at) values
+ ('a0000000-0000-0000-0000-000000000041','dylan@t.be','{"prenom":"Dylan"}', now()),
+ ('a0000000-0000-0000-0000-000000000042','temoin@t.be','{"prenom":"Témoin"}', now()),
+ ('a0000000-0000-0000-0000-000000000043','admin2@t.be','{"prenom":"Admin2"}', now());
+insert into public.profiles(id,prenom) select id, raw_user_meta_data->>'prenom' from auth.users where email in ('dylan@t.be','temoin@t.be','admin2@t.be') on conflict do nothing;
+insert into public.private_profiles(id) select id from auth.users where email in ('dylan@t.be','temoin@t.be','admin2@t.be') on conflict do nothing;
+set local session_replication_role = replica;
+update public.profiles set is_admin = true where id = 'a0000000-0000-0000-0000-000000000043';
+set local session_replication_role = origin;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000041',true);
+select set_config('request.jwt.claims','{"sub":"a0000000-0000-0000-0000-000000000041","aal":"aal1"}',true);
+update public.private_profiles set settings = settings || '{"look":"j''ai un gros zizi"}' where id = auth.uid();
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000042',true);
+select set_config('request.jwt.claims','{"sub":"a0000000-0000-0000-0000-000000000042","aal":"aal1"}',true);
+do $$ declare r public.reports; begin
+  insert into public.reports(reporter,target,item,motif,reason,status) values (auth.uid(),'a0000000-0000-0000-0000-000000000041','look','obscene','propos obscène','done') returning * into r;
+  if r.status <> 'open' then raise exception 'FAILLE 21a : le membre qui signale choisit le statut'; end if;
+  begin update public.reports set reporter_seen = true where id = r.id; raise exception 'FAILLE 21a2 : accusé de lecture modifié directement';
+  exception when insufficient_privilege then null; end;
+  begin insert into public.reports(reporter,target,item,motif) values (auth.uid(),'a0000000-0000-0000-0000-000000000041','look','nimporte'); raise exception 'FAILLE 21a3 : motif libre accepté';
+  exception when check_violation then null; end;
+  raise notice 'OK 21a : signalement précis (élément + motif), statut et accusé fixés par la base';
+  begin perform public.sg_mod_queue(); raise exception 'FAILLE 21b : file de modération ouverte à un membre'; exception when insufficient_privilege then null; end;
+  begin perform public.sg_mod_member('a0000000-0000-0000-0000-000000000041'); raise exception 'FAILLE 21b2 : fiche de modération ouverte à un membre'; exception when insufficient_privilege then null; end;
+  begin perform public.sg_mod_act('a0000000-0000-0000-0000-000000000041','warn','compte','obscene','Propos obscène'); raise exception 'FAILLE 21b3 : un membre avertit un autre membre'; exception when insufficient_privilege then null; end;
+  begin perform 1 from public.moderation_log; raise exception 'FAILLE 21b4 : journal lisible par un membre'; exception when insufficient_privilege then null; end;
+  begin perform 1 from public.moderation_decisions; raise exception 'FAILLE 21b5 : décisions lisibles directement'; exception when insufficient_privilege then null; end;
+  begin insert into public.field_locks(user_id,field,until) values (auth.uid(),'look',now()); raise exception 'FAILLE 21b6 : verrou écrit par un membre'; exception when insufficient_privilege then null; end;
+  raise notice 'OK 21b : file, fiche, décisions, journal et verrous fermés aux membres';
+end $$;
+-- un admin sans code (aal1) n'a aucun droit quand la 2FA des admins est obligatoire (réglage de production)
+select set_config('sg.admin_2fa','on',true);
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000043',true);
+select set_config('request.jwt.claims','{"sub":"a0000000-0000-0000-0000-000000000043","aal":"aal1"}',true);
+do $$ begin
+  if public.is_admin() then raise exception 'FAILLE 21c : admin sans double authentification'; end if;
+  begin perform public.sg_mod_queue(); raise exception 'FAILLE 21c2 : modération sans le code'; exception when insufficient_privilege then null; end;
+  raise notice 'OK 21c : la 2FA est obligatoire pour les droits d''admin (mot de passe seul : aucun droit)';
+end $$;
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000001',true);
+select set_config('request.jwt.claims','{"sub":"a0000000-0000-0000-0000-000000000001","aal":"aal2"}',true);
+do $$ declare q jsonb; m jsonb; v jsonb; begin
+  if not public.is_admin() then raise exception 'FAILLE 21d : admin avec code refusé'; end if;
+  q := public.sg_mod_queue();
+  if not exists (select 1 from jsonb_array_elements(q->'reports') x where x->>'id' = 'a0000000-0000-0000-0000-000000000041' and (x->>'n')::int = 1) then raise exception 'FAILLE 21d2 : signalement absent de la file'; end if;
+  m := public.sg_mod_member('a0000000-0000-0000-0000-000000000041');
+  if m->>'look' not like '%zizi%' then raise exception 'FAILLE 21d3 : « Comment me reconnaître » invisible sur la fiche'; end if;
+  begin perform public.sg_mod_act(auth.uid(),'warn','compte','autre','Sur moi-même'); raise exception 'FAILLE 21d4 : admin qui se sanctionne lui-même';
+  exception when check_violation then null; end;
+  begin perform public.sg_mod_act('a0000000-0000-0000-0000-000000000041','warn','compte','obscene',''); raise exception 'FAILLE 21d5 : avertissement sans raison';
+  exception when check_violation then null; end;
+  v := public.sg_mod_act('a0000000-0000-0000-0000-000000000041','erase','look','obscene','Propos obscène dans « Comment me reconnaître ».');
+  if (v->>'reports')::int <> 1 then raise exception 'FAILLE 21d6 : signalement non clos'; end if;
+  perform public.sg_mod_act('a0000000-0000-0000-0000-000000000041','lock','look','obscene','Champ bloqué 30 jours.', '', 30);
+  raise notice 'OK 21d : l''admin (avec code) voit le signalement et la fiche, efface le champ, le verrouille ; pas sur son propre compte, jamais sans raison';
+end $$;
+reset role;
+do $$ begin
+  if exists (select 1 from public.private_profiles where id = 'a0000000-0000-0000-0000-000000000041' and settings ? 'look') then raise exception 'FAILLE 21e : champ non effacé'; end if;
+  if not exists (select 1 from public.moderation_log where target = 'a0000000-0000-0000-0000-000000000041' and action = 'erase' and removed->>'look' like '%zizi%') then raise exception 'FAILLE 21e2 : journal sans copie du texte retiré'; end if;
+  begin update public.moderation_log set note = 'réécrit' where target = 'a0000000-0000-0000-0000-000000000041'; raise exception 'FAILLE 21e3 : journal réécrit';
+  exception when insufficient_privilege then null; end;
+  begin delete from public.moderation_log where target = 'a0000000-0000-0000-0000-000000000041'; raise exception 'FAILLE 21e4 : journal effacé avant 12 mois';
+  exception when insufficient_privilege then null; end;
+  raise notice 'OK 21e : contenu effacé, copie au journal ; journal ni réécrit ni effacé avant 12 mois (même par l''éditeur SQL)';
+end $$;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000041',true);
+select set_config('request.jwt.claims','{"sub":"a0000000-0000-0000-0000-000000000041","aal":"aal1"}',true);
+do $$ declare b jsonb; d bigint; begin
+  begin update public.private_profiles set settings = settings || '{"look":"encore"}' where id = auth.uid(); raise exception 'FAILLE 21f : champ verrouillé réécrit';
+  exception when check_violation then if sqlerrm not like 'SG_LOCK_LOOK%' then raise; end if; end;
+  update public.private_profiles set settings = settings || '{"findable":"false"}' where id = auth.uid();   -- le reste du profil reste libre
+  b := public.sg_mod_inbox();
+  if jsonb_array_length(b->'decisions') <> 2 then raise exception 'FAILLE 21f2 : décisions non montrées au membre (%)', b; end if;
+  if b::text like '%zizi%' or b::text like '%removed%' then raise exception 'FAILLE 21f3 : copie du texte retiré montrée au membre'; end if;
+  select (x->>'id')::bigint into d from jsonb_array_elements(b->'decisions') x where x->>'action' = 'erase';
+  perform public.sg_mod_contest(d, 'C''était une blague, je corrige.');
+  begin perform public.sg_mod_contest(d, 'Deuxième fois'); raise exception 'FAILLE 21f4 : contestation répétée';
+  exception when check_violation then null; end;
+  raise notice 'OK 21f : verrou appliqué par la base, décision motivée montrée sans la copie, une contestation par décision';
+end $$;
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000042',true);
+select set_config('request.jwt.claims','{"sub":"a0000000-0000-0000-0000-000000000042","aal":"aal1"}',true);
+do $$ declare b jsonb; begin
+  b := public.sg_mod_inbox();
+  if jsonb_array_length(b->'reports') <> 1 or b->'reports'->0->>'status' <> 'done' then raise exception 'FAILLE 21g : le membre qui a signalé n''est pas informé'; end if;
+  if b::text like '%obsc%' or b::text like '%Dylan%' then raise exception 'FAILLE 21g2 : détail de la sanction donné au témoin'; end if;
+  perform public.sg_mod_seen('report', (b->'reports'->0->>'id')::bigint);
+  if jsonb_array_length(public.sg_mod_inbox()->'reports') <> 0 then raise exception 'FAILLE 21g3 : accusé de lecture sans effet'; end if;
+  begin perform public.sg_mod_contest((select max(id) from public.reports), 'pas à moi'); raise exception 'FAILLE 21g4 : contestation de la décision d''un autre';
+  exception when check_violation then null; end;
+  raise notice 'OK 21g : le témoin apprend que son signalement a été traité, sans détail ; il ne conteste pas la décision d''un autre';
+end $$;
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000001',true);
+select set_config('request.jwt.claims','{"sub":"a0000000-0000-0000-0000-000000000001","aal":"aal2"}',true);
+do $$ declare q jsonb; d bigint; begin
+  q := public.sg_mod_queue();
+  if jsonb_array_length(q->'appeals') <> 1 then raise exception 'FAILLE 21h : contestation absente de la file'; end if;
+  d := (q->'appeals'->0->>'id')::bigint;
+  begin perform public.sg_mod_appeal(d, true, ''); raise exception 'FAILLE 21h2 : réponse sans motif'; exception when check_violation then null; end;
+  perform public.sg_mod_appeal(d, true, 'Annulé : contexte de blague entre amis, le texte revient.');
+  perform public.sg_mod_act('a0000000-0000-0000-0000-000000000041','suspend','compte','harcelement','Suspension de 7 jours.', '', 7);
+  raise notice 'OK 21h : contestation traitée et motivée, décision annulée ; suspension datée';
+end $$;
+reset role;
+do $$ begin
+  if not exists (select 1 from public.private_profiles where id = 'a0000000-0000-0000-0000-000000000041' and settings->>'look' like '%zizi%') then raise exception 'FAILLE 21i : annulation sans retour du texte'; end if;
+  if not exists (select 1 from public.account_holds where user_id = 'a0000000-0000-0000-0000-000000000041' and until between now() + interval '6 days' and now() + interval '8 days') then raise exception 'FAILLE 21i2 : suspension sans date de fin'; end if;
+  if (select count(*) from public.moderation_log where target = 'a0000000-0000-0000-0000-000000000041') < 5 then raise exception 'FAILLE 21i3 : geste absent du journal'; end if;
+  raise notice 'OK 21i : texte rendu après annulation, suspension de 7 jours, chaque geste au journal';
+end $$;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000041',true);
+select set_config('request.jwt.claims','{"sub":"a0000000-0000-0000-0000-000000000041","aal":"aal1"}',true);
+do $$ begin
+  begin insert into public.rdv_spots(sport,ville,spot,wd,h) values ('velo','Namur','Parking',1,'09:00'); raise exception 'FAILLE 21j : compte suspendu qui publie';
+  exception when check_violation then null; end;
+  raise notice 'OK 21j : compte suspendu bloqué par la base';
+end $$;
+reset role;
+update public.account_holds set until = now() - interval '1 minute' where user_id = 'a0000000-0000-0000-0000-000000000041';
+insert into public.moderation_decisions(user_id,action,item,motif,created_at) values ('a0000000-0000-0000-0000-000000000041','warn','compte','autre', now() - interval '13 months');
+insert into public.moderation_log(target,action,created_at) values ('a0000000-0000-0000-0000-000000000041','warn', now() - interval '13 months');
+do $$ begin
+  perform public.sg_purge();
+  if exists (select 1 from public.moderation_decisions where created_at < now() - interval '12 months')
+     or exists (select 1 from public.moderation_log where created_at < now() - interval '12 months') then raise exception 'FAILLE 21k : modération gardée plus de 12 mois'; end if;
+  if exists (select 1 from public.account_holds where user_id = 'a0000000-0000-0000-0000-000000000041') then raise exception 'FAILLE 21k2 : suspension échue non levée'; end if;
+  if not exists (select 1 from public.moderation_log where target = 'a0000000-0000-0000-0000-000000000041') then raise exception 'FAILLE 21k3 : journal récent effacé par la purge'; end if;
+  delete from auth.users where id = 'a0000000-0000-0000-0000-000000000041';   -- suppression du compte : le journal garde la ligne, sans lien
+  raise notice 'OK 21k : purge à 12 mois (décisions, journal), suspension échue levée, compte supprimable';
+end $$;
 rollback;
