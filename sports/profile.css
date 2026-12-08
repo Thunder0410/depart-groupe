@@ -9,8 +9,8 @@ a.mlink-av:hover{transform:scale(1.06);box-shadow:0 0 0 2px var(--brand)}
 .mp-av{width:76px;height:76px;font-size:32px}
 .mp-av.mp-fav{box-shadow:0 0 0 3px var(--warn)}
 .mp-badges{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.mp-facts{grid-template-columns:repeat(3,1fr)}
-.mp-facts:has(> div:nth-child(2):last-child){grid-template-columns:repeat(2,1fr)}
+.mp-facts{grid-template-columns:repeat(4,1fr)}
+@media (max-width:420px){.mp-facts{grid-template-columns:repeat(2,1fr)}}
 .mp-sports{display:flex;flex-wrap:wrap;gap:6px}
 .mp-sp{display:inline-flex;align-items:center;gap:6px}
 .mp-sp svg{width:16px;height:16px}
@@ -44,3 +44,35 @@ a.mlink-av:hover{transform:scale(1.06);box-shadow:0 0 0 2px var(--brand)}
 .ph-consent input{margin-top:3px}
 .ph-err{color:#b3261e;font-size:13.5px;margin:0}
 .ph-dlg .row .btn{white-space:nowrap;font-size:15px;padding-left:10px;padding-right:10px}
+
+/* ---------- Recherche d'amis et calendrier des favoris (sports/membres.js, 08/12/2026) ---------- */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.sg-mb-form{gap:8px;flex-wrap:nowrap}
+.sg-mb-form input{flex:1;min-width:0}
+.sg-mb-row .who .mlink{font-weight:700}
+.sg-mb-friend{color:var(--warn);font-weight:600}
+.sg-cal-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
+.sg-cal-legend span{display:inline-flex;align-items:center;gap:6px}
+.sg-cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.sg-cal-wd{font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);text-align:center;font-weight:600}
+.sg-cal-day{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:52px;padding:6px 2px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--fg);font:inherit;cursor:pointer}
+.sg-cal-day b{font-size:16px;line-height:1}
+.sg-cal-day.today{border-color:var(--brand)}
+.sg-cal-day.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.sg-cal-day:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.sg-cal-dots{display:flex;gap:3px;min-height:7px}
+.sg-cal-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--muted)}
+.sg-cal-dot.me{background:var(--brand)}
+.sg-cal-dot.fav{background:var(--warn)}
+.sg-cal-dot.free{background:var(--ok)}
+.sg-cal-day.on .sg-cal-dot{box-shadow:0 0 0 1.5px #fff}
+.sg-cal-sel h3{font-size:15px;margin-bottom:6px;text-transform:capitalize}
+.sg-cal-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.sg-cal-list li > a,.sg-cal-list li > div{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:10px;border:1px solid var(--line);color:inherit;text-decoration:none;border-left-width:4px}
+.sg-cal-list li.me > *{border-left-color:var(--brand)}
+.sg-cal-list li.fav > *{border-left-color:var(--warn)}
+.sg-cal-list li.free > *{border-left-color:var(--ok)}
+.sg-cal-t{font-weight:700;min-width:44px}
+.sg-cal-who{color:var(--warn);font-weight:600;font-size:13.5px;margin-right:8px}
+.sg-cal-list li.free .sg-cal-who{color:var(--ok)}
+.sg-cal-me{font-size:13px;color:var(--brand);font-weight:600}

@@ -26,10 +26,13 @@ const traces = p => p.evaluate(sels => sels.filter(s => [...document.querySelect
     await p.evaluate(h => { location.hash = h; }, h); await sleep(700);
     const t = await traces(p); ok(!t.length, `#${h} : aucune trace des fonctions éteintes ${t.join(" ")}`);
   }
-  for (const h of ["plus", "defis", "parrainer", "confiance", "membre-moi"]) {
+  for (const h of ["plus", "defis", "parrainer", "confiance"]) {
     await p.evaluate(h => { location.hash = h; }, h); await sleep(600);
     ok(await p.evaluate(() => location.hash === "#accueil"), `#${h} renvoie à l'accueil`);
   }
+  // Fiche membre ouverte à tous les membres connectés depuis le 08/12/2026 (drapeau « profil » allumé en mode test)
+  await p.evaluate(() => { location.hash = "membre-moi"; }); await sleep(600);
+  ok(await p.evaluate(() => location.hash === "#membre-moi" && !!document.querySelector("#main .mp-facts")), "#membre-moi : la fiche s'ouvre (chiffres sûrs)");
   await p.click("#sgm-btn"); await sleep(400);
   ok(await p.evaluate(() => { const s = document.getElementById("sgm-sheet"); return !!s && !s.querySelector('[data-sport-go="course"],[data-sport-go="natation"]') && !!s.querySelector('[data-sport-go="padel"]'); }), "menu : vélo et padel seulement");
   await p.click("#sgm-sheet .sgm-x, #sgm-btn").catch(() => {}); await sleep(200);

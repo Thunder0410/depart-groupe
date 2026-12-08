@@ -45,7 +45,7 @@ Les règles de sécurité restent dans `supabase/schema.sql`.
 | `parrainage` | Parrainage récompensé (page et carte) | éteinte | oui |
 | `granddepart` | Grand Départ mensuel | éteinte | non |
 | `strava` | Bouton Strava (déjà inactif en mode réel) | éteinte | non |
-| `profil` | Profil public des membres (page `#membre-…`, prénoms cliquables). « Mon profil » ouvre directement les réglages ; « Signaler » est sur chaque membre du groupe. L'admin garde l'accès pour la modération | éteinte | non |
+| `profil` | Fiche des membres (page `#membre-…`, prénoms cliquables partout, recherche d'amis dans « Mes amis »). Allumée en mode test depuis le 8 décembre 2026 (décision de Martin) : chaque membre connecté peut ouvrir la fiche des autres. Éteinte : « Mon profil » ouvre directement les réglages, « Signaler » est sur chaque membre du groupe, et seul l'admin garde l'accès (modération) | **allumée** | non |
 | `sports` | Course à pied, randonnée, natation, muscu : absents des menus et de l'inscription, leur page montre « bientôt » (non indexée, retirée du sitemap) | éteinte | oui |
 
 La réservation de terrain de padel n'existe pas dans le code : aucun drapeau n'est nécessaire.

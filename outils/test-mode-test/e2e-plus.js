@@ -50,7 +50,7 @@ const go = async (p, h) => { await p.evaluate(x => { location.hash = x; }, h); a
   // 2. Carnet Mon peloton
   await go(a, "mes-sorties");
   const pel = await a.evaluate(() => (document.querySelector(".sg-peloton") || {}).textContent || "");
-  ok(/Mon peloton/.test(pel) && /Sophie/.test(pel) && /81 km ensemble/.test(pel), "carnet : Sophie, 81 km ensemble");
+  ok(/Mon peloton/.test(pel) && /Sophie/.test(pel) && /1 sortie/.test(pel) && !/km/.test(pel), "carnet : Sophie, 1 sortie ensemble, plus de km estimés (08/12)");
   const sameMonth = (await db.query("select to_char(jour,'YYYY-MM') = to_char(now() at time zone 'Europe/Brussels','YYYY-MM') s from rides where id=$1", [rid])).rows[0].s;
   ok(/Namur/.test(pel) && (/Binôme du mois/.test(pel) === sameMonth), "carnet : commune de départ, binôme du mois " + (sameMonth ? "affiché" : "absent (sortie du mois passé)"));
   // 3. Story

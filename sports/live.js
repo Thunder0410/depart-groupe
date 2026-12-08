@@ -157,7 +157,7 @@ var SG_INVCANDS = null;
   rated = true;
   function emptySeason(){ var m = [], d = new Date(TODAY + "T12:00:00Z"); d.setUTCDate(1);
     for (var i = 8; i >= 0; i--) { var x = new Date(d); x.setUTCMonth(d.getUTCMonth() - i); m.push([x.toISOString().slice(0, 7), 0, 0]); }
-    return {sorties:0, km:0, deniv:0, heures:0, allure:0, croises:0, mois:m, podium:[], records:[{v:"–",g:"",d:TODAY},{v:"–",g:"",d:TODAY},{v:"–",g:"",d:TODAY},{streak:0}], departs:[], velos:[], presence:[0,0]}; }
+    return {sorties:0, rejoints:0, crees:0, km:0, deniv:0, heures:0, allure:0, croises:0, mois:m, podium:[], records:[{n:0},{n:0},{n:0},{streak:0}], departs:[], velos:[], presence:[0,0]}; }
   Object.assign(SAISON, emptySeason());
   RDVS.length = 0; rdvMine.length = 0;
   GUARDS.length = 0; RALLY.length = 0; CUP.length = 0; MYTOWN[0] = ""; MYTOWN[1] = "–"; MYTOWN[2] = 0;
@@ -459,31 +459,32 @@ var SG_INVCANDS = null;
   }
   function msgName(id){ var p = S.people.get(id); if (!p) return "?"; return p.prenom === ME.prenom ? p.key : p.prenom; }
 
-  /* Stats de la saison à partir de tes vraies sorties */
+  /* Stats de la saison à partir de tes vraies sorties. Seulement des chiffres sûrs (Martin, 08/12/2026) : plus de km,
+     d'heures ni de vitesse estimés (vitesse théorique × durée prévue). Une sortie compte si au moins un autre membre y était,
+     comme dans la base (sg_member_counts) : groupes rejoints, groupes créés (tu étais chef de file), partenaires différents. */
   function season(){
-    var S0 = emptySeason(), P = S.past, kmOf = function(g){ return typeof SPORT_KMH === "function" ? SPORT_KMH(g.allure) * g.duree : g.allure * g.duree; };
+    var S0 = emptySeason(), P = (S.past || []).filter(function(g){ return g.membres.length; });
     if (!P.length) { Object.assign(SAISON, S0); return; }
-    var mates = {}, dep = {}, vel = {};
+    var mates = {}, dep = {}, vel = {}, wk = {};
     S0.sorties = P.length;
     P.forEach(function(g){
-      var km = kmOf(g); S0.km += km; S0.deniv += g.deniv || 0; S0.heures += g.duree;
-      var m = S0.mois.find(function(x){ return x[0] === g.jour.slice(0, 7); }); if (m) { m[1] += Math.round(km); m[2] += 1; }
+      if (g.leader === S.uid) S0.crees++; else S0.rejoints++;
+      var m = S0.mois.find(function(x){ return x[0] === g.jour.slice(0, 7); }); if (m) m[2] += 1;
       g.membres.forEach(function(x){ var k = x[0] + " " + x[1]; mates[k] = (mates[k] || 0) + 1; });
       if (!isVirt(g)) dep[g.lieu] = (dep[g.lieu] || 0) + 1; vel[g.velo] = (vel[g.velo] || 0) + 1;
+      var d = new Date(g.jour + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7); var w = d.toISOString().slice(0, 10); wk[w] = (wk[w] || 0) + 1;
     });
-    S0.km = Math.round(S0.km); S0.heures = Math.round(S0.heures);
-    S0.allure = Math.round(P.reduce(function(a, g){ return a + g.allure; }, 0) / P.length * 10) / 10;
     S0.croises = Object.keys(mates).length;
     S0.podium = Object.keys(mates).sort(function(a, b){ return mates[b] - mates[a]; }).slice(0, 8).map(function(k){ return [k, mates[k]]; });
     S0.departs = Object.keys(dep).sort(function(a, b){ return dep[b] - dep[a]; }).slice(0, 3).map(function(k){ return [k, dep[k]]; });
     S0.velos = Object.keys(vel).filter(function(k){ return T("bikes")[k]; }).sort(function(a, b){ return vel[b] - vel[a]; }).map(function(k){ return [k, vel[k]]; });
-    var by = function(f){ return P.slice().sort(function(a, b){ return f(b) - f(a); })[0]; };
-    var lg = by(kmOf), hi = by(function(g){ return g.deniv || 0; }), fa = by(function(g){ return g.allure; });
-    var weeks = new Set(P.map(function(g){ var d = new Date(g.jour + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7); return d.toISOString().slice(0, 10); }));
-    var streak = 0, wk = new Date(TODAY + "T12:00:00Z"); wk.setUTCDate(wk.getUTCDate() - (wk.getUTCDay() + 6) % 7);
-    if (!weeks.has(wk.toISOString().slice(0, 10))) wk.setUTCDate(wk.getUTCDate() - 7);
-    while (weeks.has(wk.toISOString().slice(0, 10))) { streak++; wk.setUTCDate(wk.getUTCDate() - 7); }
-    S0.records = [{v:Math.round(kmOf(lg)) + " km", g:gname(lg), d:lg.jour}, {v:fmtN(hi.deniv || 0) + " m", g:gname(hi), d:hi.jour}, {v:fmtN(fa.allure, 1) + " km/h", g:gname(fa), d:fa.jour}, {streak:streak}];
+    var big = P.slice().sort(function(a, b){ return b.membres.length - a.membres.length; })[0];
+    var bm = S0.mois.slice().sort(function(a, b){ return b[2] - a[2]; })[0];
+    var bw = Object.keys(wk).sort(function(a, b){ return wk[b] - wk[a] || (a < b ? 1 : -1); })[0];
+    var streak = 0, cur = new Date(TODAY + "T12:00:00Z"); cur.setUTCDate(cur.getUTCDate() - (cur.getUTCDay() + 6) % 7);
+    if (!wk[cur.toISOString().slice(0, 10)]) cur.setUTCDate(cur.getUTCDate() - 7);
+    while (wk[cur.toISOString().slice(0, 10)]) { streak++; cur.setUTCDate(cur.getUTCDate() - 7); }
+    S0.records = [{n:big.membres.length + 1, g:gname(big), d:big.jour}, {n:bm[2], m:bm[0]}, {n:wk[bw], w:bw}, {streak:streak}];
     S0.presence = [P.length, P.length];
     Object.assign(SAISON, S0);
   }
@@ -504,7 +505,7 @@ var SG_INVCANDS = null;
     var p = S.prof, v = S.priv || {}, st = v.settings || {};
     var a = {prenom:p.prenom, nom:v.nom || "", email:(S.user && S.user.email) || "", news:!!st.news, strava:false, sports:(p.sports || []).filter(function(k){ return SPORTS[k]; }),
       levels:p.levels || {}, region:p.region, lang:p.lang, refs:st.refs || {}, refVis:st.refVis || 0, agenda:st.agendaFriends === true ? 0 : 1, suggest:st.suggest !== false,
-      notifMail:!!st.notifMail, notifPush:st.notifPush !== false, notifFav:st.notifFav !== false, notifMsg:st.notifMsg !== false, leadCall:st.leadCall !== false, look:typeof st.look === "string" ? st.look : "", created:String(p.created_at).slice(0, 10)};
+      notifMail:!!st.notifMail, notifPush:st.notifPush !== false, notifFav:st.notifFav !== false, notifMsg:st.notifMsg !== false, leadCall:st.leadCall !== false, findable:st.findable !== false, look:typeof st.look === "string" ? st.look : "", created:String(p.created_at).slice(0, 10)};
     if (!a.sports.length) a.sports = [SPORT_KEY];
     if (p.photo_path) a.photo = {src:S.photoUrl[S.uid] || "", vis:p.photo_vis, consent:true, path:p.photo_path};
     return a;
@@ -523,7 +524,7 @@ var SG_INVCANDS = null;
     if (JSON.stringify(prof) !== JSON.stringify({prenom:before.prenom, sports:before.sports, levels:before.levels, region:before.region, lang:before.lang}))
       jobs.push(sb.from("profiles").update(prof).eq("id", S.uid).then(chk));
     /* On garde les autres réglages (preuve d'acceptation, intro…) ; « Mon agenda » : 0 = mes amis (favoris réciproques), 1 = personne */
-    var st = Object.assign({}, (S.priv && S.priv.settings) || {}, {refs:a.refs || {}, refVis:a.refVis || 0, agenda:+a.agenda === 0 ? 0 : 1, agendaFriends:+a.agenda === 0, suggest:a.suggest !== false, notifMail:!!a.notifMail, notifPush:!!a.notifPush, notifFav:!!a.notifFav, notifMsg:a.notifMsg !== false, leadCall:a.leadCall !== false, news:!!a.news});
+    var st = Object.assign({}, (S.priv && S.priv.settings) || {}, {refs:a.refs || {}, refVis:a.refVis || 0, agenda:+a.agenda === 0 ? 0 : 1, agendaFriends:+a.agenda === 0, suggest:a.suggest !== false, notifMail:!!a.notifMail, notifPush:!!a.notifPush, notifFav:!!a.notifFav, notifMsg:a.notifMsg !== false, leadCall:a.leadCall !== false, findable:a.findable !== false, news:!!a.news});
     if (a.look) st.look = String(a.look).slice(0, 80); else delete st.look;
     if (a.nom !== before.nom || JSON.stringify(st) !== JSON.stringify((S.priv && S.priv.settings) || {}))
       jobs.push(sb.from("private_profiles").update({nom:a.nom || "", settings:st}).eq("id", S.uid).then(chk).then(function(){ if (S.priv) { S.priv.nom = a.nom; S.priv.settings = st; } }));
@@ -751,7 +752,7 @@ var SG_INVCANDS = null;
     if (slug === "moi") return S.uid ? MP_ME() : null;
     var hit = null;
     S.people.forEach(function(p){ if (!hit && p.id !== S.uid && MP_SLUG(p.key) === slug) hit = p; });
-    if (!hit) return null;
+    if (!hit) { mpFetch(slug); return null; }
     return {k:hit.key, m:personArr(hit.id), groups:GROUPES.filter(function(g){ return g.leader === hit.id || g.membres.some(function(m){ return m[4] === hit.id; }); }), id:hit.id};
   };
   var _mpMe = MP_ME;
@@ -763,14 +764,54 @@ var SG_INVCANDS = null;
   };
   MP_COMMON = function(e){
     var id = e.id || idOfKey(e.k), both = S.past.filter(function(g){ return g.membres.some(function(m){ return m[4] === id; }); });
-    var kmOf = function(g){ return typeof SPORT_KMH === "function" ? SPORT_KMH(g.allure) * g.duree : g.allure * g.duree; };
     var last = both[0] ? {nom:gname(both[0]), d:new Date(both[0].jour + "T12:00:00")} : null;
-    return {n:both.length, km:Math.round(both.reduce(function(a, g){ return a + kmOf(g); }, 0)), hours:Math.round(both.reduce(function(a, g){ return a + g.duree; }, 0)), last:last,
+    return {n:both.length, last:last,
       next:e.groups.filter(function(g){ return joined.has(g.id); }).sort(MP_SORT)[0] || null};
   };
   MP_SINCE = function(e){
     var p = e.me ? S.prof : S.people.get(e.id || idOfKey(e.k));
     return MP_DATE(p && p.created_at ? new Date(p.created_at) : new Date(), {month:"long", year:"numeric"});
+  };
+  /* ---------- Fiche ouverte à tous les membres et recherche d'amis (Martin, 08/12/2026) ----------
+     Pourquoi certaines fiches ne s'ouvraient pas : (1) le profil public était éteint pendant le test, sauf pour l'admin ;
+     (2) un prénom ne devenait un lien que s'il avait la forme « Prénom I. » (un membre sans initiale, un prénom en minuscules
+     ou composé avec une espace restait du texte) ; (3) la fiche ne connaissait que les membres déjà chargés (tes groupes de la
+     semaine, tes listes, tes messages) : pour les autres, « Ce profil n'est plus disponible ». Corrigé ici : tous les prénoms connus
+     sont des liens, et une fiche inconnue est cherchée dans la base (sg_find_members) avant de répondre. */
+  MP_KEYOF = function(txt){ return S.byKey.has(txt) ? txt : S.byKey.has(txt + " ") ? txt + " " : null; };
+  S.mpTried = {}; S.counts = {}; S.countsAt = {};
+  function mpFetch(slug){
+    if (!S.uid || S.mpTried[slug]) return; S.mpTried[slug] = "wait";
+    var q = slug.split("-")[0];
+    findMembers(q.length >= 2 ? q : slug).then(function(){ S.mpTried[slug] = "done"; if (location.hash === "#membre-" + slug) soft(); }, function(){ S.mpTried[slug] = "done"; });
+  }
+  MP_PENDING = function(slug){ return S.mpTried[slug] === "wait"; };
+  /* Membres trouvés : ajoutés aux personnes connues (prénom, initiale, sports, région : déjà lisibles par les membres) */
+  function findMembers(q){
+    q = String(q || "").trim().slice(0, 40);
+    if (!S.uid || q.length < 2) return Promise.resolve([]);
+    return sb.rpc("sg_find_members", {p_q:q}).then(chk).then(function(rows){
+      var ids = (rows || []).map(function(r){ return r && typeof r === "object" ? r.id : r; }).filter(Boolean);
+      if (!ids.length) return [];
+      return Promise.all([sb.from("profiles").select("id,prenom,initiale,sports,cibles,region,photo_path,photo_vis,jersey,story_ok,padel,created_at").in("id", ids), sb.rpc("sg_member_stats", {p_ids:ids})]).then(function(r2){
+        addPeople(chk(r2[0]) || []);
+        (chk(r2[1]) || []).forEach(function(x){ var p = S.people.get(x.id); if (p) { p.n = x.n_rides; p.lvl = x.lvl; } });
+        loadPhotos();
+        return ids.map(function(id){ var p = S.people.get(id); return p ? {k:p.key, id:id, region:p.region, sports:p.sports || [], prenom:p.prenom, init:p.init} : null; }).filter(Boolean);
+      });
+    });
+  }
+  SG_LV.findMembers = findMembers;
+  MP_COUNTS = function(e){
+    var id = e.me ? S.uid : (e.id || idOfKey(e.k)); if (!id) return null;
+    if (!S.countsAt[id] || Date.now() - S.countsAt[id] > 120000) {
+      S.countsAt[id] = Date.now();
+      sb.rpc("sg_member_counts", {p_id:id}).then(chk).then(function(rows){
+        var r = rows && rows[0], v = r ? {joined:r.joined || 0, led:r.led || 0, partners:r.partners || 0} : {joined:0, led:0, partners:0};
+        var ch = JSON.stringify(v) !== JSON.stringify(S.counts[id]); S.counts[id] = v; if (ch && /^#membre-/.test(location.hash)) soft();
+      }, function(e2){ console.warn(e2); });
+    }
+    return S.counts[id] || null;
   };
   var _mpRef = MP_REF;
   MP_REF = function(e){ return e.me ? _mpRef.apply(this, arguments) : ""; };
@@ -1208,7 +1249,7 @@ var SG_INVCANDS = null;
       motifs:{uni:"Uni", bande:"Bande", rayures:"Rayures", chevron:"Chevron", pois:"Pois", damier:"Damier"}, jSave:"Enregistrer mon maillot", jSaved:"Maillot enregistré.", jGrey:"Sans Plus, le maillot reste gris uni.",
       pT:"Mon peloton", pSub:"Calculé uniquement avec tes sorties SportsGroup.", pMates:"Équipiers fréquents", pTogether:function(n, km){ return n + " sortie" + (n > 1 ? "s" : "") + (km ? " · " + km + " km ensemble" : ""); },
       pDuo:"Binôme du mois", pDuoTxt:function(who, n){ return who + " · " + n + " sortie" + (n > 1 ? "s" : "") + " ensemble ce mois-ci"; }, pTowns:"Communes de départ", pSeason:"Bilan de saison",
-      pSeasonTxt:function(n, km, h, p){ return n + " sortie" + (n > 1 ? "s" : "") + (km ? ", " + km + " km" : "") + ", " + h + " h, " + p + " équipier" + (p > 1 ? "s" : "") + " différent" + (p > 1 ? "s" : "") + "."; },
+      pSeasonTxt:function(n, km, h, p){ return n + " sortie" + (n > 1 ? "s" : "") + " en groupe, " + p + " équipier" + (p > 1 ? "s" : "") + " différent" + (p > 1 ? "s" : "") + "."; },
       pEmpty:"Ton carnet se remplira après tes premières sorties.", pLocked:"Carnet réservé à Plus : il est gardé et réapparaît dès que tu reprends Plus.",
       sT:"Ta story est prête", sSub:function(n){ return "Partage ta sortie « " + n + " » en story (Instagram, Facebook, WhatsApp…)."; }, sMake:"Créer ma story", sPhoto:"Ajouter ma photo (facultatif)",
       sPhotoHint:"La photo reste sur ton appareil, rien n'est envoyé. N'utilise une photo où d'autres personnes sont reconnaissables qu'avec leur accord.", sShare:"Partager", sSave:"Enregistrer l'image",
@@ -1223,7 +1264,7 @@ var SG_INVCANDS = null;
       motifs:{uni:"Effen", bande:"Band", rayures:"Strepen", chevron:"Chevron", pois:"Bollen", damier:"Dambord"}, jSave:"Trui bewaren", jSaved:"Trui bewaard.", jGrey:"Zonder Plus blijft de trui effen grijs.",
       pT:"Mijn peloton", pSub:"Alleen berekend met je SportsGroup-ritten.", pMates:"Vaste ploegmaats", pTogether:function(n, km){ return n + " rit(ten)" + (km ? " · " + km + " km samen" : ""); },
       pDuo:"Duo van de maand", pDuoTxt:function(who, n){ return who + " · " + n + " rit(ten) samen deze maand"; }, pTowns:"Vertrekgemeenten", pSeason:"Seizoensbalans",
-      pSeasonTxt:function(n, km, h, p){ return n + " rit(ten)" + (km ? ", " + km + " km" : "") + ", " + h + " u, " + p + " verschillende ploegmaats."; },
+      pSeasonTxt:function(n, km, h, p){ return n + " groepsrit(ten), " + p + " verschillende ploegmaats."; },
       pEmpty:"Je boekje vult zich na je eerste ritten.", pLocked:"Boekje voor Plus: het blijft bewaard en verschijnt opnieuw zodra je Plus neemt.",
       sT:"Je story is klaar", sSub:function(n){ return "Deel je rit « " + n + " » als story (Instagram, Facebook, WhatsApp…)."; }, sMake:"Mijn story maken", sPhoto:"Mijn foto toevoegen (optioneel)",
       sPhotoHint:"De foto blijft op je toestel, er wordt niets verstuurd. Gebruik een foto met herkenbare personen alleen met hun toestemming.", sShare:"Delen", sSave:"Afbeelding bewaren",
@@ -1237,7 +1278,7 @@ var SG_INVCANDS = null;
       motifs:{uni:"Plain", bande:"Band", rayures:"Stripes", chevron:"Chevron", pois:"Dots", damier:"Checks"}, jSave:"Save my jersey", jSaved:"Jersey saved.", jGrey:"Without Plus, the jersey stays plain grey.",
       pT:"My peloton", pSub:"Computed only from your SportsGroup rides.", pMates:"Frequent teammates", pTogether:function(n, km){ return n + " ride(s)" + (km ? " · " + km + " km together" : ""); },
       pDuo:"Duo of the month", pDuoTxt:function(who, n){ return who + " · " + n + " ride(s) together this month"; }, pTowns:"Start towns", pSeason:"Season summary",
-      pSeasonTxt:function(n, km, h, p){ return n + " ride(s)" + (km ? ", " + km + " km" : "") + ", " + h + " h, " + p + " different teammate(s)."; },
+      pSeasonTxt:function(n, km, h, p){ return n + " group ride(s), " + p + " different teammate(s)."; },
       pEmpty:"Your log fills up after your first rides.", pLocked:"Plus-only log: it is kept and comes back as soon as you take Plus again.",
       sT:"Your story is ready", sSub:function(n){ return "Share your ride “" + n + "” as a story (Instagram, Facebook, WhatsApp…)."; }, sMake:"Create my story", sPhoto:"Add my photo (optional)",
       sPhotoHint:"The photo stays on your device, nothing is uploaded. Only use a photo showing recognisable people with their consent.", sShare:"Share", sSave:"Save image",
@@ -1251,7 +1292,7 @@ var SG_INVCANDS = null;
       motifs:{uni:"Uni", bande:"Band", rayures:"Streifen", chevron:"Chevron", pois:"Punkte", damier:"Karo"}, jSave:"Trikot speichern", jSaved:"Trikot gespeichert.", jGrey:"Ohne Plus bleibt das Trikot einfarbig grau.",
       pT:"Mein Peloton", pSub:"Nur aus deinen SportsGroup-Ausfahrten berechnet.", pMates:"Häufige Mitfahrende", pTogether:function(n, km){ return n + " Ausfahrt(en)" + (km ? " · " + km + " km zusammen" : ""); },
       pDuo:"Duo des Monats", pDuoTxt:function(who, n){ return who + " · " + n + " Ausfahrt(en) zusammen in diesem Monat"; }, pTowns:"Startorte", pSeason:"Saisonbilanz",
-      pSeasonTxt:function(n, km, h, p){ return n + " Ausfahrt(en)" + (km ? ", " + km + " km" : "") + ", " + h + " Std., " + p + " verschiedene Mitfahrende."; },
+      pSeasonTxt:function(n, km, h, p){ return n + " Gruppenausfahrt(en), " + p + " verschiedene Mitfahrende."; },
       pEmpty:"Dein Heft füllt sich nach deinen ersten Ausfahrten.", pLocked:"Heft nur mit Plus: Es bleibt gespeichert und erscheint wieder, sobald du Plus nimmst.",
       sT:"Deine Story ist fertig", sSub:function(n){ return "Teile deine Ausfahrt „" + n + "“ als Story (Instagram, Facebook, WhatsApp…)."; }, sMake:"Meine Story erstellen", sPhoto:"Mein Foto hinzufügen (optional)",
       sPhotoHint:"Das Foto bleibt auf deinem Gerät, nichts wird hochgeladen. Nutze ein Foto mit erkennbaren Personen nur mit ihrer Zustimmung.", sShare:"Teilen", sSave:"Bild speichern",
@@ -1289,7 +1330,8 @@ var SG_INVCANDS = null;
   }
 
   /* Carnet « Mon peloton » : uniquement à partir des sorties SportsGroup passées */
-  function kmOfG(g){ if (/^(padel|muscu|natation)$/.test(SPORT_KEY)) return 0; return typeof SPORT_KMH === "function" ? SPORT_KMH(g.allure) * g.duree : g.allure * g.duree; }
+  /* Plus de kilomètres estimés (vitesse théorique × durée prévue, trop approximatif : Martin, 08/12/2026) */
+  function kmOfG(){ return 0; }
   function pelotonHtml(){
     var P = S.past || [], mates = {}, towns = {}, month = TODAY.slice(0, 7), duo = {};
     P.forEach(function(g){ var km = kmOfG(g);
@@ -1340,7 +1382,7 @@ var SG_INVCANDS = null;
     c.font = "800 82px " + font; c.fillStyle = "#fff"; wrapText(c, gname(g), W - 144).forEach(function(l){ c.fillText(l, 72, y); y += 92; });
     if (!isVirt(g)) { c.font = "600 44px " + font; c.fillStyle = "rgba(255,255,255,.9)"; c.fillText("📍 " + lieu(g.lieu), 72, y + 6); y += 70; }
     var km = Math.round(kmOfG(g)), stats = [];
-    if (km) stats.push([km, "km"]); stats.push([fmtN(g.duree, 1).replace(/[.,]0$/, ""), "h"]); if (g.deniv) stats.push([fmtN(g.deniv), "m D+"]); if (g.temp) stats.push([String(g.temp), ""]);
+    if (km) stats.push([km, "km"]); stats.push([g.membres.length + 1, "👥"]); if (g.deniv) stats.push([fmtN(g.deniv), "m D+"]); if (g.temp) stats.push([String(g.temp), ""]);
     y += 40; var x = 72;
     stats.forEach(function(s){ c.font = "800 76px " + font; c.fillStyle = "#fff"; c.fillText(String(s[0]), x, y + 70); var w = c.measureText(String(s[0])).width;
       c.font = "600 36px " + font; c.fillStyle = "rgba(255,255,255,.8)"; c.fillText(s[1], x + w + 10, y + 70); x += w + c.measureText(s[1]).width + 70; });
@@ -2234,13 +2276,16 @@ var SG_INVCANDS = null;
     if (I18N[l]) I18N[l].waitingSlot = function(){ return w; }; });
   S.friendDispos = null; S.friendAt = 0;
   function loadFriendDispos(force){
-    if (!S.uid || (!force && Date.now() - S.friendAt < 60000)) return;
-    S.friendAt = Date.now();
+    /* Une fois par minute au plus sur une même page ; en changeant de page (accueil → Mes amis), on relit tout de suite */
+    if (!S.uid || (!force && Date.now() - S.friendAt < 60000 && S.friendHash === location.hash)) return;
+    S.friendAt = Date.now(); S.friendHash = location.hash;
     var to = new Date(TODAY + "T12:00:00"); to.setDate(to.getDate() + 14);
     sb.rpc("sg_friend_dispos", {p_sport:null, p_from:TODAY, p_to:to.toISOString().slice(0, 10)}).then(function(res){
-      var rows = chk(res) || [], ch = JSON.stringify(rows) !== JSON.stringify(S.friendDispos); S.friendDispos = rows; if (ch && location.hash === "#cyclos") soft();
+      var rows = chk(res) || [], ch = JSON.stringify(rows) !== JSON.stringify(S.friendDispos); S.friendDispos = rows; if (ch && (location.hash === "#cyclos" || !location.hash || location.hash === "#accueil")) soft();
     }).catch(function(e){ console.warn(e); });
   }
+  /* Calendrier des favoris de l'accueil (sports/membres.js) : disponibilités que mes amis partagent avec moi, 14 jours */
+  SG_LV.friendDispos = function(){ loadFriendDispos(); return S.friendDispos; };
   function afDay(d){ try { return new Date(d + "T12:00:00").toLocaleDateString(LANG + "-BE", {weekday:"short", day:"numeric", month:"short"}); } catch(e) { return d; } }
   function afCard(){
     if (!S.uid || !S.acc) return "";

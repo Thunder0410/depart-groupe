@@ -14,7 +14,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     const errors = []; p.on("pageerror", e => errors.push(e.message));
     await p.route(/^https?:\/\//, r => r.abort());
     await p.goto(FILE); await sleep(800);
-    await p.evaluate(() => { const i = document.getElementById("intro"); if (i) i.remove(); });
+    await p.evaluate(() => { const i = document.getElementById("intro"); if (i) i.remove(); joined.clear(); rdvResp.clear(); });
     const n0 = await p.evaluate(() => RDVS.length), order0 = await p.evaluate(() => RDVS.map(r => r.id).join());
     // Recherche sur l'accueil : dimanche 08:30 depuis Tournai, 28 km/h
     await p.evaluate(() => { location.hash = "#accueil"; }); await sleep(150);

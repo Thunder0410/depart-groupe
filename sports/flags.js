@@ -62,7 +62,7 @@ var SG_FLAG_DEFS = [
    name:{fr:"Grand Départ mensuel", nl:"Maandelijkse Grand Départ", en:"Monthly Grand Départ", de:"Monatlicher Grand Départ"}},
   {k:"strava", test:false, routes:[], sel:'.sga-ref-strava, .sga-ref-nostrava', css:'.sga-strava, .sga-sec:has(> [data-strava])',
    name:{fr:"Strava", nl:"Strava", en:"Strava", de:"Strava"}},
-  {k:"profil", test:false, routes:[], sel:'[data-mp-report]',
+  {k:"profil", test:true, routes:[], sel:'[data-mp-report]',   /* ouvert à tous les membres connectés depuis le 08/12/2026 (Martin) */
    name:{fr:"Profil public des membres", nl:"Openbaar ledenprofiel", en:"Public member profile", de:"Öffentliches Mitgliederprofil"}},
   {k:"sports", test:false, routes:[],
    sel:SG_FROZEN_SPORTS.map(function(s){ return '[data-sport-go="' + s + '"], a[href$="' + s + '/"]'; }).join(", "),

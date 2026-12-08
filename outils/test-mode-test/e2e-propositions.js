@@ -12,7 +12,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   const errors = []; p.on("pageerror", e => errors.push(e.message));
   await p.route(/^https?:\/\//, r => r.abort());
   await p.goto(FILE); await sleep(800);
-  await p.evaluate(() => { const i = document.getElementById("intro"); if (i) i.remove(); });
+  // Sans sortie prévue : la question « Quand veux-tu rouler ? » reste sur l'accueil (avec une sortie prévue, seul le « + » reste)
+  await p.evaluate(() => { const i = document.getElementById("intro"); if (i) i.remove(); joined.clear(); rdvResp.clear(); });
   const ask = async (day, time, from, pace, bike) => {
     await p.evaluate(() => { location.hash = "#accueil"; }); await sleep(150);
     await p.selectOption("#hq-day", day); await p.fill("#hq-time", time); await p.selectOption("#hq-from", from);
