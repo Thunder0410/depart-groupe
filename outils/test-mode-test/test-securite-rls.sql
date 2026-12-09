@@ -1232,4 +1232,72 @@ do $$ begin
   if (select count(*) from public.moderation_log where action = 'words') < 2 then raise exception 'FAILLE 23f : changements de la liste absents du journal'; end if;
   raise notice 'OK 23f : import et retrait inscrits au journal de modération';
 end $$;
+-- ---------- 24. Modération depuis le signalement (09/12/2026) ----------
+-- Un signalement ne se ferme plus sans décision (fin du bouton « Traité ») ; la suite donnée reste sur le signalement ;
+-- l'équipe voit le contenu en cause dans la file et l'efface (et le bloque) depuis le signalement ; historique ; réouverture.
+insert into auth.users(id,email,raw_user_meta_data,email_confirmed_at) values
+ ('a0000000-0000-0000-0000-000000000061','dylan2@t.be','{"prenom":"Dylan2"}', now()) on conflict do nothing;
+insert into public.profiles(id,prenom) values ('a0000000-0000-0000-0000-000000000061','Dylan2') on conflict do nothing;
+insert into public.private_profiles(id, settings) values ('a0000000-0000-0000-0000-000000000061','{"look":"j''ai un gros truc"}') on conflict (id) do update set settings = excluded.settings;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000042',true);
+select set_config('request.jwt.claims','{"sub":"a0000000-0000-0000-0000-000000000042","aal":"aal1"}',true);
+do $$ declare r public.reports; begin
+  insert into public.reports(target,item,motif,reason,status,outcome,decision_id) values ('a0000000-0000-0000-0000-000000000061','look','obscene','vu sur la sortie','done','action',null) returning * into r;
+  if r.status <> 'open' or r.outcome is not null then raise exception 'FAILLE 24a : le membre qui signale choisit la suite donnée'; end if;
+  insert into public.reports(target,item,motif,reason) values ('a0000000-0000-0000-0000-000000000061','photo','image','');
+  begin perform public.sg_mod_reports('open'); raise exception 'FAILLE 24a2 : file des signalements ouverte à un membre'; exception when insufficient_privilege then null; end;
+  begin perform public.sg_mod_reopen(r.id); raise exception 'FAILLE 24a3 : un membre rouvre un signalement'; exception when insufficient_privilege then null; end;
+  raise notice 'OK 24a : suite donnée fixée par la base ; file, historique et réouverture fermés aux membres';
+end $$;
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000001',true);
+select set_config('request.jwt.claims','{"sub":"a0000000-0000-0000-0000-000000000001","aal":"aal2"}',true);
+do $$ declare q jsonb; v jsonb; rl bigint; rp bigint; n int; begin
+  select id into rl from public.reports where target = 'a0000000-0000-0000-0000-000000000061' and item = 'look';
+  select id into rp from public.reports where target = 'a0000000-0000-0000-0000-000000000061' and item = 'photo';
+  -- l'ancien bouton « Traité » (mise à jour directe) ne marche plus, même pour l'équipe
+  update public.reports set status = 'done' where id = rl;
+  get diagnostics n = row_count;
+  if n > 0 then raise exception 'FAILLE 24b : signalement clos sans décision (mise à jour directe)'; end if;
+exception when insufficient_privilege then
+  raise notice 'OK 24b : un signalement ne se ferme plus par une simple mise à jour (bouton « Traité » supprimé)';
+end $$;
+do $$ declare q jsonb; v jsonb; rl bigint; rp bigint; x jsonb; begin
+  select id into rl from public.reports where target = 'a0000000-0000-0000-0000-000000000061' and item = 'look';
+  select id into rp from public.reports where target = 'a0000000-0000-0000-0000-000000000061' and item = 'photo';
+  if (select status from public.reports where id = rl) <> 'open' then raise exception 'FAILLE 24b2 : signalement fermé par mise à jour directe'; end if;
+  q := public.sg_mod_reports('open');
+  select e into x from jsonb_array_elements(q) e where (e->>'id')::bigint = rl;
+  if x is null or x->'now'->>'look' not like '%gros truc%' then raise exception 'FAILLE 24c : contenu signalé absent de la file'; end if;
+  begin perform public.sg_mod_act('a0000000-0000-0000-0000-000000000061','erase','look','obscene','', '', 0, false, array[(select max(id) from public.reports where target <> 'a0000000-0000-0000-0000-000000000061')]);
+    raise exception 'FAILLE 24c2 : décision qui clôt le signalement d''un autre membre'; exception when check_violation then null; end;
+  v := public.sg_mod_act('a0000000-0000-0000-0000-000000000061','erase','look','obscene','', '', 0, false, array[rl], 30);
+  if (v->>'reports')::int <> 1 or v->>'lock' is null then raise exception 'FAILLE 24d : effacer et bloquer depuis le signalement'; end if;
+  if exists (select 1 from public.private_profiles where id = 'a0000000-0000-0000-0000-000000000061' and settings ? 'look') then raise exception 'FAILLE 24d2 : texte non effacé'; end if;
+  if not exists (select 1 from jsonb_array_elements(public.sg_mod_member('a0000000-0000-0000-0000-000000000061')->'locks') l where l->>'field' = 'look' and (l->>'until')::timestamptz > now() + interval '29 days') then raise exception 'FAILLE 24d3 : champ non bloqué'; end if;
+  if not exists (select 1 from public.reports where id = rl and status = 'done' and outcome = 'action' and decision_id = (v->>'decision')::bigint and decided_by = auth.uid()) then raise exception 'FAILLE 24d4 : suite donnée non gardée sur le signalement'; end if;
+  if (select status from public.reports where id = rp) <> 'open' then raise exception 'FAILLE 24d5 : un autre signalement fermé sans avoir été traité'; end if;
+  begin perform public.sg_mod_act('a0000000-0000-0000-0000-000000000061','dismiss','compte','autre','', '', 0, false, array[rl]); raise exception 'FAILLE 24e : classement d''un signalement déjà clos';
+  exception when check_violation then null; end;
+  perform public.sg_mod_act('a0000000-0000-0000-0000-000000000061','gone','photo','image','', '', 0, false, array[rp]);
+  if not exists (select 1 from public.reports where id = rp and status = 'dismissed' and outcome = 'gone') then raise exception 'FAILLE 24e2 : « contenu déjà retiré » non enregistré'; end if;
+  q := public.sg_mod_reports('all');
+  if not exists (select 1 from jsonb_array_elements(q) e where (e->>'id')::bigint = rl and e->'decision'->>'action' = 'erase' and e->>'decided_by' is not null) then raise exception 'FAILLE 24f : historique sans la décision'; end if;
+  perform public.sg_mod_reopen(rp);
+  if (select status from public.reports where id = rp) <> 'open' or (select outcome from public.reports where id = rp) is not null then raise exception 'FAILLE 24g : réouverture sans effet'; end if;
+  begin perform public.sg_mod_reopen(rp); raise exception 'FAILLE 24g2 : réouverture d''un signalement ouvert'; exception when check_violation then null; end;
+  raise notice 'OK 24c-g : contenu visible dans la file, effacé et bloqué depuis le signalement, suite gardée, « déjà retiré », historique, réouverture';
+end $$;
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000042',true);
+select set_config('request.jwt.claims','{"sub":"a0000000-0000-0000-0000-000000000042","aal":"aal1"}',true);
+do $$ declare b jsonb; begin
+  b := public.sg_mod_inbox();
+  if not exists (select 1 from jsonb_array_elements(b->'reports') e where e->>'outcome' = 'action') then raise exception 'FAILLE 24h : le membre qui a signalé ne connaît pas la suite exacte'; end if;
+  raise notice 'OK 24h : le membre qui a signalé apprend la suite exacte (mesure prise)';
+end $$;
+reset role;
+do $$ begin
+  if not exists (select 1 from public.moderation_log where action = 'reopen') or not exists (select 1 from public.moderation_log where action = 'gone') then raise exception 'FAILLE 24i : réouverture ou « déjà retiré » absents du journal'; end if;
+  raise notice 'OK 24i : réouverture et « déjà retiré » inscrits au journal';
+end $$;
 rollback;
