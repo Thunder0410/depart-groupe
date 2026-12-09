@@ -14,7 +14,7 @@ var SG_GUIDE = {
     {h:"🏠 Accueil : « Quand veux-tu rouler ? »", i:[
       ["Tes sorties prévues", "Dès que tu as rejoint ou lancé un groupe, ou répondu « Je participe » ou « Peut-être » à un RDV habituel, l'accueil commence par ces sorties, en cartes, de la plus proche à la plus lointaine. Juste en dessous : « Ajouter une sortie »."],
       ["Le jour, l'heure, d'où tu pars et ton allure", "Décris la sortie que tu as en tête.", "v"],
-      ["Le jour, les créneaux et les clubs", "Coche un ou plusieurs créneaux de 1 h 30 (08h30 – 10h00 … 21h00 – 22h30) et un ou plusieurs clubs (tes derniers clubs sont en tête, la recherche trouve un club par son nom ou sa commune), puis ton niveau.", "p"],
+      ["Le jour, les créneaux et les clubs", "Coche un ou plusieurs créneaux de 1 h 30 (09h00 – 10h30 … 21h00 – 22h30) et un ou plusieurs clubs (tes derniers clubs sont en tête, la recherche trouve un club par son nom ou sa commune), puis ton niveau.", "p"],
       ["Créer ma partie directement", "Tu as déjà des partenaires ou un terrain ? Publie ta partie sans passer par la recherche.", "p"],
       ["Voir mes propositions", "Le site te montre, dans une seule liste, les groupes en formation, les RDV habituels et les sorties de club qui collent, du plus adapté au moins adapté. Le pourcentage dit à quel point ça colle."],
       ["Lance ton propre groupe", "N'apparaît que si rien ne colle : tu crées le groupe et les autres le trouvent à leur tour."],
@@ -73,7 +73,7 @@ var SG_GUIDE = {
     {h:"🏠 Home: « Wanneer wil je fietsen? »", i:[
       ["Je geplande ritten", "Zodra je bij een groep bent of er een startte, of « Ik doe mee » of « Misschien » antwoordde op een vaste afspraak, begint de home met die ritten, als kaarten, de dichtstbije eerst. Net eronder: « Een rit toevoegen »."],
       ["De dag, het uur, je vertrekpunt en je tempo", "Beschrijf de rit die je in gedachten hebt.", "v"],
-      ["De dag, de tijdsloten en de clubs", "Vink één of meer tijdsloten van 1 u 30 aan (08u30 – 10u00 … 21u00 – 22u30) en één of meer clubs (je laatste clubs staan bovenaan, zoeken kan op naam of gemeente), dan je niveau.", "p"],
+      ["De dag, de tijdsloten en de clubs", "Vink één of meer tijdsloten van 1 u 30 aan (09u00 – 10u30 … 21u00 – 22u30) en één of meer clubs (je laatste clubs staan bovenaan, zoeken kan op naam of gemeente), dan je niveau.", "p"],
       ["Mijn match meteen aanmaken", "Heb je al partners of een terrein? Plaats je match zonder eerst te zoeken.", "p"],
       ["Toon mijn voorstellen", "De site toont in één lijst de groepen in vorming, de vaste afspraken en de clubritten die passen, van best tot minst passend. Het percentage zegt hoe goed het past."],
       ["Start je eigen groep", "Verschijnt alleen als niets past: jij maakt de groep, de anderen vinden hem op hun beurt."],
@@ -132,7 +132,7 @@ var SG_GUIDE = {
     {h:"🏠 Home: \"When do you want to ride?\"", i:[
       ["Your planned rides", "Once you've joined or started a group, or answered \"I'm in\" or \"Maybe\" to a regular meet-up, the home page starts with those rides as cards, soonest first. Just below: \"Add a ride\"."],
       ["The day, the time, where you start from and your pace", "Describe the ride you have in mind.", "v"],
-      ["The day, the time slots and the clubs", "Tick one or more 1 h 30 slots (08h30 – 10h00 … 21h00 – 22h30) and one or more clubs (your recent clubs come first; search by name or town), then your level.", "p"],
+      ["The day, the time slots and the clubs", "Tick one or more 1 h 30 slots (09h00 – 10h30 … 21h00 – 22h30) and one or more clubs (your recent clubs come first; search by name or town), then your level.", "p"],
       ["Create my match directly", "Already have partners or a court? Post your match without searching first.", "p"],
       ["See my suggestions", "The site shows, in one list, the groups forming, the regular meet-ups and the club rides that fit, best match first. The percentage says how well it fits."],
       ["Start your own group", "Only appears when nothing fits: you create the group and others find it in turn."],
@@ -191,7 +191,7 @@ var SG_GUIDE = {
     {h:"🏠 Start: „Wann willst du fahren?“", i:[
       ["Deine geplanten Ausfahrten", "Sobald du einer Gruppe beigetreten bist oder eine gestartet hast, oder bei einem festen Treff „Ich bin dabei“ oder „Vielleicht“ geantwortet hast, beginnt die Startseite mit diesen Ausfahrten als Karten, die nächste zuerst. Direkt darunter: „Ausfahrt hinzufügen“."],
       ["Der Tag, die Uhrzeit, dein Startort und dein Tempo", "Beschreibe die Ausfahrt, die du im Kopf hast.", "v"],
-      ["Der Tag, die Zeitfenster und die Clubs", "Kreuze ein oder mehrere Zeitfenster von 1 Std. 30 an (08h30 – 10h00 … 21h00 – 22h30) und einen oder mehrere Clubs (deine letzten Clubs stehen oben, Suche nach Name oder Gemeinde), dann deine Stufe.", "p"],
+      ["Der Tag, die Zeitfenster und die Clubs", "Kreuze ein oder mehrere Zeitfenster von 1 Std. 30 an (09h00 – 10h30 … 21h00 – 22h30) und einen oder mehrere Clubs (deine letzten Clubs stehen oben, Suche nach Name oder Gemeinde), dann deine Stufe.", "p"],
       ["Mein Spiel direkt erstellen", "Schon Partner oder einen Platz? Veröffentliche dein Spiel, ohne zuerst zu suchen.", "p"],
       ["Meine Vorschläge anzeigen", "Die Seite zeigt in einer einzigen Liste die Gruppen, die sich bilden, die festen Treffs und die Clubausfahrten, die passen, am besten passend zuerst. Der Prozentsatz sagt, wie gut es passt."],
       ["Eigene Gruppe starten", "Erscheint nur, wenn nichts passt: Du legst die Gruppe an, die anderen finden sie dann."],

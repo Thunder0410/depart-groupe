@@ -985,6 +985,10 @@ do $$ begin
     raise exception 'FAILLE 22a : créneau hors de la liste accepté';
   exception when check_violation then null; end;
   begin
+    insert into public.rides(sport,leader,lieu,jour,heure,duree,allure,max,creneaux) values ('padel',auth.uid(),'tournai',current_date+3,'10:00',1.5,25,4,array['08:30']::time[]);
+    raise exception 'FAILLE 22a : ancien créneau 08:30 accepté (le premier créneau est 09:00 depuis le 09/12/2026)';
+  exception when check_violation then null; end;
+  begin
     insert into public.rides(sport,leader,lieu,jour,heure,duree,allure,max,creneaux) values ('velo',auth.uid(),'tournai',current_date+3,'10:00',2,25,8,array['18:00']::time[]);
     raise exception 'FAILLE 22a : créneaux sur une sortie vélo';
   exception when check_violation then null; end;
