@@ -2466,7 +2466,7 @@ begin
     'hold', (select jsonb_build_object('reason', h.reason, 'note', h.note, 'until', h.until, 'at', h.created_at) from public.account_holds h where h.user_id = p.id),
     'locks', coalesce((select jsonb_agg(jsonb_build_object('field', l.field, 'until', l.until)) from public.field_locks l where l.user_id = p.id and l.until > now()), '[]'::jsonb),
     'reports', coalesce((select jsonb_agg(x order by x.created_at desc) from (
-        select r.id, r.item, r.motif, r.reason, r.ref, r.status, r.created_at, q.prenom || ' ' || q.initiale as by,
+        select r.id, r.item, r.motif, r.reason, r.ref, r.status, r.outcome, r.created_at, case when r.reporter = r.target then 'automatique' else q.prenom || ' ' || q.initiale end as by,
                (select coalesce(nullif(g.nom, ''), g.lieu) || ' · ' || to_char(g.jour, 'DD/MM') from public.rides g where g.id::text = r.ref) as ride
           from public.reports r left join public.profiles q on q.id = r.reporter
          where r.target = p.id and r.created_at > now() - interval '12 months') x), '[]'::jsonb),
@@ -2870,3 +2870,204 @@ grant execute on function public.sg_words_scan() to authenticated;
 -- ---------- Toi, administrateur ---------------------------------------------------------
 -- Après t'être inscrit sur le site, relance seulement cette ligne en remplaçant l'adresse :
 -- update public.profiles set is_admin = true where id = (select id from auth.users where email = 'ton-adresse@exemple.be');
+
+-- ---------- Modération depuis le signalement (09/12/2026) ----------
+-- Retour de l'exploitant : un signalement pouvait être marqué « Traité » sans rien changer au contenu, le membre qui avait
+-- signalé lisait alors « l'équipe a pris une mesure », et le signalement disparaissait sans historique.
+-- Désormais :
+--  * un signalement ne se ferme que par une décision (effacer, verrouiller, avertir, suspendre), par « aucune action »
+--    (classé sans suite) ou par « contenu déjà retiré » ; plus aucune mise à jour directe de la table depuis le site ;
+--  * chaque signalement garde la suite donnée (decision_id, outcome) et qui de l'équipe l'a décidée ;
+--  * l'équipe voit le contenu signalé là où il apparaît (fiche, sortie, groupe) et l'efface en un geste depuis le signalement ;
+--  * historique complet des signalements (12 mois) ; un signalement clos peut être rouvert.
+alter table public.reports add column if not exists decision_id bigint references public.moderation_decisions on delete set null;
+alter table public.reports add column if not exists decided_by uuid references public.profiles on delete set null;
+alter table public.reports add column if not exists outcome text;
+alter table public.reports drop constraint if exists reports_outcome_check;
+alter table public.reports add constraint reports_outcome_check check (outcome is null or outcome in ('action','none','gone','legacy'));
+-- Anciens signalements clos : reliés à la décision prise au même moment sur le même membre, sinon « clos sans décision »
+update public.reports r set decision_id = d.id, outcome = 'action'
+  from public.moderation_decisions d
+ where r.status = 'done' and r.outcome is null and r.decision_id is null and d.user_id = r.target
+   and r.decided_at is not null and abs(extract(epoch from d.created_at - r.decided_at)) < 5;
+update public.reports set outcome = case when status = 'dismissed' then 'none' else 'legacy' end where status <> 'open' and outcome is null;
+
+-- Le site ne modifie plus jamais un signalement directement (fin du bouton « Traité ») : tout passe par sg_mod_act
+drop policy if exists "signalements : traiter" on public.reports;
+revoke update on public.reports from authenticated;
+
+alter table public.moderation_log drop constraint if exists moderation_log_action_check;
+alter table public.moderation_log add constraint moderation_log_action_check
+  check (action in ('erase','lock','warn','suspend','lift','dismiss','gone','reopen','contest','uphold','revert','words'));
+
+-- Décision de l'équipe. Nouveautés : p_reports (les signalements que la décision règle ; vide = tous les signalements
+-- ouverts sur ce membre, comme depuis la fiche), p_lock_days (effacer ET bloquer le champ 7, 30 ou 90 jours en un geste),
+-- action « gone » (contenu déjà retiré ou corrigé par le membre : le signalement est clos sans mesure).
+drop function if exists public.sg_mod_act(uuid, text, text, text, text, text, int, boolean);
+create or replace function public.sg_mod_act(p_user uuid, p_action text, p_item text default 'compte', p_motif text default 'autre',
+  p_note text default '', p_ref text default '', p_days int default 0, p_cancel boolean default false,
+  p_reports bigint[] default null, p_lock_days int default 0)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare v_removed jsonb; v_until timestamptz; v_path text; v_dec bigint; v_lock bigint; v_n int := 0; v_rows int := 0;
+        v_note text := left(btrim(coalesce(p_note, '')), 500); v_item text := coalesce(p_item, 'compte'); v_lu timestamptz;
+begin
+  if auth.uid() is null or not public.is_admin() then raise exception 'Réservé à l''équipe' using errcode = 'insufficient_privilege'; end if;
+  if p_user = auth.uid() then raise exception 'Pas sur ton propre compte' using errcode = 'check_violation'; end if;
+  if not exists (select 1 from public.profiles where id = p_user) then raise exception 'Membre introuvable' using errcode = 'check_violation'; end if;
+  if p_action not in ('erase','lock','warn','suspend','lift','dismiss','gone') then raise exception 'Action inconnue' using errcode = 'check_violation'; end if;
+  if p_motif not in ('obscene','haine','harcelement','image','faux','pub','danger','autre') then raise exception 'Motif inconnu' using errcode = 'check_violation'; end if;
+  if p_action in ('warn','suspend') and char_length(v_note) < 5 then raise exception 'Écris la raison montrée au membre' using errcode = 'check_violation'; end if;
+  if p_reports is not null and exists (select 1 from unnest(p_reports) x(id) left join public.reports r on r.id = x.id where r.id is null or r.target <> p_user) then
+    raise exception 'Signalement d''un autre membre' using errcode = 'check_violation'; end if;
+  if p_action in ('dismiss','gone') and not exists (select 1 from public.reports r where r.target = p_user and r.status = 'open'
+       and (p_reports is null or r.id = any(p_reports))) then
+    raise exception 'Aucun signalement ouvert à clore' using errcode = 'check_violation'; end if;
+  if p_action = 'erase' then
+    if v_item = 'look' then
+      select jsonb_build_object('look', settings->>'look') into v_removed from public.private_profiles where id = p_user and coalesce(settings->>'look', '') <> '';
+      update public.private_profiles set settings = settings - 'look' where id = p_user and coalesce(settings->>'look', '') <> '';
+    elsif v_item = 'prenom' then
+      select jsonb_build_object('prenom', prenom) into v_removed from public.profiles where id = p_user and prenom <> 'Membre';
+      update public.profiles set prenom = 'Membre' where id = p_user and prenom <> 'Membre';
+    elsif v_item = 'nom' then
+      select jsonb_build_object('nom', nom) into v_removed from public.private_profiles where id = p_user and nom <> '';
+      update public.private_profiles set nom = '' where id = p_user and nom <> '';
+    elsif v_item = 'photo' then
+      select photo_path into v_path from public.profiles where id = p_user and photo_path is not null;
+      update public.profiles set photo_path = null where id = p_user and photo_path is not null;
+      v_removed := jsonb_build_object('photo', true);   -- l'image elle-même n'est pas copiée : seul l'effacement est noté
+    elsif v_item = 'message' then
+      delete from public.messages where id::text = p_ref and user_id = p_user returning jsonb_build_object('message', body, 'ride', ride_id) into v_removed;
+    elsif v_item = 'groupe' then
+      select jsonb_build_object('ride', id, 'nom', nom, 'rdv', rdv, 'adr', adr) into v_removed from public.rides where id::text = p_ref and leader = p_user;
+      update public.rides set nom = '', rdv = '', adr = '' where id::text = p_ref and leader = p_user;
+    elsif v_item = 'rdv' then
+      delete from public.rdv_spots where id::text = p_ref and author = p_user returning jsonb_build_object('rdv', ville || ' · ' || spot) into v_removed;
+    elsif v_item = 'legende' then
+      select jsonb_build_object('legende', caption, 'id', id) into v_removed from public.photo_contest where id::text = p_ref and user_id = p_user and caption <> '';
+      update public.photo_contest set caption = '' where id::text = p_ref and user_id = p_user;
+    else raise exception 'Élément inconnu' using errcode = 'check_violation';
+    end if;
+    get diagnostics v_rows = row_count;
+    if v_rows = 0 or v_removed is null then raise exception 'Rien à effacer (déjà retiré ?)' using errcode = 'check_violation'; end if;
+  elsif p_action = 'lock' then
+    if v_item not in ('look','prenom','photo','messages','publier') then raise exception 'Champ inconnu' using errcode = 'check_violation'; end if;
+    v_until := now() + make_interval(days => case when p_days in (7, 30, 90) then p_days else 30 end);
+    insert into public.field_locks (user_id, field, until) values (p_user, v_item, v_until)
+    on conflict (user_id, field) do update set until = excluded.until, created_at = now();
+  elsif p_action = 'suspend' then
+    v_item := 'compte';
+    v_n := public.sg_admin_hold(p_user, true, left(v_note, 300), coalesce(p_cancel, false));
+    v_until := case when p_days in (7, 30, 90) then now() + make_interval(days => p_days) end;
+    update public.account_holds set until = v_until where user_id = p_user;
+  elsif p_action = 'lift' then
+    v_item := 'compte';
+    delete from public.account_holds where user_id = p_user;
+    delete from public.field_locks where user_id = p_user;
+  else
+    v_item := case when p_action = 'gone' then v_item else 'compte' end;
+  end if;
+  if p_action not in ('dismiss','gone') then
+    insert into public.moderation_decisions (user_id, action, item, motif, note, until, removed)
+    values (p_user, p_action, v_item, p_motif, v_note, v_until, v_removed) returning id into v_dec;
+  end if;
+  -- Effacer ET bloquer le champ (pour que le texte ne revienne pas le lendemain) : deuxième décision, montrée elle aussi au membre
+  if p_action = 'erase' and coalesce(p_lock_days, 0) in (7, 30, 90) and v_item in ('look','prenom','photo') then
+    v_lu := now() + make_interval(days => p_lock_days);
+    insert into public.field_locks (user_id, field, until) values (p_user, v_item, v_lu)
+    on conflict (user_id, field) do update set until = excluded.until, created_at = now();
+    insert into public.moderation_decisions (user_id, action, item, motif, note, until)
+    values (p_user, 'lock', v_item, p_motif, v_note, v_lu) returning id into v_lock;
+    insert into public.moderation_log (admin_id, target, action, item, motif, note, until, decision_id)
+    values (auth.uid(), p_user, 'lock', v_item, p_motif, v_note, v_lu, v_lock);
+  end if;
+  -- Signalements réglés par cette décision : la suite donnée et qui l'a décidée restent sur le signalement
+  update public.reports set status = case when p_action in ('dismiss','gone') then 'dismissed' else 'done' end, decided_at = now(),
+         decision_id = v_dec, decided_by = auth.uid(), reporter_seen = (reporter = target),
+         outcome = case p_action when 'dismiss' then 'none' when 'gone' then 'gone' else 'action' end
+   where target = p_user and status = 'open' and (p_reports is null or id = any(p_reports));
+  get diagnostics v_rows = row_count;
+  insert into public.moderation_log (admin_id, target, action, item, motif, note, removed, until, decision_id, reports)
+  values (auth.uid(), p_user, p_action, v_item, p_motif, v_note, v_removed, v_until, v_dec, v_rows);
+  return jsonb_build_object('decision', v_dec, 'lock', v_lock, 'path', v_path, 'reports', v_rows, 'cancelled', v_n);
+end $$;
+revoke all on function public.sg_mod_act(uuid, text, text, text, text, text, int, boolean, bigint[], int) from public, anon;
+grant execute on function public.sg_mod_act(uuid, text, text, text, text, text, int, boolean, bigint[], int) to authenticated;
+
+-- Équipe : signalements avec le contenu en cause tel qu'il est maintenant, là où il apparaît.
+--  p_scope = 'open' : la file à traiter (le plus ancien d'abord) ; 'all' : l'historique des 12 mois (le plus récent d'abord).
+-- Messages : seulement ceux de la personne visée dans le groupe cité par le signalement (pas de lecture des conversations).
+create or replace function public.sg_mod_reports(p_scope text default 'open', p_limit int default 200) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if auth.uid() is null or not public.is_admin() then raise exception 'Réservé à l''équipe' using errcode = 'insufficient_privilege'; end if;
+  return coalesce((select jsonb_agg(x order by case when p_scope = 'open' then extract(epoch from x.created_at) else -extract(epoch from x.created_at) end) from (
+    select r.id, r.created_at, r.status, r.outcome, r.item, r.motif, r.reason, r.ref, r.decided_at,
+           r.reporter = r.target as auto, case when r.reporter = r.target then null else q.prenom || ' ' || q.initiale end as by,
+           r.target, p.prenom || ' ' || p.initiale as who, p.id = auth.uid() as self,
+           jsonb_build_object('prenom', p.prenom, 'nom', f.nom, 'look', coalesce(f.settings->>'look', ''), 'photo_path', p.photo_path) as now,
+           (select jsonb_build_object('id', g.id, 'title', coalesce(nullif(g.nom, ''), g.lieu), 'jour', g.jour, 'sport', g.sport,
+                   'leader', g.leader = r.target, 'nom', g.nom, 'rdv', g.rdv, 'adr', g.adr)
+              from public.rides g where g.id::text = r.ref) as ride,
+           case when r.item = 'message' and r.status = 'open' then coalesce((select jsonb_agg(m order by m.created_at desc) from (
+               select m.id, m.body, m.created_at from public.messages m
+                where m.user_id = r.target and m.ride_id::text = r.ref order by m.created_at desc limit 5) m), '[]'::jsonb) end as messages,
+           (select jsonb_build_object('action', d.action, 'item', d.item, 'note', d.note, 'until', d.until, 'removed', d.removed, 'appeal_status', d.appeal_status)
+              from public.moderation_decisions d where d.id = r.decision_id) as decision,
+           a.prenom || ' ' || a.initiale as decided_by
+      from public.reports r
+      join public.profiles p on p.id = r.target join public.private_profiles f on f.id = r.target
+      left join public.profiles q on q.id = r.reporter left join public.profiles a on a.id = r.decided_by
+     where (p_scope = 'open' and r.status = 'open') or (p_scope <> 'open' and r.created_at > now() - interval '12 months')
+     order by case when p_scope = 'open' then r.created_at end asc, r.created_at desc
+     limit least(greatest(coalesce(p_limit, 200), 1), 500)) x), '[]'::jsonb);
+end $$;
+revoke all on function public.sg_mod_reports(text, int) from public, anon;
+grant execute on function public.sg_mod_reports(text, int) to authenticated;
+
+-- Équipe : rouvrir un signalement clos (par exemple clos avec l'ancien bouton « Traité » sans rien changer)
+create or replace function public.sg_mod_reopen(p_report bigint) returns void
+language plpgsql security definer set search_path = public as $$
+declare r public.reports;
+begin
+  if auth.uid() is null or not public.is_admin() then raise exception 'Réservé à l''équipe' using errcode = 'insufficient_privilege'; end if;
+  select * into r from public.reports where id = p_report and status <> 'open' for update;
+  if r.id is null then raise exception 'Signalement introuvable ou déjà ouvert' using errcode = 'check_violation'; end if;
+  if r.target = auth.uid() then raise exception 'Pas sur ton propre compte' using errcode = 'check_violation'; end if;
+  update public.reports set status = 'open', decided_at = null, decision_id = null, decided_by = null, outcome = null,
+         reporter_seen = (reporter = target) where id = r.id;
+  insert into public.moderation_log (admin_id, target, action, item, motif, note, reports)
+  values (auth.uid(), r.target, 'reopen', r.item, r.motif, 'Signalement n° ' || r.id || ' rouvert', 1);
+end $$;
+revoke all on function public.sg_mod_reopen(bigint) from public, anon;
+grant execute on function public.sg_mod_reopen(bigint) to authenticated;
+
+-- Membre qui a signalé : la suite exacte (mesure prise, classé sans suite, contenu déjà retiré, examiné)
+create or replace function public.sg_mod_inbox() returns jsonb
+language sql stable security definer set search_path = public as $$
+  select case when auth.uid() is null or not public.sg_aal_ok() then null else jsonb_build_object(
+    'decisions', coalesce((select jsonb_agg(x order by x.created_at) from (
+        select d.id, d.action, d.item, d.motif, d.note, d.until, d.created_at, d.appeal_status, d.appeal_at, d.appeal_reply,
+               d.appeal_status = 'none' and d.action <> 'lift' and d.created_at > now() - interval '6 months' as can_appeal
+          from public.moderation_decisions d
+         where d.user_id = auth.uid() and (d.seen_at is null or d.appeal_status = 'pending')) x), '[]'::jsonb),
+    'reports', coalesce((select jsonb_agg(jsonb_build_object('id', r.id, 'status', r.status, 'outcome', r.outcome, 'created_at', r.created_at) order by r.created_at)
+          from public.reports r where r.reporter = auth.uid() and r.reporter <> r.target and r.status <> 'open' and not r.reporter_seen), '[]'::jsonb)) end
+$$;
+revoke all on function public.sg_mod_inbox() from public, anon;
+grant execute on function public.sg_mod_inbox() to authenticated;
+
+-- Le membre qui signale ne choisit pas non plus la suite donnée, la décision liée ni qui l'a décidée
+create or replace function public.sg_check_report() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  new.decision_id := null; new.decided_by := null; new.outcome := null; new.decided_at := null; new.status := 'open'; new.created_at := now();
+  if coalesce(current_setting('sg.auto_report', true), '') = '1' then   -- signalement automatique de la liste noire (sg_word_flag)
+    new.reporter_seen := true; return new; end if;
+  new.reporter := auth.uid(); new.reporter_seen := false;
+  new.ref := left(coalesce(new.ref, ''), 60);
+  if new.reporter = new.target then raise exception 'Signalement impossible' using errcode = 'check_violation'; end if;
+  if (select count(*) from public.reports where reporter = new.reporter and created_at > now() - interval '1 day') >= 10 then
+    raise exception 'Trop de signalements aujourd''hui' using errcode = 'check_violation'; end if;
+  return new;
+end $$;
