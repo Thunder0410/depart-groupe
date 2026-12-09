@@ -114,7 +114,8 @@
 
 /* ---------- Accueil : photo, panneau de saison, disciplines, tableau de bord ---------- */
 @X .sg-home{gap:22px}
-@X[data-view="accueil"] #sports,@X[data-view="accueil"] #subsports{display:none}
+/* la rangée des sports est cachée seulement quand l'accueil a déjà la sienne (ancien tableau de bord) ; sinon, sur ordinateur, plus aucun choix du sport */
+@X[data-view="accueil"]:has(.sg-sports) #sports,@X[data-view="accueil"]:has(.sg-sports) #subsports{display:none}
 @X .hero.sg-hero{display:grid;grid-template-columns:1fr;align-content:end;gap:18px;min-height:540px;padding:0;background-color:var(--hero);background-image:var(--ph-hero);background-size:cover;background-position:center 35%;border-radius:var(--r);color:#fff;overflow:hidden;isolation:isolate}
 @X .hero.sg-hero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(0,0,0,.05) 0%,rgba(0,0,0,.15) 35%,color-mix(in srgb,var(--hero) 92%,transparent) 72%,var(--hero) 100%)}
 @X .sg-hero-txt{display:flex;flex-direction:column;gap:12px;padding:0 20px}

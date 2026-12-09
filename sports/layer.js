@@ -504,10 +504,15 @@ function SPORT_SHELL(){
   nav.setAttribute("aria-label", {fr:"Choisir le sport",nl:"Kies je sport",en:"Choose your sport",de:"Sportart wählen"}[LANG]);
   var href = function(k){ return SPORT_BUILD.mode === "pages" ? SPORT_BUILD.links[k] : "#"; };
   var chip = function(k){ return '<a href="' + href(k) + '" data-sport-go="' + k + '" aria-label="' + SPORTS[k].name[LANG] + '" title="' + SPORTS[k].name[LANG] + '"' + (k === SPORT_KEY ? ' aria-current="true"' : "") + ">" + SPORT_EMBLEM[k] + "<span>" + SPORTS[k].name[LANG] + "</span></a>"; };
-  var main = SPORT_GROUPS.main.filter(function(k){ return SPORTS[k]; }), others = SPORT_GROUPS.others.filter(function(k){ return SPORTS[k]; });
+  /* Seulement les sports ouverts : pendant le test (sports/flags.js), les sports gelés sont retirés de la page, et
+     « Autres sports » qui menait au premier d'entre eux (la rando, gelée) disparaissait avec lui : sur ordinateur, plus
+     aucun moyen de passer du vélo au padel (Martin, 09/12/2026). Avec peu de sports ouverts, tous sont des puces directes. */
+  var open = function(k){ return SPORTS[k] && (typeof SG_SPORT_OPEN !== "function" || SG_SPORT_OPEN(k)); };
+  var main = SPORT_GROUPS.main.filter(open), others = SPORT_GROUPS.others.filter(open);
+  if (main.length + others.length <= 4 || others.length < 2) { main = main.concat(others); others = []; }
   var inOthers = others.indexOf(SPORT_KEY) >= 0, oLab = SPORT_GROUPS.label[LANG];
-  nav.innerHTML = main.map(chip).join("") + '<span class="sep" aria-hidden="true"></span>' +
-    '<a class="others" href="' + href(inOthers ? SPORT_KEY : others[0]) + '" data-sport-go="' + (inOthers ? SPORT_KEY : others[0]) + '"' + (inOthers ? ' aria-current="true"' : "") + ' title="' + oLab + '"><span class="dots">' + others.map(function(k){ return SPORT_EMBLEM[k]; }).join("") + '</span><span class="t">' + oLab + "</span></a>";
+  nav.innerHTML = main.map(chip).join("") + (others.length ? '<span class="sep" aria-hidden="true"></span>' +
+    '<a class="others" href="' + href(inOthers ? SPORT_KEY : others[0]) + '" data-sport-go="' + (inOthers ? SPORT_KEY : others[0]) + '"' + (inOthers ? ' aria-current="true"' : "") + ' title="' + oLab + '"><span class="dots">' + others.map(function(k){ return SPORT_EMBLEM[k]; }).join("") + '</span><span class="t">' + oLab + "</span></a>" : "");
   var sub = document.getElementById("subsports");
   if (inOthers) {
     if (!sub) { sub = document.createElement("nav"); sub.id = "subsports"; sub.className = "subsports"; sub.setAttribute("data-nofix", ""); nav.after(sub); }
