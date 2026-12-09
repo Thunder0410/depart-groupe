@@ -1232,4 +1232,62 @@ do $$ begin
   if (select count(*) from public.moderation_log where action = 'words') < 2 then raise exception 'FAILLE 23f : changements de la liste absents du journal'; end if;
   raise notice 'OK 23f : import et retrait inscrits au journal de modération';
 end $$;
+-- ---------- 24. Notifications sur le téléphone (09/12/2026) : appareils privés, envoi réservé au serveur ----------
+reset role;
+select set_config('request.jwt.claims','',true);
+set local role authenticated;
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000002',true);
+do $$ begin
+  begin
+    insert into public.push_subs(user_id,endpoint,p256dh,auth) values ('a0000000-0000-0000-0000-000000000003','https://fcm.googleapis.com/fcm/send/x', repeat('B',87), repeat('a',22));
+    raise exception 'FAILLE 24a : appareil ajouté directement (pour un autre membre)';
+  exception when insufficient_privilege then null; end;
+  begin
+    perform public.sg_push_subscribe('https://pirate.example/collect', repeat('B',87), repeat('a',22), 'velo');
+    raise exception 'FAILLE 24b : adresse d''envoi arbitraire acceptée (la fonction d''envoi l''appellerait)';
+  exception when check_violation then null; end;
+  perform public.sg_push_subscribe('https://fcm.googleapis.com/fcm/send/invite', repeat('B',87), repeat('a',22), 'velo');
+  if (select count(*) from public.push_subs) <> 1 then raise exception 'FAILLE 24c : le membre ne voit pas son appareil'; end if;
+  begin
+    perform endpoint from public.push_subs;
+    raise exception 'FAILLE 24d : adresse d''envoi lisible depuis le site';
+  exception when insufficient_privilege then null; end;
+  begin
+    perform public.sg_push_due();
+    raise exception 'FAILLE 24e : un membre lit ce qui est à envoyer à tous';
+  exception when insufficient_privilege then null; end;
+  begin
+    perform public.sg_push_done('{}', (select array_agg(id) from public.push_subs), '{}');
+    raise exception 'FAILLE 24f : un membre fait supprimer des appareils';
+  exception when insufficient_privilege then null; end;
+  begin
+    perform public.sg_push_admin();
+    raise exception 'FAILLE 24g : chiffres de l''équipe lus par un membre';
+  exception when insufficient_privilege then null; end;
+  raise notice 'OK 24a : appareils ajoutés seulement par sg_push_subscribe, vers un service d''envoi connu ; envoi et chiffres réservés';
+end $$;
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000003',true);
+do $$ begin
+  if exists (select 1 from public.push_subs) then raise exception 'FAILLE 24h : appareil d''un autre membre visible'; end if;
+  if public.sg_push_unsubscribe('https://fcm.googleapis.com/fcm/send/invite') or public.sg_push_test('https://fcm.googleapis.com/fcm/send/invite') then
+    raise exception 'FAILLE 24i : un membre coupe ou teste l''appareil d''un autre'; end if;
+  -- même appareil repris par un autre compte (changement de compte sur le téléphone) : il quitte l'ancien
+  perform public.sg_push_subscribe('https://fcm.googleapis.com/fcm/send/invite', repeat('C',87), repeat('b',22), 'padel');
+  if (select count(*) from public.push_subs) <> 1 then raise exception 'FAILLE 24j : appareil repris non rattaché'; end if;
+  raise notice 'OK 24b : appareils des autres invisibles et intouchables ; appareil repris par un autre compte rattaché au nouveau seulement';
+end $$;
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000002',true);
+do $$ begin
+  if exists (select 1 from public.push_subs) then raise exception 'FAILLE 24k : l''ancien compte garde l''appareil repris'; end if;
+  raise notice 'OK 24c : l''ancien compte ne reçoit plus rien sur cet appareil';
+end $$;
+reset role;
+set local role anon;
+do $$ begin
+  begin
+    perform public.sg_push_subscribe('https://fcm.googleapis.com/fcm/send/anon', repeat('B',87), repeat('a',22), 'velo');
+    raise exception 'FAILLE 24l : visiteur anonyme abonné';
+  exception when insufficient_privilege then raise notice 'OK 24d : visiteur anonyme refusé'; end;
+end $$;
+reset role;
 rollback;

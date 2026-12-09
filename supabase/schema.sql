@@ -1515,6 +1515,9 @@ begin
   delete from public.moderation_decisions where created_at < now() - interval '12 months';
   delete from public.moderation_log where created_at < now() - interval '12 months';
   delete from public.field_locks where until < now();
+  -- notifications (09/12/2026) : journal des envois 60 jours ; appareil sans visite du membre depuis 6 mois retiré
+  delete from public.push_sent where at < now() - interval '60 days';
+  delete from public.push_subs where last_seen < now() - interval '6 months';
   -- double authentification commencée mais jamais confirmée : effacée après 1 jour (le secret part avec)
   delete from auth.mfa_factors where status::text = 'unverified' and created_at < now() - interval '1 day';
   -- comptes sans connexion depuis 3 ans (la photo éventuelle est à effacer du stockage par l'équipe)
@@ -2860,6 +2863,353 @@ begin
 end $$;
 revoke all on function public.sg_words_scan() from public, anon;
 grant execute on function public.sg_words_scan() to authenticated;
+
+-- ---------- Notifications sur le téléphone et l'ordinateur (Web Push, 09/12/2026) ------------------
+-- Le membre active les notifications sur un appareil (« Mon profil », puis la permission du navigateur).
+-- Le navigateur crée une adresse d'envoi chez son fabricant (Google, Apple, Mozilla ou Microsoft) et deux clés :
+-- on les garde ici. Le contenu de chaque notification est chiffré pour l'appareil : le fabricant ne peut pas le lire.
+-- Toutes les 5 minutes, pg_cron appelle la fonction Edge « push-send » (supabase/functions/push-send) : elle demande
+-- à sg_push_due() ce qui est à envoyer maintenant, l'envoie, puis rend compte à sg_push_done().
+-- Réglages du membre (private_profiles.settings) : notifMsg (messages), notifFav (un favori lance une sortie),
+-- notifRemind (rappel la veille vers 19 h, ou 2 h avant si l'inscription est plus tardive),
+-- notifNudge (relance quand aucun rendez-vous cette semaine : 0 jamais, 1 chaque semaine, 2 toutes les deux semaines).
+-- Rien n'est envoyé entre 22 h et 7 h 30 (heure de Bruxelles), sauf l'essai demandé par le membre.
+create table if not exists public.push_subs (
+  id         bigint generated always as identity primary key,
+  user_id    uuid not null references public.profiles on delete cascade,
+  -- seuls les services d'envoi des navigateurs (pas d'adresse arbitraire : la fonction d'envoi n'appelle qu'eux)
+  endpoint   text not null unique check (char_length(endpoint) <= 800 and
+               endpoint ~ '^https://(fcm\.googleapis\.com|updates\.push\.services\.mozilla\.com|web\.push\.apple\.com|[a-z0-9-]+\.notify\.windows\.com)/'),
+  p256dh     text not null check (p256dh ~ '^[A-Za-z0-9_-]{80,100}$'),
+  auth       text not null check (auth ~ '^[A-Za-z0-9_-]{16,32}$'),
+  sport      text not null default 'velo' check (sport in ('velo','course','natation','rando','muscu','padel')),  -- site où l'appareil a été activé
+  test_at    timestamptz,                       -- essai demandé par le membre, envoyé au prochain passage
+  fails      smallint not null default 0,
+  created_at timestamptz not null default now(),
+  last_seen  timestamptz not null default now()  -- dernière visite du membre avec cet appareil
+);
+create index if not exists push_subs_user on public.push_subs (user_id);
+-- Ce qui a déjà été envoyé (pour ne jamais envoyer deux fois le même rappel) : effacé après 60 jours
+create table if not exists public.push_sent (
+  user_id uuid not null references public.profiles on delete cascade,
+  k       text not null check (char_length(k) <= 60),
+  at      timestamptz not null default now(),
+  primary key (user_id, k)
+);
+alter table public.push_subs enable row level security;
+alter table public.push_sent enable row level security;
+revoke all on public.push_subs, public.push_sent from anon, authenticated;
+-- Le membre voit et supprime ses appareils (droit d'accès et d'effacement) ; il les ajoute par sg_push_subscribe
+drop policy if exists "appareils : soi" on public.push_subs;
+create policy "appareils : soi" on public.push_subs for select to authenticated using (user_id = auth.uid() and public.sg_aal_ok());
+drop policy if exists "appareils : soi supprime" on public.push_subs;
+create policy "appareils : soi supprime" on public.push_subs for delete to authenticated using (user_id = auth.uid() and public.sg_aal_ok());
+grant select (id, sport, created_at, last_seen), delete on public.push_subs to authenticated;
+drop policy if exists "envois : soi" on public.push_sent;
+create policy "envois : soi" on public.push_sent for select to authenticated using (user_id = auth.uid() and public.sg_aal_ok());
+grant select on public.push_sent to authenticated;
+-- Clé publique d'envoi (VAPID), créée par l'équipe dans l'espace Admin ; la clé privée n'est jamais dans la base
+insert into public.app_settings (key, value) values ('push', '{}'::jsonb) on conflict (key) do nothing;
+
+-- Activer (ou rafraîchir) cet appareil. Un appareil repris par un autre compte quitte l'ancien.
+create or replace function public.sg_push_subscribe(p_endpoint text, p_p256dh text, p_auth text, p_sport text)
+returns boolean language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is null then raise exception 'Non connecté' using errcode = 'insufficient_privilege'; end if;
+  if not public.sg_aal_ok() then raise exception 'Code de double authentification requis' using errcode = 'insufficient_privilege'; end if;
+  insert into public.push_subs as s (user_id, endpoint, p256dh, auth, sport)
+  values (auth.uid(), p_endpoint, p_p256dh, p_auth, coalesce(p_sport, 'velo'))
+  on conflict (endpoint) do update
+    set p256dh = excluded.p256dh, auth = excluded.auth, sport = excluded.sport, last_seen = now(), fails = 0,
+        created_at = case when s.user_id = excluded.user_id then s.created_at else now() end,
+        test_at = case when s.user_id = excluded.user_id then s.test_at end,
+        user_id = excluded.user_id;
+  -- 10 appareils au plus par membre : les plus anciens partent
+  delete from public.push_subs where user_id = auth.uid()
+     and id not in (select id from public.push_subs where user_id = auth.uid() order by last_seen desc limit 10);
+  return true;
+end $$;
+create or replace function public.sg_push_unsubscribe(p_endpoint text) returns boolean
+language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is null then raise exception 'Non connecté' using errcode = 'insufficient_privilege'; end if;
+  delete from public.push_subs where endpoint = p_endpoint and user_id = auth.uid();
+  return found;
+end $$;
+-- « M'envoyer un essai » : une fois par minute au plus
+create or replace function public.sg_push_test(p_endpoint text) returns boolean
+language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is null then raise exception 'Non connecté' using errcode = 'insufficient_privilege'; end if;
+  update public.push_subs set test_at = now()
+   where endpoint = p_endpoint and user_id = auth.uid() and (test_at is null or test_at < now() - interval '1 minute');
+  return found;
+end $$;
+revoke all on function public.sg_push_subscribe(text, text, text, text), public.sg_push_unsubscribe(text), public.sg_push_test(text) from public, anon;
+grant execute on function public.sg_push_subscribe(text, text, text, text), public.sg_push_unsubscribe(text), public.sg_push_test(text) to authenticated;
+
+-- Textes des notifications, dans la langue du membre ({1}, {2}, {3} remplacés)
+create or replace function public.sg_push_txt(p_lang text, p_key text, a1 text default '', a2 text default '', a3 text default '')
+returns text language sql immutable set search_path = public as $$
+  with d(j) as (select '{
+   "fr":{"sp_velo":"Sortie vélo","sp_course":"Course à pied","sp_rando":"Rando","sp_natation":"Natation","sp_muscu":"Séance de muscu","sp_padel":"Partie de padel",
+     "msg_t":"💬 {1}","msg_b":"{1} : {2}","inv_t":"✉️ {1} t''invite","inv_b":"{1} · {2} · {3}","fav_t":"★ {1} lance : {2}","fav_b":"{1} · {2}",
+     "r1_t":"⏰ Demain : {1}","r2_t":"⏰ Dans 2 h : {1}","r_b":"{1} · {2}. Un empêchement ? Préviens le groupe dans l''appli.",
+     "test_t":"✅ Notifications activées","test_b":"Tout fonctionne : tes rappels et les messages de tes groupes arriveront ici.",
+     "n_t_velo":"🚴 Et si tu venais rouler cette semaine ?","n_t_course":"🏃 On court ensemble cette semaine ?","n_t_rando":"🥾 Une rando à plusieurs cette semaine ?",
+     "n_t_natation":"🏊 On nage ensemble cette semaine ?","n_t_muscu":"💪 Une séance à plusieurs cette semaine ?","n_t_padel":"🎾 Une partie de padel cette semaine ?",
+     "n_b0":"Tu n''as pas encore de rendez-vous cette semaine. Jette un œil à ce qui se prépare près de chez toi : il reste peut-être une place pour toi.",
+     "n_b1":"À plusieurs, la motivation vient toute seule. Indique tes disponibilités : on te propose des partenaires à ton niveau.",
+     "n_b2":"Ça te dit, {1} avant dimanche ? Regarde qui est dispo ou propose ton propre créneau.",
+     "w_velo":"une petite sortie","w_course":"un petit footing","w_rando":"une balade","w_natation":"quelques longueurs","w_muscu":"une séance","w_padel":"une partie",
+     "stop":"Plus de relances","today":"aujourd''hui","tomorrow":"demain"},
+   "nl":{"sp_velo":"Fietstocht","sp_course":"Looptraining","sp_rando":"Wandeling","sp_natation":"Zwemmen","sp_muscu":"Krachttraining","sp_padel":"Padelmatch",
+     "msg_t":"💬 {1}","msg_b":"{1}: {2}","inv_t":"✉️ {1} nodigt je uit","inv_b":"{1} · {2} · {3}","fav_t":"★ {1} start: {2}","fav_b":"{1} · {2}",
+     "r1_t":"⏰ Morgen: {1}","r2_t":"⏰ Over 2 uur: {1}","r_b":"{1} · {2}. Toch verhinderd? Laat het de groep weten in de app.",
+     "test_t":"✅ Meldingen staan aan","test_b":"Alles werkt: je herinneringen en de berichten van je groepen komen hier binnen.",
+     "n_t_velo":"🚴 Kom je deze week mee fietsen?","n_t_course":"🏃 Samen lopen deze week?","n_t_rando":"🥾 Samen wandelen deze week?",
+     "n_t_natation":"🏊 Samen zwemmen deze week?","n_t_muscu":"💪 Samen trainen deze week?","n_t_padel":"🎾 Een partijtje padel deze week?",
+     "n_b0":"Je hebt deze week nog geen afspraak. Kijk eens wat er bij jou in de buurt gepland is: misschien is er nog een plekje vrij.",
+     "n_b1":"Samen komt de motivatie vanzelf. Geef je beschikbaarheden op en we stellen partners op jouw niveau voor.",
+     "n_b2":"Zin in {1} voor zondag? Kijk wie er vrij is of stel zelf een moment voor.",
+     "w_velo":"een ritje","w_course":"een loopje","w_rando":"een wandeling","w_natation":"een zwembeurt","w_muscu":"een training","w_padel":"een partijtje",
+     "stop":"Geen aanmoedigingen meer","today":"vandaag","tomorrow":"morgen"},
+   "en":{"sp_velo":"Bike ride","sp_course":"Run","sp_rando":"Hike","sp_natation":"Swim","sp_muscu":"Gym session","sp_padel":"Padel match",
+     "msg_t":"💬 {1}","msg_b":"{1}: {2}","inv_t":"✉️ {1} invited you","inv_b":"{1} · {2} · {3}","fav_t":"★ {1} posted: {2}","fav_b":"{1} · {2}",
+     "r1_t":"⏰ Tomorrow: {1}","r2_t":"⏰ In 2 hours: {1}","r_b":"{1} · {2}. Can''t make it? Let the group know in the app.",
+     "test_t":"✅ Notifications are on","test_b":"All set: your reminders and group messages will show up here.",
+     "n_t_velo":"🚴 Coming for a ride this week?","n_t_course":"🏃 Run together this week?","n_t_rando":"🥾 A group hike this week?",
+     "n_t_natation":"🏊 Swim together this week?","n_t_muscu":"💪 Train together this week?","n_t_padel":"🎾 A game of padel this week?",
+     "n_b0":"You don''t have anything planned this week yet. Have a look at what''s coming up near you: there may still be a spot for you.",
+     "n_b1":"Motivation comes easier in a group. Share when you''re free and we''ll suggest partners at your level.",
+     "n_b2":"Up for {1} before Sunday? See who''s free or suggest your own time.",
+     "w_velo":"a ride","w_course":"a run","w_rando":"a hike","w_natation":"a swim","w_muscu":"a session","w_padel":"a match",
+     "stop":"No more nudges","today":"today","tomorrow":"tomorrow"},
+   "de":{"sp_velo":"Radtour","sp_course":"Lauf","sp_rando":"Wanderung","sp_natation":"Schwimmen","sp_muscu":"Krafttraining","sp_padel":"Padel-Match",
+     "msg_t":"💬 {1}","msg_b":"{1}: {2}","inv_t":"✉️ {1} lädt dich ein","inv_b":"{1} · {2} · {3}","fav_t":"★ {1} startet: {2}","fav_b":"{1} · {2}",
+     "r1_t":"⏰ Morgen: {1}","r2_t":"⏰ In 2 Stunden: {1}","r_b":"{1} · {2}. Verhindert? Sag der Gruppe in der App Bescheid.",
+     "test_t":"✅ Benachrichtigungen sind aktiv","test_b":"Alles klappt: Hier erscheinen deine Erinnerungen und die Nachrichten deiner Gruppen.",
+     "n_t_velo":"🚴 Kommst du diese Woche mit radeln?","n_t_course":"🏃 Diese Woche zusammen laufen?","n_t_rando":"🥾 Diese Woche gemeinsam wandern?",
+     "n_t_natation":"🏊 Diese Woche zusammen schwimmen?","n_t_muscu":"💪 Diese Woche zusammen trainieren?","n_t_padel":"🎾 Diese Woche eine Runde Padel?",
+     "n_b0":"Du hast diese Woche noch keinen Termin. Schau dir an, was in deiner Nähe geplant ist: Vielleicht ist noch ein Platz für dich frei.",
+     "n_b1":"Zusammen fällt die Motivation leichter. Gib an, wann du Zeit hast, und wir schlagen dir Partner auf deinem Niveau vor.",
+     "n_b2":"Lust auf {1} vor Sonntag? Schau, wer Zeit hat, oder schlag selbst einen Termin vor.",
+     "w_velo":"eine Runde","w_course":"einen Lauf","w_rando":"eine Wanderung","w_natation":"eine Schwimmrunde","w_muscu":"ein Training","w_padel":"ein Match",
+     "stop":"Keine Anstupser mehr","today":"heute","tomorrow":"morgen"}}'::jsonb)
+  select replace(replace(replace(coalesce(j->(case when p_lang in ('fr','nl','en','de') then p_lang else 'fr' end)->>p_key, j->'fr'->>p_key, p_key),
+         '{1}', coalesce(a1, '')), '{2}', coalesce(a2, '')), '{3}', coalesce(a3, '')) from d
+$$;
+-- « samedi 13/12, 9 h 00 », « demain, 9 h 00 »… (p_hour_only : l'heure seule)
+create or replace function public.sg_push_when(p_lang text, p_jour date, p_heure time, p_today date, p_hour_only boolean default false)
+returns text language sql immutable set search_path = public as $$
+  select case when p_hour_only then h
+              when p_jour = p_today then public.sg_push_txt(p_lang, 'today') || ', ' || h
+              when p_jour = p_today + 1 then public.sg_push_txt(p_lang, 'tomorrow') || ', ' || h
+              else (case p_lang when 'nl' then (array['zondag','maandag','dinsdag','woensdag','donderdag','vrijdag','zaterdag'])
+                                when 'en' then (array['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'])
+                                when 'de' then (array['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'])
+                                else (array['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi']) end)[extract(dow from p_jour)::int + 1]
+                   || ' ' || to_char(p_jour, case when p_lang = 'de' then 'DD.MM.' else 'DD/MM' end) || ', ' || h end
+    from (select to_char(p_heure, case p_lang when 'nl' then 'FMHH24.MI "u"' when 'de' then 'FMHH24:MI "Uhr"' when 'en' then 'FMHH24:MI' else 'FMHH24 "h" MI' end) as h) x
+$$;
+
+-- Ce qu'il faut envoyer maintenant (appelée par la fonction d'envoi avec la clé serveur, jamais par un membre).
+-- Marque chaque envoi dans push_sent, donc deux appels de suite n'envoient pas deux fois. p_now : pour les tests.
+create or replace function public.sg_push_due(p_now timestamptz default null)
+returns table (sub_id bigint, endpoint text, p256dh text, auth text, payload jsonb, ttl int)
+language plpgsql security definer set search_path = public as $$
+declare
+  v_now timestamptz := coalesce(p_now, now());
+  v_loc timestamp := coalesce(p_now, now()) at time zone 'Europe/Brussels';
+  v_today date := (coalesce(p_now, now()) at time zone 'Europe/Brussels')::date;
+  v_hm time := (coalesce(p_now, now()) at time zone 'Europe/Brussels')::time;
+  v_mon date := date_trunc('week', coalesce(p_now, now()) at time zone 'Europe/Brussels')::date;
+  v_day boolean := (coalesce(p_now, now()) at time zone 'Europe/Brussels')::time between time '07:30' and time '22:00';
+begin
+  if auth.uid() is not null or coalesce(auth.jwt()->>'role', '') in ('anon', 'authenticated') then
+    raise exception 'Réservé au serveur' using errcode = 'insufficient_privilege';
+  end if;
+  if p_now is not null and p_now <> now() and current_setting('sg.push_test', true) is distinct from 'on' then
+    raise exception 'p_now réservé aux tests' using errcode = 'insufficient_privilege';
+  end if;
+  return query
+  with due as (
+    -- 1. messages dans un de mes groupes (au plus un toutes les 20 minutes par groupe)
+    select m.user_id as uid, 'm:' || r.id as k, r.sport, 21600 as ttl, false as nudge,
+           public.sg_push_txt(p.lang, 'msg_t', coalesce(nullif(r.nom, ''), public.sg_push_txt(p.lang, 'sp_' || r.sport))) as t,
+           public.sg_push_txt(p.lang, 'msg_b', last.prenom, left(regexp_replace(last.body, '\s+', ' ', 'g'), 100)) as b,
+           '#groupe-' || r.id as h
+      from public.ride_members m
+      join public.rides r on r.id = m.ride_id
+      join public.profiles p on p.id = m.user_id
+      left join public.private_profiles pp on pp.id = m.user_id
+      left join public.push_sent s on s.user_id = m.user_id and s.k = 'm:' || r.id
+      cross join lateral (
+        select x.body, a.prenom from public.messages x join public.profiles a on a.id = x.user_id
+         where x.ride_id = r.id and x.user_id <> m.user_id and x.created_at <= v_now
+           and x.created_at > greatest(coalesce(s.at, '-infinity'::timestamptz), m.created_at, v_now - interval '12 hours')
+           and not exists (select 1 from public.lists l where l.owner = m.user_id and l.target = x.user_id and l.kind = 'block')
+         order by x.created_at desc limit 1) last
+     where v_day and not r.cancelled and public.sg_ride_end(r) > v_now - interval '1 day'
+       and coalesce(pp.settings->>'notifMsg', 'true') <> 'false'
+       and (s.at is null or s.at < v_now - interval '20 minutes')
+       and exists (select 1 from public.push_subs ps where ps.user_id = m.user_id)
+    union all
+    -- 2. invitation reçue
+    select i.user_id, 'i:' || r.id, r.sport, 86400, false,
+           public.sg_push_txt(p.lang, 'inv_t', ld.prenom),
+           public.sg_push_txt(p.lang, 'inv_b', coalesce(nullif(r.nom, ''), public.sg_push_txt(p.lang, 'sp_' || r.sport)),
+                              public.sg_push_when(p.lang, r.jour, r.heure, v_today), coalesce(nullif(r.rdv, ''), initcap(r.lieu))),
+           '#groupe-' || r.id
+      from public.ride_invites i
+      join public.rides r on r.id = i.ride_id
+      join public.profiles p on p.id = i.user_id
+      join public.profiles ld on ld.id = r.leader
+     where v_day and not i.declined and i.created_at > v_now - interval '2 days' and not r.cancelled
+       and (r.jour + r.heure) at time zone 'Europe/Brussels' > v_now
+       and not exists (select 1 from public.push_sent s where s.user_id = i.user_id and s.k = 'i:' || r.id)
+       and not exists (select 1 from public.ride_members x where x.ride_id = r.id and x.user_id = i.user_id)
+       and exists (select 1 from public.push_subs ps where ps.user_id = i.user_id)
+    union all
+    -- 3. un favori lance une sortie ouverte à tous (2 au plus par passage)
+    select f.uid, f.k, f.sport, 43200, false, f.t, f.b, f.h from (
+      select l.owner as uid, 'f:' || r.id as k, r.sport,
+             public.sg_push_txt(p.lang, 'fav_t', ld.prenom, coalesce(nullif(r.nom, ''), public.sg_push_txt(p.lang, 'sp_' || r.sport))) as t,
+             public.sg_push_txt(p.lang, 'fav_b', public.sg_push_when(p.lang, r.jour, r.heure, v_today), coalesce(nullif(r.rdv, ''), initcap(r.lieu))) as b,
+             '#groupe-' || r.id as h, row_number() over (partition by l.owner order by r.created_at desc) as n
+        from public.rides r
+        join public.lists l on l.target = r.leader and l.kind = 'fav'
+        join public.profiles p on p.id = l.owner
+        join public.profiles ld on ld.id = r.leader
+        left join public.private_profiles pp on pp.id = l.owner
+       where v_day and r.vis = 0 and not r.cancelled and r.created_at > v_now - interval '1 day' and r.created_at <= v_now
+         and (r.jour + r.heure) at time zone 'Europe/Brussels' > v_now
+         and coalesce(pp.settings->>'notifFav', 'true') <> 'false'
+         and (cardinality(p.sports) = 0 or r.sport = any(p.sports))
+         and not exists (select 1 from public.demo_users d where d.id = r.leader)
+         and not exists (select 1 from public.lists b where b.owner = r.leader and b.target = l.owner and b.kind = 'block')
+         and not exists (select 1 from public.ride_members x where x.ride_id = r.id and x.user_id = l.owner)
+         and not exists (select 1 from public.push_sent s where s.user_id = l.owner and s.k = 'f:' || r.id)
+         and exists (select 1 from public.push_subs ps where ps.user_id = l.owner)) f
+     where f.n <= 2
+    union all
+    -- 4. rappel d'un engagement : la veille entre 19 h et 21 h 30, sinon 2 h avant (entre 7 h et 21 h 30)
+    select m.user_id, 'r:' || r.id, r.sport, case when r.jour = v_today + 1 then 43200 else 7200 end, false,
+           public.sg_push_txt(p.lang, case when r.jour = v_today + 1 then 'r1_t' else 'r2_t' end, coalesce(nullif(r.nom, ''), public.sg_push_txt(p.lang, 'sp_' || r.sport))),
+           public.sg_push_txt(p.lang, 'r_b', public.sg_push_when(p.lang, r.jour, r.heure, v_today, true), coalesce(nullif(r.rdv, ''), initcap(r.lieu))),
+           '#groupe-' || r.id
+      from public.ride_members m
+      join public.rides r on r.id = m.ride_id
+      join public.profiles p on p.id = m.user_id
+      left join public.private_profiles pp on pp.id = m.user_id
+     where not r.cancelled and coalesce(pp.settings->>'notifRemind', 'true') <> 'false'
+       and ((r.jour = v_today + 1 and v_hm between time '19:00' and time '21:30')
+         or ((r.jour + r.heure) at time zone 'Europe/Brussels' between v_now and v_now + interval '2 hours'
+             and v_hm between time '07:00' and time '21:30' and m.created_at < v_now - interval '30 minutes'))
+       and not exists (select 1 from public.push_sent s where s.user_id = m.user_id and s.k = 'r:' || r.id)
+       and exists (select 1 from public.push_subs ps where ps.user_id = m.user_id)
+    union all
+    -- 5. relance amicale : le jeudi entre 18 h et 20 h, si aucun rendez-vous de toute la semaine (lundi à dimanche)
+    select p.id, 'n', ns.sport, 43200, true,
+           public.sg_push_txt(p.lang, 'n_t_' || ns.sport),
+           public.sg_push_txt(p.lang, 'n_b' || (extract(week from v_loc)::int % 3), public.sg_push_txt(p.lang, 'w_' || ns.sport)),
+           '#semaine'
+      from public.profiles p
+      join public.private_profiles pp on pp.id = p.id
+      cross join lateral (select ps.sport from public.push_subs ps where ps.user_id = p.id order by ps.last_seen desc limit 1) ns
+      left join public.push_sent s on s.user_id = p.id and s.k = 'n'
+     where extract(isodow from v_loc) = 4 and v_hm between time '18:00' and time '20:00'
+       and coalesce(pp.settings->>'notifNudge', '1') in ('1', '2')
+       and (s.at is null or s.at < v_now - case when pp.settings->>'notifNudge' = '2' then interval '13 days' else interval '6 days' end)
+       and not exists (select 1 from public.ride_members m join public.rides r on r.id = m.ride_id
+                        where m.user_id = p.id and not r.cancelled and r.jour between v_mon and v_mon + 6)
+       and not exists (select 1 from public.rdv_responses x where x.user_id = p.id and x.resp in ('yes', 'maybe') and x.jour between v_mon and v_mon + 6)
+       and not exists (select 1 from public.account_holds h where h.user_id = p.id and (h.until is null or h.until > v_now))
+       and not exists (select 1 from public.demo_users d where d.id = p.id)
+  ),
+  mark as (
+    insert into public.push_sent as ps (user_id, k, at) select d.uid, d.k, v_now from due d
+    on conflict (user_id, k) do update set at = excluded.at
+    returning ps.user_id
+  ),
+  tests as (
+    update public.push_subs x set test_at = null where x.test_at is not null
+    returning x.id, x.user_id
+  )
+  select ps.id, ps.endpoint, ps.p256dh, ps.auth,
+         jsonb_build_object('t', d.t, 'b', d.b, 'tag', d.k,
+                            'u', case when d.sport = 'velo' then '/' else '/' || d.sport || '/' end || d.h,
+                            'stop', case when d.nudge then public.sg_push_txt(p.lang, 'stop') end),
+         d.ttl
+    from due d
+    join public.profiles p on p.id = d.uid
+    join public.push_subs ps on ps.user_id = d.uid
+   -- un même téléphone peut avoir activé deux sites (vélo et padel) : on envoie à ceux du bon sport s'il y en a
+   where ps.sport = d.sport or not exists (select 1 from public.push_subs y where y.user_id = d.uid and y.sport = d.sport)
+  union all
+  select ps.id, ps.endpoint, ps.p256dh, ps.auth,
+         jsonb_build_object('t', public.sg_push_txt(p.lang, 'test_t'), 'b', public.sg_push_txt(p.lang, 'test_b'), 'tag', 'test',
+                            'u', case when ps.sport = 'velo' then '/' else '/' || ps.sport || '/' end),
+         600
+    from tests t join public.push_subs ps on ps.id = t.id join public.profiles p on p.id = t.user_id;
+end $$;
+
+-- Compte rendu de la fonction d'envoi : appareils qui répondent, disparus (désinstallés, permission retirée), en erreur
+create or replace function public.sg_push_done(p_ok bigint[], p_gone bigint[], p_failed bigint[]) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare n_gone int; n_fail int;
+begin
+  if auth.uid() is not null or coalesce(auth.jwt()->>'role', '') in ('anon', 'authenticated') then
+    raise exception 'Réservé au serveur' using errcode = 'insufficient_privilege';
+  end if;
+  update public.push_subs set fails = 0 where id = any(coalesce(p_ok, '{}')) and fails > 0;
+  delete from public.push_subs where id = any(coalesce(p_gone, '{}'));
+  get diagnostics n_gone = row_count;
+  update public.push_subs set fails = fails + 1 where id = any(coalesce(p_failed, '{}'));
+  delete from public.push_subs where fails >= 5;
+  get diagnostics n_fail = row_count;
+  return jsonb_build_object('supprimes', n_gone, 'abandonnes', n_fail);
+end $$;
+revoke all on function public.sg_push_due(timestamptz), public.sg_push_done(bigint[], bigint[], bigint[]) from public, anon, authenticated;
+do $$ begin
+  if exists (select 1 from pg_roles where rolname = 'service_role') then
+    grant execute on function public.sg_push_due(timestamptz), public.sg_push_done(bigint[], bigint[], bigint[]) to service_role;
+    grant select, insert, update, delete on public.push_subs, public.push_sent to service_role;
+  end if;
+end $$;
+
+-- Chiffres pour l'équipe : appareils actifs et envois des 7 derniers jours
+create or replace function public.sg_push_admin() returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if auth.uid() is null or not public.is_admin() then raise exception 'Réservé à l''équipe' using errcode = 'insufficient_privilege'; end if;
+  return jsonb_build_object('devices', (select count(*) from public.push_subs), 'members', (select count(distinct user_id) from public.push_subs),
+    'sent7', (select count(*) from public.push_sent where at > now() - interval '7 days'),
+    'nudge_off', (select count(*) from public.private_profiles where settings->>'notifNudge' = '0'));
+end $$;
+revoke all on function public.sg_push_admin() from public, anon;
+grant execute on function public.sg_push_admin() to authenticated;
+
+-- Envoi toutes les 5 minutes. Il faut pg_net, et deux secrets dans le coffre (Vault) : l'adresse de la fonction
+-- (« sg_push_url ») et le mot de passe partagé avec elle (« sg_push_cron ») : voir supabase/LISEZMOI.md.
+-- Sans eux, rien n'est programmé et le reste du site fonctionne normalement.
+do $$ begin
+  if exists (select 1 from pg_extension where extname = 'pg_cron') and exists (select 1 from pg_extension where extname = 'pg_net')
+     and exists (select 1 from pg_namespace where nspname = 'vault')
+     and (select count(*) from vault.decrypted_secrets where name in ('sg_push_url', 'sg_push_cron')) = 2 then
+    perform cron.schedule('sg-push', '*/5 * * * *', $job$
+      select net.http_post(
+        url := (select decrypted_secret from vault.decrypted_secrets where name = 'sg_push_url'),
+        headers := jsonb_build_object('Content-Type', 'application/json',
+                                      'x-sg-cron', (select decrypted_secret from vault.decrypted_secrets where name = 'sg_push_cron')),
+        body := '{}'::jsonb, timeout_milliseconds := 25000)
+    $job$);
+  else
+    raise notice 'Notifications : envoi pas encore programmé (pg_net et les secrets sg_push_url / sg_push_cron du Vault, voir supabase/LISEZMOI.md).';
+  end if;
+exception when others then
+  raise notice 'Notifications : envoi pas programmé (%).', sqlerrm;
+end $$;
 
 -- ---------- Toi, administrateur ---------------------------------------------------------
 -- Après t'être inscrit sur le site, relance seulement cette ligne en remplaçant l'adresse :

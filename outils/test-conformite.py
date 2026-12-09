@@ -22,7 +22,7 @@ ERR = []
 def err(msg): ERR.append(msg)
 def rd(p): return (ROOT / p).read_text(encoding="utf-8")
 
-CODE = sorted(list((ROOT / "sports").glob("*.js")) + [ROOT / "src/demo.html", ROOT / "sw.js"])
+CODE = sorted(list((ROOT / "sports").glob("*.js")) + [ROOT / "src/demo.html", ROOT / "sw.js"] + list((ROOT / "supabase/functions").rglob("*.[jt]s")))
 LEGAL = sorted((ROOT / "sports/legal").glob("*.html"))
 BUILT = sorted([ROOT / "index.html"] + list(ROOT.glob("*/index.html")))
 BUILT = [p for p in BUILT if p.parent.name not in ("docs", "outils", "supabase", "sports", "src")]
@@ -78,6 +78,20 @@ for f in CODE + LEGAL + [ROOT / "sports/build.py", ROOT / "manifest.webmanifest"
         if host.lower() not in allowed:
             err(f"{f.relative_to(ROOT)}: domaine externe « {host} » non répertorié dans docs/conformite/tiers-autorises.json")
 
+# Fonctions Edge (serveur) : domaines appelés listés dans « envoi_serveur » et nommés dans la politique
+serveur = {h: n for h, n in tiers.get("envoi_serveur", {}).items() if not h.startswith("_")}
+def serveur_ok(host):
+    return any(host == h or (h.startswith("*.") and (host.endswith(h[1:]) or host == h[2:])) for h in serveur)
+for host, nom in serveur.items():
+    if nom.split(" (")[0].lower() not in privacy.lower():
+        err(f"service appelé par le serveur « {host} » : « {nom} » n'est pas nommé dans confidentialite.html")
+for f in sorted((ROOT / "supabase/functions").rglob("*.[jt]s")):
+    src = f.read_text(encoding="utf-8")
+    hosts = set(re.findall(r"https?://([a-z0-9.-]+\.[a-z]{2,})", src, re.I)) | {h.replace("\\.", ".") for h in re.findall(r"([a-z0-9-]+(?:\\\.[a-z0-9-]+)+\\\.(?:com|net|org|be))", src, re.I)}
+    for host in hosts:
+        if host.lower() not in allowed and not serveur_ok(host.lower()):
+            err(f"{f.relative_to(ROOT)}: domaine externe « {host} » non répertorié dans docs/conformite/tiers-autorises.json (envoi_serveur)")
+
 # ---------- 3. pages générées ----------------------------------------------------------
 INTERDIT = ["fonts.googleapis.com", "fonts.gstatic.com", "googletagmanager", "google-analytics", "gtag(",
             "connect.facebook.net", "fbq(", "hotjar", "clarity.ms", "plausible.io", "doubleclick"]
@@ -105,7 +119,7 @@ for m in re.finditer(r"create or replace function public\.(\w+)\([^$]*?\$\$", sq
         err(f"schema.sql: fonction security definer public.{m.group(1)} sans « set search_path »")
 if "function public.sg_purge()" not in sql or "cron.schedule('sg-purge'" not in sql:
     err("schema.sql: purge nocturne sg_purge() absente ou non programmée")
-for frag in ["public.messages", "public.reviews", "public.reports", "public.photo_contest", "public.account_holds", "auth.users"]:
+for frag in ["public.messages", "public.reviews", "public.reports", "public.photo_contest", "public.account_holds", "auth.users", "public.push_subs", "public.push_sent"]:
     body = sql[sql.find("function public.sg_purge()"):sql.find("revoke all on function public.sg_purge()")]
     if frag not in body:
         err(f"schema.sql: sg_purge() ne purge plus {frag} (durée annoncée dans la politique de confidentialité)")

@@ -41,5 +41,12 @@
   "source_seulement": {
     "fonts.googleapis.com": "retiré par build.py des pages en ligne (polices hébergées sur le site)",
     "fonts.gstatic.com": "idem"
+  },
+  "envoi_serveur": {
+    "_lisezmoi": "Domaines appelés par le serveur (fonction Edge supabase/functions/push-send), jamais par le navigateur du visiteur : services d'envoi des notifications, seulement pour les membres qui les ont activées. Nommés dans sports/legal/confidentialite.html, section 5.",
+    "fcm.googleapis.com": "Google (Firebase Cloud Messaging)",
+    "updates.push.services.mozilla.com": "Mozilla",
+    "web.push.apple.com": "Apple",
+    "*.notify.windows.com": "Microsoft (WNS)"
   }
 }
