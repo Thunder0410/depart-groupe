@@ -12,7 +12,7 @@
    Aucune nouvelle clé de stockage du navigateur : les « derniers clubs » viennent des parties du membre.
    Base : rides.creneaux (créneaux encore possibles), ride_members.added_by (ami qui t'a ajouté), sg_padel_add_friends,
    sg_padel_fix_slot (supabase/schema.sql). Injecté par sports/build.py après sports/padel-clubs.js. */
-var PP_SLOTS = ["08:30", "10:30", "12:00", "13:30", "15:00", "16:30", "18:00", "19:30", "21:00"];
+var PP_SLOTS = ["09:00", "10:30", "12:00", "13:30", "15:00", "16:30", "18:00", "19:30", "21:00"];
 var PP_T = {
   fr:{slots:"Quel(s) créneau(x) ?", slotsCreate:"Créneau(x) possible(s)", slotsHint:"Une partie dure 1 h 30. Coche tous les créneaux qui te vont.",
       slotsCreateHint:"Un seul créneau si le terrain est déjà réservé. Plusieurs si tu es flexible : tu fixeras l'heure quand la partie est complète.",
@@ -172,13 +172,17 @@ function PP_DD(kind, opts){
     '<div class="pp-pan" id="' + id + '" hidden>' + body + '<div class="pp-acts"><button type="button" class="btn btn-main pp-done">' + PPT("ok") + "</button></div></div>" +
     (opts.hint ? '<small class="hint">' + esc(opts.hint) + "</small>" : "") + '<small class="sga-err pp-err" hidden></small></div>';
 }
-function PP_CLOSE(dd, focus){ if (!dd) return; var p = dd.querySelector(".pp-pan"), b = dd.querySelector(".pp-btn"); p.hidden = true; b.setAttribute("aria-expanded", "false"); if (focus) b.focus(); if (PP.open === dd) PP.open = null; }
+/* Les cartes ont un flou d'arrière-plan (backdrop-filter) : chacune est un « plan » à part, et la carte suivante passait
+   par-dessus le menu ouvert (19h30 et 21h00 cachés sous « Le calendrier de tes favoris », 09/12/2026). La carte du menu
+   ouvert passe donc au premier plan tant qu'il est ouvert. */
+function PP_UP(dd, on){ var c = dd.closest(".card") || dd.parentElement; if (c) c.classList.toggle("pp-up", !!on); }
+function PP_CLOSE(dd, focus){ if (!dd) return; var p = dd.querySelector(".pp-pan"), b = dd.querySelector(".pp-btn"); p.hidden = true; b.setAttribute("aria-expanded", "false"); PP_UP(dd, false); if (focus) b.focus(); if (PP.open === dd) PP.open = null; }
 /* Relie un menu : change = appelé après chaque case cochée */
 function PP_WIRE(root, change){
   root.querySelectorAll(".pp-dd").forEach(function(dd){
     if (dd.dataset.w) return; dd.dataset.w = "1";
     var kind = dd.dataset.ppDd, multi = dd.dataset.multi === "1", btn = dd.querySelector(".pp-btn"), pan = dd.querySelector(".pp-pan"), sum = dd.querySelector(".pp-sum");
-    btn.addEventListener("click", function(){ var open = pan.hidden; if (PP.open && PP.open !== dd) PP_CLOSE(PP.open); pan.hidden = !open; btn.setAttribute("aria-expanded", String(open)); PP.open = open ? dd : null;
+    btn.addEventListener("click", function(){ var open = pan.hidden; if (PP.open && PP.open !== dd) PP_CLOSE(PP.open); pan.hidden = !open; btn.setAttribute("aria-expanded", String(open)); PP_UP(dd, open); PP.open = open ? dd : null;
       if (open) { var s = pan.querySelector(".pp-search") || pan.querySelector("input"); if (s) s.focus(); } });
     dd.querySelector(".pp-done").addEventListener("click", function(){ PP_CLOSE(dd, true); });
     dd.addEventListener("keydown", function(e){ if (e.key === "Escape" && !pan.hidden) { e.preventDefault(); e.stopPropagation(); PP_CLOSE(dd, true); } });
@@ -247,7 +251,9 @@ function PP_HQ_WIRE(){
 function PP_FRIENDS(){
   /* Mode réel : favoris réciproques (sg_my_friends). Démo : les favoris. */
   var S = typeof SG_LV !== "undefined" && SG_LV.S;
-  if (S && S.uid) return Array.from(S.friends || []).map(function(id){ var p = S.people.get(id); return p ? {id:id, name:(p.prenom || "") + (p.initiale ? " " + p.initiale : "")} : null; })
+  /* Le nom affiché est la clé du site (« Martin N. », puis « Martin N.2 » pour un second membre du même prénom et de la même
+     initiale), comme partout ailleurs : deux amis homonymes ne se ressemblent plus (09/12/2026). */
+  if (S && S.uid) return Array.from(S.friends || []).map(function(id){ var p = S.people.get(id); return p ? {id:id, name:p.key || ((p.prenom || "") + (p.initiale ? " " + p.initiale : ""))} : null; })
     .filter(Boolean).filter(function(x){ return !blocked.has(x.name); }).sort(function(a, b){ return a.name.localeCompare(b.name); });
   return Array.from(favs.keys()).filter(function(k){ return !blocked.has(k); }).map(function(k){ return {id:k, name:k}; });
 }

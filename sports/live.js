@@ -2021,7 +2021,7 @@ var SG_INVCANDS = null;
     var il = document.querySelector("#main [data-install-later]"); if (il && !il.dataset.b) { il.dataset.b = 1; il.addEventListener("click", function(){ insSave({later:Date.now()}); var c = il.closest(".sg-ins-card"); if (c) c.remove(); }); } };
 
   /* ---------- Padel : série (MD, WD, MX), niveau officiel, points, fiche officielle facultative et niveau réellement joué ----------
-     Niveaux wallons 100 à 700 (Piet, 08/12/2026). Le lien vers la fiche officielle (AFPadel, Padel Wallonie-Bruxelles,
+     Niveaux wallons 100 à 1000 (Piet, 08/12/2026). Le lien vers la fiche officielle (AFPadel, Padel Wallonie-Bruxelles,
      Tennis en Padel Vlaanderen) est facultatif et saisi par le membre lui-même : le site ne lit rien sur ces sites. */
   var PD = {
     fr:{t:"Mon classement padel", sub:"Les points officiels sous-estiment souvent le niveau : indique aussi le niveau auquel tu joues vraiment. C'est lui qui sert à trouver tes partenaires.",

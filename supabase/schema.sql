@@ -1190,9 +1190,10 @@ update public.profiles p set padel = p.padel
                           'cat',  case coalesce(p.padel->>'cat', 'NC') when 'P25' then '100' when 'P50' then '100' when 'P100' then '100' when 'P200' then '200' when 'P300' then '300'
                                     when 'P400' then '400' when 'P500' then '500' when 'P700' then '700' when 'P1000' then '700' else coalesce(p.padel->>'cat', 'NC') end)
  where p.padel is not null and (coalesce(p.padel->>'play', '') like 'P%' or coalesce(p.padel->>'cat', '') like 'P%');
+-- 09/12/2026 (Martin) : le niveau 1000 existe aussi au-dessus de 700 (rare) ; il est accepté.
 alter table public.profiles add constraint profiles_padel_check check (padel is null or (pg_column_size(padel) < 600
-  and coalesce(padel->>'play', '') in ('100','150','200','300','400','500','700')
-  and coalesce(padel->>'cat', 'NC') in ('NC','100','150','200','300','400','500','700')
+  and coalesce(padel->>'play', '') in ('100','150','200','300','400','500','700','1000')
+  and coalesce(padel->>'cat', 'NC') in ('NC','100','150','200','300','400','500','700','1000')
   and (padel->>'serie' is null or padel->>'serie' in ('MD','WD','MX'))
   and (padel->>'pts' is null or (padel->>'pts') ~ '^[0-9]{1,4}$')
   and (padel->>'url' is null or (char_length(padel->>'url') <= 200 and padel->>'url' ~
@@ -2199,11 +2200,16 @@ grant execute on function public.sg_find_members(text) to authenticated;
 
 -- ---------- Padel : créneaux de 1 h 30, clubs et amis déjà partants (idées de Piet, feu vert de Martin le 08/12/2026) ----------
 -- 1. Une partie peut garder d'autres créneaux encore possibles (« rides.creneaux ») tant que le terrain n'est pas réservé ;
---    le chef de file fixe ensuite l'heure (sg_padel_fix_slot). Seulement des heures de début de créneau (08:30 … 21:00).
+--    le chef de file fixe ensuite l'heure (sg_padel_fix_slot). Seulement des heures de début de créneau (09:00 … 21:00).
 alter table public.rides add column if not exists creneaux time[];
 alter table public.rides drop constraint if exists rides_creneaux_check;
+-- 09/12/2026 (Martin) : le premier créneau est 09h00 – 10h30 (et non 08h30). Les créneaux encore possibles à 08h30 des
+-- parties existantes deviennent 09h00 ; l'heure déjà fixée d'une partie (rides.heure) n'est jamais changée.
+update public.rides set creneaux = (select array_agg(distinct x order by x) from unnest(array_replace(creneaux, '08:30'::time, '09:00'::time)) x)
+ where creneaux is not null and '08:30'::time = any(creneaux);
+update public.rides set creneaux = nullif(array_remove(creneaux, heure), '{}') where creneaux is not null and heure = any(creneaux);
 alter table public.rides add constraint rides_creneaux_check check (creneaux is null or (sport = 'padel' and cardinality(creneaux) <= 9
-  and creneaux <@ array['08:30','10:30','12:00','13:30','15:00','16:30','18:00','19:30','21:00']::time[]));
+  and creneaux <@ array['09:00','10:30','12:00','13:30','15:00','16:30','18:00','19:30','21:00']::time[]));
 -- 2. Amis déjà partants : le chef de file d'une partie de padel ajoute des amis (favoris réciproques) qui lui ont dit oui.
 --    « added_by » dit qui t'a ajouté ; il n'est posé que par sg_padel_add_friends (un membre ne peut pas l'inventer).
 --    Même durée de conservation que l'inscription à la partie (effacée avec elle, sg_purge).

@@ -121,15 +121,15 @@ SPORT_VOCAB.padel = {
     tiles:{}, infoText:"Für die Organisation am Tag: Verspätung, gebuchter Platz, Absagen."}
 };
 
-/* ---------- Padel : niveaux wallons 100 à 700 (Piet, 08/12/2026) au lieu de P50 à P1000 ----------
+/* ---------- Padel : niveaux wallons 100 à 1000 (Piet, 08/12/2026 ; 1000 ajouté le 09/12) au lieu de P50 à P1000 ----------
    En Wallonie et à Bruxelles, on parle de MD (messieurs), WD (dames) ou MX (mixte) suivi du niveau : 100, 150, 200, 300,
-   400, 500 ou 700 (« P500 » est la notation française). Le site compare seulement le niveau ; la série (MD, WD, MX) reste
+   400, 500, 700 ou, plus rarement, 1000 (« P500 » est la notation française). Le site compare seulement le niveau ; la série (MD, WD, MX) reste
    une information du profil, jamais un filtre (on ne demande pas le sexe des membres).
    Échelle interne du site (celle des allures) : chaque niveau a une valeur, la recherche compare ces valeurs. */
-var PADEL_CATS = [["100",16],["150",19],["200",22],["300",25],["400",28],["500",31],["700",34]];
+var PADEL_CATS = [["100",16],["150",19],["200",22],["300",25],["400",28],["500",31],["700",34],["1000",35]];
 var PADEL_SERIES = ["MD","WD","MX"];
 /* Anciennes valeurs (P50 à P1000, avant le 08/12/2026) : ramenées au niveau le plus proche */
-var PADEL_OLD = {P25:"100",P50:"100",P100:"100",P200:"200",P300:"300",P400:"400",P500:"500",P700:"700",P1000:"700"};
+var PADEL_OLD = {P25:"100",P50:"100",P100:"100",P200:"200",P300:"300",P400:"400",P500:"500",P700:"700",P1000:"1000"};
 function PADEL_NORM(cat){ cat = String(cat == null ? "" : cat).trim(); return PADEL_OLD[cat] || cat.replace(/^(MD|WD|MX)\s*/i, ""); }
 function PADEL_CAT(v){ v = +v; var best = PADEL_CATS[0]; PADEL_CATS.forEach(function(c){ if (Math.abs(c[1] - v) < Math.abs(best[1] - v)) best = c; }); return best[0]; }
 function PADEL_VAL(cat){ cat = PADEL_NORM(cat); var c = PADEL_CATS.filter(function(x){ return x[0] === cat; })[0]; return c ? c[1] : null; }
@@ -139,6 +139,6 @@ if (SPORT_KEY === "padel") {
   SPORT_NUM = function(v){ return PADEL_CAT(v); };
   SPORT_DELTA = function(){ return {fr:"1 niveau", nl:"1 niveau", en:"1 level", de:"1 Stufe"}[LANG] || "1 niveau"; };
   var _padelFix = SPORT_FIX;
-  SPORT_FIX = function(s){ var t = _padelFix(s); return t ? t.replace(/\b(100|150|200|300|400|500|700)\/5\b/g, "$1")
-    .replace(/\b(niveau|level|Stufe)\s(100|150|200|300|400|500|700)\b/g, "$2").replace(/\bTa niveau visé habituelle\b/g, "Ton niveau visé habituel").replace(/\bTa niveau\b/g, "Ton niveau") : t; };
+  SPORT_FIX = function(s){ var t = _padelFix(s); return t ? t.replace(/\b(100|150|200|300|400|500|700|1000)\/5\b/g, "$1")
+    .replace(/\b(niveau|level|Stufe)\s(100|150|200|300|400|500|700|1000)\b/g, "$2").replace(/\bTa niveau visé habituelle\b/g, "Ton niveau visé habituel").replace(/\bTa niveau\b/g, "Ton niveau") : t; };
 }
