@@ -29,9 +29,12 @@ const uid = async email => (await db.query("select id from auth.users where emai
     (gen_random_uuid(),'jules@t.be','{"prenom":"Jules","levels":{"padel":3},"sports":["padel"]}',now()),
     (gen_random_uuid(),'lina@t.be','{"prenom":"Lina","levels":{"padel":3},"sports":["padel"]}',now()),
     (gen_random_uuid(),'theo@t.be','{"prenom":"Théo","levels":{"padel":3},"sports":["padel"]}',now()),
-    (gen_random_uuid(),'zoe@t.be','{"prenom":"Zoé","levels":{"padel":3},"sports":["padel"]}',now())`);
+    (gen_random_uuid(),'zoe@t.be','{"prenom":"Zoé","levels":{"padel":3},"sports":["padel"]}',now()),
+    (gen_random_uuid(),'lina2@t.be','{"prenom":"Lina","levels":{"padel":3},"sports":["padel"]}',now()+interval '1 second')`);
   const P = await uid("paula@test.be"), J = await uid("jules@t.be"), L = await uid("lina@t.be"), Th = await uid("theo@t.be"), Z = await uid("zoe@t.be");
   await db.query("insert into lists(owner,target,kind) values ($1,$2,'fav'),($2,$1,'fav'),($1,$3,'fav'),($3,$1,'fav'),($1,$4,'fav'),($4,$1,'fav'),($1,$5,'fav')", [P, J, L, Th, Z]);
+  // Deux amies homonymes (« Lina ») : elles ne doivent pas apparaître deux fois sous le même nom (09/12/2026)
+  const L2 = await uid("lina2@t.be"); await db.query("insert into lists(owner,target,kind) values ($1,$2,'fav'),($2,$1,'fav')", [P, L2]);
   await paula.reload(); await sleep(2500); await hideIntro(paula);
 
   // 1. Accueil : créneaux et clubs, plus d'horloge ; « Créer ma partie directement »
@@ -39,7 +42,15 @@ const uid = async email => (await db.query("select id from auth.users where emai
     slot: !!document.querySelector('#sg-hq [data-pp-dd="slot"]'), club: !!document.querySelector('#sg-hq [data-pp-dd="club"]'),
     nSlots: document.querySelectorAll('#sg-hq [data-pp-slot]').length, create: !!document.querySelector('#main .pp-create a[href="#publier"]') }));
   ok(hq.time === "hidden" && hq.from === "hidden" && hq.slot && hq.club, "accueil : menus des créneaux et des clubs à la place de l'horloge et de la ville");
-  ok(hq.nSlots === 9, "accueil : 9 créneaux de 1 h 30 sans chevauchement (08h30 à 22h30)");
+  ok(hq.nSlots === 9, "accueil : 9 créneaux de 1 h 30 sans chevauchement (09h00 à 22h30)");
+  ok(await paula.evaluate(() => document.querySelector('#sg-hq [data-pp-slot="09:00"]').closest("label").textContent.includes("09h00 – 10h30")), "premier créneau « 09h00 – 10h30 » (Martin, 09/12)");
+  // Menu ouvert : les derniers créneaux (19h30, 21h00) et « OK » ne sont plus cachés sous la carte suivante (09/12)
+  await paula.click('#sg-hq [data-pp-dd="slot"] .pp-btn'); await sleep(200);
+  const cov = await paula.evaluate(() => ['[data-pp-slot="19:30"]', '[data-pp-slot="21:00"]', ".pp-done"].map(s => {
+    const e = document.querySelector("#sg-hq " + s), l = e.closest("label") || e; l.scrollIntoView({ block: "center" }); const r = l.getBoundingClientRect();
+    return l.contains(document.elementFromPoint(r.left + 20, r.top + r.height / 2)); }));
+  ok(cov.every(Boolean), "menu des créneaux ouvert : 19h30 – 21h00, 21h00 – 22h30 et « OK » visibles (pas sous la carte suivante)");
+  await paula.click('#sg-hq [data-pp-dd="slot"] .pp-done'); await sleep(150);
   ok(await paula.evaluate(() => document.querySelector('#sg-hq [data-pp-slot="10:30"]').closest("label").textContent.includes("10h30 – 12h00")), "créneau affiché « 10h30 – 12h00 »");
   ok(hq.create, "accueil : bouton « Créer ma partie directement »");
   if (SHOTS) await paula.screenshot({ path: SHOTS + "/padel-accueil.png", fullPage: true });
@@ -67,7 +78,8 @@ const uid = async email => (await db.query("select id from auth.users where emai
   await paula.click('#f [data-pp-club="vautour"]:visible'); await sleep(300);
   ok(await paula.evaluate(() => document.querySelector("#lv-rdv").value === "Vautour Tennis & Padel Club" && /Trondeloire 18A, 7536/.test(document.querySelector("#lv-adr").value)), "l'adresse se remplit depuis le club");
   const fr = await paula.evaluate(() => [...document.querySelectorAll("#f [data-pp-friend]")].map(x => x.closest("label").textContent.trim()));
-  ok(fr.length === 3 && fr.some(t => /Jules/.test(t)) && !fr.some(t => /Zoé/.test(t)), "amis proposés : favoris réciproques seulement (pas Zoé, favorite à sens unique)");
+  ok(fr.length === 4 && fr.some(t => /Jules/.test(t)) && !fr.some(t => /Zoé/.test(t)), "amis proposés : favoris réciproques seulement (pas Zoé, favorite à sens unique)");
+  ok(new Set(fr).size === fr.length, "deux amies homonymes ont des noms distincts (" + fr.join(", ") + ")");
   const ids = await paula.evaluate(() => [...document.querySelectorAll("#f [data-pp-friend]")].map(x => x.dataset.ppFriend));
   for (const i of ids) await paula.click(`#f [data-pp-friend="${i}"]`);
   ok(await paula.evaluate(() => document.querySelectorAll("#f [data-pp-friend]:checked").length === 2 && !document.querySelector(".pp-fr-err").hidden), "au plus 2 amis : il reste au moins une place à trouver");

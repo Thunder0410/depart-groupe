@@ -1,4 +1,4 @@
-// Padel : série (MD/WD/MX), niveau officiel 100 à 700, points (Elo), fiche officielle facultative, niveau réellement joué (sert à la recherche).
+// Padel : série (MD/WD/MX), niveau officiel 100 à 1000, points (Elo), fiche officielle facultative, niveau réellement joué (sert à la recherche).
 const { chromium } = require("playwright");
 const { Pool } = require(__dirname + "/node_modules/pg");
 const db = new Pool({ host: "/tmp/pgsg", port: 5499, user: "postgres", database: "postgres" });
@@ -35,6 +35,14 @@ async function person(browser, prenom, nom, email) {
   ok(await a.evaluate(() => !document.querySelector("#main .pd-ask")), "la carte « Indique ton classement » disparaît");
   await a.evaluate(() => { location.hash = "publier"; }); await sleep(900);
   ok(await a.evaluate(() => /^300$/.test(document.querySelector("#o-allure").textContent.trim())), "Publier : le niveau s'affiche en 300 (pas P300)");
+  // Niveau 1000 (au-dessus de 700, rare ; Martin, 09/12/2026) : en haut du curseur, 700 juste en dessous
+  const top = await a.evaluate(async () => { const r = document.querySelector("#allure"), o = document.querySelector("#o-allure"),
+    v = async x => { r.value = String(x); r.dispatchEvent(new Event("input", { bubbles: true })); await new Promise(z => setTimeout(z, 150)); return o.textContent.trim(); };
+    return [await v(r.max), await v(+r.max - 1)]; });
+  ok(top[0] === "1000" && top[1] === "700", "curseur du niveau : 1000 tout en haut, puis 700 (" + top.join(", ") + ")");
+  const k1000 = await a.evaluate(async () => (await SG_LV.sb.from("profiles").update({ padel: { serie: "MD", cat: "1000", play: "1000" } }).eq("id", SG_LV.S.uid)).error ? "refusé" : "accepté");
+  ok(k1000 === "accepté", "la base accepte le niveau 1000");
+  await a.evaluate(async () => SG_LV.sb.from("profiles").update({ padel: { serie: "MD", cat: "100", pts: "412", play: "300", url: "https://app-padel.tppwb.be/Players/Detail/6076558" } }).eq("id", SG_LV.S.uid));
   const bad = await a.evaluate(async () => (await SG_LV.sb.from("profiles").update({ padel: { cat: "200", play: "200", url: "javascript:alert(1)" } }).eq("id", SG_LV.S.uid)).error ? "refusé" : "accepté");
   ok(bad === "refusé", "la base refuse un lien de fiche invalide");
   // Une autre joueuse voit la catégorie jouée et la fiche officielle

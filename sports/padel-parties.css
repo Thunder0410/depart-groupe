@@ -10,6 +10,8 @@
 .pp-pan{position:absolute;left:0;right:0;top:100%;z-index:40;margin-top:4px;padding:10px;border:1.5px solid var(--line,#dde);border-radius:12px;
   background:var(--surface,#fff);box-shadow:0 12px 32px rgba(0,0,0,.18);display:flex;flex-direction:column;gap:8px}
 .pp-pan[hidden]{display:none}
+/* Carte dont un menu est ouvert : au-dessus des cartes suivantes, sous la barre du haut (z-index 20) et la barre du bas (voir PP_UP) */
+.pp-up{position:relative;z-index:19}
 .pp-list{max-height:min(52vh,360px);overflow:auto;display:flex;flex-direction:column;gap:2px;overscroll-behavior:contain}
 .pp-opt{display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 8px;border-radius:8px;cursor:pointer}
 .pp-opt[hidden]{display:none}
