@@ -249,6 +249,7 @@ def build(src, sport, mode, depth):
              + "\n" + (HERE / "membres.js").read_text()
              + "\n" + (HERE / "padel-clubs.js").read_text()
              + "\n" + (HERE / "padel-parties.js").read_text()
+             + "\n" + (HERE / "push.js").read_text()
              + "\nSG_FLAGS_INSTALL();\n")
     html = patch(html, 'window.addEventListener("hashchange",render);',
                  layer + '\nwindow.addEventListener("hashchange",render);', "injection", required=True)
@@ -271,8 +272,11 @@ def manifest(sport, depth):
     }, ensure_ascii=False, indent=2)
 
 
-def service_worker(sport):
+def service_worker(sport, depth=0):
     # Garde une copie de la page pour l'ouvrir hors connexion ; le réseau reste prioritaire.
+    # Notifications (sports/push.js, supabase/functions/push-send) : affiche ce qui arrive et ouvre la bonne page au toucher.
+    # Le bouton « Plus de relances » rouvre le site avec ?push=nonudge (réglage enregistré par sports/push.js).
+    up = "../" * depth
     return f"""const CACHE = "sg-{sport}-v1";
 self.addEventListener("install", e => {{ self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.add("./"))); }});
 self.addEventListener("activate", e => {{ e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith("sg-{sport}-") && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); }});
@@ -280,6 +284,25 @@ self.addEventListener("fetch", e => {{
   if (e.request.method !== "GET" || new URL(e.request.url).origin !== location.origin) return;
   e.respondWith(fetch(e.request).then(r => {{ const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); return r; }})
     .catch(() => caches.match(e.request).then(r => r || caches.match("./"))));
+}});
+self.addEventListener("push", e => {{
+  let d = {{}};
+  try {{ d = e.data ? e.data.json() : {{}}; }} catch (_) {{ d = {{}}; }}
+  const o = {{ body: String(d.b || ""), tag: String(d.tag || "sg"), icon: "{up}assets/icons/{sport}-192.png", data: {{ u: String(d.u || "./") }} }};
+  if (d.stop) o.actions = [{{ action: "stop", title: String(d.stop) }}];
+  e.waitUntil(self.registration.showNotification(String(d.t || "SportsGroup"), o));
+}});
+self.addEventListener("notificationclick", e => {{
+  e.notification.close();
+  let url;
+  try {{ url = new URL((e.notification.data && e.notification.data.u) || "./", self.registration.scope); }} catch (_) {{ url = new URL("./", self.registration.scope); }}
+  if (url.origin !== self.location.origin) url = new URL("./", self.registration.scope);
+  if (e.action === "stop") url.searchParams.set("push", "nonudge");
+  e.waitUntil(self.clients.matchAll({{ type: "window", includeUncontrolled: true }}).then(ws => {{
+    const w = ws.find(c => new URL(c.url).pathname === url.pathname);
+    if (w && w.navigate) return w.focus().then(() => w.navigate(url.href)).catch(() => self.clients.openWindow(url.href));
+    return self.clients.openWindow(url.href);
+  }}));
 }});
 """
 
@@ -300,7 +323,7 @@ def main():
         print("écrit", path.relative_to(ROOT))
         if mode == "pages":
             (path.parent / "manifest.webmanifest").write_text(manifest(sport, depth))
-            (path.parent / "sw.js").write_text(service_worker(sport))
+            (path.parent / "sw.js").write_text(service_worker(sport, depth))
     (ROOT / "sitemap.xml").write_text(seo.sitemap([s for s in SPORTS if MODE != "test" or s not in FROZEN]))
     (ROOT / "robots.txt").write_text(seo.robots())
     print("écrit sitemap.xml, robots.txt")

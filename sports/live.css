@@ -311,3 +311,9 @@ h2.sg-rv-sec{font-size:17px}
 .mod-photo img{width:96px;height:96px;border-radius:50%;object-fit:cover;background:var(--line)}
 .mod-q .q-row .row{flex-wrap:wrap}
 .mod-wt input[type=text]{flex:1;min-width:12em}
+/* Notifications sur l'appareil (sports/push.js) */
+.sg-push{display:grid;gap:8px;padding:12px;border:1px solid var(--line,#e3e7ea);border-radius:14px;margin:4px 0 8px}
+.sg-push-st{margin:0;color:var(--muted)}
+.sg-push-st.on{color:var(--brand,#1f8a70);font-weight:600}
+.sg-push .row,.sg-push-card .row{display:flex;flex-wrap:wrap;gap:8px}
+.sg-push-adm input[readonly]{font-family:ui-monospace,monospace;font-size:12px}

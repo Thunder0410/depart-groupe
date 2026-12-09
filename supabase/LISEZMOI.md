@@ -16,8 +16,9 @@ Le site garde le même code. Tant que la constante `LIVE` de `sports/build.py` e
 - Espace admin : vrais chiffres, file « À modérer » (signalements regroupés par membre, contestations), fiche de modération (effacer un contenu, avertir, bloquer un champ, suspendre, lever), mots interdits (liste appliquée par la base : la liste de départ est un fichier privé de l'exploitant, à coller dans « Importer une liste » ; elle n'est pas dans ce dépôt public), RDV et clubs à valider. La projection financière reste.
 - Plus : offert à tous pendant la phase de test (GitHub Pages n'autorise pas la vente).
 - Téléchargement de ses données et suppression du compte (tout est effacé).
+- Notifications sur le téléphone et l'ordinateur, une fois la mise en route ci-dessous faite (section « Notifications sur le téléphone »).
 
-Pas encore réel : connexion Strava (boutons masqués), notifications par e-mail ou sur le téléphone (la cloche montre seulement ce qui se passe sur le site), alerte « préviens-moi quand un groupe se forme », défis privés.
+Pas encore réel : connexion Strava (boutons masqués), alertes par e-mail, alerte « préviens-moi quand un groupe se forme », défis privés.
 
 ## Mise en route (une fois)
 
@@ -184,3 +185,50 @@ Ce que fait la base (`sg_guard`, table `account_holds`, réglages `app_settings.
 - **Pas de captcha** : Cloudflare Turnstile ou hCaptcha chargent un script d'un autre site (transfert d'adresse IP, règle 3 du
   projet). À garder en réserve si une vraie vague passe malgré tout ; il faudrait alors mettre à jour la politique de confidentialité,
   `tiers-autorises.json` et activer « CAPTCHA protection » dans Authentication → Attack Protection.
+
+## Notifications sur le téléphone et l'ordinateur (09/12/2026)
+
+Ce que reçoit un membre qui les active (« Mon profil » ou la carte de l'accueil) : un rappel de ses sorties la veille vers 19 h
+(ou 2 h avant s'il s'inscrit le jour même), les messages de ses groupes (au plus un toutes les 20 minutes par groupe), les invitations,
+les sorties lancées par ses favoris, et une relance amicale le jeudi entre 18 h et 20 h s'il n'a aucun rendez-vous de la semaine
+(chaque semaine par défaut, toutes les deux semaines ou jamais, au choix ; bouton « Plus de relances » sur la notification).
+Rien n'est envoyé entre 22 h et 7 h 30. Tout est dans la langue du membre.
+
+Où ça marche : Android (Chrome, Edge, Firefox, Samsung Internet), ordinateur (Chrome, Edge, Firefox, Safari sur Mac) même sans
+installer l'appli, tant que le navigateur tourne. **iPhone et iPad** : seulement si SportsGroup est installé sur l'écran d'accueil
+(Partager, puis « Sur l'écran d'accueil ») et ouvert depuis son icône, iOS 16.4 ou plus récent. Le site l'explique au membre.
+
+Mise en route (une fois, environ 15 minutes) :
+
+1. **Clés d'envoi** : sur le site, Espace admin → section « Notifications sur téléphone » → **Créer les clés d'envoi**.
+   La clé publique est enregistrée pour le site. La clé privée s'affiche une seule fois : la copier tout de suite (étape 3).
+2. **Mot de passe partagé** : inventer une longue chaîne aléatoire (au moins 32 caractères, par exemple depuis un gestionnaire
+   de mots de passe). Elle sert seulement entre la base et la fonction d'envoi.
+3. **Fonction d'envoi** : dans Supabase, **Edge Functions → Deploy a new function → Via Editor**, nom `push-send`.
+   Créer deux fichiers avec le contenu de `supabase/functions/push-send/index.ts` et `supabase/functions/push-send/webpush.js`,
+   puis **Deploy**. Dans les réglages de la fonction, **désactiver « Verify JWT »** (la fonction vérifie elle-même le mot de passe
+   partagé). Avec l'outil en ligne de commande, c'est `supabase functions deploy push-send --no-verify-jwt`.
+   Puis **Edge Functions → Secrets** : ajouter
+   - `VAPID_PUBLIC` = la clé publique de l'étape 1,
+   - `VAPID_PRIVATE` = la clé privée de l'étape 1,
+   - `VAPID_SUBJECT` = `mailto:admin@sportsgroup.be`,
+   - `PUSH_CRON_SECRET` = le mot de passe partagé de l'étape 2.
+4. **Envoi toutes les 5 minutes** : **Database → Extensions**, activer **pg_net** (pg_cron l'est déjà). Puis dans le **SQL Editor**,
+   lancer une seule fois (en remplaçant le mot de passe) :
+   ```sql
+   select vault.create_secret('https://pakolkhmykjyonmcgweg.supabase.co/functions/v1/push-send', 'sg_push_url');
+   select vault.create_secret('LE-MOT-DE-PASSE-DE-L-ETAPE-2', 'sg_push_cron');
+   ```
+   puis **recoller tout `schema.sql`** : il crée la tâche « sg-push » seulement quand ces deux secrets existent.
+   Vérifier : `select jobname, schedule from cron.job;` doit montrer `sg-push` (`*/5 * * * *`).
+5. **Essai** : sur ton téléphone, Mon profil → « Activer sur cet appareil », puis « M'envoyer un essai ». La notification
+   « ✅ Notifications activées » arrive dans les 5 minutes. Sinon : **Edge Functions → push-send → Logs** (un 403 = mot de passe
+   partagé différent entre le Vault et le secret `PUSH_CRON_SECRET` ; « secrets manquants » = une clé VAPID absente).
+
+Changer les clés plus tard (Espace admin → « Recréer les clés ») : remplacer aussi `VAPID_PUBLIC` et `VAPID_PRIVATE` dans les
+secrets ; les appareils déjà activés se réabonnent seuls à la prochaine visite du membre.
+
+Coût : gratuit dans les limites du plan Free (500 000 appels de fonction par mois ; l'envoi toutes les 5 minutes en utilise environ 9 000).
+Vie privée : le contenu est chiffré pour l'appareil (le service d'envoi de Google, Apple, Mozilla ou Microsoft ne peut pas le lire) ;
+un appareil est oublié dès que le membre coupe, se déconnecte ou supprime son compte, et au plus tard 6 mois après sa dernière visite.
+

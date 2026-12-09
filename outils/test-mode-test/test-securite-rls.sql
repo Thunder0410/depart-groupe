@@ -1304,4 +1304,62 @@ do $$ begin
   if not exists (select 1 from public.moderation_log where action = 'reopen') or not exists (select 1 from public.moderation_log where action = 'gone') then raise exception 'FAILLE 24i : réouverture ou « déjà retiré » absents du journal'; end if;
   raise notice 'OK 24i : réouverture et « déjà retiré » inscrits au journal';
 end $$;
+-- ---------- 25. Notifications sur le téléphone (09/12/2026) : appareils privés, envoi réservé au serveur ----------
+reset role;
+select set_config('request.jwt.claims','',true);
+set local role authenticated;
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000002',true);
+do $$ begin
+  begin
+    insert into public.push_subs(user_id,endpoint,p256dh,auth) values ('a0000000-0000-0000-0000-000000000003','https://fcm.googleapis.com/fcm/send/x', repeat('B',87), repeat('a',22));
+    raise exception 'FAILLE 25a : appareil ajouté directement (pour un autre membre)';
+  exception when insufficient_privilege then null; end;
+  begin
+    perform public.sg_push_subscribe('https://pirate.example/collect', repeat('B',87), repeat('a',22), 'velo');
+    raise exception 'FAILLE 25b : adresse d''envoi arbitraire acceptée (la fonction d''envoi l''appellerait)';
+  exception when check_violation then null; end;
+  perform public.sg_push_subscribe('https://fcm.googleapis.com/fcm/send/invite', repeat('B',87), repeat('a',22), 'velo');
+  if (select count(*) from public.push_subs) <> 1 then raise exception 'FAILLE 25c : le membre ne voit pas son appareil'; end if;
+  begin
+    perform endpoint from public.push_subs;
+    raise exception 'FAILLE 25d : adresse d''envoi lisible depuis le site';
+  exception when insufficient_privilege then null; end;
+  begin
+    perform public.sg_push_due();
+    raise exception 'FAILLE 25e : un membre lit ce qui est à envoyer à tous';
+  exception when insufficient_privilege then null; end;
+  begin
+    perform public.sg_push_done('{}', (select array_agg(id) from public.push_subs), '{}');
+    raise exception 'FAILLE 25f : un membre fait supprimer des appareils';
+  exception when insufficient_privilege then null; end;
+  begin
+    perform public.sg_push_admin();
+    raise exception 'FAILLE 25g : chiffres de l''équipe lus par un membre';
+  exception when insufficient_privilege then null; end;
+  raise notice 'OK 25a : appareils ajoutés seulement par sg_push_subscribe, vers un service d''envoi connu ; envoi et chiffres réservés';
+end $$;
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000003',true);
+do $$ begin
+  if exists (select 1 from public.push_subs) then raise exception 'FAILLE 25h : appareil d''un autre membre visible'; end if;
+  if public.sg_push_unsubscribe('https://fcm.googleapis.com/fcm/send/invite') or public.sg_push_test('https://fcm.googleapis.com/fcm/send/invite') then
+    raise exception 'FAILLE 25i : un membre coupe ou teste l''appareil d''un autre'; end if;
+  -- même appareil repris par un autre compte (changement de compte sur le téléphone) : il quitte l'ancien
+  perform public.sg_push_subscribe('https://fcm.googleapis.com/fcm/send/invite', repeat('C',87), repeat('b',22), 'padel');
+  if (select count(*) from public.push_subs) <> 1 then raise exception 'FAILLE 25j : appareil repris non rattaché'; end if;
+  raise notice 'OK 25b : appareils des autres invisibles et intouchables ; appareil repris par un autre compte rattaché au nouveau seulement';
+end $$;
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000002',true);
+do $$ begin
+  if exists (select 1 from public.push_subs) then raise exception 'FAILLE 25k : l''ancien compte garde l''appareil repris'; end if;
+  raise notice 'OK 25c : l''ancien compte ne reçoit plus rien sur cet appareil';
+end $$;
+reset role;
+set local role anon;
+do $$ begin
+  begin
+    perform public.sg_push_subscribe('https://fcm.googleapis.com/fcm/send/anon', repeat('B',87), repeat('a',22), 'velo');
+    raise exception 'FAILLE 25l : visiteur anonyme abonné';
+  exception when insufficient_privilege then raise notice 'OK 25d : visiteur anonyme refusé'; end;
+end $$;
+reset role;
 rollback;
