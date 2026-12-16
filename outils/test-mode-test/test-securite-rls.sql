@@ -1362,4 +1362,58 @@ do $$ begin
   exception when insufficient_privilege then raise notice 'OK 25d : visiteur anonyme refusé'; end;
 end $$;
 reset role;
+-- ---------- 26. Relance par e-mail des comptes endormis (16/12/2026) : jeton secret, envoi réservé au serveur ----------
+reset role;
+select set_config('request.jwt.claims','',true);
+set local role authenticated;
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000002',true);
+do $$ begin
+  perform public.sg_seen();
+  if (select count(*) from public.member_activity) <> 1 then raise exception 'FAILLE 26a : le membre ne voit pas sa visite'; end if;
+  begin
+    perform stop_token from public.member_activity;
+    raise exception 'FAILLE 26b : jeton de désinscription lisible depuis le site';
+  exception when insufficient_privilege then null; end;
+  begin
+    insert into public.member_activity(user_id,last_visit) values ('a0000000-0000-0000-0000-000000000003', public.sg_today() - 30);
+    raise exception 'FAILLE 26c : visite écrite directement (pour un autre membre)';
+  exception when insufficient_privilege then null; end;
+  begin
+    update public.member_activity set last_visit = public.sg_today() - 30, mail1_at = null;
+    raise exception 'FAILLE 26d : visite ou relance réécrite par le membre';
+  exception when insufficient_privilege then null; end;
+  begin
+    perform public.sg_mail_due();
+    raise exception 'FAILLE 26e : un membre lit les adresses à relancer';
+  exception when insufficient_privilege then null; end;
+  begin
+    perform public.sg_mail_done(array['a0000000-0000-0000-0000-000000000003'::uuid], array[1]);
+    raise exception 'FAILLE 26f : un membre marque des relances';
+  exception when insufficient_privilege then null; end;
+  begin
+    perform public.sg_last_activity('a0000000-0000-0000-0000-000000000003');
+    raise exception 'FAILLE 26h : activité d''un autre membre lisible';
+  exception when insufficient_privilege then null; end;
+  raise notice 'OK 26a : visite notée par sg_seen seulement, jeton illisible, envoi réservé au serveur';
+end $$;
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000003',true);
+do $$ begin
+  if exists (select 1 from public.member_activity where user_id <> 'a0000000-0000-0000-0000-000000000003') then raise exception 'FAILLE 26i : visite d''un autre membre visible'; end if;
+  raise notice 'OK 26b : visites des autres invisibles';
+end $$;
+reset role;
+set local role anon;
+do $$ begin
+  begin
+    perform public.sg_seen();
+    raise exception 'FAILLE 26j : visite notée sans compte';
+  exception when insufficient_privilege then null; end;
+  if public.sg_mail_stop(repeat('a', 64)) then raise exception 'FAILLE 26k : jeton inventé accepté'; end if;
+  begin
+    perform 1 from public.member_activity;
+    raise exception 'FAILLE 26l : table lisible sans compte';
+  exception when insufficient_privilege then null; end;
+  raise notice 'OK 26c : visiteur anonyme : ni visite, ni lecture, ni jeton inventé';
+end $$;
+reset role;
 rollback;

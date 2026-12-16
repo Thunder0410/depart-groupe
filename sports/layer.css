@@ -231,3 +231,9 @@ html[data-sport="padel"] .wx,html[data-sport="padel"] .chip:has(>.wx:only-child)
 .sg-ch-acts .btn{width:100%;text-align:center}
 .sg-ch-go{background:transparent;border:2px solid var(--warn,#c2410c);color:var(--warn,#c2410c);font-weight:700}
 .rsvp button.sg-rsvp-full{border-color:var(--warn,#c2410c);color:var(--warn,#c2410c);font-weight:700}
+
+/* « Inviter des amis » (sports/inviter.js) */
+.sg-inv .sg-inv-row { gap: 10px; flex-wrap: wrap; }
+.sg-inv .sg-inv-priv { margin: 0; }
+.sg-inv .sg-inv-manual { display: grid; gap: 6px; font-size: 13.5px; }
+.sg-inv .sg-inv-url { width: 100%; box-sizing: border-box; font: inherit; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line, #ccd); }

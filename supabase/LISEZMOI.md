@@ -232,3 +232,38 @@ Coût : gratuit dans les limites du plan Free (500 000 appels de fonction par mo
 Vie privée : le contenu est chiffré pour l'appareil (le service d'envoi de Google, Apple, Mozilla ou Microsoft ne peut pas le lire) ;
 un appareil est oublié dès que le membre coupe, se déconnecte ou supprime son compte, et au plus tard 6 mois après sa dernière visite.
 
+
+## Inviter des amis et relance par e-mail des comptes endormis (16/12/2026)
+
+**Inviter des amis** : rien à régler. Sur l'accueil et dans « Mes amis », le bouton « Inviter des amis » ouvre le menu de partage
+du téléphone (WhatsApp, SMS, e-mail…) avec un message et le lien personnel `?ref=` du membre ; sur ordinateur, le lien est copié.
+Le site ne lit jamais les contacts. L'ami qui s'inscrit par ce lien est noté comme filleul (sans récompense pendant le test).
+
+**Relance par e-mail** : un membre qui ne passe plus reçoit au plus deux e-mails, dans sa langue : après 3 semaines sans visite,
+puis après 2 mois (si le premier est parti), entre 9 h et 19 h, jamais le dimanche. Ensuite plus rien tant qu'il ne revient pas.
+Seulement s'il a laissé cochée la case « M'écrire si je ne passe plus » (cochée par défaut à l'inscription, décochable dans
+Mon profil), s'il n'a pas choisi « Jamais » pour les relances du jeudi, si son e-mail est confirmé, si son compte n'est pas en
+pause et s'il n'a aucune sortie prévue. Les membres inscrits avant cette case n'en reçoivent pas tant qu'ils ne l'ont pas cochée.
+Chaque e-mail a un lien « Ne plus recevoir ces e-mails » qui marche sans se connecter, et le bouton « Se désabonner » de Gmail.
+
+Mise en route (une fois, environ 10 minutes) :
+
+1. **Mot de passe partagé** : inventer une autre longue chaîne aléatoire (au moins 32 caractères), différente de celle des notifications.
+2. **Fonction d'envoi** : **Edge Functions → Deploy a new function → Via Editor**, nom `mail-nudge`, deux fichiers avec le contenu
+   de `supabase/functions/mail-nudge/index.ts` et `supabase/functions/mail-nudge/textes.js`, puis **Deploy** et **désactiver
+   « Verify JWT »** (en ligne de commande : `supabase functions deploy mail-nudge --no-verify-jwt`). **Edge Functions → Secrets** :
+   - `MAIL_CRON_SECRET` = le mot de passe partagé de l'étape 1,
+   - `SMTP_HOST` = `ssl0.ovh.net`, `SMTP_PORT` = `465`,
+   - `SMTP_USER` = `admin@sportsgroup.be`, `SMTP_PASS` = le mot de passe de cette boîte (le même que dans Authentication → SMTP),
+   - `SMTP_FROM` = `SportsGroup <admin@sportsgroup.be>`, `SITE_URL` = `https://sportsgroup.be`.
+   (Supabase bloque les ports 25 et 587 depuis les fonctions : garder 465.)
+3. **Envoi toutes les heures** : dans le **SQL Editor**, une seule fois (pg_net est déjà activé pour les notifications) :
+   ```sql
+   select vault.create_secret('https://pakolkhmykjyonmcgweg.supabase.co/functions/v1/mail-nudge', 'sg_mail_url');
+   select vault.create_secret('LE-MOT-DE-PASSE-DE-L-ETAPE-1', 'sg_mail_cron');
+   ```
+   puis **recoller tout `schema.sql`** (il crée aussi la table des visites). Vérifier : `select jobname, schedule from cron.job;`
+   doit montrer `sg-mail-nudge` (`7 * * * *`).
+4. **Contrôle** : **Edge Functions → mail-nudge → Logs** montre `{"envoyes":…, "echecs":…}` chaque heure (403 = mot de passe
+   partagé différent ; « secrets SMTP manquants » = un secret oublié). Aucune adresse n'apparaît dans les journaux.
+   Les premières relances partiront au plus tôt 3 semaines après la mise en ligne (il faut d'abord des visites notées).
