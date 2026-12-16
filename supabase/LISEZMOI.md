@@ -239,6 +239,12 @@ un appareil est oublié dès que le membre coupe, se déconnecte ou supprime son
 du téléphone (WhatsApp, SMS, e-mail…) avec un message et le lien personnel `?ref=` du membre ; sur ordinateur, le lien est copié.
 Le site ne lit jamais les contacts. L'ami qui s'inscrit par ce lien est noté comme filleul (sans récompense pendant le test).
 
+**Inviter quelqu'un dans un groupe précis** : rien à régler (recoller `schema.sql` suffit). Dans la page d'un groupe, le bouton
+« Invite quelqu'un dans ce groupe » partage un lien `?groupe=…`. La personne qui l'ouvre voit qui l'invite, la sortie (sport, jour, heure,
+commune, places) et ce qu'est SportsGroup, sans les prénoms des participants ni le lieu exact. Après connexion ou inscription, elle est
+ajoutée au groupe et voit un récapitulatif (type, groupe, heure, rendez-vous, participants) avec « Sortez-moi du groupe ».
+Refusé sans dire pourquoi si quelqu'un du groupe l'évite (ou l'inverse). Liens effacés 30 jours après la sortie.
+
 **Relance par e-mail** : un membre qui ne passe plus reçoit au plus deux e-mails, dans sa langue : après 3 semaines sans visite,
 puis après 2 mois (si le premier est parti), entre 9 h et 19 h, jamais le dimanche. Ensuite plus rien tant qu'il ne revient pas.
 Seulement s'il a laissé cochée la case « M'écrire si je ne passe plus » (cochée par défaut à l'inscription, décochable dans

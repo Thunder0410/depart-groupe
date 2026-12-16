@@ -3186,6 +3186,8 @@ var SG_INVCANDS = null;
       '<div class="sg-gate-langs" role="group" aria-label="' + esc(GTX("langs")) + '">' + ["fr","nl","en","de"].map(function(l){ return '<button type="button" data-gate-lang="' + l + '" lang="' + l + '" aria-pressed="' + (l === LANG) + '">' + l.toUpperCase() + "</button>"; }).join("") + "</div>" +
       '<div class="sg-gate-brand"><span class="emb" aria-hidden="true">' + (SPORT_EMBLEM[SPORT_KEY] || "") + "</span><b>" + esc(SPORT_BUILD.brand + (SP_.tag ? " " + SP_.tag : "")) + "</b></div>" +
       '<h1 id="sg-gate-t">' + esc(GTX("t")) + '</h1><p class="sg-gate-lead">' + esc(GTX("lead")) + "</p>" +
+      /* invitation à un groupe précis (sports/lien-groupe.js) : aperçu et présentation, remplis quand l'aperçu arrive */
+      '<div class="sg-gl-slot">' + (typeof SG_GL_GATE === "function" ? SG_GL_GATE() : "") + "</div>" +
       '<div class="sg-gate-acts"><button type="button" class="btn btn-main" data-gate="signup">' + esc(GTX("signup")) + '</button><button type="button" class="btn btn-ghost" data-gate="login">' + esc(GTX("login")) + "</button></div>" +
       '<p class="sg-gate-why">' + esc(GTX("why")) + "</p>" +
       (typeof showIntro === "function" ? '<button type="button" class="sg-gate-tour" data-gate="tour">' + esc(GTX("tour")) + "</button>" : "") +

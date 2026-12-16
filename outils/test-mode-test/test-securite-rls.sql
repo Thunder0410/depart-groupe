@@ -1416,4 +1416,50 @@ do $$ begin
   raise notice 'OK 26c : visiteur anonyme : ni visite, ni lecture, ni jeton inventé';
 end $$;
 reset role;
+-- ---------- 27. Lien d'invitation à un groupe (16/12/2026) : lien réservé aux participants, table illisible, aperçu anonyme sans noms ----------
+insert into auth.users(id,email,raw_user_meta_data,last_sign_in_at) values
+ ('e7000000-0000-0000-0000-000000000001','r27-chef@t.be','{"prenom":"Chef"}', now()),
+ ('e7000000-0000-0000-0000-000000000002','r27-autre@t.be','{"prenom":"Autre"}', now());
+select set_config('request.jwt.claim.sub','e7000000-0000-0000-0000-000000000001',true);
+insert into public.rides(id,sport,leader,nom,lieu,rdv,jour,heure,duree,allure,max,vis) values
+ ('e7100000-0000-0000-0000-000000000001','velo','e7000000-0000-0000-0000-000000000001','Boucle 27','tournai','Grand-Place',public.sg_today()+2,'09:00',2,26,6,0);
+select set_config('request.jwt.claim.sub','',true);
+create temp table t27 (t text);
+grant select, insert on t27 to anon, authenticated;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','e7000000-0000-0000-0000-000000000002',true);
+do $$ begin
+  begin
+    perform public.sg_ride_link('e7100000-0000-0000-0000-000000000001');
+    raise exception 'FAILLE 27a : lien créé par quelqu''un qui n''est pas dans le groupe';
+  exception when insufficient_privilege then null; end;
+  begin
+    insert into public.ride_links(token,ride_id,inviter) values (md5('x'),'e7100000-0000-0000-0000-000000000001','e7000000-0000-0000-0000-000000000001');
+    raise exception 'FAILLE 27b : lien fabriqué au nom d''un autre';
+  exception when insufficient_privilege then null; end;
+  raise notice 'OK 27a : pas de lien sans être dans le groupe, ni au nom d''un autre';
+end $$;
+select set_config('request.jwt.claim.sub','e7000000-0000-0000-0000-000000000001',true);
+do $$ begin
+  insert into t27 values (public.sg_ride_link('e7100000-0000-0000-0000-000000000001'));
+  begin
+    perform token from public.ride_links;
+    raise exception 'FAILLE 27c : liens lisibles directement';
+  exception when insufficient_privilege then null; end;
+  raise notice 'OK 27b : le participant obtient son lien ; table des liens illisible';
+end $$;
+reset role;
+set local role anon;
+do $$
+declare j jsonb := public.sg_ride_link_info((select t from t27));
+begin
+  if j->>'state' <> 'open' or j::text ~* 'Grand-Place|membres|r27-' then raise exception 'FAILLE 27d : aperçu anonyme qui dévoile le lieu exact, des participants ou une adresse : %', j; end if;
+  if public.sg_ride_link_info(md5('invente')) is not null then raise exception 'FAILLE 27e : lien inventé accepté'; end if;
+  begin
+    perform public.sg_ride_link_join((select t from t27));
+    raise exception 'FAILLE 27f : ajout au groupe sans compte';
+  exception when insufficient_privilege then null; end;
+  raise notice 'OK 27c : visiteur anonyme : aperçu sans lieu exact ni noms, pas d''ajout sans compte';
+end $$;
+reset role;
 rollback;
