@@ -128,6 +128,9 @@ function SG_CAL_DATA(){
 }
 function SG_FAVCAL(){
   var D = SG_CAL_DATA(), today = D.days[0], nfav = favs.size;
+  /* Premier jour (audit du 16/12/2026) : sans favori et sans rien sur deux semaines, pas de calendrier vide, une seule ligne utile */
+  if (!nfav && !D.days.some(function(d){ return D.by[d].length; }))
+    return '<section class="card sg-cal sg-cal-empty" id="sg-cal"><p class="hint">📅 ' + SG_MB_TX("noFav") + ' <a href="#cyclos">' + SG_MB_TX("find") + " →</a></p></section>";
   if (!SG_MB.day || D.days.indexOf(SG_MB.day) < 0) SG_MB.day = D.days.filter(function(d){ return D.by[d].some(function(x){ return x.kind !== "me"; }); })[0] || D.days.filter(function(d){ return D.by[d].length; })[0] || today;
   var fmt = function(d, o){ return new Intl.DateTimeFormat(LANGS[LANG], o).format(new Date(d + "T12:00:00")); };
   var wd = [0, 1, 2, 3, 4, 5, 6].map(function(i){ return fmt(D.days[i], {weekday:"short"}).replace(".", ""); });

@@ -184,6 +184,7 @@ input.mf-code{font-size:1.4rem;letter-spacing:.3em;font-variant-numeric:tabular-
 .sg-frozen h1{margin:4px 0}
 /* Accueil à une seule question (sports/accueil.js) */
 .sg-hq-hero h1{margin:6px 0 4px}
+.sg-hq-crowd{margin:0;padding:10px 14px;border-radius:12px;background:var(--brand-soft);font-size:15px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .sg-hq-form{gap:12px}
 .sg-hq-form .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .sg-hq-form select,.sg-hq-form input[type=time]{width:100%}
