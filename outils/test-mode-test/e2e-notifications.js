@@ -59,6 +59,9 @@ const boxTxt = p => p.evaluate(() => (document.querySelector("#sglegal [data-pus
   ok((await boxTxt(b)).includes("arrivent très bientôt") && !(await b.$("#sglegal [data-push-on]")), "sans clé d'envoi : « bientôt », aucun bouton");
   ok(await b.evaluate(() => !!document.querySelector("#sglegal #p-remind") && !!document.querySelector("#sglegal #p-nudge") && document.querySelector("#sglegal #p-nudge").value === "1"),
     "réglages « rappels » et « relance » (chaque semaine par défaut) dans Mon profil");
+  ok(await b.evaluate(() => document.querySelector("#sglegal #p-match").checked && document.querySelector("#sglegal #p-lead").checked
+       && /arrivent toujours/.test(document.getElementById("sglegal").innerText)),
+    "réglages « un groupe se forme » et « chef de file » cochés par défaut ; changements et annulations annoncés toujours");
   await hide(b); await go(b, "accueil");
   ok(!(await b.$("#main .sg-push-card")), "sans clé : pas de carte sur l'accueil");
 
@@ -89,11 +92,11 @@ const boxTxt = p => p.evaluate(() => (document.querySelector("#sglegal [data-pus
   // 4. Mon profil : état, réglages enregistrés, essai
   await profile(b);
   ok((await boxTxt(b)).includes("Activées sur cet appareil"), "Mon profil : « ✓ Activées sur cet appareil »");
-  await b.uncheck("#sglegal #p-remind"); await b.selectOption("#sglegal #p-nudge", "2"); await b.click("#sglegal [data-save]"); await sleep(1500);
+  await b.uncheck("#sglegal #p-remind"); await b.uncheck("#sglegal #p-match"); await b.selectOption("#sglegal #p-nudge", "2"); await b.click("#sglegal [data-save]"); await sleep(1500);
   let st = (await db.query("select settings from private_profiles where id = $1", [b.uid])).rows[0].settings;
-  ok(st.notifRemind === false && st.notifNudge === 2, "rappels coupés et relance « toutes les deux semaines » enregistrés");
+  ok(st.notifRemind === false && st.notifNudge === 2 && st.notifMatch === false && st.notifLead === true, "rappels et « un groupe se forme » coupés, relance « toutes les deux semaines » enregistrés");
   await profile(b);
-  ok(await b.evaluate(() => !document.querySelector("#sglegal #p-remind").checked && document.querySelector("#sglegal #p-nudge").value === "2"), "réglages relus à la réouverture");
+  ok(await b.evaluate(() => !document.querySelector("#sglegal #p-remind").checked && !document.querySelector("#sglegal #p-match").checked && document.querySelector("#sglegal #p-nudge").value === "2"), "réglages relus à la réouverture");
   await b.click("#sglegal [data-push-test]"); await sleep(1200);
   ok((await db.query("select count(*)::int n from push_subs where test_at is not null")).rows[0].n === 1, "« M'envoyer un essai » : essai demandé à la base");
   await hide(b);
@@ -161,6 +164,16 @@ const boxTxt = p => p.evaluate(() => (document.querySelector("#sglegal [data-pus
   ok(opened[1] === "https://sportsgroup.be/padel/#groupe-x", "toucher la notification : ouvre le groupe");
   ok(opened[2] === "https://sportsgroup.be/padel/", "adresse d'un autre site jamais ouverte");
 
+  // « Me prévenir » (16/12/2026) : le créneau cherché est aussi coché dans Ma semaine, pour l'annonce « un groupe se forme »
+  {
+    const w = await member(browser, "Wanda", "wanda.notif@test.be");
+    await go(w, "groupes");
+    const btn = await w.$("#main #wait-on");
+    ok(!!btn && /groupe compatible se forme/.test(await w.evaluate(() => document.getElementById("main").innerText)), "« Reste en attente » parle d'un groupe compatible, pas seulement des favoris");
+    if (btn) { await btn.click(); await sleep(2000); }
+    const d = (await db.query("select d.jour, d.slot from dispos d join auth.users u on u.id = d.user_id where u.email = 'wanda.notif@test.be'")).rows;
+    ok(d.length === 1, "« Me prévenir » : le créneau est enregistré dans Ma semaine " + JSON.stringify(d));
+  }
   ok(errors.length === 0, "aucune erreur JavaScript " + JSON.stringify(errors.slice(0, 5)));
   await browser.close(); await db.end();
 })().catch(e => { console.error(e); process.exit(1); });

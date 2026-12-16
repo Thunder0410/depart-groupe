@@ -544,9 +544,9 @@ fr:{
   rideName:"Nom de la sortie", modsLab:"Modalités", mods:["On attend au sommet des côtes","Personne n'est lâché","Pause café","Relais organisés","Éclairage obligatoire"],
   favFirst:"Proposer d'abord à mes favoris pendant 24 h", leadBtn:"Lancer le groupe", noneFitsLead:"Lancer mon groupe et devenir chef de file",
   leaderBox:"Tu es chef de file : tu accueilles le groupe au RDV, tu donnes le départ et tu veilles au regroupement.",
-  waitTitle:"Pas pressé ? Reste en attente", waitText:(d,a,b)=>`On te prévient si un de tes favoris rejoint ou lance un groupe ${d}, entre ${a} et ${b}, près de chez toi.`,
+  waitTitle:"Pas pressé ? Reste en attente", waitText:(d,a,b)=>`On te prévient dès qu'un groupe compatible se forme ${d}, entre ${a} et ${b}, près de chez toi, ou qu'un de tes favoris en lance un. Le créneau est ajouté à Ma semaine.`,
   waitBtn:"Me prévenir", waitOn:"✓ Alerte activée", waitOff:"Annuler l'alerte", waitPing:(w,g,h)=>`🔔 ${w} vient de rejoindre « ${g} » à ${h}`,
-  waitActive:(d,a,b)=>`En attente : ${d}, entre ${a} et ${b}`, waitSub:"Tu recevras une alerte dès qu'un favori roule dans ce créneau.",
+  waitActive:(d,a,b)=>`En attente : ${d}, entre ${a} et ${b}`, waitSub:"Tu recevras une alerte dès qu'un groupe compatible se forme ou qu'un favori roule dans ce créneau.",
   friendsTitle:"Sorties prévues de tes favoris", friendsSub:"Toutes les sorties où un de tes favoris est inscrit. Rejoins-les en un geste.", friendsNone:"Aucun de tes favoris n'a encore prévu de sortie.", friendsWith:w=>`avec ${w}`,
   kpis2:["taux de remplissage moyen","cyclos par sortie","rétention à 30 jours","revenus mensuels (MRR)"],
   signupsTitle:"Nouveaux inscrits par semaine", last12:"12 dernières semaines", wdTitle:"Sorties par jour de la semaine", wdSub:"30 derniers jours",
@@ -729,9 +729,9 @@ nl:{
   rideName:"Naam van de rit", modsLab:"Afspraken", mods:["We wachten boven op de hellingen","Niemand wordt gelost","Koffiestop","Georganiseerde aflossingen","Verlichting verplicht"],
   favFirst:"Eerst 24 u aan mijn favorieten voorstellen", leadBtn:"Groep starten", noneFitsLead:"Mijn groep starten en ritleider worden",
   leaderBox:"Jij bent ritleider: je verwelkomt de groep op het vertrekpunt, geeft het vertrek en zorgt voor de hergroepering.",
-  waitTitle:"Geen haast? Wacht af", waitText:(d,a,b)=>`We laten het je weten als een van je favorieten ${d} tussen ${a} en ${b} in je buurt een groep start of meerijdt.`,
+  waitTitle:"Geen haast? Wacht af", waitText:(d,a,b)=>`We laten het je weten zodra er ${d} tussen ${a} en ${b} in je buurt een passende groep ontstaat, of als een van je favorieten er een start. Het moment komt in Mijn week.`,
   waitBtn:"Verwittig me", waitOn:"✓ Melding aan", waitOff:"Melding uitzetten", waitPing:(w,g,h)=>`🔔 ${w} rijdt nu mee met „${g}” om ${h}`,
-  waitActive:(d,a,b)=>`Wachtend: ${d}, tussen ${a} en ${b}`, waitSub:"Je krijgt een melding zodra een favoriet in dit tijdslot rijdt.",
+  waitActive:(d,a,b)=>`Wachtend: ${d}, tussen ${a} en ${b}`, waitSub:"Je krijgt een melding zodra er een passende groep ontstaat of een favoriet in dit tijdslot rijdt.",
   friendsTitle:"Geplande ritten van je favorieten", friendsSub:"Alle ritten waarvoor een van je favorieten ingeschreven is. Rij mee met één tik.", friendsNone:"Je favorieten hebben nog geen rit gepland.", friendsWith:w=>`met ${w}`,
   kpis2:["gemiddelde bezetting","fietsers per rit","retentie na 30 dagen","maandinkomsten (MRR)"],
   signupsTitle:"Nieuwe inschrijvingen per week", last12:"Laatste 12 weken", wdTitle:"Ritten per weekdag", wdSub:"Laatste 30 dagen",
@@ -914,9 +914,9 @@ en:{
   rideName:"Ride name", modsLab:"Ride rules", mods:["We regroup at the top of climbs","Nobody gets dropped","Coffee stop","Organised turns at the front","Lights required"],
   favFirst:"Offer it to my favourites first for 24 h", leadBtn:"Start the group", noneFitsLead:"Start my group and lead it",
   leaderBox:"You're the ride leader: you welcome the group at the meeting point, start the ride and make sure everyone regroups.",
-  waitTitle:"No rush? Wait and see", waitText:(d,a,b)=>`We'll let you know if one of your favourites joins or starts a group on ${d}, between ${a} and ${b}, near you.`,
+  waitTitle:"No rush? Wait and see", waitText:(d,a,b)=>`We'll let you know as soon as a matching group forms near you on ${d}, between ${a} and ${b}, or one of your favourites starts one. The slot is added to My week.`,
   waitBtn:"Notify me", waitOn:"✓ Alert on", waitOff:"Cancel alert", waitPing:(w,g,h)=>`🔔 ${w} just joined “${g}” at ${h}`,
-  waitActive:(d,a,b)=>`Waiting: ${d}, between ${a} and ${b}`, waitSub:"You'll get an alert as soon as a favourite rides in this slot.",
+  waitActive:(d,a,b)=>`Waiting: ${d}, between ${a} and ${b}`, waitSub:"You'll get an alert as soon as a matching group forms or a favourite rides in this slot.",
   friendsTitle:"Your favourites' planned rides", friendsSub:"Every ride one of your favourites has signed up for. Join in one tap.", friendsNone:"None of your favourites has planned a ride yet.", friendsWith:w=>`with ${w}`,
   kpis2:["average fill rate","riders per ride","30-day retention","monthly revenue (MRR)"],
   signupsTitle:"New sign-ups per week", last12:"Last 12 weeks", wdTitle:"Rides by day of the week", wdSub:"Last 30 days",
@@ -1099,9 +1099,9 @@ de:{
   rideName:"Name der Ausfahrt", modsLab:"Regeln", mods:["Wir warten oben am Anstieg","Niemand wird abgehängt","Kaffeepause","Geordnete Führungswechsel","Licht Pflicht"],
   favFirst:"Zuerst 24 Std. meinen Favoriten anbieten", leadBtn:"Gruppe starten", noneFitsLead:"Meine Gruppe starten und leiten",
   leaderBox:"Du bist Gruppenleiter: Du empfängst die Gruppe am Treffpunkt, gibst den Start und sorgst fürs Sammeln.",
-  waitTitle:"Keine Eile? Abwarten", waitText:(d,a,b)=>`Wir melden uns, wenn einer deiner Favoriten am ${d} zwischen ${a} und ${b} in deiner Nähe einer Gruppe beitritt oder eine startet.`,
+  waitTitle:"Keine Eile? Abwarten", waitText:(d,a,b)=>`Wir melden uns, sobald sich am ${d} zwischen ${a} und ${b} in deiner Nähe eine passende Gruppe bildet oder einer deiner Favoriten eine startet. Das Zeitfenster kommt in Meine Woche.`,
   waitBtn:"Benachrichtige mich", waitOn:"✓ Benachrichtigung aktiv", waitOff:"Benachrichtigung aufheben", waitPing:(w,g,h)=>`🔔 ${w} ist gerade „${g}“ um ${h} beigetreten`,
-  waitActive:(d,a,b)=>`Wartend: ${d}, zwischen ${a} und ${b}`, waitSub:"Du bekommst eine Nachricht, sobald ein Favorit in diesem Zeitfenster fährt.",
+  waitActive:(d,a,b)=>`Wartend: ${d}, zwischen ${a} und ${b}`, waitSub:"Du bekommst eine Nachricht, sobald sich eine passende Gruppe bildet oder ein Favorit in diesem Zeitfenster fährt.",
   friendsTitle:"Geplante Ausfahrten deiner Favoriten", friendsSub:"Alle Ausfahrten, bei denen einer deiner Favoriten dabei ist. Mit einem Tipp mitfahren.", friendsNone:"Deine Favoriten haben noch keine Ausfahrt geplant.", friendsWith:w=>`mit ${w}`,
   kpis2:["durchschn. Auslastung","Fahrer pro Ausfahrt","Bindung nach 30 Tagen","Monatsumsatz (MRR)"],
   signupsTitle:"Neue Anmeldungen pro Woche", last12:"Letzte 12 Wochen", wdTitle:"Ausfahrten nach Wochentag", wdSub:"Letzte 30 Tage",
@@ -2223,7 +2223,7 @@ function bind(h){
       formed[sk]=id;joined.add(id);toast(T("tJoined"));rerender()}));
   }
   if(h==="groupes"){
-    const wo=$("#wait-on"); if(wo) wo.addEventListener("click",()=>{waitAlert={jour:demande.jour,a:addMin(demande.heure,-60),b:addMin(demande.heure,60)};keepScroll=true;rerender();
+    const wo=$("#wait-on"); if(wo) wo.addEventListener("click",()=>{waitAlert={jour:demande.jour,a:addMin(demande.heure,-60),b:addMin(demande.heure,60)};if(WEEK.includes(demande.jour))dispos.add(demande.jour+"|"+slotOf(demande.heure));keepScroll=true;rerender();
       clearTimeout(waitAlert.t); setTimeout(()=>{if(!waitAlert||waitPinged)return;waitPinged=true;const g=GROUPES.find(x=>x.id==="g1");toast(T("waitPing")("Sophie L.",gname(g),g.heure))},3500)});
     const wf=$("#wait-off"); if(wf) wf.addEventListener("click",()=>{waitAlert=null;waitPinged=false;keepScroll=true;rerender()});
   }

@@ -511,7 +511,7 @@ var SG_INVCANDS = null;
     var p = S.prof, v = S.priv || {}, st = v.settings || {};
     var a = {prenom:p.prenom, nom:v.nom || "", email:(S.user && S.user.email) || "", news:!!st.news, strava:false, sports:(p.sports || []).filter(function(k){ return SPORTS[k]; }),
       levels:p.levels || {}, region:p.region, lang:p.lang, refs:st.refs || {}, refVis:st.refVis || 0, agenda:st.agendaFriends === true ? 0 : 1, suggest:st.suggest !== false,
-      notifMail:!!st.notifMail, notifPush:st.notifPush !== false, notifFav:st.notifFav !== false, notifMsg:st.notifMsg !== false, notifRemind:st.notifRemind !== false, notifNudge:[0,1,2].indexOf(+st.notifNudge) >= 0 && st.notifNudge != null ? +st.notifNudge : 1, leadCall:st.leadCall !== false, findable:st.findable !== false, look:typeof st.look === "string" ? st.look : "", created:String(p.created_at).slice(0, 10)};
+      notifMail:!!st.notifMail, notifPush:st.notifPush !== false, notifFav:st.notifFav !== false, notifMsg:st.notifMsg !== false, notifRemind:st.notifRemind !== false, notifMatch:st.notifMatch !== false, notifLead:st.notifLead !== false, notifNudge:[0,1,2].indexOf(+st.notifNudge) >= 0 && st.notifNudge != null ? +st.notifNudge : 1, leadCall:st.leadCall !== false, findable:st.findable !== false, look:typeof st.look === "string" ? st.look : "", created:String(p.created_at).slice(0, 10)};
     if (!a.sports.length) a.sports = [SPORT_KEY];
     if (p.photo_path) a.photo = {src:S.photoUrl[S.uid] || "", vis:p.photo_vis, consent:true, path:p.photo_path};
     return a;
@@ -530,7 +530,7 @@ var SG_INVCANDS = null;
     if (JSON.stringify(prof) !== JSON.stringify({prenom:before.prenom, sports:before.sports, levels:before.levels, region:before.region, lang:before.lang}))
       jobs.push(sb.from("profiles").update(prof).eq("id", S.uid).then(chk));
     /* On garde les autres réglages (preuve d'acceptation, intro…) ; « Mon agenda » : 0 = mes amis (favoris réciproques), 1 = personne */
-    var st = Object.assign({}, (S.priv && S.priv.settings) || {}, {refs:a.refs || {}, refVis:a.refVis || 0, agenda:+a.agenda === 0 ? 0 : 1, agendaFriends:+a.agenda === 0, suggest:a.suggest !== false, notifMail:!!a.notifMail, notifPush:!!a.notifPush, notifFav:!!a.notifFav, notifMsg:a.notifMsg !== false, notifRemind:a.notifRemind !== false, notifNudge:[0,1,2].indexOf(+a.notifNudge) >= 0 ? +a.notifNudge : 1, leadCall:a.leadCall !== false, findable:a.findable !== false, news:!!a.news});
+    var st = Object.assign({}, (S.priv && S.priv.settings) || {}, {refs:a.refs || {}, refVis:a.refVis || 0, agenda:+a.agenda === 0 ? 0 : 1, agendaFriends:+a.agenda === 0, suggest:a.suggest !== false, notifMail:!!a.notifMail, notifPush:!!a.notifPush, notifFav:!!a.notifFav, notifMsg:a.notifMsg !== false, notifRemind:a.notifRemind !== false, notifMatch:a.notifMatch !== false, notifLead:a.notifLead !== false, notifNudge:[0,1,2].indexOf(+a.notifNudge) >= 0 ? +a.notifNudge : 1, leadCall:a.leadCall !== false, findable:a.findable !== false, news:!!a.news});
     if (a.look) st.look = String(a.look).slice(0, 80); else delete st.look;
     if (a.nom !== before.nom || JSON.stringify(st) !== JSON.stringify((S.priv && S.priv.settings) || {}))
       jobs.push(sb.from("private_profiles").update({nom:a.nom || "", settings:st}).eq("id", S.uid).then(chk).then(function(){ if (S.priv) { S.priv.nom = a.nom; S.priv.settings = st; } }));
@@ -892,7 +892,10 @@ var SG_INVCANDS = null;
   bind = function(h){
     _bind.apply(this, arguments);
     var q = function(s){ return document.querySelector("#main " + s); };
-    if (h === "groupes") rebind(q("#wait-on"), function(){ waitAlert = {jour:demande.jour, a:addMin(demande.heure, -60), b:addMin(demande.heure, 60)}; rerender(); });
+    /* « Me prévenir » (16/12/2026) : le créneau est aussi coché dans Ma semaine, pour que la base prévienne quand un groupe compatible
+       se forme (sg_push_due, n° 10), pas seulement quand un favori en lance un */
+    if (h === "groupes") rebind(q("#wait-on"), function(){ waitAlert = {jour:demande.jour, a:addMin(demande.heure, -60), b:addMin(demande.heure, 60)};
+      if (S.uid && WEEK.indexOf(demande.jour) >= 0) dispos.add(demande.jour + "|" + slotOf(demande.heure)); rerender(); });
     if (h === "semaine") document.querySelectorAll("#main [data-form]").forEach(function(b0){ rebind(b0, function(){
       if (!S.uid) { toast(LV("needAcc")); SG_SIGNUP(1); return; }
       var sk = b0.dataset.form, k = sk.split("|")[0], i = +sk.split("|")[1];

@@ -188,6 +188,19 @@ alter table public.rides add column if not exists vis smallint not null default 
 alter table public.rides add column if not exists orphan_since timestamptz;   -- le chef de file s'est retiré, personne n'a encore repris
 alter table public.rides add column if not exists edited_at timestamptz;      -- dernière correction après qu'un membre a rejoint
 alter table public.rides add column if not exists edit_fields text[] not null default '{}' check (cardinality(edit_fields) <= 20);
+-- Heure de l'annulation (16/12/2026) : tenue par le serveur, sert à prévenir les inscrits sur leur téléphone
+alter table public.rides add column if not exists cancelled_at timestamptz;
+create or replace function public.sg_stamp_cancel() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if tg_op = 'INSERT' then new.cancelled_at := null;
+  elsif new.cancelled and not old.cancelled then new.cancelled_at := now();
+  elsif not new.cancelled then new.cancelled_at := null;
+  else new.cancelled_at := old.cancelled_at; end if;
+  return new;
+end $$;
+drop trigger if exists sg_stamp_cancel on public.rides;
+create trigger sg_stamp_cancel before insert or update on public.rides for each row execute function public.sg_stamp_cancel();
 
 create or replace function public.sg_ride_end(r public.rides) returns timestamptz
 language sql immutable as $$ select ((r.jour + r.heure) at time zone 'Europe/Brussels') + r.duree * interval '1 hour' $$;
@@ -2879,6 +2892,9 @@ grant execute on function public.sg_words_scan() to authenticated;
 -- Réglages du membre (private_profiles.settings) : notifMsg (messages), notifFav (un favori lance une sortie),
 -- notifRemind (rappel la veille vers 19 h, ou 2 h avant si l'inscription est plus tardive),
 -- notifNudge (relance quand aucun rendez-vous cette semaine : 0 jamais, 1 chaque semaine, 2 toutes les deux semaines).
+-- notifMatch (un groupe se forme sur un créneau coché dans Ma semaine ou avec « Me prévenir »), notifLead (chef de file :
+-- quelqu'un rejoint, groupe encore seul la veille), ajoutés le 16/12/2026. Changement, retrait du chef de file et annulation
+-- d'une sortie où l'on est inscrit partent toujours (dès qu'un appareil est activé) : sécurité, personne ne vient pour rien.
 -- Rien n'est envoyé entre 22 h et 7 h 30 (heure de Bruxelles), sauf l'essai demandé par le membre.
 create table if not exists public.push_subs (
   id         bigint generated always as identity primary key,
@@ -2968,6 +2984,12 @@ returns text language sql immutable set search_path = public as $$
      "n_b1":"À plusieurs, la motivation vient toute seule. Indique tes disponibilités : on te propose des partenaires à ton niveau.",
      "n_b2":"Ça te dit, {1} avant dimanche ? Regarde qui est dispo ou propose ton propre créneau.",
      "w_velo":"une petite sortie","w_course":"un petit footing","w_rando":"une balade","w_natation":"quelques longueurs","w_muscu":"une séance","w_padel":"une partie",
+     "x_t":"❌ Annulation : {1}","x_b":"{1} · {2}. Rien d''autre de prévu ? Regarde les autres groupes près de chez toi.",
+     "o_t":"⚠️ Plus de chef de file : {1}","o_b":"{1}. Reprends le groupe ou dis dans l''appli si tu maintiens.",
+     "e_t":"✏️ Changement : {1}","e_b":"Nouveau rendez-vous : {1} · {2}.",
+     "j_t":"👋 {1} rejoint ton groupe","j2_t":"👋 {1} et {2} autres rejoignent ton groupe","j_b":"{1} · {2}/{3} inscrits.",
+     "d_t":"🤝 Un groupe se forme sur ton créneau","d_t_padel":"🎾 Une partie se forme sur ton créneau","d_b":"{1} · {2} · {3}",
+     "a_t":"🙋 Personne n''a encore rejoint {1}","a_b":"Demain, {1}. Partage le lien à des amis : il reste du temps pour compléter.",
      "stop":"Plus de relances","today":"aujourd''hui","tomorrow":"demain"},
    "nl":{"sp_velo":"Fietstocht","sp_course":"Looptraining","sp_rando":"Wandeling","sp_natation":"Zwemmen","sp_muscu":"Krachttraining","sp_padel":"Padelmatch",
      "msg_t":"💬 {1}","msg_b":"{1}: {2}","inv_t":"✉️ {1} nodigt je uit","inv_b":"{1} · {2} · {3}","fav_t":"★ {1} start: {2}","fav_b":"{1} · {2}",
@@ -2979,6 +3001,12 @@ returns text language sql immutable set search_path = public as $$
      "n_b1":"Samen komt de motivatie vanzelf. Geef je beschikbaarheden op en we stellen partners op jouw niveau voor.",
      "n_b2":"Zin in {1} voor zondag? Kijk wie er vrij is of stel zelf een moment voor.",
      "w_velo":"een ritje","w_course":"een loopje","w_rando":"een wandeling","w_natation":"een zwembeurt","w_muscu":"een training","w_padel":"een partijtje",
+     "x_t":"❌ Geannuleerd: {1}","x_b":"{1} · {2}. Niets anders gepland? Bekijk de andere groepen in je buurt.",
+     "o_t":"⚠️ Geen groepsleider meer: {1}","o_b":"{1}. Neem de groep over of laat in de app weten of je blijft komen.",
+     "e_t":"✏️ Gewijzigd: {1}","e_b":"Nieuwe afspraak: {1} · {2}.",
+     "j_t":"👋 {1} doet mee in je groep","j2_t":"👋 {1} en {2} anderen doen mee in je groep","j_b":"{1} · {2}/{3} ingeschreven.",
+     "d_t":"🤝 Er vormt zich een groep op jouw moment","d_t_padel":"🎾 Er vormt zich een match op jouw moment","d_b":"{1} · {2} · {3}",
+     "a_t":"🙋 Nog niemand doet mee aan {1}","a_b":"Morgen, {1}. Deel de link met vrienden: er is nog tijd om aan te vullen.",
      "stop":"Geen aanmoedigingen meer","today":"vandaag","tomorrow":"morgen"},
    "en":{"sp_velo":"Bike ride","sp_course":"Run","sp_rando":"Hike","sp_natation":"Swim","sp_muscu":"Gym session","sp_padel":"Padel match",
      "msg_t":"💬 {1}","msg_b":"{1}: {2}","inv_t":"✉️ {1} invited you","inv_b":"{1} · {2} · {3}","fav_t":"★ {1} posted: {2}","fav_b":"{1} · {2}",
@@ -2990,6 +3018,12 @@ returns text language sql immutable set search_path = public as $$
      "n_b1":"Motivation comes easier in a group. Share when you''re free and we''ll suggest partners at your level.",
      "n_b2":"Up for {1} before Sunday? See who''s free or suggest your own time.",
      "w_velo":"a ride","w_course":"a run","w_rando":"a hike","w_natation":"a swim","w_muscu":"a session","w_padel":"a match",
+     "x_t":"❌ Cancelled: {1}","x_b":"{1} · {2}. Nothing else planned? Check the other groups near you.",
+     "o_t":"⚠️ No leader any more: {1}","o_b":"{1}. Take over the group or say in the app whether you''re still going.",
+     "e_t":"✏️ Changed: {1}","e_b":"New meet-up: {1} · {2}.",
+     "j_t":"👋 {1} joined your group","j2_t":"👋 {1} and {2} others joined your group","j_b":"{1} · {2}/{3} signed up.",
+     "d_t":"🤝 A group is forming in your time slot","d_t_padel":"🎾 A match is forming in your time slot","d_b":"{1} · {2} · {3}",
+     "a_t":"🙋 Nobody has joined {1} yet","a_b":"Tomorrow, {1}. Share the link with friends: there''s still time to fill it.",
      "stop":"No more nudges","today":"today","tomorrow":"tomorrow"},
    "de":{"sp_velo":"Radtour","sp_course":"Lauf","sp_rando":"Wanderung","sp_natation":"Schwimmen","sp_muscu":"Krafttraining","sp_padel":"Padel-Match",
      "msg_t":"💬 {1}","msg_b":"{1}: {2}","inv_t":"✉️ {1} lädt dich ein","inv_b":"{1} · {2} · {3}","fav_t":"★ {1} startet: {2}","fav_b":"{1} · {2}",
@@ -3001,6 +3035,12 @@ returns text language sql immutable set search_path = public as $$
      "n_b1":"Zusammen fällt die Motivation leichter. Gib an, wann du Zeit hast, und wir schlagen dir Partner auf deinem Niveau vor.",
      "n_b2":"Lust auf {1} vor Sonntag? Schau, wer Zeit hat, oder schlag selbst einen Termin vor.",
      "w_velo":"eine Runde","w_course":"einen Lauf","w_rando":"eine Wanderung","w_natation":"eine Schwimmrunde","w_muscu":"ein Training","w_padel":"ein Match",
+     "x_t":"❌ Abgesagt: {1}","x_b":"{1} · {2}. Sonst nichts geplant? Schau dir die anderen Gruppen in deiner Nähe an.",
+     "o_t":"⚠️ Keine Leitung mehr: {1}","o_b":"{1}. Übernimm die Gruppe oder sag in der App, ob du trotzdem kommst.",
+     "e_t":"✏️ Geändert: {1}","e_b":"Neuer Termin: {1} · {2}.",
+     "j_t":"👋 {1} ist deiner Gruppe beigetreten","j2_t":"👋 {1} und {2} weitere sind deiner Gruppe beigetreten","j_b":"{1} · {2}/{3} angemeldet.",
+     "d_t":"🤝 In deinem Zeitfenster bildet sich eine Gruppe","d_t_padel":"🎾 In deinem Zeitfenster bildet sich ein Match","d_b":"{1} · {2} · {3}",
+     "a_t":"🙋 Noch niemand ist bei {1} dabei","a_b":"Morgen, {1}. Teile den Link mit Freunden: Es ist noch Zeit, die Gruppe zu füllen.",
      "stop":"Keine Anstupser mehr","today":"heute","tomorrow":"morgen"}}'::jsonb)
   select replace(replace(replace(coalesce(j->(case when p_lang in ('fr','nl','en','de') then p_lang else 'fr' end)->>p_key, j->'fr'->>p_key, p_key),
          '{1}', coalesce(a1, '')), '{2}', coalesce(a2, '')), '{3}', coalesce(a3, '')) from d
@@ -3031,6 +3071,8 @@ declare
   v_hm time := (coalesce(p_now, now()) at time zone 'Europe/Brussels')::time;
   v_mon date := date_trunc('week', coalesce(p_now, now()) at time zone 'Europe/Brussels')::date;
   v_day boolean := (coalesce(p_now, now()) at time zone 'Europe/Brussels')::time between time '07:30' and time '22:00';
+  v_rad numeric := public.sg_setting('matching', 'radius_km', 30);
+  v_tol numeric := public.sg_setting('matching', 'pace_tol', 3);
 begin
   if auth.uid() is not null or coalesce(auth.jwt()->>'role', '') in ('anon', 'authenticated') then
     raise exception 'Réservé au serveur' using errcode = 'insufficient_privilege';
@@ -3114,6 +3156,119 @@ begin
              and v_hm between time '07:00' and time '21:30' and m.created_at < v_now - interval '30 minutes'))
        and not exists (select 1 from public.push_sent s where s.user_id = m.user_id and s.k = 'r:' || r.id)
        and exists (select 1 from public.push_subs ps where ps.user_id = m.user_id)
+    union all
+    -- 6. sortie annulée (par l'équipe, ou tout le monde parti) : les inscrits qui ne l'ont pas annulée eux-mêmes (16/12/2026)
+    select m.user_id, 'x:' || r.id, r.sport, 21600, false,
+           public.sg_push_txt(p.lang, 'x_t', coalesce(nullif(r.nom, ''), public.sg_push_txt(p.lang, 'sp_' || r.sport))),
+           public.sg_push_txt(p.lang, 'x_b', public.sg_push_when(p.lang, r.jour, r.heure, v_today), coalesce(nullif(r.rdv, ''), initcap(r.lieu))),
+           '#accueil'
+      from public.rides r
+      join public.ride_members m on m.ride_id = r.id
+      join public.profiles p on p.id = m.user_id
+     where v_day and r.cancelled and r.cancelled_at > v_now - interval '1 day' and m.user_id <> r.leader
+       and (r.jour + r.heure) at time zone 'Europe/Brussels' > v_now
+       and not exists (select 1 from public.push_sent s where s.user_id = m.user_id and s.k = 'x:' || r.id)
+       and exists (select 1 from public.push_subs ps where ps.user_id = m.user_id)
+    union all
+    -- 7. le chef de file s'est retiré : les membres reprennent le groupe ou disent s'ils maintiennent
+    select m.user_id, 'o:' || r.id || ':' || floor(extract(epoch from r.orphan_since))::bigint, r.sport, 21600, false,
+           public.sg_push_txt(p.lang, 'o_t', coalesce(nullif(r.nom, ''), public.sg_push_txt(p.lang, 'sp_' || r.sport))),
+           public.sg_push_txt(p.lang, 'o_b', public.sg_push_when(p.lang, r.jour, r.heure, v_today)),
+           '#groupe-' || r.id
+      from public.rides r
+      join public.ride_members m on m.ride_id = r.id
+      join public.profiles p on p.id = m.user_id
+     where v_day and not r.cancelled and r.orphan_since is not null and r.orphan_since > v_now - interval '1 day'
+       and r.orphan_since <= v_now and (r.jour + r.heure) at time zone 'Europe/Brussels' > v_now
+       and not exists (select 1 from public.push_sent s where s.user_id = m.user_id
+                        and s.k = 'o:' || r.id || ':' || floor(extract(epoch from r.orphan_since))::bigint)
+       and exists (select 1 from public.push_subs ps where ps.user_id = m.user_id)
+    union all
+    -- 8. jour, heure, lieu ou point de rendez-vous changés après l'inscription
+    select m.user_id, 'e:' || r.id || ':' || floor(extract(epoch from r.edited_at))::bigint, r.sport, 21600, false,
+           public.sg_push_txt(p.lang, 'e_t', coalesce(nullif(r.nom, ''), public.sg_push_txt(p.lang, 'sp_' || r.sport))),
+           public.sg_push_txt(p.lang, 'e_b', public.sg_push_when(p.lang, r.jour, r.heure, v_today), coalesce(nullif(r.rdv, ''), initcap(r.lieu))),
+           '#groupe-' || r.id
+      from public.rides r
+      join public.ride_members m on m.ride_id = r.id
+      join public.profiles p on p.id = m.user_id
+     where v_day and not r.cancelled and r.edited_at > v_now - interval '1 day' and r.edited_at <= v_now
+       and r.edit_fields && array['jour','heure','lieu','rdv']::text[]
+       and m.user_id <> r.leader and m.created_at < r.edited_at
+       and (r.jour + r.heure) at time zone 'Europe/Brussels' > v_now
+       and not exists (select 1 from public.push_sent s where s.user_id = m.user_id
+                        and s.k = 'e:' || r.id || ':' || floor(extract(epoch from r.edited_at))::bigint)
+       and exists (select 1 from public.push_subs ps where ps.user_id = m.user_id)
+    union all
+    -- 9. le chef de file : quelqu'un rejoint son groupe (au plus un envoi toutes les 30 minutes par groupe)
+    select r.leader, 'j:' || r.id, r.sport, 21600, false,
+           case when nj.n > 1 then public.sg_push_txt(p.lang, 'j2_t', nj.prenom, (nj.n - 1)::text)
+                else public.sg_push_txt(p.lang, 'j_t', nj.prenom) end,
+           public.sg_push_txt(p.lang, 'j_b', public.sg_push_when(p.lang, r.jour, r.heure, v_today),
+                              (select count(*) from public.ride_members x where x.ride_id = r.id)::text, r.max::text),
+           '#groupe-' || r.id
+      from public.rides r
+      join public.profiles p on p.id = r.leader
+      left join public.private_profiles pp on pp.id = r.leader
+      left join public.push_sent s on s.user_id = r.leader and s.k = 'j:' || r.id
+      cross join lateral (
+        select count(*) as n, (array_agg(a.prenom order by x.created_at desc))[1] as prenom
+          from public.ride_members x join public.profiles a on a.id = x.user_id
+         where x.ride_id = r.id and x.user_id <> r.leader and x.created_at <= v_now
+           and x.created_at > greatest(coalesce(s.at, '-infinity'::timestamptz), r.created_at, v_now - interval '12 hours')
+           and not public.sg_is_demo(x.user_id)) nj
+     where v_day and nj.n > 0 and not r.cancelled and r.orphan_since is null
+       and (r.jour + r.heure) at time zone 'Europe/Brussels' > v_now
+       and coalesce(pp.settings->>'notifLead', 'true') <> 'false'
+       and (s.at is null or s.at < v_now - interval '30 minutes')
+       and exists (select 1 from public.push_subs ps where ps.user_id = r.leader)
+    union all
+    -- 10. un groupe ouvert à tous se forme là où je me suis dit dispo (Ma semaine ou « Me prévenir ») : 2 au plus par passage
+    select g.uid, g.k, g.sport, 43200, false, g.t, g.b, g.h from (
+      select d.user_id as uid, 'd:' || r.id as k, r.sport,
+             public.sg_push_txt(p.lang, case when r.sport = 'padel' then 'd_t_padel' else 'd_t' end) as t,
+             public.sg_push_txt(p.lang, 'd_b', coalesce(nullif(r.nom, ''), public.sg_push_txt(p.lang, 'sp_' || r.sport)),
+                                public.sg_push_when(p.lang, r.jour, r.heure, v_today), coalesce(nullif(r.rdv, ''), initcap(r.lieu))) as b,
+             '#groupe-' || r.id as h, row_number() over (partition by d.user_id order by r.created_at desc) as n
+        from public.rides r
+        join public.dispos d on d.sport = r.sport and d.jour = r.jour and d.slot = public.sg_slot_of(r.heure) and d.user_id <> r.leader
+        join public.profiles p on p.id = d.user_id
+        left join public.private_profiles pp on pp.id = d.user_id
+       where v_day and r.vis = 0 and not r.cancelled and r.created_at > v_now - interval '1 day' and r.created_at <= v_now
+         and (r.jour + r.heure) at time zone 'Europe/Brussels' > v_now
+         and coalesce(pp.settings->>'notifMatch', 'true') <> 'false'
+         and not public.sg_is_demo(r.leader) and not public.sg_is_demo(d.user_id)
+         and case when r.sport = 'padel'
+                  then ((d.lat is not null and r.lat is not null and public.sg_km(d.lat, d.lng, r.lat, r.lng) <= 15) or d.lieu = r.lieu)
+                       and abs(public.sg_padel_level(d.user_id) - public.sg_padel_level(r.leader)) <= 1
+                  else d.lat is not null and r.lat is not null and public.sg_km(d.lat, d.lng, r.lat, r.lng) <= v_rad
+                       and (d.allure is null or abs(r.allure - d.allure) <= v_tol) end
+         and (select count(*) from public.ride_members x where x.ride_id = r.id) < r.max
+         and not exists (select 1 from public.ride_members x join public.rides y on y.id = x.ride_id
+                          where x.user_id = d.user_id and y.sport = r.sport and y.jour = r.jour and not y.cancelled)
+         and not exists (select 1 from public.ride_members x join public.lists l on l.kind = 'block'
+                          and ((l.owner = x.user_id and l.target = d.user_id) or (l.owner = d.user_id and l.target = x.user_id))
+                          where x.ride_id = r.id)
+         and not exists (select 1 from public.push_sent s where s.user_id = d.user_id and s.k in ('d:' || r.id, 'f:' || r.id))
+         and not exists (select 1 from public.account_holds h where h.user_id = d.user_id and (h.until is null or h.until > v_now))
+         and exists (select 1 from public.push_subs ps where ps.user_id = d.user_id)) g
+     where g.n <= 2
+    union all
+    -- 11. le chef de file, la veille entre 17 h et 19 h : son groupe est encore seul
+    select r.leader, 'a:' || r.id, r.sport, 14400, false,
+           public.sg_push_txt(p.lang, 'a_t', coalesce(nullif(r.nom, ''), public.sg_push_txt(p.lang, 'sp_' || r.sport))),
+           public.sg_push_txt(p.lang, 'a_b', public.sg_push_when(p.lang, r.jour, r.heure, v_today, true)),
+           '#groupe-' || r.id
+      from public.rides r
+      join public.profiles p on p.id = r.leader
+      left join public.private_profiles pp on pp.id = r.leader
+     where r.jour = v_today + 1 and v_hm between time '17:00' and time '19:00'
+       and not r.cancelled and r.orphan_since is null and r.created_at < v_now - interval '2 hours'
+       and not exists (select 1 from public.ride_members x where x.ride_id = r.id and x.user_id <> r.leader)
+       and coalesce(pp.settings->>'notifLead', 'true') <> 'false'
+       and not public.sg_is_demo(r.leader)
+       and not exists (select 1 from public.push_sent s where s.user_id = r.leader and s.k = 'a:' || r.id)
+       and exists (select 1 from public.push_subs ps where ps.user_id = r.leader)
     union all
     -- 5. relance amicale : le jeudi entre 18 h et 20 h, si aucun rendez-vous de toute la semaine (lundi à dimanche)
     select p.id, 'n', ns.sport, 43200, true,
