@@ -456,7 +456,7 @@ render = function(){
   if (!PP_ON()) return;
   try {
     var h = (location.hash || "#accueil").slice(1);
-    if (h === "accueil" || h === "") PP_HQ_WIRE();
+    if (h === "accueil" || h === "" || h === "trouver") PP_HQ_WIRE();
     if (h === "trouver" || h === "publier") PP_FORM(h);
     if (h.indexOf("groupe-") === 0) { PP_GROUP(h.slice(7)); PP_ADDED(h.slice(7)); }
     PP_FETCH();
