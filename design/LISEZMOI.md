@@ -1,0 +1,74 @@
+# Refonte graphique : trois identités (décembre 2026)
+
+Demande de Martin du 17/12/2026 (brief préparé avec un autre assistant). **Ne pas fusionner avant que Martin ait testé** :
+une fusion sur `main` publie le site.
+
+## Essayer
+
+- Sans rien installer : ouvrir `dist/sportsgroup-multisports.html` dans un navigateur (démo, données fictives, photos intégrées).
+- Site complet en local : `python3 -m http.server 8000` à la racine du dépôt, puis http://localhost:8000/.
+- Changer d'univers : bouton **Apparence** en bas de la barre latérale (ordinateur) ou dans le menu ☰ (téléphone).
+  Lien direct : `?da=teal`, `?da=neon`, `?da=nature`, `?da=orig` (identité d'avant, pour comparer).
+  Le mode Auto / Clair / Sombre est dans le même panneau.
+
+## Ce qui a été fait
+
+| Univers | Clé | Composition | Typographie |
+|---|---|---|---|
+| Deep Teal | `teal` (par défaut) | barre latérale pétrole, grande photo avec panneau sombre en biais et trait menthe, panneau « Prochaine sortie » sur la photo, rangée de sports en tuiles | Space Grotesk (titres en italique) + Manrope |
+| Neon Pulse | `neon` | photo de nuit coupée en diagonale, traits lumineux cyan/magenta, cartes à coin coupé bordées de la couleur du sport, sports en parallélogrammes, boutons biseautés | Barlow Condensed italique + Sora, chiffres en Space Grotesk |
+| Natural Harmony | `nature` | fond ivoire grainé, photo dans un cadre organique, feuillage dessiné en vecteur (hors des zones utiles), galets ronds, vague douce au pied de page | Fraunces + DM Sans |
+
+- **Une seule logique** : les trois univers ne sont que du CSS (`sports/identities.css`, section 9) et une couche de présentation
+  (`sports/design.js`). Aucune fonction, donnée, route, règle, requête ou table n'a changé. Les six couleurs des sports sont gardées
+  (`--c-velo` bleu, `--c-course` rouge, `--c-natation` turquoise, `--c-rando` vert, `--c-muscu` violet, `--c-padel` framboise)
+  et chaque univers les utilise pour le sport actif, les repères des cartes et les pictogrammes : 3 × 6 combinaisons.
+- **Panneau « Prochaine sortie »** sur la photo d'accueil : reprend la première des sorties prévues déjà listées dessous ;
+  un clic fait le même clic que la carte d'origine. Aucun chiffre inventé (il n'apparaît pas sans sortie prévue).
+- **Mode clair et sombre** : chaque univers a les deux.
+- **Apparence** (`sports/identities.js`) : miniatures des quatre choix, clés `sg-da` et `sg-theme` déjà déclarées dans la page Cookies.
+  Les anciennes valeurs `indigo` et `mineral` sont lues `neon` et `nature` sans être réécrites.
+  Avant, le sélecteur n'était visible que de l'admin ; il est maintenant visible de tous (c'est une préférence d'affichage).
+
+## Logo (à valider)
+
+`sports/make_logo.py` calcule le symbole à partir de `brand/logo-reference.png` : chevron vert à gauche, grande montagne dont le versant
+gauche passe du vert au blanc, socle et crochet intérieur en « G ». Même géométrie partout, seules les couleurs changent.
+
+- `brand/sportsgroup-symbole.svg` (fond sombre), `-symbole-clair.svg` (fond clair), `-monochrome.svg`, `-favicon.svg`
+- `brand/sportsgroup-horizontal.svg`, `-compact.svg`, `brand/identites/<univers>-horizontal.svg`
+- Dans le site : `sports/brand/symbole.svg` (couleurs par variables CSS). Le nom reste « SportsGroup » en italique.
+- Les icônes de l'appli installée et l'onglet du navigateur gardent pour l'instant l'emblème de chaque sport : à remplacer par le
+  favicon après validation du symbole.
+
+## Ressources
+
+- `references/` : planches de Martin (jamais affichées dans le site). `photography/<univers>/hero-cycling.png` : originaux conservés.
+- `assets/identites/<univers>/hero-velo.webp` (1600 px) et `hero-velo-900.webp` (téléphone) : versions web (35 à 85 Ko).
+- **Photo manquante** : `sports/build.py` cherche `assets/identites/<univers>/hero-<sport>.webp` ; si elle n'existe pas, la photo du sport
+  (`assets/hero-<sport>.jpg`) puis l'illustration provisoire prennent le relais. Pour ajouter une photo : la déposer dans
+  `photography/<univers>/`, la convertir en WebP (1600 px et 900 px de large) sous ce nom, relancer `python3 sports/build.py`.
+- **Encore nécessaires** : photos par univers pour la course, la rando, la natation, la muscu et le padel (le padel montre
+  l'illustration actuelle), et des photos de groupes pour les vignettes.
+- Polices : Fraunces ajoutée à `sports/fonts.py` (servie depuis le site, licence SIL OFL).
+
+## Tests
+
+Voir `docs/conformite/tests.md` (17/12/2026) : conformité, RLS, légal/sécurité, revue robot (176 boutons, aucune erreur), et six
+scénarios Playwright rejoués avec chacun des quatre univers par défaut. Captures : dossier `refonte-3-identites/` des fichiers du projet
+(1920, 1440, 768, 390 px, clair et sombre).
+
+Non testé : un vrai iPhone/Android (seulement l'émulation 390 px), Safari, les lecteurs d'écran.
+
+## Limites connues
+
+- Les pages secondaires (formulaires, admin, Plus, défis) reprennent les composants des univers (cartes, boutons, champs, en-têtes photo)
+  sans composition propre à chacune : à approfondir page par page après le choix de l'univers.
+- Le dossier `design/` est publié avec le site par GitHub Pages (adresse `/design/…`).
+
+## Revenir en arrière
+
+- Rien n'est fusionné tant que la PR est ouverte : fermer la PR suffit.
+- Après fusion : `git revert <commit de fusion>`, ou `?da=orig` / Apparence → « Avant » pour retrouver l'ancien affichage.
+- Sauvegarde complète d'avant : `sauvegardes/sportsgroup-2026-12-17-avant-refonte-3-identites.zip` (fichiers du projet),
+  et le commit `1dfce16` de `main`.

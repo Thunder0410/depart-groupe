@@ -16,7 +16,8 @@ OUT = ROOT / "assets" / "fonts"
 FAMILIES = ("family=Space+Grotesk:wght@400..700&family=Manrope:wght@400..800"
             "&family=Sora:wght@400..800&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600"
             "&family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,700..900&family=DM+Sans:opsz,wght@9..40,400..700"
-            "&family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap")
+            "&family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600"
+            "&family=Fraunces:ital,opsz,wght@0,9..144,400..800;1,9..144,400..700&display=swap")
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
 KEEP = ("latin", "latin-ext")
 
