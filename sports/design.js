@@ -146,13 +146,17 @@ function SG_DOCK(){
 }
 
 /* En-tête de page : bandeau photo pour les pages communautaires, sobre pour les pages pratiques */
-var SG_PHOTO_PAGES = {groupes:1, groupe:1, rdv:1, cyclos:1, parrainer:1, defis:1, plus:1, "mes-sorties":1, confiance:1};
+/* Refonte de décembre 2026 : les pages communautaires gardent la photo ; les pages de données (statistiques, défis, confiance)
+   ont un en-tête graphique propre à chaque univers, pour mettre les chiffres en avant plutôt que de répéter la même photo. */
+var SG_PHOTO_PAGES = {groupes:1, groupe:1, rdv:1, cyclos:1, parrainer:1, plus:1};
+var SG_DATA_PAGES = {defis:1, "mes-sorties":1, confiance:1};
 function SG_PAGE(view, key){
   var head = view.querySelector(":scope > .stack:has(h1), :scope > div:has(> h1)");
   if (!head) { var h1 = view.querySelector("h1"); head = h1 && h1.closest(".view > *"); }
   if (!head) return;
   head.classList.add("sg-head");
   if (SG_PHOTO_PAGES[key]) head.classList.add("sg-head-ph");
+  else if (SG_DATA_PAGES[key]) head.classList.add("sg-head-data");
 }
 
 /* Accueil du test entre amis (sports/accueil.js) : le texte de la photo est regroupé dans un bloc et, quand le membre a des

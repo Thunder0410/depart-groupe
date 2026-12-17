@@ -41,8 +41,8 @@
   --r:12px;--rs:8px}
 @NH{
   --bg:#f4efe3;--surface:#fbf8f1;--surface-2:#ece5d3;--fg:#283024;--muted:#5f6754;--line:#e2d9c4;
-  --id:#4f6b38;--id-2:#7f9a4a;--id-ink:#fbf8f1;--accent:#5e7d3f;--accent-ink:#fbf8f1;--accent-2:#c9a76b;--sage:#a9bd8f;--sand:#e4d3ad;--hero:#2f3d27;
-  --sb-bg:#efe8d8;--sb-fg:#283024;--sb-muted:#6a7160;--sb-line:#ddd3bc;--sb-act:#dfe6cc;--sb-act-fg:#2f4a2c;
+  --id:#4f6b38;--id-2:#7f9a4a;--id-ink:#fbf8f1;--accent:#567539;--accent-ink:#fbf8f1;--accent-2:#c9a76b;--sage:#a9bd8f;--sand:#e4d3ad;--hero:#2f3d27;
+  --sb-bg:#efe8d8;--sb-fg:#283024;--sb-muted:#5b6252;--sb-line:#ddd3bc;--sb-act:#dfe6cc;--sb-act-fg:#2f4a2c;
   --panel:#fbf8f1;--panel-fg:#283024;--panel-muted:#6a7160;--bar:#7f9a4a;
   --logo-a:#7f9a4a;--logo-b:#2f4a2c;
   --display:"Fraunces",Georgia,"Times New Roman",serif;--body:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--num:"DM Sans",system-ui,sans-serif;
@@ -813,7 +813,7 @@ html[data-sport="velo"]{--sport:var(--c-velo)}html[data-sport="course"]{--sport:
 @NHD .sg-head-ph h1,@NHD .sg-head-ph .back,@NHD .sg-head-ph a:not(.btn){color:#f4eedf}
 @NHD .sg-head-ph .muted,@NHD .sg-head-ph p{color:#d8d2c0}
 @NHD .sg-soon{background:var(--surface)}
-@NHD .sg-cal-day.on{color:var(--id-ink)}
+@NHD .sg-cal-day.on,@NHD .sg-cal-grid .sg-cal-day.on{background:var(--id);border-color:var(--id);color:var(--id-ink)}
 @NHD .top .langs button[aria-pressed="true"],@NHD .top .sga-btn.sga-pri{color:var(--id-ink)}
 @NHD .toast{background:var(--accent);color:var(--accent-ink)}
 /*@end*/
@@ -868,3 +868,114 @@ html[data-sport="velo"]{--sport:var(--c-velo)}html[data-sport="course"]{--sport:
 .sgap-pop-h b{font-family:var(--display);font-size:17px}
 .sgap-x{all:unset;cursor:pointer;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:22px;background:color-mix(in srgb,var(--fg) 7%,transparent)}
 .sgap-x:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+
+/* =====================================================================
+   9.6 PAGES (étape E de la refonte) : chaque type de page reçoit sa composition
+   ===================================================================== */
+/* Choix segmentés : le texte du choix coché suit la couleur du bouton (il disparaissait sur les fonds sombres) */
+@X .seg input:checked+span{color:inherit}
+
+/* --- Photo de toutes les grandes images d'en-tête (accueil complet, accueil d'avant) --- */
+@X .hero:not(.sg-hq-hero){background-image:var(--ph-hero);background-size:cover;background-position:72% 40%;background-color:var(--hero)}
+@X .hero:not(.sg-hq-hero) .road{display:none}
+@TL .hero.sg-hero::before,@TL .hero:not(.sg-hq-hero):not(.sg-hero)::before{background:linear-gradient(105deg,rgba(6,26,30,.96) 0%,rgba(7,30,34,.88) 32%,rgba(7,30,34,.3) 56%,rgba(7,30,34,0) 70%),linear-gradient(0deg,rgba(5,22,26,.6),transparent 45%)}
+@TL .hero.sg-hero h1{font-style:italic}
+@NP .hero.sg-hero,@NP .hero:not(.sg-hq-hero):not(.sg-hero){border-radius:0;clip-path:polygon(0 0,100% 0,100% calc(100% - 40px),calc(100% - 40px) 100%,0 100%)}
+@NP .hero.sg-hero::before,@NP .hero:not(.sg-hq-hero):not(.sg-hero)::before{background:linear-gradient(100deg,rgba(5,7,26,.95) 0%,rgba(8,9,40,.78) 34%,rgba(20,10,60,.2) 58%,transparent 72%),linear-gradient(0deg,rgba(5,7,26,.7),transparent 45%)}
+@NH .hero.sg-hero,@NH .hero:not(.sg-hq-hero):not(.sg-hero){border-radius:32px 180px 32px 32px;background-color:var(--sand);color:var(--fg)}
+@NH .hero.sg-hero::before,@NH .hero:not(.sg-hq-hero):not(.sg-hero)::before{background:linear-gradient(95deg,rgba(251,248,241,.95) 0%,rgba(251,248,241,.84) 32%,rgba(251,248,241,.2) 56%,rgba(251,248,241,0) 68%)!important;border-radius:inherit}
+@NH .hero.sg-hero h1,@NH .hero:not(.sg-hq-hero) h1{color:var(--hero)!important}
+@NH .hero.sg-hero p,@NH .hero:not(.sg-hq-hero) p{color:#3f4836!important}
+@NH .hero.sg-hero .eyebrow,@NH .hero:not(.sg-hq-hero) .eyebrow{color:var(--id)!important}
+@NH .hero:not(.sg-hq-hero) .hero-link{color:var(--id)}
+@NH .sg-stats{background:rgba(251,248,241,.9);color:var(--fg);border:1px solid rgba(255,255,255,.8)}
+@NH .sg-stats .sg-st small,@NH .sg-stats-h{color:var(--muted)}
+@NH .sg-st b{color:var(--hero)}
+/*@dark*/
+@NHD .hero.sg-hero::before,@NHD .hero:not(.sg-hq-hero):not(.sg-hero)::before{background:linear-gradient(95deg,rgba(22,27,20,.95) 0%,rgba(22,27,20,.82) 32%,rgba(22,27,20,.2) 56%,rgba(22,27,20,0) 68%)!important}
+@NHD .hero.sg-hero h1,@NHD .hero:not(.sg-hq-hero) h1{color:#f4eedf!important}
+@NHD .hero.sg-hero p,@NHD .hero:not(.sg-hq-hero) p{color:#d8d2c0!important}
+@NHD .sg-stats{background:rgba(31,38,28,.9);border-color:rgba(255,255,255,.08)}
+@NHD .sg-st b{color:var(--fg)}
+/*@end*/
+@media (max-width:959px){
+  @X .hero:not(.sg-hq-hero){background-size:auto 260px;background-position:76% 0}
+  @TL .hero:not(.sg-hq-hero)::before,@NP .hero:not(.sg-hq-hero)::before{background:linear-gradient(180deg,rgba(5,15,20,0) 0,rgba(5,15,20,.15) 130px,var(--hero) 252px,var(--hero) 100%)!important}
+  @NH .hero:not(.sg-hq-hero)::before{background:linear-gradient(180deg,rgba(251,248,241,0) 0,rgba(251,248,241,.2) 130px,#fbf8f1 252px,#fbf8f1 100%)!important}
+  @NH .hero:not(.sg-hq-hero){border-radius:24px 80px 24px 24px;background-color:#fbf8f1}
+}
+
+/* --- En-têtes des pages de données (Mes sorties, Défis, Confiance) : graphisme de l'univers, pas de photo --- */
+@X .sg-head-data{position:relative;isolation:isolate;overflow:hidden;padding:26px 22px 24px;border-radius:var(--r)}
+@X .sg-head-data::before,@X .sg-head-data::after{content:"";position:absolute;pointer-events:none;z-index:-1}
+@media (min-width:960px){@X .sg-head-data{padding:34px 40px 30px;min-height:150px;display:flex;flex-direction:column;justify-content:flex-end}@X .sg-head-data h1{font-size:46px}}
+/* Deep Teal : panneau pétrole, courbes de niveau menthe, mini-histogramme */
+@TL .sg-head-data{background:linear-gradient(120deg,#0b2328,#0f3a41 70%);color:#fff}
+@TL .sg-head-data::before{inset:0;opacity:.45;background:repeating-radial-gradient(ellipse 120% 80% at 110% 120%,transparent 0 17px,color-mix(in srgb,var(--accent) 30%,transparent) 17px 18px)}
+@TL .sg-head-data::after{right:40px;bottom:0;width:180px;height:70px;opacity:.85;background:linear-gradient(var(--accent),var(--accent)) 0 100%/14px 30% no-repeat,linear-gradient(var(--accent),var(--accent)) 28px 100%/14px 52% no-repeat,linear-gradient(var(--accent),var(--accent)) 56px 100%/14px 40% no-repeat,linear-gradient(var(--accent),var(--accent)) 84px 100%/14px 74% no-repeat,linear-gradient(var(--accent),var(--accent)) 112px 100%/14px 60% no-repeat,linear-gradient(var(--accent-2),var(--accent-2)) 140px 100%/14px 100% no-repeat}
+@TL .sg-head-data h1{color:#fff;font-style:italic}
+@TL .sg-head-data .eyebrow{color:var(--accent)}
+@TL .sg-head-data .muted,@TL .sg-head-data p,@TL .sg-head-data .back,@TL .sg-head-data a:not(.btn){color:#cfe3df}
+/* Neon Pulse : trame technique et courbe lumineuse */
+@NP .sg-head-data{background:#070a22;color:#fff;border-radius:0;clip-path:polygon(0 0,100% 0,100% calc(100% - 24px),calc(100% - 24px) 100%,0 100%)}
+@NP .sg-head-data::before{inset:0;background:linear-gradient(rgba(123,92,255,.16) 1px,transparent 1px) 0 0/100% 26px,linear-gradient(90deg,rgba(123,92,255,.16) 1px,transparent 1px) 0 0/26px 100%;-webkit-mask:linear-gradient(90deg,transparent 20%,#000 70%);mask:linear-gradient(90deg,transparent 20%,#000 70%)}
+@NP .sg-head-data::after{right:0;bottom:0;width:55%;height:100%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 120' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g'%3E%3Cstop offset='0' stop-color='%232fe6ff'/%3E%3Cstop offset='.6' stop-color='%237b5cff'/%3E%3Cstop offset='1' stop-color='%23ff3dbb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0 100C60 96 80 70 120 74s60 18 100-6 50-50 90-44 50-24 90-30' fill='none' stroke='url(%23g)' stroke-width='3'/%3E%3C/svg%3E") no-repeat right 70%/100% 70%;filter:drop-shadow(0 0 6px rgba(47,230,255,.7))}
+@NP .sg-head-data h1{color:#fff}
+@NP .sg-head-data .eyebrow{color:var(--accent)}
+@NP .sg-head-data .muted,@NP .sg-head-data p,@NP .sg-head-data .back,@NP .sg-head-data a:not(.btn){color:#c3c5f0}
+/* Natural Harmony : nappe de sauge, collines douces, brin végétal */
+@NH .sg-head-data{background:linear-gradient(160deg,color-mix(in srgb,var(--sage) 34%,var(--surface)),color-mix(in srgb,var(--sand) 40%,var(--surface)));border-radius:24px 80px 24px 24px}
+@NH .sg-head-data::before{left:0;right:0;bottom:0;height:60%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 120' preserveAspectRatio='none'%3E%3Cpath d='M0 80C120 40 240 40 380 70s280 30 420-20V120H0z' fill='%237f9a4a' fill-opacity='.14'/%3E%3Cpath d='M0 100C160 70 300 80 440 96s260 6 360-26V120H0z' fill='%235e7d3f' fill-opacity='.14'/%3E%3C/svg%3E") no-repeat bottom/100% 100%}
+@NH .sg-head-data::after{right:26px;bottom:-14px;width:110px;height:170px;background:var(--nh-sprig) no-repeat center/contain;opacity:.6}
+@NH .sg-head-data h1{color:var(--hero)}
+/*@dark*/
+@NHD .sg-head-data{background:linear-gradient(160deg,#25301f,#1f261c)}
+@NHD .sg-head-data h1{color:var(--fg)}
+/*@end*/
+
+/* --- Statistiques (Mes sorties, accueil complet) : les chiffres d'abord --- */
+@TL .tiles .tile:first-child{background:var(--id);border-color:var(--id);color:#fff}
+@TL .tiles .tile:first-child b{color:var(--accent)}
+@TL .tiles .tile:first-child small{color:#a9c6c0}
+@NP .tile{border-radius:4px;position:relative;overflow:hidden}
+@NP .tile b{background:var(--neon);-webkit-background-clip:text;background-clip:text;color:transparent}
+@NP .tile::after{content:"";position:absolute;left:0;bottom:0;height:2px;width:40%;background:var(--neon)}
+@NH .tile{border-radius:22px}
+@NH .tiles .tile:first-child{background:color-mix(in srgb,var(--sage) 30%,var(--surface))}
+@NH .tile b{color:var(--hero)}
+/*@dark*/
+@TLD .tiles .tile:first-child{background:color-mix(in srgb,var(--accent) 14%,var(--surface));border-color:color-mix(in srgb,var(--accent) 40%,transparent)}
+@NHD .tile b{color:var(--fg)}
+@NHD .tiles .tile:first-child small{color:var(--fg)}
+/*@end*/
+
+/* --- Offre Plus : le prix comme une affiche --- */
+@TL [data-v="plus"] .price{background:linear-gradient(130deg,var(--id),#0b2328);color:#fff;border:0}
+@TL [data-v="plus"] .price b{color:var(--accent)}
+@TL [data-v="plus"] .price .muted,@TL [data-v="plus"] .price small{color:#b9d3ce}
+@NP [data-v="plus"] .price{background:linear-gradient(120deg,#0d1135,#1a1060);color:#fff;border:0;border-radius:4px;clip-path:polygon(0 0,calc(100% - 22px) 0,100% 22px,100% 100%,0 100%)}
+@NP [data-v="plus"] .price b{background:var(--neon);-webkit-background-clip:text;background-clip:text;color:transparent}
+@NP [data-v="plus"] .price .muted,@NP [data-v="plus"] .price small{color:#c3c5f0}
+@NH [data-v="plus"] .price{background:color-mix(in srgb,var(--sage) 26%,var(--surface));border:0}
+@NH [data-v="plus"] .price b{color:var(--hero);font-weight:500}
+
+/* --- Classements des défis : la ligne du membre ressort dans la couleur de l'univers --- */
+@TL .lb-row.me{background:var(--id);color:var(--accent)}
+@NP .lb-row.me{background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 30%,var(--id)),var(--id));color:#fff;box-shadow:inset 3px 0 0 var(--accent)}
+@NH .lb-row.me{background:color-mix(in srgb,var(--sage) 45%,var(--surface));color:var(--fg);border-radius:999px}
+
+/* --- Formulaires : la clarté d'abord (champs larges, étiquettes nettes, focus visible) --- */
+@X form label{font-weight:600}
+@X input:focus-visible,@X select:focus-visible,@X textarea:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 70%,transparent);outline-offset:1px;border-color:var(--accent)}
+@NH form label{font-weight:500}
+@NP input[type=range],@TL input[type=range],@NH input[type=range]{accent-color:var(--accent)}
+
+/* --- Administration : sobre et dense dans les trois univers --- */
+@X [data-v="admin"] .card{border-radius:var(--rs);box-shadow:none}
+@NP [data-v="admin"] .card{clip-path:none}
+@X [data-v="plus"] .price{padding:20px 24px;border-radius:var(--r);flex-wrap:wrap}
+@NP [data-v="plus"] .price{border-radius:4px}
+/* 9.7 Mobile : la barre « Je participe » flotte au-dessus du contenu, elle reçoit un fond pour rester lisible */
+@media (max-width:959px){
+  @X .sticky-cta{padding:8px 10px;margin:0 -6px;border-radius:calc(var(--r) + 6px);background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:0 10px 28px rgb(0 0 0/.14)}
+}
