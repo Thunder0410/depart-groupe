@@ -29,6 +29,11 @@ une fusion sur `main` publie le site.
 - **Apparence** (`sports/identities.js`) : miniatures des quatre choix, clés `sg-da` et `sg-theme` déjà déclarées dans la page Cookies.
   Les anciennes valeurs `indigo` et `mineral` sont lues `neon` et `nature` sans être réécrites.
   Avant, le sélecteur n'était visible que de l'admin ; il est maintenant visible de tous (c'est une préférence d'affichage).
+- **Pages par rôle** (2e PR, 17/12) : les pages communautaires (Groupes, fiche d'un groupe, RDV habituels, Cyclos, Parrainer, Plus)
+  gardent la photo du sport en tête, voilée aux couleurs de l'univers ; les pages de données (Mes sorties, Défis, Confiance) ont un
+  en-tête dessiné à la place (Deep Teal : courbes de niveau et barres ; Neon Pulse : grille et courbe lumineuse ; Natural Harmony :
+  vagues et brin). Tuiles de chiffres, classements (ma ligne en évidence), affiche du prix Plus, champs de formulaire au focus et
+  admin sobre sont repris dans chaque univers. Sur téléphone, la barre « Je participe » a un fond pour rester lisible.
 
 ## Logo (à valider)
 
@@ -58,17 +63,21 @@ Voir `docs/conformite/tests.md` (17/12/2026) : conformité, RLS, légal/sécurit
 scénarios Playwright rejoués avec chacun des quatre univers par défaut. Captures : dossier `refonte-3-identites/` des fichiers du projet
 (1920, 1440, 768, 390 px, clair et sombre).
 
+Accessibilité (2e PR) : contraste du texte ≥ 4,5:1 sur 5 écrans × 3 univers × clair/sombre (Natural Harmony corrigé),
+contour de focus visible sur les 58 premiers arrêts au clavier de chaque univers, animations coupées si « mouvement réduit ».
+
 Non testé : un vrai iPhone/Android (seulement l'émulation 390 px), Safari, les lecteurs d'écran.
 
 ## Limites connues
 
-- Les pages secondaires (formulaires, admin, Plus, défis) reprennent les composants des univers (cartes, boutons, champs, en-têtes photo)
-  sans composition propre à chacune : à approfondir page par page après le choix de l'univers.
+- Les formulaires et l'admin gardent volontairement leur disposition (clarté, contenu inchangé) ; seule l'apparence suit l'univers.
+- Favicon et icônes d'appli : prêts dans `design/brand/`, pas encore branchés tant que le logo n'est pas validé.
+- Photos : seule la photo vélo existe par univers ; les autres sports reprennent `assets/hero-<sport>.jpg` puis l'illustration.
 - Le dossier `design/` est publié avec le site par GitHub Pages (adresse `/design/…`).
 
 ## Revenir en arrière
 
-- Rien n'est fusionné tant que la PR est ouverte : fermer la PR suffit.
+- La première PR (55) a été fusionnée par Martin le 17/12 à 11 h 44 ; la suite est dans une 2e PR : la fermer suffit pour l'écarter.
 - Après fusion : `git revert <commit de fusion>`, ou `?da=orig` / Apparence → « Avant » pour retrouver l'ancien affichage.
 - Sauvegarde complète d'avant : `sauvegardes/sportsgroup-2026-12-17-avant-refonte-3-identites.zip` (fichiers du projet),
   et le commit `1dfce16` de `main`.
