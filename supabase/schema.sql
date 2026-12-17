@@ -1488,6 +1488,10 @@ begin
    where public.sg_ride_end(r) < now() - interval '30 days' and (rdv <> '' or adr <> '' or lat is not null);
   get diagnostics n_loc = row_count;
   delete from public.ride_invites i using public.rides r where r.id = i.ride_id and public.sg_ride_end(r) < now() - interval '30 days';
+  -- liens d'invitation à un groupe (16/12/2026) : 30 jours après la fin de la sortie (la table peut ne pas encore exister)
+  if to_regclass('public.ride_links') is not null then
+    execute $q$delete from public.ride_links k using public.rides r where r.id = k.ride_id and public.sg_ride_end(r) < now() - interval '30 days'$q$;
+  end if;
   get diagnostics n_inv = row_count;
   delete from public.ride_maybe x using public.rides r where r.id = x.ride_id and public.sg_ride_end(r) < now() - interval '30 days';
   -- padel : « ajouté par » (ami qui t'a inscrit) effacé 30 jours après la partie, comme les invitations (08/12/2026)
@@ -1521,9 +1525,10 @@ begin
   delete from public.push_subs where last_seen < now() - interval '6 months';
   -- double authentification commencée mais jamais confirmée : effacée après 1 jour (le secret part avec)
   delete from auth.mfa_factors where status::text = 'unverified' and created_at < now() - interval '1 day';
-  -- comptes sans connexion depuis 3 ans (la photo éventuelle est à effacer du stockage par l'équipe)
+  -- comptes sans connexion ni visite depuis 3 ans (la photo éventuelle est à effacer du stockage par l'équipe) ;
+  -- la visite (member_activity, 16/12/2026) compte aussi : un membre resté connecté n'est pas un compte inactif
   if exists (select 1 from information_schema.columns where table_schema = 'auth' and table_name = 'users' and column_name = 'last_sign_in_at') then
-    execute $q$delete from auth.users u where coalesce(u.last_sign_in_at, u.created_at) < now() - interval '3 years'
+    execute $q$delete from auth.users u where greatest(coalesce(u.last_sign_in_at, u.created_at), coalesce(public.sg_last_activity(u.id), '-infinity'::timestamptz)) < now() - interval '3 years'
                and not coalesce((select is_admin from public.profiles p where p.id = u.id), false)$q$;
     get diagnostics n_acc = row_count;
   end if;
@@ -3421,3 +3426,245 @@ begin
     raise exception 'Trop de signalements aujourd''hui' using errcode = 'check_violation'; end if;
   return new;
 end $$;
+
+-- ---------- Relance par e-mail des comptes endormis (16/12/2026) ----------
+-- Demande de Martin : relancer les membres qui ne passent plus. Au plus deux e-mails par période d'absence :
+--   1. après 3 semaines sans visite (entre le 21e et le 59e jour) ;
+--   2. après 2 mois sans visite (entre le 60e et le 89e jour), seulement si le 1er est parti pendant cette absence.
+-- Après 90 jours, plus rien : on ne relance jamais jusqu'à la purge des comptes inactifs (3 ans, sg_purge).
+-- Une visite remet le compteur à zéro. Base légale : article 13.2 de la directive ePrivacy (art. XII.13 CDE et
+-- arrêté royal du 4 avril 2003) : membre inscrit, service semblable, case « M'écrire si je ne passe plus » montrée
+-- et décochable à l'inscription et dans Mon profil (réglage mailBack), lien de désinscription en un clic dans chaque
+-- e-mail (sans connexion). Un membre inscrit avant ce réglage n'en reçoit pas tant qu'il ne l'a pas coché lui-même.
+-- Pas de relance non plus si le membre a refusé les relances du jeudi (notifNudge = 0), si son compte est en pause,
+-- si son e-mail n'est pas confirmé ou s'il a déjà une sortie prévue.
+-- Envoi : fonction Edge « mail-nudge » (SMTP OVH), appelée toutes les heures par pg_cron (sg_mail_due / sg_mail_done).
+create table if not exists public.member_activity (
+  user_id    uuid primary key references public.profiles on delete cascade,
+  last_visit date not null default public.sg_today(),          -- dernier jour où le membre a ouvert le site connecté
+  stop_token text not null unique default (md5(gen_random_uuid()::text) || md5(gen_random_uuid()::text)),  -- lien « ne plus m'écrire »
+  mail1_at   timestamptz,                                       -- dernière relance « 3 semaines »
+  mail2_at   timestamptz                                        -- dernière relance « 2 mois »
+);
+alter table public.member_activity enable row level security;
+revoke all on public.member_activity from anon, authenticated;
+-- Le membre voit ses dates (droit d'accès) ; jamais le jeton, qui ne sert qu'au lien de l'e-mail
+drop policy if exists "activité : soi" on public.member_activity;
+create policy "activité : soi" on public.member_activity for select to authenticated using (user_id = auth.uid() and public.sg_aal_ok());
+grant select (user_id, last_visit, mail1_at, mail2_at) on public.member_activity to authenticated;
+
+-- Visite du jour : appelée au chargement du site par un membre connecté (au plus une écriture par jour)
+create or replace function public.sg_seen() returns date
+language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is null then raise exception 'Non connecté' using errcode = 'insufficient_privilege'; end if;
+  if not exists (select 1 from public.profiles where id = auth.uid()) then return null; end if;
+  insert into public.member_activity as a (user_id, last_visit) values (auth.uid(), public.sg_today())
+  on conflict (user_id) do update set last_visit = excluded.last_visit where a.last_visit < excluded.last_visit;
+  return public.sg_today();
+end $$;
+revoke all on function public.sg_seen() from public, anon;
+grant execute on function public.sg_seen() to authenticated;
+
+-- « Ne plus m'écrire » depuis l'e-mail, sans se connecter : le jeton secret (64 caractères) suffit, et ne fait que couper
+create or replace function public.sg_mail_stop(p_token text) returns boolean
+language plpgsql security definer set search_path = public as $$
+declare v uuid;
+begin
+  if coalesce(p_token, '') !~ '^[0-9a-f]{64}$' then return false; end if;
+  select user_id into v from public.member_activity where stop_token = p_token;
+  if v is null then return false; end if;
+  update public.private_profiles set settings = jsonb_set(coalesce(settings, '{}'::jsonb), '{mailBack}', 'false'::jsonb) where id = v;
+  return true;
+end $$;
+revoke all on function public.sg_mail_stop(text) from public;
+grant execute on function public.sg_mail_stop(text) to anon, authenticated;
+
+-- Qui relancer maintenant (appelée par la fonction d'envoi avec la clé serveur, jamais par un membre).
+-- Rien n'est marqué ici : sg_mail_done marque seulement les e-mails réellement partis. p_now : pour les tests.
+create or replace function public.sg_mail_due(p_now timestamptz default null, p_limit int default 40)
+returns table (user_id uuid, email text, lang text, step int, sport text, token text, n_groups int, n_rdv int)
+language plpgsql security definer set search_path = public as $$
+declare
+  v_now timestamptz := coalesce(p_now, now());
+  v_today date := (coalesce(p_now, now()) at time zone 'Europe/Brussels')::date;
+  v_hm time := (coalesce(p_now, now()) at time zone 'Europe/Brussels')::time;
+begin
+  if auth.uid() is not null or coalesce(auth.jwt()->>'role', '') in ('anon', 'authenticated') then
+    raise exception 'Réservé au serveur' using errcode = 'insufficient_privilege';
+  end if;
+  if p_now is not null and p_now <> now() and current_setting('sg.push_test', true) is distinct from 'on' then
+    raise exception 'p_now réservé aux tests' using errcode = 'insufficient_privilege';
+  end if;
+  -- en journée seulement (9 h - 19 h, heure de Bruxelles), jamais le dimanche
+  if v_hm not between time '09:00' and time '19:00' or extract(isodow from v_today) = 7 then return; end if;
+  return query
+  with c as (
+    select a.user_id, u.email::text as email, p.lang, a.stop_token,
+           case when 'velo' = any(p.sports) then 'velo' when 'padel' = any(p.sports) then 'padel' else coalesce(p.sports[1], 'velo') end as sport,
+           case
+             when a.last_visit <= v_today - 60 and a.last_visit > v_today - 90
+                  and a.mail1_at is not null and (a.mail1_at at time zone 'Europe/Brussels')::date > a.last_visit
+                  and (a.mail2_at is null or (a.mail2_at at time zone 'Europe/Brussels')::date <= a.last_visit) then 2
+             when a.last_visit <= v_today - 21 and a.last_visit > v_today - 60
+                  and (a.mail1_at is null or (a.mail1_at at time zone 'Europe/Brussels')::date <= a.last_visit) then 1
+           end as step
+      from public.member_activity a
+      join public.profiles p on p.id = a.user_id
+      join public.private_profiles pp on pp.id = a.user_id
+      join auth.users u on u.id = a.user_id
+     where coalesce(pp.settings->>'mailBack', 'false') = 'true'
+       and coalesce(pp.settings->>'notifNudge', '1') <> '0'
+       and u.email_confirmed_at is not null and coalesce(u.email, '') <> ''
+       and not exists (select 1 from public.account_holds h where h.user_id = a.user_id and (h.until is null or h.until > v_now))
+       and not exists (select 1 from public.demo_users d where d.id = a.user_id)
+       and not exists (select 1 from public.ride_members m join public.rides r on r.id = m.ride_id
+                        where m.user_id = a.user_id and not r.cancelled and r.jour >= v_today)
+       and not exists (select 1 from public.rdv_responses x where x.user_id = a.user_id and x.resp in ('yes', 'maybe') and x.jour >= v_today)
+  )
+  select c.user_id, c.email, c.lang, c.step, c.sport, c.stop_token,
+         (select count(*)::int from public.rides r where r.sport = c.sport and not r.cancelled and coalesce(r.vis, 0) = 0
+             and r.jour between v_today and v_today + 7),
+         (select count(*)::int from public.rdv_spots s where s.sport = c.sport)
+    from c where c.step is not null
+   order by c.step desc, c.user_id
+   limit greatest(1, least(coalesce(p_limit, 40), 100));
+end $$;
+
+-- Compte rendu : les relances réellement envoyées
+create or replace function public.sg_mail_done(p_users uuid[], p_steps int[]) returns int
+language plpgsql security definer set search_path = public as $$
+declare n int := 0; i int;
+begin
+  if auth.uid() is not null or coalesce(auth.jwt()->>'role', '') in ('anon', 'authenticated') then
+    raise exception 'Réservé au serveur' using errcode = 'insufficient_privilege';
+  end if;
+  for i in 1 .. coalesce(array_length(p_users, 1), 0) loop
+    if p_steps[i] = 1 then update public.member_activity set mail1_at = now() where user_id = p_users[i];
+    elsif p_steps[i] = 2 then update public.member_activity set mail2_at = now() where user_id = p_users[i]; end if;
+    n := n + 1;
+  end loop;
+  return n;
+end $$;
+revoke all on function public.sg_mail_due(timestamptz, int), public.sg_mail_done(uuid[], int[]) from public, anon, authenticated;
+do $$ begin
+  if exists (select 1 from pg_roles where rolname = 'service_role') then
+    grant execute on function public.sg_mail_due(timestamptz, int), public.sg_mail_done(uuid[], int[]), public.sg_mail_stop(text) to service_role;
+  end if;
+end $$;
+
+-- Purge : un compte reste « actif » tant que le membre visite le site, même sans se reconnecter (session gardée) ;
+-- la règle des 3 ans de sg_purge compte donc aussi la dernière visite (sg_last_activity).
+create or replace function public.sg_last_activity(p uuid) returns timestamptz
+language sql stable security definer set search_path = public as $$
+  select (a.last_visit::timestamp at time zone 'Europe/Brussels') from public.member_activity a where a.user_id = p $$;
+revoke all on function public.sg_last_activity(uuid) from public, anon, authenticated;
+
+-- Relances : une fois par heure. Il faut pg_net et deux secrets dans le coffre (Vault) : l'adresse de la fonction
+-- (« sg_mail_url ») et le mot de passe partagé (« sg_mail_cron ») : voir supabase/LISEZMOI.md.
+do $$ begin
+  if exists (select 1 from pg_extension where extname = 'pg_cron') and exists (select 1 from pg_extension where extname = 'pg_net')
+     and exists (select 1 from pg_namespace where nspname = 'vault')
+     and (select count(*) from vault.decrypted_secrets where name in ('sg_mail_url', 'sg_mail_cron')) = 2 then
+    perform cron.schedule('sg-mail-nudge', '7 * * * *', $job$
+      select net.http_post(
+        url := (select decrypted_secret from vault.decrypted_secrets where name = 'sg_mail_url'),
+        headers := jsonb_build_object('Content-Type', 'application/json',
+                                      'x-sg-cron', (select decrypted_secret from vault.decrypted_secrets where name = 'sg_mail_cron')),
+        body := '{}'::jsonb, timeout_milliseconds := 60000)
+    $job$);
+  else
+    raise notice 'Relances par e-mail : envoi pas encore programmé (pg_net et les secrets sg_mail_url / sg_mail_cron du Vault, voir supabase/LISEZMOI.md).';
+  end if;
+exception when others then
+  raise notice 'Relances par e-mail : envoi pas programmé (%).', sqlerrm;
+end $$;
+
+-- ---------- Inviter quelqu'un dans un groupe précis par un lien (16/12/2026) ----------
+-- Demande de Martin : un participant partage un lien (WhatsApp, SMS…) vers SA sortie. La personne qui l'ouvre :
+--   * sans compte : voit un aperçu (sport, nom du groupe, jour, heure, commune, nombre de places, prénom de qui l'invite),
+--     jamais le nom des participants, et une courte présentation du site ; elle crée son compte ou se connecte ;
+--   * connectée : est ajoutée au groupe (c'est elle qui a ouvert le lien), puis voit tout de suite un récapitulatif
+--     (type de sortie, groupe, jour, heure, lieu, participants) avec le bouton « Sortez-moi du groupe ».
+-- Refusé sans rien dire de plus si : sortie annulée, déjà partie, complète, ou si l'invité et un participant s'évitent.
+-- Le lien vaut jusqu'au départ ; il est effacé avec la sortie (et 30 jours après sa fin, sg_purge).
+create table if not exists public.ride_links (
+  token      text primary key check (token ~ '^[0-9a-f]{32}$'),
+  ride_id    uuid not null references public.rides on delete cascade,
+  inviter    uuid not null references public.profiles on delete cascade,
+  created_at timestamptz not null default now(),
+  unique (ride_id, inviter)
+);
+alter table public.ride_links enable row level security;
+revoke all on public.ride_links from anon, authenticated;   -- tout passe par les fonctions ci-dessous
+
+-- Mon lien pour cette sortie (créé une fois, puis toujours le même). Réservé aux participants, avant le départ.
+create or replace function public.sg_ride_link(p_ride uuid) returns text
+language plpgsql security definer set search_path = public as $$
+declare r public.rides; t text;
+begin
+  if auth.uid() is null or not public.sg_aal_ok() then raise exception 'Connexion requise' using errcode = 'insufficient_privilege'; end if;
+  select * into r from public.rides where id = p_ride;
+  if r.id is null or not exists (select 1 from public.ride_members m where m.ride_id = p_ride and m.user_id = auth.uid()) then
+    raise exception 'Réservé aux participants' using errcode = 'insufficient_privilege'; end if;
+  if r.cancelled or (r.jour + r.heure) at time zone 'Europe/Brussels' < now() then
+    raise exception 'Sortie terminée ou annulée' using errcode = 'check_violation'; end if;
+  select token into t from public.ride_links where ride_id = p_ride and inviter = auth.uid();
+  if t is null then
+    t := md5(gen_random_uuid()::text);
+    insert into public.ride_links (token, ride_id, inviter) values (t, p_ride, auth.uid());
+  end if;
+  return t;
+end $$;
+
+-- Aperçu d'un lien, même sans compte : jamais le nom des participants
+create or replace function public.sg_ride_link_info(p_token text) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare l public.ride_links; r public.rides; n int; who text; code text;
+begin
+  if coalesce(p_token, '') !~ '^[0-9a-f]{32}$' then return null; end if;
+  select * into l from public.ride_links where token = p_token;
+  if l.token is null then return null; end if;
+  select * into r from public.rides where id = l.ride_id;
+  select count(*) into n from public.ride_members where ride_id = r.id;
+  select p.prenom || case when coalesce(p.initiale, '') <> '' then ' ' || p.initiale else '' end, p.ref_code into who, code
+    from public.profiles p where p.id = l.inviter;
+  return jsonb_build_object('ride', r.id, 'sport', r.sport, 'nom', r.nom, 'jour', r.jour, 'heure', to_char(r.heure, 'HH24:MI'),
+    'lieu', r.lieu, 'n', n, 'max', r.max, 'by', who, 'ref', code,
+    'state', case when r.cancelled then 'cancelled' when (r.jour + r.heure) at time zone 'Europe/Brussels' < now() then 'started'
+                  when n >= r.max then 'full' else 'open' end);
+end $$;
+
+-- Ouvrir le lien en étant connecté : la personne est ajoutée au groupe (ou y était déjà)
+create or replace function public.sg_ride_link_join(p_token text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare me uuid := auth.uid(); l public.ride_links; r public.rides; n int;
+begin
+  if me is null or not public.sg_aal_ok() then raise exception 'Connexion requise' using errcode = 'insufficient_privilege'; end if;
+  if coalesce(p_token, '') !~ '^[0-9a-f]{32}$' then return jsonb_build_object('state', 'invalid'); end if;
+  select * into l from public.ride_links where token = p_token;
+  if l.token is null then return jsonb_build_object('state', 'invalid'); end if;
+  select * into r from public.rides where id = l.ride_id for update;
+  if exists (select 1 from public.ride_members where ride_id = r.id and user_id = me) then
+    return jsonb_build_object('state', 'already', 'ride', r.id, 'sport', r.sport); end if;
+  if r.cancelled then return jsonb_build_object('state', 'cancelled', 'sport', r.sport); end if;
+  if (r.jour + r.heure) at time zone 'Europe/Brussels' < now() then return jsonb_build_object('state', 'started', 'sport', r.sport); end if;
+  select count(*) into n from public.ride_members where ride_id = r.id;
+  if n >= r.max then return jsonb_build_object('state', 'full', 'sport', r.sport); end if;
+  -- personne qui s'évite (dans un sens ou dans l'autre) entre l'invité et un participant : refus, sans dire qui
+  if exists (select 1 from public.lists x join public.ride_members m on m.ride_id = r.id
+              where x.kind = 'block' and ((x.owner = me and x.target = m.user_id) or (x.owner = m.user_id and x.target = me)))
+     or exists (select 1 from public.account_holds h where h.user_id = me and (h.until is null or h.until > now())) then
+    return jsonb_build_object('state', 'refused', 'sport', r.sport); end if;
+  -- sortie sur invitation : le lien d'un participant vaut invitation
+  if r.vis = 1 then
+    insert into public.ride_invites (ride_id, user_id) values (r.id, me) on conflict (ride_id, user_id) do update set declined = false;
+  end if;
+  perform set_config('sg.add_friend', '1', true);   -- « ajouté par » = la personne qui a partagé le lien
+  insert into public.ride_members (ride_id, user_id, added_by) values (r.id, me, l.inviter);
+  perform set_config('sg.add_friend', '', true);
+  return jsonb_build_object('state', 'joined', 'ride', r.id, 'sport', r.sport);
+end $$;
+revoke all on function public.sg_ride_link(uuid), public.sg_ride_link_info(text), public.sg_ride_link_join(text) from public;
+grant execute on function public.sg_ride_link(uuid), public.sg_ride_link_join(text) to authenticated;
+grant execute on function public.sg_ride_link_info(text) to anon, authenticated;

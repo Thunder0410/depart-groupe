@@ -231,3 +231,22 @@ html[data-sport="padel"] .wx,html[data-sport="padel"] .chip:has(>.wx:only-child)
 .sg-ch-acts .btn{width:100%;text-align:center}
 .sg-ch-go{background:transparent;border:2px solid var(--warn,#c2410c);color:var(--warn,#c2410c);font-weight:700}
 .rsvp button.sg-rsvp-full{border-color:var(--warn,#c2410c);color:var(--warn,#c2410c);font-weight:700}
+
+/* « Inviter des amis » (sports/inviter.js) */
+.sg-inv .sg-inv-row { gap: 10px; flex-wrap: wrap; }
+.sg-inv .sg-inv-priv { margin: 0; }
+.sg-inv .sg-inv-manual { display: grid; gap: 6px; font-size: 13.5px; }
+.sg-inv .sg-inv-url { width: 100%; box-sizing: border-box; font: inherit; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line, #ccd); }
+
+/* Invitation à un groupe précis (sports/lien-groupe.js) */
+.sg-gl-gate { text-align: left; margin: 14px 0; padding: 14px 16px; border-radius: 14px; background: #e6f6ee; color: #10302a; border: 1px solid rgba(0,0,0,.06); }
+.sg-gl-gate * { color: inherit; }
+.sg-gl-gate p { margin: 0 0 8px; }
+.sg-gl-gate .sg-gl-by { font-weight: 700; }
+.sg-gl-gate .sg-gl-st { color: #9a3412; font-weight: 600; }
+.sg-gl-gate .sg-gl-next { font-size: 14px; }
+.sg-gl-gate .sg-gl-about { font-size: 14px; }
+.sg-gl-gate .sg-gl-about summary { cursor: pointer; font-weight: 600; }
+.sg-gl-gate .sg-gl-about ul { margin: 6px 0 0; padding-left: 18px; }
+.sg-gl-recap { display: grid; gap: 6px; margin: 10px 0 16px; }
+.sg-gl-recap .kv b { text-align: right; }
