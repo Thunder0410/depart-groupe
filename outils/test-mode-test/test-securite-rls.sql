@@ -1362,4 +1362,104 @@ do $$ begin
   exception when insufficient_privilege then raise notice 'OK 25d : visiteur anonyme refusé'; end;
 end $$;
 reset role;
+-- ---------- 26. Relance par e-mail des comptes endormis (16/12/2026) : jeton secret, envoi réservé au serveur ----------
+reset role;
+select set_config('request.jwt.claims','',true);
+set local role authenticated;
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000002',true);
+do $$ begin
+  perform public.sg_seen();
+  if (select count(*) from public.member_activity) <> 1 then raise exception 'FAILLE 26a : le membre ne voit pas sa visite'; end if;
+  begin
+    perform stop_token from public.member_activity;
+    raise exception 'FAILLE 26b : jeton de désinscription lisible depuis le site';
+  exception when insufficient_privilege then null; end;
+  begin
+    insert into public.member_activity(user_id,last_visit) values ('a0000000-0000-0000-0000-000000000003', public.sg_today() - 30);
+    raise exception 'FAILLE 26c : visite écrite directement (pour un autre membre)';
+  exception when insufficient_privilege then null; end;
+  begin
+    update public.member_activity set last_visit = public.sg_today() - 30, mail1_at = null;
+    raise exception 'FAILLE 26d : visite ou relance réécrite par le membre';
+  exception when insufficient_privilege then null; end;
+  begin
+    perform public.sg_mail_due();
+    raise exception 'FAILLE 26e : un membre lit les adresses à relancer';
+  exception when insufficient_privilege then null; end;
+  begin
+    perform public.sg_mail_done(array['a0000000-0000-0000-0000-000000000003'::uuid], array[1]);
+    raise exception 'FAILLE 26f : un membre marque des relances';
+  exception when insufficient_privilege then null; end;
+  begin
+    perform public.sg_last_activity('a0000000-0000-0000-0000-000000000003');
+    raise exception 'FAILLE 26h : activité d''un autre membre lisible';
+  exception when insufficient_privilege then null; end;
+  raise notice 'OK 26a : visite notée par sg_seen seulement, jeton illisible, envoi réservé au serveur';
+end $$;
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000003',true);
+do $$ begin
+  if exists (select 1 from public.member_activity where user_id <> 'a0000000-0000-0000-0000-000000000003') then raise exception 'FAILLE 26i : visite d''un autre membre visible'; end if;
+  raise notice 'OK 26b : visites des autres invisibles';
+end $$;
+reset role;
+set local role anon;
+do $$ begin
+  begin
+    perform public.sg_seen();
+    raise exception 'FAILLE 26j : visite notée sans compte';
+  exception when insufficient_privilege then null; end;
+  if public.sg_mail_stop(repeat('a', 64)) then raise exception 'FAILLE 26k : jeton inventé accepté'; end if;
+  begin
+    perform 1 from public.member_activity;
+    raise exception 'FAILLE 26l : table lisible sans compte';
+  exception when insufficient_privilege then null; end;
+  raise notice 'OK 26c : visiteur anonyme : ni visite, ni lecture, ni jeton inventé';
+end $$;
+reset role;
+-- ---------- 27. Lien d'invitation à un groupe (16/12/2026) : lien réservé aux participants, table illisible, aperçu anonyme sans noms ----------
+insert into auth.users(id,email,raw_user_meta_data,last_sign_in_at) values
+ ('e7000000-0000-0000-0000-000000000001','r27-chef@t.be','{"prenom":"Chef"}', now()),
+ ('e7000000-0000-0000-0000-000000000002','r27-autre@t.be','{"prenom":"Autre"}', now());
+select set_config('request.jwt.claim.sub','e7000000-0000-0000-0000-000000000001',true);
+insert into public.rides(id,sport,leader,nom,lieu,rdv,jour,heure,duree,allure,max,vis) values
+ ('e7100000-0000-0000-0000-000000000001','velo','e7000000-0000-0000-0000-000000000001','Boucle 27','tournai','Grand-Place',public.sg_today()+2,'09:00',2,26,6,0);
+select set_config('request.jwt.claim.sub','',true);
+create temp table t27 (t text);
+grant select, insert on t27 to anon, authenticated;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','e7000000-0000-0000-0000-000000000002',true);
+do $$ begin
+  begin
+    perform public.sg_ride_link('e7100000-0000-0000-0000-000000000001');
+    raise exception 'FAILLE 27a : lien créé par quelqu''un qui n''est pas dans le groupe';
+  exception when insufficient_privilege then null; end;
+  begin
+    insert into public.ride_links(token,ride_id,inviter) values (md5('x'),'e7100000-0000-0000-0000-000000000001','e7000000-0000-0000-0000-000000000001');
+    raise exception 'FAILLE 27b : lien fabriqué au nom d''un autre';
+  exception when insufficient_privilege then null; end;
+  raise notice 'OK 27a : pas de lien sans être dans le groupe, ni au nom d''un autre';
+end $$;
+select set_config('request.jwt.claim.sub','e7000000-0000-0000-0000-000000000001',true);
+do $$ begin
+  insert into t27 values (public.sg_ride_link('e7100000-0000-0000-0000-000000000001'));
+  begin
+    perform token from public.ride_links;
+    raise exception 'FAILLE 27c : liens lisibles directement';
+  exception when insufficient_privilege then null; end;
+  raise notice 'OK 27b : le participant obtient son lien ; table des liens illisible';
+end $$;
+reset role;
+set local role anon;
+do $$
+declare j jsonb := public.sg_ride_link_info((select t from t27));
+begin
+  if j->>'state' <> 'open' or j::text ~* 'Grand-Place|membres|r27-' then raise exception 'FAILLE 27d : aperçu anonyme qui dévoile le lieu exact, des participants ou une adresse : %', j; end if;
+  if public.sg_ride_link_info(md5('invente')) is not null then raise exception 'FAILLE 27e : lien inventé accepté'; end if;
+  begin
+    perform public.sg_ride_link_join((select t from t27));
+    raise exception 'FAILLE 27f : ajout au groupe sans compte';
+  exception when insufficient_privilege then null; end;
+  raise notice 'OK 27c : visiteur anonyme : aperçu sans lieu exact ni noms, pas d''ajout sans compte';
+end $$;
+reset role;
 rollback;

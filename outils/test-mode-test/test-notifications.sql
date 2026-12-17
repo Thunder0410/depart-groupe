@@ -234,7 +234,10 @@ do $$ declare T timestamptz := (select t from t2); n int; begin
   -- 12d. sortie annulée par l'équipe : Tom est prévenu, pas Lea
   update public.rides set cancelled = true where id = 'd0000000-0000-0000-0000-000000000004';
   if (select cancelled_at from public.rides where id = 'd0000000-0000-0000-0000-000000000004') is null then raise exception 'ERREUR 12i : heure d''annulation absente'; end if;
+  -- l'heure d'annulation est placée sur l'horloge du test (le déclencheur garde sinon l'heure réelle)
+  set local session_replication_role = replica;
   update public.rides set cancelled_at = T + interval '30 minutes' where id = 'd0000000-0000-0000-0000-000000000004';
+  set local session_replication_role = origin;
   perform pg_temp.due(T + interval '35 minutes');
   if not exists (select 1 from t_out where uid = 'c0000000-0000-0000-0000-000000000007' and tag = 'x:d0000000-0000-0000-0000-000000000004'
                   and p->>'t' = '❌ Annulation : Boucle du soir' and p->>'u' = '/#accueil') then raise exception 'ERREUR 12j : annulation pas annoncée %', (select json_agg(t_out) from t_out); end if;
