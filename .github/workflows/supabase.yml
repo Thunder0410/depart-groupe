@@ -58,18 +58,29 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: supabase/setup-cli@v1
-        with:
-          version: latest
-      - name: Déployer push-send et mail-nudge
+      - name: Jeton présent ?
+        id: jeton
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
         run: |
           if [ -z "$SUPABASE_ACCESS_TOKEN" ]; then
             echo "::warning::Secret SUPABASE_ACCESS_TOKEN absent : fonctions non déployées (voir supabase/LISEZMOI.md)."
-            exit 0
+            echo "ok=0" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=1" >> "$GITHUB_OUTPUT"
           fi
+      - uses: actions/checkout@v4
+        if: steps.jeton.outputs.ok == '1'
+      # Version fixée : « latest » interroge l'API GitHub sans jeton et tombe sur sa limite de requêtes.
+      - uses: supabase/setup-cli@v1
+        if: steps.jeton.outputs.ok == '1'
+        with:
+          version: 3.6.0
+      - name: Déployer push-send et mail-nudge
+        if: steps.jeton.outputs.ok == '1'
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
           for f in supabase/functions/*/; do
             name=$(basename "$f")
             echo "Déploiement de $name"
