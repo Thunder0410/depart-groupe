@@ -108,6 +108,7 @@ def build(src, sport, mode, depth):
     head = f'<meta name="theme-color" content="{theme}">\n<meta name="application-name" content="{BRAND} {TAGS[sport]}">\n'
     if mode == "pages":
         head += (f'<link rel="manifest" href="manifest.webmanifest">\n'
+                 f'<link rel="icon" type="image/svg+xml" href="{up}assets/icons/sportsgroup.svg">\n'
                  f'<link rel="icon" type="image/png" sizes="32x32" href="{up}assets/icons/{sport}-32.png">\n'
                  f'<link rel="icon" type="image/png" sizes="192x192" href="{up}assets/icons/{sport}-192.png">\n'
                  f'<link rel="apple-touch-icon" href="{up}assets/icons/{sport}-apple-180.png">\n'
@@ -115,7 +116,7 @@ def build(src, sport, mode, depth):
                  f'<meta name="apple-mobile-web-app-title" content="{BRAND} {TAGS[sport]}">\n'
                  f'<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">\n')
     else:
-        head += f'<link rel="icon" href="{data_uri(HERE / "brand" / f"emblem-{sport}.svg")}">\n'
+        head += f'<link rel="icon" href="{data_uri(HERE.parent / "assets" / "icons" / "sportsgroup.svg")}">\n'  # logo validé le 17/12/2026
     # Identité visuelle : fixée avant le premier affichage (pas de clignotement)
     if DA_SWITCH:
         head += ('<script>(function(){var d="' + DA_DEFAULT + '",k=["teal","neon","nature","orig"],o={indigo:"neon",mineral:"nature"};try{var q=new URLSearchParams(location.search).get("da");q=o[q]||q;'
