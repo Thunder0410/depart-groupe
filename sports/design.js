@@ -1,9 +1,9 @@
 /* ===== Mise en page des identités visuelles (injectée par sports/build.py après les autres couches) =====
-   S'applique seulement quand <html data-da> vaut teal, indigo ou mineral (pas pour « orig »).
+   S'applique seulement quand <html data-da> vaut teal, neon ou nature (pas pour « orig »).
    Ne touche ni aux données ni aux fonctions : après chaque affichage, réorganise la présentation
    (navigation latérale, accueil en tableau de bord, rangée des sports, en-têtes photo) et ajoute des repères
    construits avec les données existantes (saison, compagnons de route). */
-var SG_DA_ON = function(){ var d = document.documentElement.getAttribute("data-da"); return d === "teal" || d === "indigo" || d === "mineral"; };
+var SG_DA_ON = function(){ var d = document.documentElement.getAttribute("data-da"); return d === "teal" || d === "neon" || d === "nature"; };
 var SG_TXT = {
   fr:{groups:"Groupes", trust:"Confiance", rdv:"RDV habituels", plus:"Plus", invite:"Parrainer", reviews:"Avis", stats:"Statistiques", week:"Ma semaine",
       see:"Voir tout", sports:"Disciplines", hours:"heures", goStats:"Voir mes statistiques", community:"Ta communauté", start:"Lancer mon groupe", find:"Trouver mon groupe", menu:"Menu"},
@@ -155,6 +155,29 @@ function SG_PAGE(view, key){
   if (SG_PHOTO_PAGES[key]) head.classList.add("sg-head-ph");
 }
 
+/* Accueil du test entre amis (sports/accueil.js) : le texte de la photo est regroupé dans un bloc et, quand le membre a des
+   sorties prévues, un panneau « Prochaine sortie » reprend la première de la liste affichée juste en dessous (mêmes données,
+   aucun calcul nouveau). Un clic sur le panneau fait exactement le clic de la carte d'origine. */
+var SG_NEXT_TX = {fr:{next:"Prochaine sortie", n:function(n){ return n + (n > 1 ? " prévues" : " prévue"); }},
+  nl:{next:"Volgende rit", n:function(n){ return n + " gepland"; }}, en:{next:"Next outing", n:function(n){ return n + " planned"; }},
+  de:{next:"Nächste Ausfahrt", n:function(n){ return n + " geplant"; }}};
+function SG_HQ_DECOR(view){
+  var hero = view.querySelector(":scope > .hero.sg-hq-hero"); if (!hero || hero.querySelector(".sg-hq-in")) return;
+  var inner = document.createElement("div"); inner.className = "sg-hq-in";
+  [].slice.call(hero.children).forEach(function(c){ inner.appendChild(c); });
+  hero.appendChild(inner);
+  var items = view.querySelectorAll("#sg-hq-plan .sg-hq-item"), first = items[0] && items[0].querySelector(".card.ride");
+  if (!first) return;
+  var L = SG_NEXT_TX[LANG] || SG_NEXT_TX.fr, tm = first.querySelector(".time"), h3 = first.querySelector(".meta h3"), sub = first.querySelector(".meta p.muted");
+  var b = document.createElement("button"); b.type = "button"; b.className = "sg-next";
+  b.innerHTML = '<span class="sg-next-h"><span>' + esc(L.next) + '</span><b class="num">' + esc(L.n(items.length)) + "</b></span>" +
+    '<span class="sg-next-t"><span class="sg-next-d">' + (tm ? '<b class="num">' + esc((tm.querySelector("b") || tm).textContent) + "</b><small>" + esc((tm.querySelector("small") || {textContent:""}).textContent) + "</small>" : "") + "</span>" +
+    '<span class="sg-next-n"><b>' + esc(h3 ? h3.textContent : "") + "</b><small>" + esc(sub ? sub.textContent : "") + "</small></span>" +
+    '<span class="sg-next-go" aria-hidden="true">' + SG_IC.arrow + "</span></span>";
+  b.addEventListener("click", function(){ first.click(); });
+  hero.appendChild(b);
+}
+
 function SG_DESIGN(){
   var h = (location.hash || "#accueil").slice(1) || "accueil";
   var key = h.indexOf("groupe-") === 0 ? "groupe" : h;
@@ -164,6 +187,7 @@ function SG_DESIGN(){
   var view = document.querySelector("#main .view"); if (!view) return;
   view.setAttribute("data-v", key);
   if (key === "accueil") { if (SG_ON("accueil")) SG_HOME(view); else view.classList.add("sg-home-q"); } else SG_PAGE(view, key);
+  SG_HQ_DECOR(view);
 }
 var _renderDesign = render;
 render = function(){ _renderDesign.apply(this, arguments); SG_DESIGN(); };

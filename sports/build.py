@@ -27,7 +27,9 @@ TAGS = {"velo": "Bike", "course": "Run", "rando": "Hike", "natation": "Swim", "m
 # Couleurs de la fenêtre de l'appli installée (barre de titre, écran de lancement) : mêmes valeurs que layer.css
 THEME = {"velo": ("#1f4e79", "#eef1f4"), "course": ("#9e2c15", "#f6f1ef"), "rando": ("#24532f", "#eef2ec"),
          "natation": ("#075264", "#edf4f5"), "muscu": ("#3a2585", "#f1eff7"), "padel": ("#8e1046", "#f8eff3")}
-# Identités visuelles (sports/identities.css) : "teal" (Deep Teal), "indigo" (Electric Indigo), "mineral" (Mineral Performance), "orig" (actuelle).
+# Identités visuelles (sports/identities.css, refonte de décembre 2026 : voir design/LISEZMOI.md) :
+#   "teal" (Deep Teal), "neon" (Neon Pulse), "nature" (Natural Harmony), "orig" (identité d'avant, pour comparer).
+#   Anciennes valeurs gardées dans les navigateurs : "indigo" se lit "neon", "mineral" se lit "nature" (rien n'est réécrit).
 # Phase de test : DA_SWITCH = True
 # Réglage des fonctions (sports/flags.js, docs/feature-flags.md) : "test" = périmètre réduit du test entre amis
 # (vélo et padel, fonctions secondaires éteintes), "complet" = tout allumé. L'admin rallume ensuite fonction par fonction.
@@ -37,7 +39,11 @@ DA_SWITCH = True
 DA_DEFAULT = "teal"
 DA_FONTS = ("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400..700&family=Manrope:wght@400..800"
             "&family=Sora:wght@400..800&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600"
-            "&family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,700..900&family=DM+Sans:opsz,wght@9..40,400..700&display=swap")
+            "&family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,700..900&family=DM+Sans:opsz,wght@9..40,400..700"
+            "&family=Barlow+Condensed:wght@600;700;800&family=Fraunces:ital,opsz,wght@0,9..144,400..800;1,9..144,400..700&display=swap")
+# Photos propres à chaque identité (design/photography/…, optimisées en WebP dans assets/identites/<dossier>/hero-<sport>.webp).
+# Une photo absente : la photo du sport (assets/hero-<sport>.jpg) puis l'illustration provisoire prennent le relais.
+DA_DIRS = {"teal": "deep-teal", "neon": "neon-pulse", "nature": "natural-harmony"}
 # Mode « premier test » (sports/live.js) : vrais comptes et vraies données dans Supabase (voir supabase/LISEZMOI.md).
 # Laisser vide = démo avec données fictives. La clé est la clé PUBLIQUE (anon / publishable) : elle peut être publiée,
 # ce sont les règles de la base (supabase/schema.sql) qui protègent les données. Ne jamais mettre ici la clé « service_role » / « secret ».
@@ -62,8 +68,8 @@ def patch(html, old, new, label, count=1, required=False):
     return html.replace(old, new) if count == 0 else html.replace(old, new, count)
 
 
-DA_ROOTS = {"X": 'html:is([data-da="teal"],[data-da="indigo"],[data-da="mineral"])',
-            "TL": 'html[data-da="teal"]', "IN": 'html[data-da="indigo"]', "MN": 'html[data-da="mineral"]'}
+DA_ROOTS = {"X": 'html:is([data-da="teal"],[data-da="neon"],[data-da="nature"])',
+            "TL": 'html[data-da="teal"]', "NP": 'html[data-da="neon"]', "NH": 'html[data-da="nature"]'}
 
 
 def identities_css():
@@ -71,11 +77,11 @@ def identities_css():
     src = (HERE / "identities.css").read_text()
     def dark(m):
         body = m.group(1)
-        sys_ = re.sub(r"@(X|TL|IN|MN)D\b", lambda k: DA_ROOTS[k.group(1)] + ':not([data-theme="light"])', body)
-        forced = re.sub(r"@(X|TL|IN|MN)D\b", lambda k: DA_ROOTS[k.group(1)] + '[data-theme="dark"]', body)
+        sys_ = re.sub(r"@(X|TL|NP|NH)D\b", lambda k: DA_ROOTS[k.group(1)] + ':not([data-theme="light"])', body)
+        forced = re.sub(r"@(X|TL|NP|NH)D\b", lambda k: DA_ROOTS[k.group(1)] + '[data-theme="dark"]', body)
         return "@media (prefers-color-scheme: dark){" + sys_ + "}\n" + forced
     src = re.sub(r"/\*@dark\*/(.*?)/\*@end\*/", dark, src, flags=re.S)
-    return re.sub(r"@(X|TL|IN|MN)\b", lambda k: DA_ROOTS[k.group(1)], src)
+    return re.sub(r"@(X|TL|NP|NH)\b", lambda k: DA_ROOTS[k.group(1)], src)
 
 
 def data_uri(path):
@@ -91,7 +97,8 @@ def build(src, sport, mode, depth):
     # 1. Titre et logo
     html = re.sub(r"<title>.*?</title>", f"<title>{BRAND} {TAGS[sport]}</title>", html, count=1)
     html = re.sub(r'<html lang="fr">', f'<html lang="fr" data-sport="{sport}" data-da="{DA_DEFAULT}">', html, count=1)
-    logo = (f'<div class="logo" data-nofix><span class="emb">{emblems[sport]}</span>'
+    mark = (HERE / "brand" / "symbole.svg").read_text().strip()  # symbole commun aux trois identités (sports/make_logo.py)
+    logo = (f'<div class="logo" data-nofix><span class="sg-brandmark">{mark}</span><span class="emb">{emblems[sport]}</span>'
             f'<span class="wm">{BRAND}<span class="stag">{TAGS[sport]}</span></span></div>')
     html, n = re.subn(r'<div class="logo">.*?</div>', logo, html, count=1, flags=re.S)
     if not n:
@@ -111,8 +118,8 @@ def build(src, sport, mode, depth):
         head += f'<link rel="icon" href="{data_uri(HERE / "brand" / f"emblem-{sport}.svg")}">\n'
     # Identité visuelle : fixée avant le premier affichage (pas de clignotement)
     if DA_SWITCH:
-        head += ('<script>(function(){var d="' + DA_DEFAULT + '",k=["teal","indigo","mineral","orig"];try{var q=new URLSearchParams(location.search).get("da");'
-                 'if(k.indexOf(q)>=0)localStorage.setItem("sg-da",q);var s=localStorage.getItem("sg-da");if(k.indexOf(s)>=0)d=s;'
+        head += ('<script>(function(){var d="' + DA_DEFAULT + '",k=["teal","neon","nature","orig"],o={indigo:"neon",mineral:"nature"};try{var q=new URLSearchParams(location.search).get("da");q=o[q]||q;'
+                 'if(k.indexOf(q)>=0)localStorage.setItem("sg-da",q);var s=localStorage.getItem("sg-da");s=o[s]||s;if(k.indexOf(s)>=0)d=s;'
                  'var t=localStorage.getItem("sg-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}'
                  'document.documentElement.setAttribute("data-da",d)})()</script>\n')
     # Polices : servies depuis notre domaine en ligne (sports/fonts.py), aucune adresse IP transmise à Google
@@ -214,6 +221,23 @@ def build(src, sport, mode, depth):
         ph.append(f"--ph-{s}:{hero_l};--phg-{s}:{grp_l}")
     css += ":root{" + ";".join(ph) + "}\n"
     css += "".join(f'html[data-sport="{s}"]{{--ph-hero:var(--ph-{s});--ph-group:var(--phg-{s})}}\n' for s in SPORTS)
+    # Photos des identités : la photo de l'identité passe devant celle du sport (même ordre de secours)
+    for da, d in DA_DIRS.items():
+        for s in SPORTS:
+            big = ROOT / "assets" / "identites" / d / f"hero-{s}.webp"
+            if not big.exists():
+                continue
+            if mode == "pages":
+                small = big.with_name(f"hero-{s}-900.webp")
+                u, us = f'url("{up}assets/identites/{d}/hero-{s}.webp")', f'url("{up}assets/identites/{d}/{small.name}")' if small.exists() else None
+            else:  # fichier autonome : photo intégrée
+                u, us = 'url("data:image/webp;base64,' + base64.b64encode(big.read_bytes()).decode() + '")', None
+            sel = f'html[data-da="{da}"][data-sport="{s}"]'
+            css += f'{sel}{{--ph-hero:{u},var(--ph-{s});--ph-group:{u},var(--phg-{s});--ph-own:1}}\n'
+            if us:
+                css += f'@media (max-width:959px){{{sel}{{--ph-hero:{us},var(--ph-{s});--ph-group:{us},var(--phg-{s})}}}}\n'
+    # Décor végétal de Natural Harmony (dessin vectoriel du site, aucun fichier externe)
+    css += f':root{{--nh-leaves:url("{data_uri(HERE / "art" / "feuillage.svg")}");--nh-sprig:url("{data_uri(HERE / "art" / "brin.svg")}")}}\n'
     html, n = re.subn(r'</style>(\s*<div class="app">)', "</style>\n<style>\n" + css + "</style>\\1", html, count=1)
     if not n:
         sys.exit("ERREUR [styles] ancre </style><div class=\"app\"> introuvable")
