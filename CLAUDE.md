@@ -16,6 +16,8 @@ droit de la consommation, accessibilité, Code de la route). Le détail et les p
 - `python3 sports/build.py` génère `index.html`, `course/`, `rando/`, `natation/`, `muscu/`, `padel/`, `dist/`.
   **Ne jamais modifier ces fichiers générés à la main** : modifier `sports/*.js`, `sports/*.css`, `src/demo.html`, `sports/legal/*.html`.
 - Ne jamais committer une construction de test (`SG_LIVE_URL=…`).
+- `supabase/schema.sql` est rejoué automatiquement sur la base réelle à chaque fusion sur `main` (`.github/workflows/supabase.yml`,
+  une seule transaction) : il doit rester relançable sans perte de données. Les fonctions de `supabase/functions/` sont déployées en même temps.
 - Licence : « Tous droits réservés » (fichier `LICENSE`), jamais MIT pour le code du projet.
 
 ## Règles de conformité obligatoires

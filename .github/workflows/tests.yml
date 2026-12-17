@@ -1,0 +1,66 @@
+# Tests automatiques de chaque PR (17/12/2026) : ce que CLAUDE.md demande avant chaque PR, sauf les scénarios Playwright.
+#   1) construction + garde de conformité ; les fichiers générés commités doivent être à jour ;
+#   2) schema.sql chargé deux fois sur un Postgres 16 (il doit rester relançable, comme le fait la mise à jour automatique),
+#      puis les attaques rejouées de test-securite-rls.sql et les autres tests SQL (tout est annulé à la fin de chacun).
+name: Tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  conformite:
+    name: Construction et conformité
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Construire
+        run: python3 sports/build.py
+      - name: Fichiers générés à jour
+        run: |
+          if ! git diff --quiet; then
+            echo "::error::Les fichiers générés ne correspondent pas aux sources : lancer python3 sports/build.py et committer."
+            git status --short
+            exit 1
+          fi
+      - name: Garde de conformité
+        run: python3 outils/test-conformite.py
+
+  base:
+    name: Base de données (RLS)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGHOST: localhost
+      PGPORT: '5432'
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: postgres
+    steps:
+      - uses: actions/checkout@v4
+      - name: Socle façon Supabase
+        run: psql -X -q -v ON_ERROR_STOP=1 -f outils/test-mode-test/bootstrap.sql
+      - name: schema.sql (1er passage)
+        run: psql -X -q -v ON_ERROR_STOP=1 --single-transaction -f supabase/schema.sql
+      - name: schema.sql (2e passage, doit rester relançable)
+        run: psql -X -q -v ON_ERROR_STOP=1 --single-transaction -f supabase/schema.sql
+      - name: Attaques rejouées
+        run: psql -X -q -v ON_ERROR_STOP=1 -f outils/test-mode-test/test-securite-rls.sql
+      - name: Notifications, relances e-mail, liens d'invitation, bonus chef de file
+        run: |
+          for t in test-notifications test-relance-email test-lien-groupe test-bonus-chef-de-file; do
+            echo "== $t"; psql -X -q -v ON_ERROR_STOP=1 -f "outils/test-mode-test/$t.sql"
+          done
