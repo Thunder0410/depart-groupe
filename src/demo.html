@@ -447,7 +447,7 @@ fr:{
   noDating:"Pas de profils photo ni de messages privés : on se retrouve pour rouler, c'est tout.",
   full:"Complet", riders:(n,m)=>`${n}/${m} cyclos`, ridersN:n=>`${n} cyclos`, step:n=>`Étape ${n} sur 2`,
   publishIntro:"Tes critères servent à te trouver un groupe. Tu pourras ajuster après.",
-  day:"Jour", time:"Heure de départ", place:"Lieu de départ", radius:"On cherche les groupes dans un rayon de 30 km.",
+  day:"Jour", time:"Heure de départ", place:"Lieu de départ", radius:"On cherche les groupes dans un rayon de 30 km.", radiusLead:"Les cyclos dispos dans un rayon de 30 km verront ton groupe en premier.",
   duration:"Durée souhaitée", pace:"Ta vitesse du jour", maxSize:"Taille max du groupe", bike:"Type de vélo",
   bikes:{route:"Route",gravel:"Gravel",vtt:"VTT",vae:"VAE"}, find:"Trouver mon groupe", kmh:"km/h",
   paceHint:["Balade, on discute en roulant.","Rythme cool, accessible.","Rythme soutenu, cyclo régulier.","Rapide, habitué des relais."],
@@ -474,7 +474,7 @@ fr:{
   infoTitle:"Infos pratiques", infoText:"Pour la logistique du jour : retard, crevaison, météo.", noMsg:"Aucun message pour l'instant.",
   quick:[["5 min de retard","J'arrive 5 min en retard, partez pas sans moi !"],["Je confirme","Je confirme, à tout à l'heure."],["J'annule","Désolé, je dois annuler."]],
   msgPh:"Message au groupe", send:"Envoyer", joinToWrite:"Rejoins le groupe pour écrire aux autres.",
-  agenda:"Ton agenda", noneJoined:"Tu n'as encore rejoint aucun groupe.", myRiders:"Mes cyclos",
+  agenda:"Ton agenda", noneJoined:"Tu n'as encore rejoint aucun groupe.", myRiders:"Mes amis",
   listCount:(f,b)=>`${f} ${pl(f,"favori","favoris")} · ${b} ${pl(b,"évité","évités")}`,
   season:"Ta saison", stats:["Sorties","Cyclos croisés","km en groupe"],
   listsEyebrow:"Tes listes, visibles par toi seul", nobodyNotified:"Personne n'est prévenu quand tu l'ajoutes ou le retires d'une liste.",
@@ -514,7 +514,7 @@ fr:{
   fAck:"Je confirme que ce RDV est public et existe déjà. Je n'en suis pas l'organisateur.", fSend:"Envoyer le RDV",
   fAckErr:"Coche la case pour confirmer que ce RDV est public.", fMissing:"Indique au moins le village et le point de départ.",
   tAdded:"Merci ! Le RDV apparaîtra après 3 confirmations.", pendingLab:"En attente de confirmations (1/3)",
-  anonBox:"Anonyme à 100 % : personne ne saura que l'avis vient de toi, pas même la personne concernée. Seuls les signalements répétés par plusieurs cyclos comptent, alors juge en toute franchise.", anonTag:"Anonyme",
+  anonBox:"Ton nom n'est jamais montré : la personne concernée ne voit pas qui a donné l'avis. Seuls les signalements répétés par plusieurs cyclos comptent, alors juge en toute franchise.", anonTag:"Anonyme",
   plusPitch:"L'essentiel reste gratuit : trouver un groupe, rejoindre une sortie, les RDV habituels, la confiance peloton et tous les défis. Plus ajoute des outils pour ceux qui veulent aller plus loin.",
   priceMonth:"3,99 €", perMonth:"/ mois", priceYear:"ou 29,99 € par an, soit 2,50 € par mois", freeCol:"Gratuit",
   perks:[["Trouver et rejoindre des groupes","✓","✓"],["Rester en attente avec alerte, voir les sorties prévues de tes favoris","✓","✓"],["RDV habituels et événements des clubs","✓","✓"],["Niveau de confiance et plan pour remonter","✓","✓"],["Défis et classements : gardiens des RDV, rassembleur du mois, coupe des communes","✓","✓"],["Détail de ton score, critère par critère","—","✓"],["Retirer de ton score un critère qui ne te concerne pas","—","✓"],["Alertes sur tes favoris","3","∞"],["Stats avancées et comparaison de saisons","—","✓"],["Défis privés entre amis","—","✓"],["Vitesse cible des cyclos et courbe des allures","✓","✓"],["Filtres de la courbe : région, période, vélo","—","✓"]],
@@ -544,9 +544,9 @@ fr:{
   rideName:"Nom de la sortie", modsLab:"Modalités", mods:["On attend au sommet des côtes","Personne n'est lâché","Pause café","Relais organisés","Éclairage obligatoire"],
   favFirst:"Proposer d'abord à mes favoris pendant 24 h", leadBtn:"Lancer le groupe", noneFitsLead:"Lancer mon groupe et devenir chef de file",
   leaderBox:"Tu es chef de file : tu accueilles le groupe au RDV, tu donnes le départ et tu veilles au regroupement.",
-  waitTitle:"Pas pressé ? Reste en attente", waitText:(d,a,b)=>`On te prévient si un de tes favoris rejoint ou lance un groupe ${d}, entre ${a} et ${b}, près de chez toi.`,
+  waitTitle:"Pas pressé ? Reste en attente", waitText:(d,a,b)=>`On te prévient dès qu'un groupe compatible se forme ${d}, entre ${a} et ${b}, près de chez toi, ou qu'un de tes favoris en lance un. Le créneau est ajouté à Ma semaine.`,
   waitBtn:"Me prévenir", waitOn:"✓ Alerte activée", waitOff:"Annuler l'alerte", waitPing:(w,g,h)=>`🔔 ${w} vient de rejoindre « ${g} » à ${h}`,
-  waitActive:(d,a,b)=>`En attente : ${d}, entre ${a} et ${b}`, waitSub:"Tu recevras une alerte dès qu'un favori roule dans ce créneau.",
+  waitActive:(d,a,b)=>`En attente : ${d}, entre ${a} et ${b}`, waitSub:"Tu recevras une alerte dès qu'un groupe compatible se forme ou qu'un favori roule dans ce créneau.",
   friendsTitle:"Sorties prévues de tes favoris", friendsSub:"Toutes les sorties où un de tes favoris est inscrit. Rejoins-les en un geste.", friendsNone:"Aucun de tes favoris n'a encore prévu de sortie.", friendsWith:w=>`avec ${w}`,
   kpis2:["taux de remplissage moyen","cyclos par sortie","rétention à 30 jours","revenus mensuels (MRR)"],
   signupsTitle:"Nouveaux inscrits par semaine", last12:"12 dernières semaines", wdTitle:"Sorties par jour de la semaine", wdSub:"30 derniers jours",
@@ -632,7 +632,7 @@ nl:{
   noDating:"Geen profielfoto's of privéberichten: we spreken af om te fietsen, meer niet.",
   full:"Volzet", riders:(n,m)=>`${n}/${m} fietsers`, ridersN:n=>`${n} fietsers`, step:n=>`Stap ${n} van 2`,
   publishIntro:"Met je criteria zoeken we een groep voor je. Je kunt ze daarna nog aanpassen.",
-  day:"Dag", time:"Vertrekuur", place:"Vertrekplaats", radius:"We zoeken groepen binnen een straal van 30 km.",
+  day:"Dag", time:"Vertrekuur", place:"Vertrekplaats", radius:"We zoeken groepen binnen een straal van 30 km.", radiusLead:"Fietsers die binnen een straal van 30 km vrij zijn, zien je groep als eerste.",
   duration:"Gewenste duur", pace:"Je snelheid van vandaag", maxSize:"Max. groepsgrootte", bike:"Type fiets",
   bikes:{route:"Koers",gravel:"Gravel",vtt:"MTB",vae:"E-bike"}, find:"Vind mijn groep", kmh:"km/u",
   paceHint:["Toertocht, we babbelen onderweg.","Rustig tempo, toegankelijk.","Stevig tempo, regelmatige fietser.","Snel, gewend aan kopwerk."],
@@ -659,7 +659,7 @@ nl:{
   infoTitle:"Praktisch", infoText:"Voor de praktische kant: vertraging, lekke band, weer.", noMsg:"Nog geen berichten.",
   quick:[["5 min te laat","Ik ben 5 min te laat, wacht op mij!"],["Ik bevestig","Bevestigd, tot straks."],["Ik zeg af","Sorry, ik moet afzeggen."]],
   msgPh:"Bericht aan de groep", send:"Versturen", joinToWrite:"Rijd mee om de anderen te schrijven.",
-  agenda:"Jouw agenda", noneJoined:"Je rijdt nog met geen enkele groep mee.", myRiders:"Mijn fietsers",
+  agenda:"Jouw agenda", noneJoined:"Je rijdt nog met geen enkele groep mee.", myRiders:"Mijn vrienden",
   listCount:(f,b)=>`${f} ${pl(f,"favoriet","favorieten")} · ${b} vermeden`,
   season:"Jouw seizoen", stats:["Ritten","Fietsers ontmoet","km in groep"],
   listsEyebrow:"Je lijsten, alleen zichtbaar voor jou", nobodyNotified:"Niemand krijgt een melding als je hem of haar toevoegt of verwijdert.",
@@ -699,7 +699,7 @@ nl:{
   fAck:"Ik bevestig dat deze afspraak openbaar is en al bestaat. Ik ben niet de organisator.", fSend:"Afspraak versturen",
   fAckErr:"Vink het vakje aan om te bevestigen dat de afspraak openbaar is.", fMissing:"Vul minstens het dorp en het vertrekpunt in.",
   tAdded:"Bedankt! De afspraak verschijnt na 3 bevestigingen.", pendingLab:"Wacht op bevestigingen (1/3)",
-  anonBox:"100 % anoniem: niemand weet dat de beoordeling van jou komt, ook de betrokken persoon niet. Alleen meldingen van meerdere fietsers tellen, dus oordeel eerlijk.", anonTag:"Anoniem",
+  anonBox:"Je naam wordt nooit getoond: de betrokken persoon ziet niet wie de beoordeling gaf. Alleen meldingen van meerdere fietsers tellen, dus oordeel eerlijk.", anonTag:"Anoniem",
   plusPitch:"Het belangrijkste blijft gratis: een groep vinden, meerijden, vaste afspraken, vertrouwen in de groep en alle uitdagingen. Plus voegt extra's toe voor wie verder wil gaan.",
   priceMonth:"€ 3,99", perMonth:"/ maand", priceYear:"of € 29,99 per jaar, € 2,50 per maand", freeCol:"Gratis",
   perks:[["Groepen vinden en meerijden","✓","✓"],["Wachten met melding, geplande ritten van je favorieten zien","✓","✓"],["Vaste afspraken en clubevenementen","✓","✓"],["Vertrouwensniveau en plan om te stijgen","✓","✓"],["Uitdagingen en klassementen: hoeders, verbinder van de maand, gemeentebeker","✓","✓"],["Je score per criterium","—","✓"],["Een criterium dat niet bij jou past uit je score halen","—","✓"],["Meldingen over je favorieten","3","∞"],["Geavanceerde statistieken en seizoensvergelijking","—","✓"],["Privé-uitdagingen met vrienden","—","✓"],["Doelsnelheid van fietsers en snelheidscurve","✓","✓"],["Filters op de curve: regio, periode, fiets","—","✓"]],
@@ -729,9 +729,9 @@ nl:{
   rideName:"Naam van de rit", modsLab:"Afspraken", mods:["We wachten boven op de hellingen","Niemand wordt gelost","Koffiestop","Georganiseerde aflossingen","Verlichting verplicht"],
   favFirst:"Eerst 24 u aan mijn favorieten voorstellen", leadBtn:"Groep starten", noneFitsLead:"Mijn groep starten en ritleider worden",
   leaderBox:"Jij bent ritleider: je verwelkomt de groep op het vertrekpunt, geeft het vertrek en zorgt voor de hergroepering.",
-  waitTitle:"Geen haast? Wacht af", waitText:(d,a,b)=>`We laten het je weten als een van je favorieten ${d} tussen ${a} en ${b} in je buurt een groep start of meerijdt.`,
+  waitTitle:"Geen haast? Wacht af", waitText:(d,a,b)=>`We laten het je weten zodra er ${d} tussen ${a} en ${b} in je buurt een passende groep ontstaat, of als een van je favorieten er een start. Het moment komt in Mijn week.`,
   waitBtn:"Verwittig me", waitOn:"✓ Melding aan", waitOff:"Melding uitzetten", waitPing:(w,g,h)=>`🔔 ${w} rijdt nu mee met „${g}” om ${h}`,
-  waitActive:(d,a,b)=>`Wachtend: ${d}, tussen ${a} en ${b}`, waitSub:"Je krijgt een melding zodra een favoriet in dit tijdslot rijdt.",
+  waitActive:(d,a,b)=>`Wachtend: ${d}, tussen ${a} en ${b}`, waitSub:"Je krijgt een melding zodra er een passende groep ontstaat of een favoriet in dit tijdslot rijdt.",
   friendsTitle:"Geplande ritten van je favorieten", friendsSub:"Alle ritten waarvoor een van je favorieten ingeschreven is. Rij mee met één tik.", friendsNone:"Je favorieten hebben nog geen rit gepland.", friendsWith:w=>`met ${w}`,
   kpis2:["gemiddelde bezetting","fietsers per rit","retentie na 30 dagen","maandinkomsten (MRR)"],
   signupsTitle:"Nieuwe inschrijvingen per week", last12:"Laatste 12 weken", wdTitle:"Ritten per weekdag", wdSub:"Laatste 30 dagen",
@@ -817,7 +817,7 @@ en:{
   noDating:"No profile photos or private messages: we meet up to ride, that's all.",
   full:"Full", riders:(n,m)=>`${n}/${m} riders`, ridersN:n=>`${n} riders`, step:n=>`Step ${n} of 2`,
   publishIntro:"We use your criteria to find you a group. You can adjust them later.",
-  day:"Day", time:"Start time", place:"Starting point", radius:"We look for groups within 30 km.",
+  day:"Day", time:"Start time", place:"Starting point", radius:"We look for groups within 30 km.", radiusLead:"Riders free within 30 km will see your group first.",
   duration:"Ride length", pace:"Your speed today", maxSize:"Max group size", bike:"Bike type",
   bikes:{route:"Road",gravel:"Gravel",vtt:"MTB",vae:"E-bike"}, find:"Find my group", kmh:"km/h",
   paceHint:["Easy spin, chatting as we ride.","Relaxed pace, open to all.","Steady pace, regular riders.","Fast, used to paceline work."],
@@ -844,7 +844,7 @@ en:{
   infoTitle:"Practical info", infoText:"For the day's logistics: running late, punctures, weather.", noMsg:"No messages yet.",
   quick:[["5 min late","Running 5 min late, don't leave without me!"],["I confirm","Confirmed, see you soon."],["I'm out","Sorry, I have to cancel."]],
   msgPh:"Message the group", send:"Send", joinToWrite:"Join the group to message the others.",
-  agenda:"Your schedule", noneJoined:"You haven't joined a group yet.", myRiders:"My riders",
+  agenda:"Your schedule", noneJoined:"You haven't joined a group yet.", myRiders:"My friends",
   listCount:(f,b)=>`${f} ${pl(f,"favourite","favourites")} · ${b} avoided`,
   season:"Your season", stats:["Rides","Riders met","km in a group"],
   listsEyebrow:"Your lists, only you can see them", nobodyNotified:"Nobody is notified when you add or remove them.",
@@ -884,7 +884,7 @@ en:{
   fAck:"I confirm this meetup is public and already exists. I am not its organiser.", fSend:"Send the meetup",
   fAckErr:"Tick the box to confirm this meetup is public.", fMissing:"Enter at least the village and the starting point.",
   tAdded:"Thanks! The meetup will appear after 3 confirmations.", pendingLab:"Waiting for confirmations (1/3)",
-  anonBox:"100% anonymous: nobody will know the feedback came from you, not even the rider concerned. Only flags repeated by several riders count, so be honest.", anonTag:"Anonymous",
+  anonBox:"Your name is never shown: the rider concerned doesn't see who gave the feedback. Only flags repeated by several riders count, so be honest.", anonTag:"Anonymous",
   plusPitch:"The essentials stay free: finding a group, joining rides, regular meetups, group trust and all challenges. Plus adds tools for riders who want more.",
   priceMonth:"€3.99", perMonth:"/ month", priceYear:"or €29.99 a year, €2.50 a month", freeCol:"Free",
   perks:[["Find and join groups","✓","✓"],["Wait with an alert, see your favourites' planned rides","✓","✓"],["Regular meetups and club events","✓","✓"],["Trust level and plan to climb back","✓","✓"],["Challenges and rankings: meetup keepers, rallier of the month, town cup","✓","✓"],["Your score, criterion by criterion","—","✓"],["Drop one criterion that doesn't apply to you from your score","—","✓"],["Alerts on your favourites","3","∞"],["Advanced stats and season comparison","—","✓"],["Private challenges with friends","—","✓"],["Target speed of riders and pace curve","✓","✓"],["Curve filters: region, period, bike","—","✓"]],
@@ -914,9 +914,9 @@ en:{
   rideName:"Ride name", modsLab:"Ride rules", mods:["We regroup at the top of climbs","Nobody gets dropped","Coffee stop","Organised turns at the front","Lights required"],
   favFirst:"Offer it to my favourites first for 24 h", leadBtn:"Start the group", noneFitsLead:"Start my group and lead it",
   leaderBox:"You're the ride leader: you welcome the group at the meeting point, start the ride and make sure everyone regroups.",
-  waitTitle:"No rush? Wait and see", waitText:(d,a,b)=>`We'll let you know if one of your favourites joins or starts a group on ${d}, between ${a} and ${b}, near you.`,
+  waitTitle:"No rush? Wait and see", waitText:(d,a,b)=>`We'll let you know as soon as a matching group forms near you on ${d}, between ${a} and ${b}, or one of your favourites starts one. The slot is added to My week.`,
   waitBtn:"Notify me", waitOn:"✓ Alert on", waitOff:"Cancel alert", waitPing:(w,g,h)=>`🔔 ${w} just joined “${g}” at ${h}`,
-  waitActive:(d,a,b)=>`Waiting: ${d}, between ${a} and ${b}`, waitSub:"You'll get an alert as soon as a favourite rides in this slot.",
+  waitActive:(d,a,b)=>`Waiting: ${d}, between ${a} and ${b}`, waitSub:"You'll get an alert as soon as a matching group forms or a favourite rides in this slot.",
   friendsTitle:"Your favourites' planned rides", friendsSub:"Every ride one of your favourites has signed up for. Join in one tap.", friendsNone:"None of your favourites has planned a ride yet.", friendsWith:w=>`with ${w}`,
   kpis2:["average fill rate","riders per ride","30-day retention","monthly revenue (MRR)"],
   signupsTitle:"New sign-ups per week", last12:"Last 12 weeks", wdTitle:"Rides by day of the week", wdSub:"Last 30 days",
@@ -1002,7 +1002,7 @@ de:{
   noDating:"Keine Profilfotos, keine Privatnachrichten: Wir treffen uns zum Radfahren, sonst nichts.",
   full:"Voll", riders:(n,m)=>`${n}/${m} Fahrer`, ridersN:n=>`${n} Fahrer`, step:n=>`Schritt ${n} von 2`,
   publishIntro:"Mit deinen Kriterien finden wir eine Gruppe für dich. Du kannst sie danach noch anpassen.",
-  day:"Tag", time:"Startzeit", place:"Startort", radius:"Wir suchen Gruppen im Umkreis von 30 km.",
+  day:"Tag", time:"Startzeit", place:"Startort", radius:"Wir suchen Gruppen im Umkreis von 30 km.", radiusLead:"Fahrer, die im Umkreis von 30 km Zeit haben, sehen deine Gruppe zuerst.",
   duration:"Gewünschte Dauer", pace:"Dein Tempo heute", maxSize:"Max. Gruppengröße", bike:"Fahrradtyp",
   bikes:{route:"Rennrad",gravel:"Gravel",vtt:"MTB",vae:"E-Bike"}, find:"Meine Gruppe finden", kmh:"km/h",
   paceHint:["Gemütlich, wir plaudern unterwegs.","Lockeres Tempo, für alle.","Zügiges Tempo, regelmäßige Fahrer.","Schnell, Führungswechsel gewohnt."],
@@ -1029,7 +1029,7 @@ de:{
   infoTitle:"Praktisches", infoText:"Für die Organisation am Tag: Verspätung, Platten, Wetter.", noMsg:"Noch keine Nachrichten.",
   quick:[["5 Min. später","Ich komme 5 Min. später, wartet auf mich!"],["Ich bestätige","Bestätigt, bis gleich."],["Ich sage ab","Sorry, ich muss absagen."]],
   msgPh:"Nachricht an die Gruppe", send:"Senden", joinToWrite:"Tritt der Gruppe bei, um den anderen zu schreiben.",
-  agenda:"Dein Kalender", noneJoined:"Du bist noch keiner Gruppe beigetreten.", myRiders:"Meine Fahrer",
+  agenda:"Dein Kalender", noneJoined:"Du bist noch keiner Gruppe beigetreten.", myRiders:"Meine Freunde",
   listCount:(f,b)=>`${f} ${pl(f,"Favorit","Favoriten")} · ${b} gemieden`,
   season:"Deine Saison", stats:["Ausfahrten","Fahrer getroffen","km in der Gruppe"],
   listsEyebrow:"Deine Listen, nur für dich sichtbar", nobodyNotified:"Niemand wird benachrichtigt, wenn du jemanden hinzufügst oder entfernst.",
@@ -1069,7 +1069,7 @@ de:{
   fAck:"Ich bestätige, dass dieser Treff öffentlich ist und bereits existiert. Ich bin nicht der Organisator.", fSend:"Treff senden",
   fAckErr:"Setze das Häkchen, um zu bestätigen, dass der Treff öffentlich ist.", fMissing:"Gib mindestens das Dorf und den Startpunkt an.",
   tAdded:"Danke! Der Treff erscheint nach 3 Bestätigungen.", pendingLab:"Wartet auf Bestätigungen (1/3)",
-  anonBox:"100 % anonym: Niemand erfährt, dass die Bewertung von dir kommt, auch nicht die betroffene Person. Nur Meldungen mehrerer Fahrer zählen, also urteile ehrlich.", anonTag:"Anonym",
+  anonBox:"Dein Name wird nie angezeigt: Die betroffene Person sieht nicht, wer die Bewertung abgegeben hat. Nur Meldungen mehrerer Fahrer zählen, also urteile ehrlich.", anonTag:"Anonym",
   plusPitch:"Das Wichtigste bleibt kostenlos: Gruppe finden, mitfahren, feste Treffs, Vertrauen in der Gruppe und alle Challenges. Plus bietet mehr für alle, die weiter gehen wollen.",
   priceMonth:"3,99 €", perMonth:"/ Monat", priceYear:"oder 29,99 € im Jahr, also 2,50 € im Monat", freeCol:"Kostenlos",
   perks:[["Gruppen finden und mitfahren","✓","✓"],["Mit Benachrichtigung warten, geplante Ausfahrten der Favoriten sehen","✓","✓"],["Feste Treffs und Vereinsveranstaltungen","✓","✓"],["Vertrauensniveau und Plan zum Aufsteigen","✓","✓"],["Challenges und Ranglisten: Hüter der Treffs, Gruppenmacher des Monats, Gemeindepokal","✓","✓"],["Dein Wert, Kriterium für Kriterium","—","✓"],["Ein Kriterium, das nicht zu dir passt, aus deinem Wert streichen","—","✓"],["Benachrichtigungen zu Favoriten","3","∞"],["Erweiterte Statistiken und Saisonvergleich","—","✓"],["Private Challenges mit Freunden","—","✓"],["Zieltempo der Radfahrer und Tempokurve","✓","✓"],["Kurvenfilter: Region, Zeitraum, Rad","—","✓"]],
@@ -1099,9 +1099,9 @@ de:{
   rideName:"Name der Ausfahrt", modsLab:"Regeln", mods:["Wir warten oben am Anstieg","Niemand wird abgehängt","Kaffeepause","Geordnete Führungswechsel","Licht Pflicht"],
   favFirst:"Zuerst 24 Std. meinen Favoriten anbieten", leadBtn:"Gruppe starten", noneFitsLead:"Meine Gruppe starten und leiten",
   leaderBox:"Du bist Gruppenleiter: Du empfängst die Gruppe am Treffpunkt, gibst den Start und sorgst fürs Sammeln.",
-  waitTitle:"Keine Eile? Abwarten", waitText:(d,a,b)=>`Wir melden uns, wenn einer deiner Favoriten am ${d} zwischen ${a} und ${b} in deiner Nähe einer Gruppe beitritt oder eine startet.`,
+  waitTitle:"Keine Eile? Abwarten", waitText:(d,a,b)=>`Wir melden uns, sobald sich am ${d} zwischen ${a} und ${b} in deiner Nähe eine passende Gruppe bildet oder einer deiner Favoriten eine startet. Das Zeitfenster kommt in Meine Woche.`,
   waitBtn:"Benachrichtige mich", waitOn:"✓ Benachrichtigung aktiv", waitOff:"Benachrichtigung aufheben", waitPing:(w,g,h)=>`🔔 ${w} ist gerade „${g}“ um ${h} beigetreten`,
-  waitActive:(d,a,b)=>`Wartend: ${d}, zwischen ${a} und ${b}`, waitSub:"Du bekommst eine Nachricht, sobald ein Favorit in diesem Zeitfenster fährt.",
+  waitActive:(d,a,b)=>`Wartend: ${d}, zwischen ${a} und ${b}`, waitSub:"Du bekommst eine Nachricht, sobald sich eine passende Gruppe bildet oder ein Favorit in diesem Zeitfenster fährt.",
   friendsTitle:"Geplante Ausfahrten deiner Favoriten", friendsSub:"Alle Ausfahrten, bei denen einer deiner Favoriten dabei ist. Mit einem Tipp mitfahren.", friendsNone:"Deine Favoriten haben noch keine Ausfahrt geplant.", friendsWith:w=>`mit ${w}`,
   kpis2:["durchschn. Auslastung","Fahrer pro Ausfahrt","Bindung nach 30 Tagen","Monatsumsatz (MRR)"],
   signupsTitle:"Neue Anmeldungen pro Woche", last12:"Letzte 12 Wochen", wdTitle:"Ausfahrten nach Wochentag", wdSub:"Letzte 30 Tage",
@@ -1318,7 +1318,7 @@ function vSemaine(){
 }
 const favRides=()=>GROUPES.filter(g=>!hasBlocked(g)&&favsIn(g).length).sort((a,b)=>(JOURS[a.jour]+a.heure).localeCompare(JOURS[b.jour]+b.heure));
 function createRide(d){const id="g"+(GROUPES.length+1), nm=(leadForm.nom||"").trim();
-  GROUPES.push({id,nom:nm||(()=>T("newGroupName")(ME.prenom,lieu(d.lieu))),lieu:d.lieu,jour:d.jour,heure:d.heure,duree:d.duree,allure:d.allure,max:d.max,velo:d.velo,deniv:Math.round(d.duree*230),temp:"4 °C",membres:[],msgs:[],leaderMe:true,mods:[...leadForm.mods],invite:leadForm.vis&&(leadForm.inv||[]).length?[...leadForm.inv]:null,favFirst:leadForm.favFirst&&favFirstOk(),meteo:!d.virt&&!!leadForm.meteo,virtuel:d.virt?{app:d.app||"MyWhoosh",event:(leadForm.event||"").trim()}:null,nerv:d.nerv??1,org:d.club?{type:"club",name:d.clubName||T("orgClub"),verified:false,open:d.clubOpen}:null});
+  GROUPES.push({id,nom:nm||(()=>T("newGroupName")(ME.prenom,lieu(d.lieu))),lieu:d.lieu,jour:d.jour,heure:d.heure,duree:d.duree,allure:d.allure,max:d.max,velo:d.velo,deniv:0,temp:"4 °C",membres:[],msgs:[],leaderMe:true,mods:[...leadForm.mods],invite:leadForm.vis&&(leadForm.inv||[]).length?[...leadForm.inv]:null,favFirst:leadForm.favFirst&&favFirstOk(),meteo:!d.virt&&!!leadForm.meteo,virtuel:d.virt?{app:d.app||"MyWhoosh",event:(leadForm.event||"").trim()}:null,nerv:d.nerv??1,org:d.club?{type:"club",name:d.clubName||T("orgClub"),verified:false,open:d.clubOpen}:null});
   joined.add(id); return id}
 const erf=x=>{const t=1/(1+.3275911*Math.abs(x)),y=1-((((1.061405429*t-1.453152027)*t+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-x*x);return x<0?-y:y};
 function paceDist(f){const [m0,sd,sh]=PACE.velo[f.velo],[dr,kr]=PACE.reg[f.reg],[dp,kp]=PACE.per[f.per];
@@ -1488,7 +1488,7 @@ function vPublier(mode){
     </div>
     <div class="stack" id="lieu-box" style="gap:6px" ${d.virt?"hidden":""}><label for="lieu-q" style="margin:0">${T("place")}</label>
       <div class="combo"><input id="lieu-q" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="lieu-sug" autocomplete="off" value="${esc(pname(d.place||d.lieu))}" placeholder="${T("placePh")}"><ul id="lieu-sug" role="listbox" hidden></ul></div>
-      <input type="hidden" id="lieu" value="${d.lieu}"><span class="hint" id="lieu-hint">${T("radius")}</span></div>
+      <input type="hidden" id="lieu" value="${d.lieu}"><span class="hint" id="lieu-hint">${T(mode==="lead"?"radiusLead":"radius")}</span></div>
     <label for="duree"><span class="range-head">${T("duration")} <output id="o-duree" class="num"></output></span><input id="duree" type="range" min="1" max="6" step="0.5" value="${d.duree}"></label>
     <label for="allure"><span class="range-head">${T("pace")} <output id="o-allure" class="num"></output></span><input id="allure" type="range" min="14" max="35" step="1" value="${d.allure}"><span class="hint" id="h-allure"></span></label>
     <div class="dayform" role="group" aria-label="${T("pace")}">${T("dayForm").map((t,i)=>{const v=ME.cible+DAYOFF[i];return `<button type="button" data-day="${v}" aria-pressed="${d.allure===v}">${t}<small class="num">${v}</small></button>`}).join("")}</div>
@@ -1587,7 +1587,7 @@ function vGroupe(id){
     <div><b>${g.heure}</b><small>${fx[0]}</small></div>
     <div><b>${fmtDuree(g.duree)}</b><small>${fx[1]}</small></div>
     <div><b>${g.allure}</b><small>${fx[2]}</small></div>
-    <div><b>${g.deniv}</b><small>${fx[3]}</small></div>
+    <div><b>${g.deniv||"—"}</b><small>${fx[3]}</small></div>
   </div>
   ${isVirt(g)?`<section class="card stack virtcard"><h2>🖥 ${T("virtCardT")}</h2><div class="kv"><span>${T("appLab")}</span><b>${esc(g.virtuel.app)}</b></div>${g.virtuel.event?`<div class="kv"><span>${T("eventLab")}</span><b>${esc(g.virtuel.event)}</b></div>`:""}<p class="muted" style="font-size:13.5px">${T("virtLinkNote")}</p></section>`:`<section class="map">
     ${mapSvg(g)}
@@ -2197,7 +2197,7 @@ function bind(h){
       const ln=$("#live-n"); if(ln){const n=GROUPES.map(g=>compat(g,demande)).filter(r=>r&&!r.hidden&&!r.profHidden).length; ln.textContent=n; $("#live-t").textContent=n?T("groupsFor")(n):T("noGroup")}
     };
     const q=$("#lieu-q"), sug=$("#lieu-sug"); let act=-1, opts=[];
-    const pick=p=>{demande.place=p.k; $("#lieu").value=p.lieu; q.value=pname(p.k); demande.placeOk=true; sug.hidden=true; q.setAttribute("aria-expanded","false"); $("#lieu-hint").textContent=T("radius"); $("#lieu-hint").classList.remove("err"); upd()};
+    const pick=p=>{demande.place=p.k; $("#lieu").value=p.lieu; q.value=pname(p.k); demande.placeOk=true; sug.hidden=true; q.setAttribute("aria-expanded","false"); $("#lieu-hint").textContent=T(location.hash==="#publier"?"radiusLead":"radius"); $("#lieu-hint").classList.remove("err"); upd()};
     const show=()=>{const t=norm(q.value.trim()); opts=PLACES.filter(p=>!t||norm(pname(p.k)).includes(t)).sort((a,b)=>norm(pname(a.k)).indexOf(t)-norm(pname(b.k)).indexOf(t)).slice(0,6); act=-1;
       sug.innerHTML=opts.map((p,i)=>`<li role="option" id="sug-${i}" data-i="${i}"><b>${esc(pname(p.k))}</b><small>${p.lieu!==p.k?esc(lieu(p.lieu))+" · ":""}${T("place")}</small></li>`).join("");
       sug.hidden=!opts.length; q.setAttribute("aria-expanded",String(!!opts.length))};
@@ -2223,7 +2223,7 @@ function bind(h){
       formed[sk]=id;joined.add(id);toast(T("tJoined"));rerender()}));
   }
   if(h==="groupes"){
-    const wo=$("#wait-on"); if(wo) wo.addEventListener("click",()=>{waitAlert={jour:demande.jour,a:addMin(demande.heure,-60),b:addMin(demande.heure,60)};keepScroll=true;rerender();
+    const wo=$("#wait-on"); if(wo) wo.addEventListener("click",()=>{waitAlert={jour:demande.jour,a:addMin(demande.heure,-60),b:addMin(demande.heure,60)};if(WEEK.includes(demande.jour))dispos.add(demande.jour+"|"+slotOf(demande.heure));keepScroll=true;rerender();
       clearTimeout(waitAlert.t); setTimeout(()=>{if(!waitAlert||waitPinged)return;waitPinged=true;const g=GROUPES.find(x=>x.id==="g1");toast(T("waitPing")("Sophie L.",gname(g),g.heure))},3500)});
     const wf=$("#wait-off"); if(wf) wf.addEventListener("click",()=>{waitAlert=null;waitPinged=false;keepScroll=true;rerender()});
   }

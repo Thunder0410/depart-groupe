@@ -16,8 +16,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   let t = await p.$eval("#main", m => m.innerText);
   ok(/Tes sorties prévues/.test(t) && await p.$("#sg-hq-plan .card.ride"), "accueil : un groupe rejoint → « Tes sorties prévues » en cartes");
   ok(!/Ajouter une sortie/.test(t) && !(await p.$("#sg-hq")), "plus de « Ajouter une sortie » ni de formulaire : le bouton + suffit (Martin, 08/12)");
-  const top = await p.evaluate(() => document.getElementById("sg-hq-plan").getBoundingClientRect().top < document.getElementById("sg-cal").getBoundingClientRect().top);
-  ok(top, "les sorties prévues sont au-dessus du calendrier des favoris");
+  const top = await p.evaluate(() => document.getElementById("sg-hq-plan").getBoundingClientRect().top > document.getElementById("sg-cal").getBoundingClientRect().top);
+  ok(top, "le petit calendrier vient juste sous le titre, avant les sorties prévues (Martin, 17/12)");
 
   await p.evaluate(() => { rdvAccepted = true; location.hash = "#rdv"; }); await sleep(250);
   t = await p.$eval("#main", m => m.innerText);

@@ -30,6 +30,13 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     ok(await p.evaluate(() => location.hash) === "#publier" && await p.$(".sg-ch-ov") === null, W + " : « Créer un groupe » mène à #publier");
     await p.click(plusSel); await sleep(150); await p.click(".sg-ch-opt.j"); await sleep(250);
     ok(await p.evaluate(() => location.hash) === "#trouver", W + " : « Rejoindre un groupe » mène à #trouver");
+    // Une seule porte (Martin, 17/12/2026, choix A) : la question courte, l'ancien formulaire replié sous « Plus de critères »
+    ok(!!(await p.$("#sg-hq")) && /Quand veux-tu/.test(await p.$eval(".sg-hq-find h1", e => e.innerText)), W + " : #trouver pose la question courte");
+    ok(!!(await p.$("#sg-hq-more:not([open]) #f")), W + " : l'ancien formulaire est replié sous « Plus de critères »");
+    await p.click("#sg-hq button[type=submit]"); await sleep(400);
+    ok(!!(await p.$("#sg-hq-res")) && await p.evaluate(() => location.hash) === "#trouver", W + " : la question courte donne ses propositions sur place");
+    await p.click("#sg-hq-more summary"); await sleep(150);
+    ok(await p.$eval("#sg-hq-more", e => e.open) && await p.$eval("#f", e => e.offsetParent !== null), W + " : « Plus de critères » déplie l'ancien formulaire");
     // 2. RDV à plus de 30
     await p.evaluate(() => { RDVS[0].going = 34; rdvResp.delete(RDVS[0].id); location.hash = "#rdv"; }); await sleep(250);
     const acc = await p.$("#rdv-accept"); if (acc) { await acc.click(); await sleep(200); }
