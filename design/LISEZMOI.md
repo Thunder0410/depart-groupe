@@ -35,7 +35,7 @@ une fusion sur `main` publie le site.
   vagues et brin). Tuiles de chiffres, classements (ma ligne en évidence), affiche du prix Plus, champs de formulaire au focus et
   admin sobre sont repris dans chaque univers. Sur téléphone, la barre « Je participe » a un fond pour rester lisible.
 
-## Logo (à valider)
+## Logo (validé par Martin le 17/12/2026)
 
 `sports/make_logo.py` calcule le symbole à partir de `brand/logo-reference.png` : chevron vert à gauche, grande montagne dont le versant
 gauche passe du vert au blanc, socle et crochet intérieur en « G ». Même géométrie partout, seules les couleurs changent.
@@ -71,7 +71,7 @@ Non testé : un vrai iPhone/Android (seulement l'émulation 390 px), Safari, les
 ## Limites connues
 
 - Les formulaires et l'admin gardent volontairement leur disposition (clarté, contenu inchangé) ; seule l'apparence suit l'univers.
-- Favicon et icônes d'appli : prêts dans `design/brand/`, pas encore branchés tant que le logo n'est pas validé.
+- Logo validé par Martin le 17/12 : favicon (`assets/icons/sportsgroup.svg`) et icônes d'appli des 6 sports refaits (`node sports/make_icons.js`) : même symbole, bande de la couleur du sport en bas.
 - Photos : seule la photo vélo existe par univers ; les autres sports reprennent `assets/hero-<sport>.jpg` puis l'illustration.
 - Le dossier `design/` est publié avec le site par GitHub Pages (adresse `/design/…`).
 
