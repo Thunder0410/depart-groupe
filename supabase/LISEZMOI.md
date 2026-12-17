@@ -23,7 +23,7 @@ Pas encore réel : connexion Strava (boutons masqués), alertes par e-mail, aler
 ## Mise en route (une fois)
 
 1. Créer un compte gratuit sur supabase.com, puis un projet : nom `sportsgroup`, une région de l'Union européenne (par exemple **West EU (Ireland)**, celle choisie, ou **Central EU (Frankfurt)**), plan **Free**. Garder le mot de passe de la base dans un gestionnaire de mots de passe.
-2. Dans le projet, d'abord **Database → Extensions** : activer **pg_cron** (effacement automatique, chaque nuit, des données selon les durées annoncées dans la politique de confidentialité). Puis **SQL Editor → New query**, coller tout le contenu de `supabase/schema.sql`, puis **Run**. Le script peut être relancé sans perte (à refaire après chaque mise à jour de `schema.sql`).
+2. Dans le projet, d'abord **Database → Extensions** : activer **pg_cron** (effacement automatique, chaque nuit, des données selon les durées annoncées dans la politique de confidentialité). Puis **SQL Editor → New query**, coller tout le contenu de `supabase/schema.sql`, puis **Run**. Le script peut être relancé sans perte. Ensuite, chaque mise à jour de `schema.sql` est appliquée automatiquement à la fusion (section « Mise à jour automatique » en bas de cette page).
 3. **Authentication → URL Configuration** : Site URL `https://sportsgroup.be` ; dans Redirect URLs, ajouter `https://sportsgroup.be/**` et `https://www.sportsgroup.be/**`.
 4. E-mails : le service d'e-mail intégré de Supabase n'envoie qu'aux membres de l'équipe du projet. Pour de vrais testeurs, brancher un SMTP dans **Authentication → Emails → SMTP Settings**. Choix retenu : la boîte OVH `admin@sportsgroup.be` (hôte `ssl0.ovh.net`, port `465`, identifiant = l'adresse complète, mot de passe de la boîte, expéditeur `admin@sportsgroup.be`, nom « SportsGroup »). Ce mot de passe reste dans Supabase, jamais dans le code. Les boîtes OVH limitent le nombre d'envois par heure : suffisant pour la phase de test ; au-delà, un service d'envoi (Brevo, gratuit jusqu'à 300 e-mails par jour) prend le relais avec les mêmes réglages. Dans OVH (zone DNS du domaine), vérifier que l'enregistrement SPF contient `include:mx.ovh.com` pour que les e-mails n'arrivent pas en spam. Sans SMTP, on peut désactiver « Confirm email » (Authentication → Sign In / Providers → Email), mais « mot de passe oublié » ne marchera pas.
 5. Copier dans `LIVE` de `sports/build.py` l'adresse du projet (**Project Settings → Data API**, `https://xxxx.supabase.co`) et la clé **publishable** (ou « anon ») de **Project Settings → API Keys**. **Jamais** la clé secret / service_role. Relancer `python3 sports/build.py` et publier.
@@ -273,3 +273,67 @@ Mise en route (une fois, environ 10 minutes) :
 4. **Contrôle** : **Edge Functions → mail-nudge → Logs** montre `{"envoyes":…, "echecs":…}` chaque heure (403 = mot de passe
    partagé différent ; « secrets SMTP manquants » = un secret oublié). Aucune adresse n'apparaît dans les journaux.
    Les premières relances partiront au plus tôt 3 semaines après la mise en ligne (il faut d'abord des visites notées).
+
+## Mise à jour automatique de la base et des fonctions (17/12/2026)
+
+Plus besoin de recoller `schema.sql` ni de redéployer les fonctions à la main. À chaque fusion sur `main` qui touche
+`supabase/schema.sql` ou `supabase/functions/`, l'action GitHub **« Supabase (base et fonctions) »**
+(`.github/workflows/supabase.yml`) :
+
+1. rejoue tout `schema.sql` sur la base, en une seule transaction : s'il y a la moindre erreur, rien n'est changé et l'action
+   passe au rouge (tu reçois un e-mail de GitHub) ;
+2. déploie `push-send` et `mail-nudge` avec « Verify JWT » désactivé.
+
+En plus, l'action **« Tests »** (`.github/workflows/tests.yml`) vérifie chaque PR : construction, garde de conformité, fichiers
+générés à jour, `schema.sql` chargé deux fois (il doit rester relançable) et les attaques rejouées de `test-securite-rls.sql`.
+
+### À faire une seule fois (environ 10 minutes)
+
+**Étape 1 : le jeton d'accès Supabase** (pour déployer les fonctions)
+1. Ouvre https://supabase.com/dashboard/account/tokens (connecté à ton compte Supabase).
+2. **Generate new token**, nom `GitHub SportsGroup`, puis **Generate token**.
+3. Copie le jeton (il commence par `sbp_`) : il ne s'affiche qu'une fois. Garde l'onglet ouvert pour l'étape 4.
+
+**Étape 2 : le mot de passe de la base**
+- Si tu l'as dans ton gestionnaire de mots de passe (étape 1 de la mise en route), garde-le.
+- Sinon : dans le projet, **Project Settings → Database → Reset database password**, clique **Generate a password**,
+  copie-le, puis **Reset password**. Sans risque pour le site : le site n'utilise pas ce mot de passe.
+
+**Étape 3 : l'adresse de connexion à la base**
+1. Dans le projet Supabase, bouton **Connect** en haut de la page.
+2. Onglet **Connection String**, type **URI**, méthode **Session pooler** (pas « Direct connection » : GitHub ne peut pas
+   la joindre).
+3. Copie l'adresse telle quelle. Elle ressemble à
+   `postgresql://postgres.pakolkhmykjyonmcgweg:[YOUR-PASSWORD]@aws-0-eu-west-1.pooler.supabase.com:5432/postgres`.
+   Laisse `[YOUR-PASSWORD]` dedans : l'action le remplace elle-même par le mot de passe de l'étape 2.
+
+**Étape 4 : les trois secrets dans GitHub**
+1. Ouvre https://github.com/thunder0410/depart-groupe/settings/secrets/actions
+   (dépôt → **Settings → Secrets and variables → Actions**).
+2. **New repository secret**, trois fois :
+
+| Name | Secret |
+|---|---|
+| `SUPABASE_ACCESS_TOKEN` | le jeton `sbp_…` de l'étape 1 |
+| `SUPABASE_DB_PASSWORD` | le mot de passe de l'étape 2 |
+| `SUPABASE_DB_URL` | l'adresse de l'étape 3 |
+
+GitHub chiffre ces secrets : personne ne peut les relire, pas même toi (on peut seulement les remplacer).
+
+**Étape 5 : premier lancement**
+1. Ouvre https://github.com/thunder0410/depart-groupe/actions/workflows/supabase.yml
+2. **Run workflow** (à droite), branche `main`, puis **Run workflow**.
+3. Après une ou deux minutes, la ligne passe au vert ✓. Ce premier lancement remplace le collage de `schema.sql` et le
+   déploiement de `mail-nudge` encore en attente.
+   Rouge ✗ : clique dessus pour lire l'erreur (« password authentication failed » = mot de passe de l'étape 2 ;
+   « Unauthorized » = jeton de l'étape 1).
+
+### Ce qui reste à la main
+
+- Les **secrets des fonctions** (`VAPID_*`, `PUSH_CRON_SECRET`, `MAIL_CRON_SECRET`, `SMTP_*`, `SITE_URL`) et les deux
+  **secrets Vault** (`sg_push_url`/`sg_push_cron`, `sg_mail_url`/`sg_mail_cron`) : une fois, comme décrit plus haut.
+  L'action ne les touche pas et n'en a pas besoin.
+- Les **modèles d'e-mails** de Supabase (`supabase/emails/`) et les réglages de l'onglet Authentication.
+- `demo-fictifs.sql` et `demo-fictifs-supprimer.sql` ne sont jamais lancés automatiquement.
+
+Si le jeton ou le mot de passe change, remplace seulement le secret correspondant dans GitHub (**Update**).

@@ -2,6 +2,8 @@
 
 ## 1. Test de garde (à chaque PR, quelques secondes)
 
+Depuis le 17/12/2026, l'action GitHub « Tests » (`.github/workflows/tests.yml`) le relance sur chaque PR, avec la vérification que les fichiers générés sont à jour, `schema.sql` chargé deux fois sur un Postgres 16 et les tests SQL de la section 2. Les scénarios Playwright restent à lancer à la main.
+
 ```bash
 python3 sports/build.py && python3 outils/test-conformite.py
 ```
@@ -85,6 +87,7 @@ avec `SG_LIVE_URL=http://localhost:8787/sb python3 sports/build.py`. Base remise
 
 | Date | Test | Résultat |
 |---|---|---|
+| 17/12/2026 | Mise à jour automatique de Supabase (demande de Martin du 17/12) : `schema.sql` rejoué deux fois en une seule transaction (`--single-transaction`, comme l'action `supabase.yml`) sur une base locale, sans erreur ; commande de l'action essayée avec une adresse sans mot de passe + `PGPASSWORD` ; puis `test-securite-rls.sql` OK, `test-notifications.sql`, `test-relance-email.sql`, `test-lien-groupe.sql`, `test-bonus-chef-de-file.sql` OK (enchaînés sur la même base, comme dans `tests.yml`), construction identique aux fichiers commités, `test-conformite.py` ✓, `e2e-legal-securite` 24/24. Non testé ici : la connexion au vrai projet et le déploiement réel des fonctions (secrets pas encore posés). | ✓ |
 | 17/12/2026 | Fusion de main (PR 51, invitations et relance e-mail) dans la PR 52 : réglages mailBack et notifMatch/notifLead gardés ensemble, registre lignes 30 à 32. Test 12j de `test-notifications.sql` corrigé (l'heure d'annulation dépendait de l'heure réelle du test, pas du site). `test-conformite.py` ✓, `test-securite-rls.sql` 126 OK, `test-notifications.sql` 17/17, `test-relance-email.sql` 9 OK, `test-lien-groupe.sql` 9 OK, `e2e-lien-groupe` 16/16, `e2e-inviter-relance` 20/20, `e2e-notifications` 41/41, `e2e-premier-jour` 11/11, `e2e-mode-test` 35/35, `e2e-legal-securite` 24/24. | ✓ |
 | 17/12/2026 | Textes de tous les sports (demande de Martin du 17/12) : nouveau robot `e2e-lexique-sports` (course, rando, natation, muscu, padel × FR/NL/EN/DE, chaque écran de la démo construite en `SG_MODE=complet`, mots du vélo, km/h hors rando, dénivelé hors course/rando). Trouvé et corrigé : bloc parcours (.gpx, distance, dénivelé) dans « Créer » pour natation, muscu et padel ; bandeau « Phase de test : comptes, sorties… » rendu neutre (« groupes »). Résultats : `e2e-lexique-sports` 20/20, `test-conformite.py` ✓, `e2e-padel-parties` 34/34, `e2e-mode-test` 35/35, `e2e-legal-securite` 24/24, `e2e-revue` 26/26. | ✓ |
 | 17/12/2026 | Une seule porte et calendrier visible (choix de Martin du 17/12) : « Rejoindre un groupe » sous le « + » ouvre la question courte, l'ancien formulaire replié sous « Plus de critères » ; petit calendrier juste sous le titre de l'accueil, même ordre vélo et padel (aucune donnée, aucun stockage) : `test-conformite.py` ✓, `e2e-choix` 44/44 (8 contrôles ajoutés), `e2e-sorties-prevues` 12/12 (ordre mis à jour), `e2e-fiches-accueil` 43/43, `e2e-propositions` 9/9, `e2e-rdv-filtre` 33/33, `e2e-changer-sport` 26/26, `e2e-padel-parties` 34/34, `e2e-padel-groupes` 6/6, `e2e-mode-test` 35/35, `e2e-premier-jour` 11/11. | ✓ |

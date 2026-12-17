@@ -1,0 +1,77 @@
+# Mise à jour automatique de Supabase (17/12/2026)
+# À chaque fusion sur main qui touche la base ou les fonctions Edge :
+#   1) rejoue tout supabase/schema.sql sur la base (le script est relançable et n'efface aucune donnée ;
+#      il tourne en une seule transaction : à la moindre erreur, rien n'est changé) ;
+#   2) déploie les fonctions Edge (push-send, mail-nudge) avec « Verify JWT » désactivé.
+# Secrets GitHub nécessaires (Settings > Secrets and variables > Actions), voir supabase/LISEZMOI.md :
+#   SUPABASE_ACCESS_TOKEN, SUPABASE_DB_URL (« Session pooler »), SUPABASE_DB_PASSWORD.
+# Tant qu'ils manquent, l'action s'arrête proprement sans rien toucher.
+# Aucun secret n'est écrit dans les journaux ; l'action ne lit aucune donnée des membres.
+name: Supabase (base et fonctions)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'supabase/schema.sql'
+      - 'supabase/functions/**'
+      - '.github/workflows/supabase.yml'
+  workflow_dispatch: {}
+
+concurrency:
+  group: supabase-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  PROJECT_REF: pakolkhmykjyonmcgweg
+
+jobs:
+  base:
+    name: Base de données (schema.sql)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Appliquer schema.sql
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+        run: |
+          if [ -z "$SUPABASE_DB_URL" ] || [ -z "$SUPABASE_DB_PASSWORD" ]; then
+            echo "::warning::Secrets SUPABASE_DB_URL / SUPABASE_DB_PASSWORD absents : base non mise à jour (voir supabase/LISEZMOI.md)."
+            exit 0
+          fi
+          # L'adresse copiée dans Supabase contient « [YOUR-PASSWORD] » : on l'enlève, le mot de passe passe par PGPASSWORD.
+          URL="${SUPABASE_DB_URL//:\[YOUR-PASSWORD\]/}"
+          URL="${URL//\[YOUR-PASSWORD\]/}"
+          export PGPASSWORD="$SUPABASE_DB_PASSWORD" PGSSLMODE=require PGCONNECT_TIMEOUT=20
+          psql "$URL" -X -q -v ON_ERROR_STOP=1 --single-transaction -f supabase/schema.sql
+          echo "Base à jour."
+          psql "$URL" -X -A -t -c "select 'Tâches programmées : ' || coalesce(string_agg(jobname, ', ' order by jobname), 'aucune') from cron.job" || true
+
+  fonctions:
+    name: Fonctions Edge
+    needs: base
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Déployer push-send et mail-nudge
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          if [ -z "$SUPABASE_ACCESS_TOKEN" ]; then
+            echo "::warning::Secret SUPABASE_ACCESS_TOKEN absent : fonctions non déployées (voir supabase/LISEZMOI.md)."
+            exit 0
+          fi
+          for f in supabase/functions/*/; do
+            name=$(basename "$f")
+            echo "Déploiement de $name"
+            supabase functions deploy "$name" --project-ref "$PROJECT_REF" --no-verify-jwt --use-api
+          done
