@@ -169,7 +169,7 @@
   @X .sg-hero-txt{padding:48px 0 48px 48px;align-self:center}
   @X .sg-hero h1{font-size:60px;max-width:12ch}
   @X .sg-hero p{font-size:17px}
-  @X .sg-stats{align-self:start;margin:28px 28px 0 0;padding:20px}
+  @X .sg-stats{align-self:end;margin:0 28px 18px 0;padding:20px}  /* en bas à droite : le haut de la photo (visages) reste dégagé */
   @X .sg-st-grid{grid-template-columns:1fr 1fr;gap:16px 12px}
   @X .sg-st-ic{display:grid;place-items:center;width:30px;height:30px;flex:none;color:var(--bar)}
   @X .sg-st-ic svg{width:22px;height:22px}
@@ -451,7 +451,7 @@ html[data-sport="velo"]{--sport:var(--c-velo)}html[data-sport="course"]{--sport:
 @X .btn-main{font-family:var(--body);text-transform:none;letter-spacing:0;font-weight:800}
 @X .sg-hq-hero,@X .sg-head-ph{isolation:isolate}
 /* Photo d'accueil de l'identité (test entre amis : accueil « Tes sorties prévues » / « Trouver mon groupe ») */
-@X .hero.sg-hq-hero{background-image:var(--ph-hero);background-size:cover;background-repeat:no-repeat;background-position:72% 40%;color:#fff;overflow:hidden;position:relative}
+@X .hero.sg-hq-hero{background-image:var(--ph-hero);background-size:var(--ph-zoom,cover);background-repeat:no-repeat;background-position:var(--ph-pos,72% 40%);color:#fff;overflow:hidden;position:relative}
 @X .hero.sg-hq-hero h1{color:#fff}
 @X .hero.sg-hq-hero p{color:rgba(255,255,255,.88)}
 /* Panneau « Prochaine sortie » posé sur la photo : construit par sports/design.js à partir des vraies sorties prévues */
@@ -551,7 +551,7 @@ html[data-sport="velo"]{--sport:var(--c-velo)}html[data-sport="course"]{--sport:
 }
 @media (min-width:1600px){@TL .hero.sg-hq-hero{min-height:560px}@TL .sg-hq-hero h1{font-size:76px}}
 /* Pages : bandeau photo à angle, titres affirmés */
-@TL .sg-head-ph{border-radius:20px;background-color:var(--hero);background-image:var(--ph-group);background-position:70% 38%;background-size:cover}
+@TL .sg-head-ph{border-radius:20px;background-color:var(--hero);background-image:var(--ph-group);background-position:var(--ph-pos,70% 38%);background-size:var(--ph-zoom,cover)}
 @TL .sg-head-ph::before{background:linear-gradient(100deg,rgba(6,26,30,.95) 0%,rgba(6,26,30,.75) 45%,rgba(6,26,30,.15) 80%)}
 @TL .sg-head-ph .eyebrow{color:var(--accent)}
 @TL .sg-head-ph h1{font-style:italic}
@@ -659,7 +659,7 @@ html[data-sport="velo"]{--sport:var(--c-velo)}html[data-sport="course"]{--sport:
   @NP .hero.sg-hq-hero::after{animation:np-sweep 9s ease-in-out infinite alternate}
   @keyframes np-sweep{from{transform:translateX(-2%)}to{transform:translateX(3%)}}
 }
-@NP .sg-head-ph{border-radius:0;clip-path:polygon(0 0,100% 0,100% calc(100% - 26px),calc(100% - 26px) 100%,0 100%);background-color:var(--hero);background-image:var(--ph-group);background-size:cover;background-position:70% 35%}
+@NP .sg-head-ph{border-radius:0;clip-path:polygon(0 0,100% 0,100% calc(100% - 26px),calc(100% - 26px) 100%,0 100%);background-color:var(--hero);background-image:var(--ph-group);background-size:var(--ph-zoom,cover);background-position:var(--ph-pos,70% 35%)}
 @NP .sg-head-ph::before{background:linear-gradient(100deg,rgba(5,7,26,.95) 0%,rgba(16,12,60,.78) 50%,color-mix(in srgb,var(--brand) 35%,transparent) 100%)}
 @NP .sg-head-ph::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--neon);z-index:1}
 @NP .sg-head-ph .eyebrow{color:var(--accent)}
@@ -770,7 +770,7 @@ html[data-sport="velo"]{--sport:var(--c-velo)}html[data-sport="course"]{--sport:
   @NH .sg-next{margin:0 30px 30px 0;align-self:end}
 }
 @media (min-width:1600px){@NH .hero.sg-hq-hero h1{font-size:78px}}
-@NH .sg-head-ph{border-radius:24px 90px 24px 24px;background-color:var(--sand);background-image:var(--ph-group);background-size:cover;background-position:70% 40%}
+@NH .sg-head-ph{border-radius:24px 90px 24px 24px;background-color:var(--sand);background-image:var(--ph-group);background-size:var(--ph-zoom,cover);background-position:var(--ph-pos,70% 40%)}
 @NH .sg-head-ph::before{background:linear-gradient(95deg,rgba(251,248,241,.95) 0%,rgba(251,248,241,.8) 45%,rgba(251,248,241,.1) 85%)}
 @NH .sg-head-ph h1,@NH .sg-head-ph .back,@NH .sg-head-ph a:not(.btn){color:var(--hero)}
 @NH .sg-head-ph .muted,@NH .sg-head-ph p{color:#46503b}
@@ -823,13 +823,13 @@ html[data-sport="velo"]{--sport:var(--c-velo)}html[data-sport="course"]{--sport:
 
 /* ---------- 9.4 Mobile : la photo garde le sportif, le texte passe dessous ---------- */
 @media (max-width:959px){
-  @X .hero.sg-hq-hero{min-height:0;background-size:auto 300px;background-position:76% 0;background-color:var(--hero)}
+  @X .hero.sg-hq-hero{min-height:0;background-size:auto 300px;background-position:var(--ph-pos-m,76% 0);background-color:var(--hero)}
   @X .sg-hq-in{padding:228px 18px 20px}
   @X .sg-hq-hero h1{font-size:34px!important}
   @X .sg-next{margin:0 12px 12px;width:auto}
   @TL .hero.sg-hq-hero::before,@NP .hero.sg-hq-hero::before{background:linear-gradient(180deg,rgba(5,15,20,0) 0,rgba(5,15,20,.15) 150px,var(--hero) 292px,var(--hero) 100%)}
   @NH .hero.sg-hq-hero{background-color:var(--bg)}
-  @X .sg-head-ph{background-position:75% 30%}
+  @X .sg-head-ph{background-position:var(--ph-pos-m,75% 30%)}
 }
 
 /* ---------- 9.5 Apparence : choix de l'univers graphique (miniatures) ---------- */
@@ -876,7 +876,7 @@ html[data-sport="velo"]{--sport:var(--c-velo)}html[data-sport="course"]{--sport:
 @X .seg input:checked+span{color:inherit}
 
 /* --- Photo de toutes les grandes images d'en-tête (accueil complet, accueil d'avant) --- */
-@X .hero:not(.sg-hq-hero){background-image:var(--ph-hero);background-size:cover;background-position:72% 40%;background-color:var(--hero)}
+@X .hero:not(.sg-hq-hero){background-image:var(--ph-hero);background-size:var(--ph-zoom,cover);background-position:var(--ph-pos,72% 40%);background-color:var(--hero)}
 @X .hero:not(.sg-hq-hero) .road{display:none}
 @TL .hero.sg-hero::before,@TL .hero:not(.sg-hq-hero):not(.sg-hero)::before{background:linear-gradient(105deg,rgba(6,26,30,.96) 0%,rgba(7,30,34,.88) 32%,rgba(7,30,34,.3) 56%,rgba(7,30,34,0) 70%),linear-gradient(0deg,rgba(5,22,26,.6),transparent 45%)}
 @TL .hero.sg-hero h1{font-style:italic}
@@ -899,7 +899,7 @@ html[data-sport="velo"]{--sport:var(--c-velo)}html[data-sport="course"]{--sport:
 @NHD .sg-st b{color:var(--fg)}
 /*@end*/
 @media (max-width:959px){
-  @X .hero:not(.sg-hq-hero){background-size:auto 260px;background-position:76% 0}
+  @X .hero:not(.sg-hq-hero){background-size:auto 260px;background-position:var(--ph-pos-m,76% 0)}
   @TL .hero:not(.sg-hq-hero)::before,@NP .hero:not(.sg-hq-hero)::before{background:linear-gradient(180deg,rgba(5,15,20,0) 0,rgba(5,15,20,.15) 130px,var(--hero) 252px,var(--hero) 100%)!important}
   @NH .hero:not(.sg-hq-hero)::before{background:linear-gradient(180deg,rgba(251,248,241,0) 0,rgba(251,248,241,.2) 130px,#fbf8f1 252px,#fbf8f1 100%)!important}
   @NH .hero:not(.sg-hq-hero){border-radius:24px 80px 24px 24px;background-color:#fbf8f1}

@@ -57,6 +57,17 @@ gauche passe du vert au blanc, socle et crochet intérieur en « G ». Même gé
   l'illustration actuelle), et des photos de groupes pour les vignettes.
 - Polices : Fraunces ajoutée à `sports/fonts.py` (servie depuis le site, licence SIL OFL).
 
+## Photos par sport (2e pack)
+
+- Originaux 4K gardés dans `design/photography/<identité>/hero-<discipline>.webp` (noms anglais : strength = muscu, hiking = rando,
+  running = course, swimming = natation). `python3 sports/make_photos.py` en tire `assets/identites/<identité>/hero-<sport>.webp`
+  (1600 px) et `-900.webp` (téléphone et tablette).
+- Cadrage : 9 photos sont retournées horizontalement (liste `MIROIR` de `sports/make_photos.py`) pour que le sportif soit à droite,
+  hors du titre ; le panneau « Ta saison » de l'accueil complet est descendu en bas à droite pour dégager les visages ; réglage fin
+  par photo dans `PH_FRAME` (`sports/build.py`).
+- Chargement : une seule photo par page (celle du sport et de l'univers affichés), sans la photo commune en dessous.
+- Captures : `refonte-3-identites/planche-photos-<univers>.jpg` et les 36 captures de `refonte-3-identites/photos-18/`.
+
 ## Tests
 
 Voir `docs/conformite/tests.md` (17/12/2026) : conformité, RLS, légal/sécurité, revue robot (176 boutons, aucune erreur), et six
@@ -72,7 +83,8 @@ Non testé : un vrai iPhone/Android (seulement l'émulation 390 px), Safari, les
 
 - Les formulaires et l'admin gardent volontairement leur disposition (clarté, contenu inchangé) ; seule l'apparence suit l'univers.
 - Logo validé par Martin le 17/12 : favicon (`assets/icons/sportsgroup.svg`) et icônes d'appli des 6 sports refaits (`node sports/make_icons.js`) : même symbole, bande de la couleur du sport en bas.
-- Photos : seule la photo vélo existe par univers ; les autres sports reprennent `assets/hero-<sport>.jpg` puis l'illustration.
+- Photos (2e pack, 17/12) : 14 des 18 combinaisons ont leur propre photo. Il en manque 4, qui gardent la photo commune du sport
+  (`assets/hero-<sport>.jpg`) : Deep Teal course et natation, Neon Pulse course, Natural Harmony rando.
 - Le dossier `design/` est publié avec le site par GitHub Pages (adresse `/design/…`).
 
 ## Revenir en arrière

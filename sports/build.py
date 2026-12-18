@@ -44,6 +44,10 @@ DA_FONTS = ("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400..70
 # Photos propres à chaque identité (design/photography/…, optimisées en WebP dans assets/identites/<dossier>/hero-<sport>.webp).
 # Une photo absente : la photo du sport (assets/hero-<sport>.jpg) puis l'illustration provisoire prennent le relais.
 DA_DIRS = {"teal": "deep-teal", "neon": "neon-pulse", "nature": "natural-harmony"}
+# Cadrage de chaque photo (identité, sport) : position sur ordinateur, position sur téléphone, agrandissement (cover = aucun).
+# Réglé à l'œil pour que les visages restent hors des textes et boutons (captures : design/LISEZMOI.md).
+PH_FRAME_DEFAULT = ("72% 40%", "76% 0", "cover")
+PH_FRAME = {("teal", "rando"): ("72% 12%", "76% 0", "cover")}
 # Mode « premier test » (sports/live.js) : vrais comptes et vraies données dans Supabase (voir supabase/LISEZMOI.md).
 # Laisser vide = démo avec données fictives. La clé est la clé PUBLIQUE (anon / publishable) : elle peut être publiée,
 # ce sont les règles de la base (supabase/schema.sql) qui protègent les données. Ne jamais mettre ici la clé « service_role » / « secret ».
@@ -222,21 +226,25 @@ def build(src, sport, mode, depth):
         ph.append(f"--ph-{s}:{hero_l};--phg-{s}:{grp_l}")
     css += ":root{" + ";".join(ph) + "}\n"
     css += "".join(f'html[data-sport="{s}"]{{--ph-hero:var(--ph-{s});--ph-group:var(--phg-{s})}}\n' for s in SPORTS)
-    # Photos des identités : la photo de l'identité passe devant celle du sport (même ordre de secours)
+    # Photos des identités : la photo de l'identité remplace celle du sport. Une seule photo est téléchargée : celle de
+    # l'identité et du sport affichés (les autres règles ne s'appliquent pas), sans la photo du sport en dessous ;
+    # l'illustration (intégrée, sans téléchargement) reste en secours. Téléphone et tablette : version de 900 px.
+    # Cadrage propre à chaque photo (PH_FRAME) : position sur ordinateur, position sur téléphone, agrandissement.
     for da, d in DA_DIRS.items():
         for s in SPORTS:
             big = ROOT / "assets" / "identites" / d / f"hero-{s}.webp"
             if not big.exists():
                 continue
+            small = big.with_name(f"hero-{s}-900.webp")
             if mode == "pages":
-                small = big.with_name(f"hero-{s}-900.webp")
                 u, us = f'url("{up}assets/identites/{d}/hero-{s}.webp")', f'url("{up}assets/identites/{d}/{small.name}")' if small.exists() else None
-            else:  # fichier autonome : photo intégrée
-                u, us = 'url("data:image/webp;base64,' + base64.b64encode(big.read_bytes()).decode() + '")', None
+            else:  # fichier autonome : version légère intégrée
+                u, us = 'url("data:image/webp;base64,' + base64.b64encode((small if small.exists() else big).read_bytes()).decode() + '")', None
+            pos, pos_m, zoom = PH_FRAME.get((da, s), PH_FRAME_DEFAULT)
             sel = f'html[data-da="{da}"][data-sport="{s}"]'
-            css += f'{sel}{{--ph-hero:{u},var(--ph-{s});--ph-group:{u},var(--phg-{s});--ph-own:1}}\n'
+            css += f'{sel}{{--ph-hero:{u},var(--art-{s});--ph-group:{u},var(--art-{s});--ph-own:1;--ph-pos:{pos};--ph-pos-m:{pos_m};--ph-zoom:{zoom}}}\n'
             if us:
-                css += f'@media (max-width:959px){{{sel}{{--ph-hero:{us},var(--ph-{s});--ph-group:{us},var(--phg-{s})}}}}\n'
+                css += f'@media (max-width:959px){{{sel}{{--ph-hero:{us},var(--art-{s});--ph-group:{us},var(--art-{s})}}}}\n'
     # Décor végétal de Natural Harmony (dessin vectoriel du site, aucun fichier externe)
     css += f':root{{--nh-leaves:url("{data_uri(HERE / "art" / "feuillage.svg")}");--nh-sprig:url("{data_uri(HERE / "art" / "brin.svg")}")}}\n'
     html, n = re.subn(r'</style>(\s*<div class="app">)', "</style>\n<style>\n" + css + "</style>\\1", html, count=1)
