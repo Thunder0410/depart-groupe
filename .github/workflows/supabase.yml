@@ -84,5 +84,6 @@ jobs:
           for f in supabase/functions/*/; do
             name=$(basename "$f")
             echo "Déploiement de $name"
-            supabase functions deploy "$name" --project-ref "$PROJECT_REF" --no-verify-jwt --use-api
+            # --yes : la CLI 3.x demande une confirmation avant de déployer, impossible sans terminal
+            supabase functions deploy "$name" --project-ref "$PROJECT_REF" --no-verify-jwt --use-api --yes
           done
