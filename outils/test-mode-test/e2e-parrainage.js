@@ -27,7 +27,7 @@ async function fillSignup(p, prenom, nom, email) {
   ok(!!code, "code de parrainage du parrain : " + code);
   // Filleule par e-mail : le lien ouvre l'inscription avec le prénom du parrain
   const b = await page(browser, "filleule", BASE + "?ref=" + code + "#accueil");
-  ok(await b.evaluate(() => !document.getElementById("sglegal").hidden && !!document.querySelector("#a-first") && document.getElementById("intro").hidden), "le lien ouvre directement l'inscription (pas l'intro)");
+  ok(await b.evaluate(() => !document.getElementById("sglegal").hidden && !!document.querySelector("#sglegal .sgq #a-email") && document.getElementById("intro").hidden), "le lien ouvre directement l'inscription courte (pas l'intro, 19/12/2026)");
   ok(/Martin M\. t'invite/.test(await b.textContent("#sglegal")), "« Martin M. t'invite… » affiché");
   ok(!b.url().includes("ref="), "code retiré de l'adresse");
   // Elle ferme, navigue, revient plus tard : le code est toujours là
