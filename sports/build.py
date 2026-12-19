@@ -285,6 +285,7 @@ def build(src, sport, mode, depth):
              + "\n" + (HERE / "push.js").read_text()
              + "\n" + (HERE / "inviter.js").read_text()
              + "\n" + (HERE / "lien-groupe.js").read_text()
+             + "\n" + (HERE / "visiteur.js").read_text()
              + "\nSG_FLAGS_INSTALL();\n")
     html = patch(html, 'window.addEventListener("hashchange",render);',
                  layer + '\nwindow.addEventListener("hashchange",render);', "injection", required=True)

@@ -1462,4 +1462,47 @@ begin
   raise notice 'OK 27c : visiteur anonyme : aperçu sans lieu exact ni noms, pas d''ajout sans compte';
 end $$;
 reset role;
+
+-- ---------- 28. Visiteur sans compte (19/12/2026) : sorties visibles, mais ni chef de file, ni RDV exact, ni coordonnées, ni parcours ----------
+set local role anon;
+do $$
+declare n int; c text;
+begin
+  select count(*) into n from public.rides where id = 'e7100000-0000-0000-0000-000000000001' and lieu = 'tournai';
+  if n <> 1 then raise exception 'FAILLE 28a : la sortie publique n''est plus visible sans compte'; end if;
+  foreach c in array array['leader','rdv','adr','lat','lng','route','cancelled_at','supply_ratio'] loop
+    begin
+      execute format('select %I from public.rides limit 1', c);
+      raise exception 'FAILLE 28b : colonne % lisible sans compte', c;
+    exception when insufficient_privilege then null; end;
+  end loop;
+  begin
+    perform * from public.rides limit 1;
+    raise exception 'FAILLE 28c : select * sur les sorties sans compte';
+  exception when insufficient_privilege then null; end;
+  begin perform 1 from public.ride_members limit 1; raise exception 'FAILLE 28d : participants lisibles sans compte';
+  exception when insufficient_privilege then null; end;
+  begin perform 1 from public.profiles limit 1; raise exception 'FAILLE 28e : profils lisibles sans compte';
+  exception when insufficient_privilege then null; end;
+  begin perform 1 from public.messages limit 1; raise exception 'FAILLE 28f : messages lisibles sans compte';
+  exception when insufficient_privilege then null; end;
+  begin insert into public.ride_members(ride_id, user_id) values ('e7100000-0000-0000-0000-000000000001', 'e7000000-0000-0000-0000-000000000002');
+    raise exception 'FAILLE 28g : rejoindre un groupe sans compte';
+  exception when insufficient_privilege then null; end;
+  raise notice 'OK 28 : visiteur : sorties visibles (commune, jour, heure), sans chef de file, RDV exact, coordonnées, parcours, participants, profils ni messages ; rien à écrire';
+end $$;
+reset role;
+-- 28h. Groupe choisi avant l'inscription (settings.want) : gardé tant qu'il est récent, effacé par la purge après 30 jours
+insert into auth.users(id,email,raw_user_meta_data,email_confirmed_at) values
+ ('e8000000-0000-0000-0000-000000000001','r28-neuf@t.be','{"settings":{"quick":true,"want":"e7100000-0000-0000-0000-000000000001"}}', now()),
+ ('e8000000-0000-0000-0000-000000000002','r28-vieux@t.be','{"settings":{"quick":true,"want":"e7100000-0000-0000-0000-000000000001"}}', now());
+set local session_replication_role = replica;   -- date d'inscription protégée par un déclencheur
+update public.profiles set created_at = now() - interval '31 days' where id = 'e8000000-0000-0000-0000-000000000002';
+set local session_replication_role = origin;
+do $$ begin
+  perform public.sg_purge();
+  if not exists (select 1 from public.private_profiles where id = 'e8000000-0000-0000-0000-000000000001' and settings ? 'want') then raise exception 'FAILLE 28h : choix récent effacé trop tôt'; end if;
+  if exists (select 1 from public.private_profiles where id = 'e8000000-0000-0000-0000-000000000002' and settings ? 'want') then raise exception 'FAILLE 28i : choix gardé plus de 30 jours'; end if;
+  raise notice 'OK 28b : groupe choisi avant l''inscription effacé par la purge après 30 jours';
+end $$;
 rollback;

@@ -49,17 +49,23 @@ const iso = d => new Date(Date.now() + d * 864e5).toLocaleDateString("sv-SE", { 
   const url = sh.url || "";
   ok(/\?groupe=[0-9a-f]{32}$/.test(url) && /Boucle du samedi/.test(sh.text) && /sortir en un clic/.test(sh.text), "menu de partage : « " + (sh.text || "").slice(0, 90) + "… » + lien ?groupe=");
 
-  // 2. Bruno, sans compte, ouvre le lien : aperçu (qui invite, groupe, jour, places), présentation du site, sans participants
+  // 2. Bruno, sans compte, ouvre le lien : il arrive sur la page du groupe (19/12/2026), avec en tête qui y va et l'invite,
+  //    le groupe, le jour, les places et la présentation du site, sans participants ni point de RDV
   const ctxB = await browser.newContext({ ...devices["Pixel 7"], serviceWorkers: "block" });
   const b = await ctxB.newPage(); watch(b, "Bruno");
-  await b.goto(url); await sleep(2500);
-  const gate = await b.evaluate(() => { const g = document.querySelector("#sg-gate .sg-gl-gate"); return g ? g.innerText : ""; });
-  ok(/Anne T\. t'invite dans son groupe/.test(gate) && /Boucle du samedi/.test(gate) && /1 inscrit sur 8/.test(gate), "écran « Connecte-toi » : qui invite, le groupe, le jour, les places");
-  ok(/SportsGroup, c'est quoi/.test(gate) && /pas un site de rencontre/.test(gate) && /tu seras ajouté au groupe/.test(gate), "présentation du site en 3 phrases + « tu seras ajouté au groupe »");
-  ok(!/Grand-Place|Chloe/.test(gate) && !/groupe=/.test(b.url()), "aucun participant ni point de RDV avant inscription ; adresse nettoyée");
+  await b.goto(url); await sleep(3000);
+  const gate = await b.evaluate(() => { const g = document.querySelector("#main .sg-gl-gate"); return g ? g.textContent : ""; });
+  ok(b.url().endsWith("#groupe-" + rid) && /Anne T\. y va et t'invite dans son groupe/.test(gate) && /Boucle du samedi/.test(gate) && /1 inscrit sur 8/.test(gate), "lien ouvert sans compte : page du groupe, « Anne T. y va et t'invite », le groupe, le jour, les places");
+  ok(/SportsGroup, c'est quoi/.test(gate) && /pas un site de rencontre/.test(gate) && /tu seras ajouté au groupe/.test(gate) && /Je viens/.test(gate), "présentation du site en 3 phrases + « Je viens ! » + « tu seras ajouté au groupe »");
+  const pg = await b.evaluate(() => document.getElementById("main").innerText);
+  ok(!/Grand-Place|Chloe/.test(pg) && !/groupe=/.test(b.url()), "aucun participant ni point de RDV avant inscription ; adresse nettoyée");
   if (SHOTS) await b.screenshot({ path: SHOTS + "/lien-groupe-2-apercu.png" });
-  await b.click('#sg-gate [data-gate="signup"]'); await sleep(400);
-  await fill(b, "Bruno", "bruno.lien@test.be"); await sleep(4000);
+  await b.click("#main .sg-gl-gate [data-gl-want]"); await sleep(400);
+  ok(!!(await b.$("#sglegal #a-email")) && !(await b.$("#sglegal #a-first")), "« Je viens ! » : inscription courte (e-mail et mot de passe)");
+  await b.fill("#a-email", "bruno.lien@test.be"); await b.fill("#a-pwd", "motdepasse123"); await b.check("#a-age"); await b.check("#a-terms");
+  await b.click("#sglegal [data-q-go]"); await sleep(3000);
+  ok(await b.evaluate(() => joined.size === 0) && !!(await b.$("#sglegal #g-first")), "connecté : prénom demandé avant l'ajout au groupe");
+  await b.fill("#g-first", "Bruno"); await b.fill("#g-last", "Test"); await b.click("#sglegal [data-g-done]"); await sleep(4000);
   const ub = await b.evaluate(() => SG_LV.S.uid);
   const mem = await db.query("select added_by from public.ride_members where ride_id = $1 and user_id = $2", [rid, ub]);
   ok(mem.rowCount === 1 && mem.rows[0].added_by === a.uid, "après inscription : Bruno ajouté au groupe, « ajouté par » Anne");

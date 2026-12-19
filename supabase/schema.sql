@@ -1538,6 +1538,9 @@ begin
   delete from public.push_subs where last_seen < now() - interval '6 months';
   -- double authentification commencée mais jamais confirmée : effacée après 1 jour (le secret part avec)
   delete from auth.mfa_factors where status::text = 'unverified' and created_at < now() - interval '1 day';
+  -- groupe choisi avant l'inscription (« Je viens ! », 19/12/2026) : effacé à la première connexion, sinon 30 jours après l'inscription
+  update public.private_profiles pp set settings = pp.settings - 'want'
+    from public.profiles p where p.id = pp.id and pp.settings ? 'want' and p.created_at < now() - interval '30 days';
   -- comptes sans connexion ni visite depuis 3 ans (la photo éventuelle est à effacer du stockage par l'équipe) ;
   -- la visite (member_activity, 16/12/2026) compte aussi : un membre resté connecté n'est pas un compte inactif
   if exists (select 1 from information_schema.columns where table_schema = 'auth' and table_name = 'users' and column_name = 'last_sign_in_at') then
@@ -3823,3 +3826,12 @@ end $$;
 revoke all on function public.sg_ride_link(uuid), public.sg_ride_link_info(text), public.sg_ride_link_join(text) from public;
 grant execute on function public.sg_ride_link(uuid), public.sg_ride_link_join(text) to authenticated;
 grant execute on function public.sg_ride_link_info(text) to anon, authenticated;
+
+-- ---------- Visiteurs sans compte (19/12/2026) ----------------------------------------
+-- La connexion n'est plus obligatoire pour regarder : un visiteur voit les sorties publiques à venir,
+-- mais seulement ces colonnes. Ni chef de file, ni point de rendez-vous, ni adresse, ni coordonnées, ni parcours :
+-- la commune suffit pour juger si une sortie l'intéresse ; le reste est visible une fois inscrit (membres connectés).
+-- Placé en fin de fichier : toutes les colonnes existent, et le droit par table donné plus haut (ou par défaut par Supabase) est retiré.
+revoke select on public.rides from anon;
+grant select (id, sport, vis, nom, lieu, jour, heure, duree, allure, max, velo, nerv, deniv, meteo, virtuel, org, mods, fav_first,
+              slot, cancelled, created_at, support, event_id, orphan_since, edited_at, edit_fields, open_start, creneaux) on public.rides to anon;

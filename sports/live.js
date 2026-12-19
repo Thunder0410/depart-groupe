@@ -45,7 +45,7 @@ var SG_INVCANDS = null;
     presHere:"Était là", presHint:"Décoche qui n'est pas venu. Seule l'équipe voit ces réponses, en nombres, pour mesurer le test ; elles ne comptent pas dans la confiance.",
     reportBtn:"Signaler", reportAsk:"Qu'est-ce qui pose problème ? (facultatif, l'équipe seule le lit)", reported:"Merci. L'équipe vérifie, la personne n'est pas prévenue.",
     welcome:"Bienvenue", noRides:"Pas encore de sortie de prévue par ici. Lance la première !", deleted:"Compte et données supprimés.", strava:"La connexion Strava arrivera après la phase de test.",
-    critSoon:"Le détail par critère des autres membres arrivera quand il y aura assez d'avis.", photoErr:"La photo n'a pas pu être envoyée.", loginFirst:"Connecte-toi pour voir les membres et les messages du groupe.",
+    critSoon:"Le détail par critère des autres membres arrivera quand il y aura assez d'avis.", photoErr:"La photo n'a pas pu être envoyée.", loginFirst:"Les prénoms des participants, le point de rendez-vous exact et les messages du groupe sont visibles une fois inscrit.", qIntro:"Bienvenue ! Dernière étape : ton prénom, tes sports et ta commune. Les autres membres ne voient que ton prénom et l'initiale de ton nom.", qLater:"Pas de souci : on te redemandera ton prénom à ta prochaine visite. D'ici là, il ne s'affiche pas aux autres membres.",
     adm:{lb:"Bonus chef de file (robinet offre/demande)", lbHint:"1 semaine de Plus par sortie réussie, seulement là où il manque des groupes. Rapport = personnes dispo sans groupe ÷ groupes ouverts (même jour, créneau, zone, allure).", lbSave:"Enregistrer", lbSaved:"Réglages enregistrés.", lbGiven:function(n, m){ return n + " semaine(s) accordée(s) au total, dont " + m + " ces 30 derniers jours."; }, lbF:{ratio_bonus:"Rapport mini pour le bonus", ratio_join:"Sous ce rapport : proposer de rejoindre un groupe", min_riders:"Participants mini (hors chef de file)", min_nonfav:"Dont hors favoris, mini", cap_week:"Plafond par semaine", cap_year:"Plafond par an", radius_km:"Rayon de la zone (km)", pace_tol:"Écart d'allure toléré"},
       t:"Tableau de bord", sub:"Chiffres réels de la phase de test.", k:["Membres","Actifs 30 j","Sorties","À venir"], k2:["Inscriptions aux sorties","Messages","Avis donnés","Avis avec signalement"],
       reports:"Profils signalés", flags:"Membres signalés après une sortie (90 j)", rdv:"RDV habituels à valider", clubs:"Clubs à vérifier", none:"Rien à traiter.", done:"Traité", dismiss:"Classer", publish:"Publier", refuse:"Refuser", verify:"Vérifier",
@@ -64,7 +64,7 @@ var SG_INVCANDS = null;
     presHere:"Was er", presHint:"Vink uit wie niet kwam. Enkel het team ziet deze antwoorden, als aantallen, om de test te meten; ze tellen niet mee voor het vertrouwen.",
     reportBtn:"Melden", reportAsk:"Wat is het probleem? (optioneel, enkel het team leest dit)", reported:"Bedankt. Het team kijkt het na, de persoon krijgt geen melding.",
     welcome:"Welkom", noRides:"Hier is nog geen rit gepland. Start de eerste!", deleted:"Account en gegevens gewist.", strava:"De koppeling met Strava komt na de testfase.",
-    critSoon:"Details per criterium van andere leden volgen zodra er genoeg beoordelingen zijn.", photoErr:"De foto kon niet verstuurd worden.", loginFirst:"Log in om de leden en berichten van de groep te zien.",
+    critSoon:"Details per criterium van andere leden volgen zodra er genoeg beoordelingen zijn.", photoErr:"De foto kon niet verstuurd worden.", loginFirst:"De voornamen van de deelnemers, het exacte verzamelpunt en de berichten van de groep zie je zodra je ingeschreven bent.", qIntro:"Welkom! Laatste stap: je voornaam, je sporten en je gemeente. Andere leden zien enkel je voornaam en de initiaal van je naam.", qLater:"Geen probleem: we vragen je voornaam bij je volgende bezoek opnieuw. Tot dan zien andere leden hem niet.",
     adm:null},
   en:{noRank:"No ranking yet: it fills up as rides are completed.", paceFew:"A few more members are needed to draw the pace curve.", banner:"Test phase · real accounts", note:"Test phase: your account is real and your data is stored in Europe (Supabase, Ireland). You can download it or delete everything from your profile.",
     mailStopOk:"Done: you won't get any more nudge emails. You can turn them back on in My profile.", mailStopBad:"This unsubscribe link isn't valid. Untick \"Email me if I stop coming\" in My profile.", refBy:function(n){ return n + " invites you to join " + SPORT_BUILD.brand + ". Sign up to ride together."; }, mailErr:"Your account could not be created: the confirmation email was not sent. It's not your fault, try again in a few minutes (your answers are kept).", badEmail:"This email address is not accepted. Please check it.", closed:"Sign-ups are closed for now.", linkBad:"This link is no longer valid. Ask for a new one.", npMfa:"Your account is protected by two-factor authentication: also type the 6-digit code from your app to change your password.", resetHow:"Open the link from the email on this device and in this browser (it will not work elsewhere). It is valid for 1 hour. No email? Check your spam folder.", resetOther:"This link was opened in a different browser from the one where you asked for it. Ask for a new link right here with « Forgot password », then open the email on this device.", samePwd:"Choose a password different from the old one.", authErr:"Something went wrong. Try again in a moment.", google:"Continue with Google", gTitle:"Last step", gIntro:"Welcome! Check your first and last name: only your first name and the initial of your last name will be visible. Your other Google information is not used.", gCancel:"Sign-up cancelled.", gErr:"Signing in with Google failed. Try again or use your email.", needAcc:"Create a (free) account or log in to do this.", checkMail:function(e){ return "Almost done: we've sent a link to " + e + ". Click it to activate your account, then log in."; },
@@ -80,7 +80,7 @@ var SG_INVCANDS = null;
     presHere:"Was there", presHint:"Untick anyone who didn't come. Only the team sees these answers, as numbers, to measure the test; they don't count towards trust.",
     reportBtn:"Report", reportAsk:"What's the problem? (optional, only the team reads it)", reported:"Thanks. The team will check; the person isn't notified.",
     welcome:"Welcome", noRides:"No rides planned around here yet. Start the first one!", deleted:"Account and data deleted.", strava:"Strava linking will come after the test phase.",
-    critSoon:"Other members' per-criterion details will come once there are enough reviews.", photoErr:"The photo couldn't be uploaded.", loginFirst:"Log in to see the group's members and messages.",
+    critSoon:"Other members' per-criterion details will come once there are enough reviews.", photoErr:"The photo couldn't be uploaded.", loginFirst:"Participants' first names, the exact meeting point and the group's messages are visible once you've signed up.", qIntro:"Welcome! Last step: your first name, your sports and your town. Other members only see your first name and the initial of your last name.", qLater:"No problem: we'll ask for your first name again on your next visit. Until then, other members won't see it.",
     adm:null},
   de:{noRank:"Noch keine Wertung: Sie füllt sich mit den beendeten Ausfahrten.", paceFew:"Es braucht noch ein paar Mitglieder, um die Tempokurve zu zeichnen.", banner:"Testphase · echte Konten", note:"Testphase: Dein Konto ist echt und deine Daten liegen in Europa (Supabase, Irland). Du kannst sie in deinem Profil herunterladen oder alles löschen.",
     mailStopOk:"Erledigt: Du bekommst keine Erinnerungs-E-Mails mehr. Du kannst sie in Mein Profil wieder einschalten.", mailStopBad:"Dieser Abmeldelink ist nicht gültig. Entferne das Häkchen bei „Mir schreiben, wenn ich nicht mehr vorbeikomme“ in Mein Profil.", refBy:function(n){ return n + " lädt dich zu " + SPORT_BUILD.brand + " ein. Melde dich an, um gemeinsam zu fahren."; }, mailErr:"Das Konto konnte nicht erstellt werden: Die Bestätigungs-E-Mail wurde nicht verschickt. Es liegt nicht an dir, versuche es in ein paar Minuten erneut (deine Angaben bleiben erhalten).", badEmail:"Diese E-Mail-Adresse wird nicht akzeptiert. Bitte prüfe sie.", closed:"Anmeldungen sind derzeit geschlossen.", linkBad:"Dieser Link ist nicht mehr gültig. Fordere einen neuen an.", npMfa:"Dein Konto ist mit Zwei-Faktor-Authentifizierung geschützt: Gib auch den 6-stelligen Code aus deiner App ein, um das Passwort zu ändern.", resetHow:"Öffne den Link aus der E-Mail auf diesem Gerät und in diesem Browser (anderswo funktioniert er nicht). Er ist 1 Stunde gültig. Keine E-Mail? Sieh im Spam-Ordner nach.", resetOther:"Dieser Link wurde in einem anderen Browser geöffnet als dem, in dem du ihn angefordert hast. Fordere hier mit « Passwort vergessen » einen neuen Link an und öffne die E-Mail auf diesem Gerät.", samePwd:"Wähle ein anderes Passwort als das alte.", authErr:"Etwas ist schiefgelaufen. Versuche es gleich noch einmal.", google:"Weiter mit Google", gTitle:"Letzter Schritt", gIntro:"Willkommen! Prüfe Vor- und Nachnamen: Sichtbar sind nur dein Vorname und der Anfangsbuchstabe deines Nachnamens. Deine anderen Google-Daten werden nicht verwendet.", gCancel:"Anmeldung abgebrochen.", gErr:"Die Anmeldung mit Google hat nicht geklappt. Versuche es erneut oder nutze deine E-Mail.", needAcc:"Erstelle ein (kostenloses) Konto oder melde dich an, um das zu tun.", checkMail:function(e){ return "Fast fertig: Wir haben einen Link an " + e + " geschickt. Klicke darauf, um dein Konto zu aktivieren, und melde dich dann an."; },
@@ -96,7 +96,7 @@ var SG_INVCANDS = null;
     presHere:"War da", presHint:"Entferne den Haken bei allen, die nicht kamen. Nur das Team sieht diese Antworten, als Zahlen, um den Test zu messen; sie zählen nicht für das Vertrauen.",
     reportBtn:"Melden", reportAsk:"Was ist das Problem? (optional, nur das Team liest es)", reported:"Danke. Das Team prüft es, die Person wird nicht benachrichtigt.",
     welcome:"Willkommen", noRides:"Hier ist noch keine Ausfahrt geplant. Starte die erste!", deleted:"Konto und Daten gelöscht.", strava:"Die Strava-Verknüpfung kommt nach der Testphase.",
-    critSoon:"Details pro Kriterium anderer Mitglieder folgen, sobald es genug Bewertungen gibt.", photoErr:"Das Foto konnte nicht hochgeladen werden.", loginFirst:"Melde dich an, um die Mitglieder und Nachrichten der Gruppe zu sehen.",
+    critSoon:"Details pro Kriterium anderer Mitglieder folgen, sobald es genug Bewertungen gibt.", photoErr:"Das Foto konnte nicht hochgeladen werden.", loginFirst:"Die Vornamen der Teilnehmer, der genaue Treffpunkt und die Nachrichten der Gruppe sind nach der Anmeldung sichtbar.", qIntro:"Willkommen! Letzter Schritt: dein Vorname, deine Sportarten und deine Gemeinde. Andere Mitglieder sehen nur deinen Vornamen und den Anfangsbuchstaben deines Nachnamens.", qLater:"Kein Problem: Wir fragen beim nächsten Besuch noch einmal nach deinem Vornamen. Bis dahin sehen andere Mitglieder ihn nicht.",
     adm:null}
   };
   function LV(k){ var t = LVT[LANG] || LVT.fr; return t[k] != null ? t[k] : LVT.fr[k]; }
@@ -200,10 +200,14 @@ var SG_INVCANDS = null;
   S.refName = "";
   if (refGet()) sb.rpc("sg_ref_name", {p_code:refGet()}).then(function(res){ S.refName = (res && res.data) || ""; var el = document.getElementById("sglegal"); if (el && !el.hidden) refBanner(el); });
   function refBanner(el){
-    if (!S.refName || S.uid || !el || !el.querySelector("#a-first") || el.querySelector(".sg-refby")) return;
+    if (!S.refName || S.uid || !el || !el.querySelector("#a-email") || el.querySelector(".sg-refby")) return;
     var p = document.createElement("p"); p.className = "sga-ok sg-refby"; p.textContent = LV("refBy")(S.refName);
-    var st = el.querySelector(".sga-step"); if (st) st.parentNode.insertBefore(p, st); }
+    var st = el.querySelector(".sga-step, .sgq-ctx, .sga-f"); if (st) st.parentNode.insertBefore(p, st); }
+  SG_LV.refBanner = refBanner;
 
+  /* Action réservée aux membres : inscription courte (sports/visiteur.js), le choix déjà fait (ride) est gardé */
+  function askAccount(ride){ if (typeof SG_QUICK === "function") SG_QUICK(ride ? {ride:ride} : null); else { toast(LV("needAcc")); SG_SIGNUP(1); } }
+  SG_LV.askAccount = askAccount;
   function isUuid(x){ return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(x)); }
   function chk(res){ if (res && res.error) throw res.error; return res ? res.data : null; }
   function errText(e){ var m = (e && (e.message || e.error_description)) || ""; if (/fetch|network|Failed/i.test(m)) return LV("netErr");
@@ -233,6 +237,10 @@ var SG_INVCANDS = null;
 
   /* ---------- Sorties : ligne de la base → objet de la démo ---------- */
   var RIDE_COLS = "id,sport,leader,vis,nom,lieu,rdv,adr,lat,lng,jour,heure,duree,allure,max,velo,nerv,deniv,meteo,virtuel,org,mods,fav_first,slot,cancelled,created_at,route,support,event_id,orphan_since,edited_at,edit_fields,open_start";
+  /* Visiteur sans compte (19/12/2026) : la base ne lui donne que ces colonnes (droits par colonne, supabase/schema.sql).
+     Ni chef de file, ni point de rendez-vous exact, ni adresse, ni coordonnées, ni parcours : seulement la commune. */
+  var RIDE_COLS_ANON = "id,sport,vis,nom,lieu,jour,heure,duree,allure,max,velo,nerv,deniv,meteo,virtuel,org,mods,fav_first,slot,cancelled,created_at,support,event_id,orphan_since,edited_at,edit_fields,open_start";
+  function rideCols(){ return S.uid ? RIDE_COLS : RIDE_COLS_ANON; }
   function toG(r, members){
     var leader = S.people.get(r.leader), me = S.uid;
     var others = members.filter(function(id){ return id !== me; });
@@ -264,7 +272,7 @@ var SG_INVCANDS = null;
       if (fz && !fz.error && SG_FLAGS_APPLY(fz.data ? fz.data.value : {})) rerender(); });
     loadEvents();
     var end = addIso(TODAY, 6), sport = SPORT_KEY;
-    var ridesQ = sb.from("rides").select(RIDE_COLS).eq("sport", sport).gte("jour", TODAY).lte("jour", end).eq("cancelled", false).order("jour").order("heure");
+    var ridesQ = sb.from("rides").select(rideCols()).eq("sport", sport).gte("jour", TODAY).lte("jour", end).eq("cancelled", false).order("jour").order("heure");
     var rdvQ = sb.from("rdv_spots").select("*").eq("sport", sport).order("created_at");
     var out = {};
     if (!S.uid) {
@@ -274,7 +282,7 @@ var SG_INVCANDS = null;
       var cm = {}; cnt.forEach(function(c){ cm[c.ride_id] = c.n; });
       var ao = {rides:rides, past:[], members:{}, rdv:rdv, anonCounts:cm, rcounts:chk(res[2]) || []};
       if (!same(ao)) apply(ao);
-      if (S.refOpen) { S.refOpen = false; setTimeout(function(){ var it = document.getElementById("intro"); if (it) it.hidden = true; if (!S.uid) SG_SIGNUP(1); }, 300); }
+      if (S.refOpen) { S.refOpen = false; setTimeout(function(){ var it = document.getElementById("intro"); if (it) it.hidden = true; if (!S.uid) askAccount(); }, 300); }
       return;
     }
     var uid = S.uid;
@@ -602,7 +610,7 @@ var SG_INVCANDS = null;
     var changed = JSON.stringify([Array.from(o.favs), Array.from(o.blocked), Array.from(o.dispos), Array.from(o.meteo), Array.from(o.joined), o.cible, o.guide, o.chat, o.rated, o.rdvN, Array.from(o.gids), Array.from(o.maybe), o.rresp, o.rsplit])
                !== JSON.stringify([Array.from(n.favs), Array.from(n.blocked), Array.from(n.dispos), Array.from(n.meteo), Array.from(n.joined), n.cible, n.guide, n.chat, n.rated, n.rdvN, Array.from(n.gids), Array.from(n.maybe), n.rresp, n.rsplit]);
     if (!changed) return;
-    if (!S.uid) { restore(o); toast(LV("needAcc")); setTimeout(function(){ SG_SIGNUP(1); }, 0); return; }
+    if (!S.uid) { var want = Array.from(n.joined).filter(function(id){ return !o.joined.has(id) && isUuid(id); })[0]; restore(o); setTimeout(function(){ askAccount(want); }, 0); return; }
     S.snap = n;
     // Nouvelles sorties (publier, ou groupe formé depuis « Ma semaine »)
     GROUPES.filter(function(g){ return !o.gids.has(g.id) && !isUuid(g.id); }).forEach(function(g){
@@ -908,7 +916,7 @@ var SG_INVCANDS = null;
     if (h === "groupes") rebind(q("#wait-on"), function(){ waitAlert = {jour:demande.jour, a:addMin(demande.heure, -60), b:addMin(demande.heure, 60)};
       if (S.uid && WEEK.indexOf(demande.jour) >= 0) dispos.add(demande.jour + "|" + slotOf(demande.heure)); rerender(); });
     if (h === "semaine") document.querySelectorAll("#main [data-form]").forEach(function(b0){ rebind(b0, function(){
-      if (!S.uid) { toast(LV("needAcc")); SG_SIGNUP(1); return; }
+      if (!S.uid) { askAccount(); return; }
       var sk = b0.dataset.form, k = sk.split("|")[0], i = +sk.split("|")[1];
       /* Padel : la base forme la partie de 4 (niveau proche, même créneau, 15 km, sans évités) — sg_padel_match */
       if (SPORT_KEY === "padel") { b0.disabled = true;
@@ -966,7 +974,7 @@ var SG_INVCANDS = null;
     }
     var rp = document.querySelector("#main [data-mp-report]");
     if (rp && /^#membre-/.test(location.hash)) rebind(rp, function(){
-      if (!S.uid) { toast(LV("needAcc")); SG_SIGNUP(1); return; }
+      if (!S.uid) { askAccount(); return; }
       var e = MP_FIND(location.hash.slice(8)); if (!e) return;
       modReport(e.id, "", function(){ rp = document.querySelector("#main [data-mp-report]"); if (rp) rp.disabled = true; });
     });
@@ -979,7 +987,7 @@ var SG_INVCANDS = null;
         var bt = document.createElement("button"); bt.type = "button"; bt.className = "ib"; bt.dataset.sgRep = m[4]; bt.textContent = "⚑";
         bt.title = LV("reportBtn"); bt.setAttribute("aria-label", LV("reportBtn") + " " + key(m)); act.appendChild(bt);
         bt.addEventListener("click", function(){
-          if (!S.uid) { toast(LV("needAcc")); SG_SIGNUP(1); return; }
+          if (!S.uid) { askAccount(); return; }
           modReport(m[4], isUuid(gg.id) ? gg.id : "", function(){ bt.disabled = true; });
         });
       });
@@ -1076,7 +1084,7 @@ var SG_INVCANDS = null;
     if (!el) return;
     var lk = el.querySelector(".sga-sec [data-strava]"); if (lk) lk.closest(".sga-sec").remove();
     var st = el.querySelector("[data-strava]");
-    if (st && S.google && el.querySelector("#a-first, #l-email")) {
+    if (st && S.google && el.querySelector("#a-first, #l-email, .sgq-form")) {
       var gb = document.createElement("button"); gb.type = "button"; gb.className = "sga-google"; gb.setAttribute("data-google", "");
       gb.innerHTML = '<svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.2C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.8c4.3-4 6.9-9.9 6.9-17.2z"/><path fill="#FBBC05" d="M10.6 28.5c-.5-1.4-.8-2.9-.8-4.5s.3-3.1.8-4.5l-7.9-6.2C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.8c-2.1 1.4-4.8 2.3-8.5 2.3-6.2 0-11.5-4.1-13.4-9.8l-7.9 6.2C6.6 42.6 14.6 48 24 48z"/></svg><span>' + esc(LV("google")) + "</span>";
       st.replaceWith(gb);
@@ -1089,7 +1097,7 @@ var SG_INVCANDS = null;
      À l'inscription, les cases « 18 ans et plus » et « conditions » restent obligatoires avant de partir chez Google.
      Au retour, un dernier écran fait vérifier prénom, nom, région et sports, et redemande les cases si elles manquent. */
   function google(el){
-    var signup = !!el.querySelector("#a-first"), A = SG_A(), c = {};
+    var signup = !!el.querySelector("#a-first, .sgq-form"), A = SG_A(), c = {};
     if (signup) {
       c = {age:el.querySelector("#a-age").checked, terms:el.querySelector("#a-terms").checked, news:!!(el.querySelector("#a-news") || {}).checked, mailBack:!!(el.querySelector("#a-mailback") || {}).checked};
       if (!SG_ERR(el, !c.age ? A.errAge : !c.terms ? A.errTerms : "")) { var bx = el.querySelector(!c.age ? "#a-age" : "#a-terms"); bx.focus(); bx.scrollIntoView({block:"center", behavior:"smooth"}); return; }
@@ -1098,38 +1106,47 @@ var SG_INVCANDS = null;
     try { sessionStorage.setItem("sg-google", JSON.stringify(c)); } catch(e) {}
     sb.auth.signInWithOAuth({provider:"google", options:{redirectTo:siteUrl()}}).then(function(res){ if (res.error) SG_ERR(el, LV("gErr")); });
   }
+  /* Dernière étape après une inscription Google ou une inscription courte (e-mail + mot de passe, sports/visiteur.js) */
   function needsOnboard(){
     var u = S.user, st = (S.priv && S.priv.settings) || {};
-    return !!(u && S.prof && !st.onboarded && u.app_metadata && u.app_metadata.provider && u.app_metadata.provider !== "email");
+    return !!(u && S.prof && !st.onboarded && (st.quick || (u.app_metadata && u.app_metadata.provider && u.app_metadata.provider !== "email")));
   }
+  SG_LV.needsOnboard = needsOnboard;
   function onboardPanel(){
     if (S.onb || !needsOnboard()) return;
+    var quick = !!(((S.priv && S.priv.settings) || {}).quick);
+    if (quick && S.onbLater === S.uid) return;   /* fermé une fois : redemandé à la prochaine visite */
     S.onb = true;
     var A = SG_A(), md = (S.user && S.user.user_metadata) || {}, full = String(md.full_name || md.name || "").trim().split(/\s+/);
     var pre = S.prof.prenom && S.prof.prenom !== "Membre" ? S.prof.prenom : (md.given_name || full[0] || ""), nom = (S.priv && S.priv.nom) || md.family_name || (full.length > 1 ? full.slice(1).join(" ") : "");
     var c = {}; try { c = JSON.parse(sessionStorage.getItem("sg-google") || "{}"); } catch(e) {}
     var region = S.prof.region && LIEUX[S.prof.region] ? S.prof.region : demande.lieu, sports = (S.prof.sports && S.prof.sports.length) ? S.prof.sports : [SPORT_KEY];
-    var el = SG_PANEL(LV("gTitle"), '<p class="muted" style="font-size:14px">' + esc(LV("gIntro")) + "</p>" +
+    var el = SG_PANEL(LV("gTitle"), '<p class="muted" style="font-size:14px">' + esc(LV(quick ? "qIntro" : "gIntro")) + "</p>" +
       '<div class="sga-row">' + SG_FIELD("g-first", A.first, "text", pre.slice(0, 40), "", 'autocomplete="given-name" required') + SG_FIELD("g-last", A.last, "text", nom.slice(0, 60), A.lastHint, 'autocomplete="family-name"') + "</div>" +
       '<fieldset class="sga-sports"><legend>' + A.sportsLab + "</legend>" + SG_SPORT_ORDER().map(function(k){ return '<label><input type="checkbox" name="g-sport" value="' + k + '"' + (sports.indexOf(k) >= 0 ? " checked" : "") + ">" + SPORT_EMBLEM[k] + "<span>" + SPORTS[k].name[LANG] + "</span></label>"; }).join("") + "</fieldset>" +
       '<label class="sga-f" for="g-region"><span>' + A.region + '</span><select id="g-region">' + Object.keys(LIEUX).map(function(k){ return '<option value="' + k + '"' + (k === region ? " selected" : "") + ">" + esc(LIEUX[k].nom[LANG] || LIEUX[k].nom.fr) + "</option>"; }).join("") + "</select></label>" +
-      SG_CHECK("a-age", A.age, c.age) + SG_CHECK("a-terms", A.terms, c.terms) + SG_CHECK("a-news", A.news, c.news) + SG_CHECK("a-mailback", A.mailBack, c.mailBack !== false) +
+      (quick ? "" : SG_CHECK("a-age", A.age, c.age) + SG_CHECK("a-terms", A.terms, c.terms) + SG_CHECK("a-news", A.news, c.news) + SG_CHECK("a-mailback", A.mailBack, c.mailBack !== false)) +
       '<p class="sga-err" role="alert" hidden></p><div class="sga-actions"><button type="button" class="btn btn-main" data-g-done>' + A.finish + "</button></div>");
     SG_WIRE(el);
     var done = false;
-    var mo = new MutationObserver(function(){ if (el.hidden && !done) { mo.disconnect(); S.onb = false; sb.auth.signOut().then(function(){ toast(LV("gCancel")); }); } });
+    var mo = new MutationObserver(function(){ if (el.hidden && !done) { mo.disconnect(); S.onb = false;
+      if (quick) { S.onbLater = S.uid; toast(LV("qLater")); return; }   /* compte déjà créé et conditions acceptées : on redemandera */
+      sb.auth.signOut().then(function(){ toast(LV("gCancel")); }); } });
     mo.observe(el, {attributes:true, attributeFilter:["hidden"]});
     el.querySelector("[data-g-done]").addEventListener("click", function(){
       var b = this, p = el.querySelector("#g-first").value.trim(), n = el.querySelector("#g-last").value.trim();
       var sp = [].slice.call(el.querySelectorAll('input[name="g-sport"]:checked')).map(function(i){ return i.value; });
-      var age = el.querySelector("#a-age").checked, terms = el.querySelector("#a-terms").checked, news = el.querySelector("#a-news").checked;
+      var st0 = (S.priv && S.priv.settings) || {}, box = function(id, dflt){ var x = el.querySelector(id); return x ? x.checked : dflt; };
+      var age = quick || box("#a-age", false), terms = quick || box("#a-terms", false), news = quick ? !!st0.news : box("#a-news", false);
       if (!SG_ERR(el, !p ? A.errFirst : !sp.length ? A.errSports : !age ? A.errAge : !terms ? A.errTerms : "")) return;
       var ini = /^\p{Lu}$/u.test(n.charAt(0).toUpperCase()) ? n.charAt(0).toUpperCase() + "." : "";
       var st = Object.assign({refVis:1, agenda:1, agendaFriends:false, suggest:true, notifPush:true, notifFav:true}, (S.priv && S.priv.settings) || {},
-        {onboarded:true, news:news, notifMail:news, mailBack:!!(el.querySelector("#a-mailback") || {}).checked});
+        {onboarded:true, news:news, notifMail:news, mailBack:quick ? st0.mailBack !== false : box("#a-mailback", false)});
+      delete st.quick;
       /* Preuve d'acceptation : même format que l'inscription par e-mail (cases cochées par la personne elle-même) */
       var tv = typeof SG_TERMS_VERSION !== "undefined" ? SG_TERMS_VERSION : "";
-      st.accept = {terms:tv, privacy:tv, adult:true, at:c.at || new Date().toISOString(), via:"google"}; delete st.consent;
+      if (!(quick && st0.accept)) st.accept = {terms:tv, privacy:tv, adult:true, at:c.at || new Date().toISOString(), via:"google"};   /* inscription courte : preuve déjà enregistrée */
+      delete st.consent;
       b.disabled = true;
       Promise.all([
         sb.from("profiles").update({prenom:p.slice(0, 40), initiale:ini, sports:sp, region:el.querySelector("#g-region").value, lang:LANG}).eq("id", S.uid).then(chk),
@@ -1142,6 +1159,8 @@ var SG_INVCANDS = null;
     });
   }
   SG_LV.onboard = onboardPanel;
+  /* Pour l'inscription courte (sports/visiteur.js) */
+  SG_LV.auth = {siteUrl:siteUrl, refGet:refGet, refClear:refClear, err:authErr, panelFix:panelFix, LV:LV, isUuid:isUuid};
   /* Le bouton Google n'apparaît que si le fournisseur Google est activé dans Supabase */
   S.google = false;
   fetch(CFG.url.replace(/\/$/, "") + "/auth/v1/settings", {headers:{apikey:CFG.key}}).then(function(r){ return r.ok ? r.json() : null; })
@@ -1181,7 +1200,7 @@ var SG_INVCANDS = null;
   document.addEventListener("submit", function(e){
     var f = e.target; if (!f || f.id !== "f" || f.dataset.mode !== "lead") return;
     var virt = (f.querySelector("input[name=where]:checked") || {}).value === "1";
-    if (!S.uid) { e.preventDefault(); e.stopImmediatePropagation(); toast(LV("needAcc")); SG_SIGNUP(1); return; }
+    if (!S.uid) { e.preventDefault(); e.stopImmediatePropagation(); askAccount(); return; }
     if (!virt && !S.form.rdv) { e.preventDefault(); e.stopImmediatePropagation(); toast(LV("rdvNeed")); var i = f.querySelector("#lv-rdv"); if (i) i.focus(); }
   }, true);
   var _login = SG_LOGIN;
@@ -1878,7 +1897,7 @@ var SG_INVCANDS = null;
   function loadEvents(){
     return sb.from("events").select("*").eq("sport", SPORT_KEY).gte("jour", TODAY).eq("cancelled", false).order("jour").then(function(res){
       var ev = res.data || []; if (!ev.length) { var ch0 = S.events.length; S.events = []; S.evRides = []; if (ch0) soft(); return; }
-      return sb.from("rides").select(RIDE_COLS).in("event_id", ev.map(function(e){ return e.id; })).eq("cancelled", false).order("heure").then(function(r2){
+      return sb.from("rides").select(rideCols()).in("event_id", ev.map(function(e){ return e.id; })).eq("cancelled", false).order("heure").then(function(r2){
         var rides = r2.data || [];
         return (rides.length ? sb.rpc("sg_ride_counts", {p_ids:rides.map(function(r){ return r.id; })}) : Promise.resolve({data:[]})).then(function(c){
           var cm = {}; (c.data || []).forEach(function(x){ cm[x.ride_id] = x.n; });
@@ -1969,7 +1988,7 @@ var SG_INVCANDS = null;
       var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([gpxOut(g.route)], {type:"application/gpx+xml"})); a.download = (g.route.name || "parcours-sportsgroup").replace(/[^\w\- ]+/g, "").slice(0, 40) + ".gpx";
       document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1000); }); }
     document.querySelectorAll("#main [data-gd-join]").forEach(function(b){ rebind(b, function(){
-      if (!S.uid) { toast(LV("needAcc")); SG_SIGNUP(1); return; } b.disabled = true;
+      if (!S.uid) { askAccount(); return; } b.disabled = true;
       sb.from("ride_members").insert({ride_id:b.dataset.gdJoin, user_id:S.uid}).then(chk).then(function(){ toast(RTT("joined")); S.evSig = null; loadEvents(); reload(); }, function(e){ b.disabled = false; fail(e); }); }); });
     if (h === "admin" && q(".gd-adm")) {
       var adm = q(".gd-adm"); bindRouteBox(adm);
@@ -2799,7 +2818,8 @@ var SG_INVCANDS = null;
 
   /* Signaler : l'élément et le motif (DSA art. 16), au lieu d'une simple phrase */
   function modReport(target, ride, done){
-    if (!S.uid) { toast(LV("needAcc")); SG_SIGNUP(1); return; }
+    /* Sans compte : le point de contact des signalements est ouvert à tous (DSA art. 16, page Contact) */
+    if (!S.uid) { if (typeof SG_LEGAL === "function") SG_LEGAL("contact"); else askAccount(); return; }
     var items = ["profil","photo","prenom","look"].concat(ride ? ["message","groupe"] : []).concat(["autre"]), I = MD("rItems");
     var el = SG_PANEL("⚑ " + esc(MD("rT")), '<p class="sga-hint">' + esc(MD("rLead")) + '</p><fieldset class="mod-items"><legend>' + esc(MD("rWhat")) + "</legend>" +
       items.map(function(k){ return '<label class="mod-radio"><input type="radio" name="mod-item" value="' + k + '"> ' + esc(I[k]) + "</label>"; }).join("") + "</fieldset>" +
@@ -3161,65 +3181,14 @@ var SG_INVCANDS = null;
       sb.rpc("sg_word_del", {p_id:+b.dataset.wDel}).then(chk).then(done("Terme retiré."), fail); }
   });
 
-  /* ---------- Connexion obligatoire (Martin, 02/12/2026) ----------
-     Pendant la phase de test, un visiteur non connecté ne voit que cet écran : se connecter, créer un compte,
-     voir la présentation, lire les pages légales (mentions, CGU, CGV, confidentialité, cookies, accessibilité, contact).
-     But : que personne ne croie avoir encodé une dispo ou rejoint un groupe alors que rien n'est enregistré.
-     Le reste du site est rendu inerte derrière (clavier et lecteurs d'écran compris). Aucune donnée ni clé de stockage en plus :
-     on regarde seulement si le jeton de session Supabase (sb-…-auth-token, déjà listé dans cookies.html) existe, pour ne pas
-     faire clignoter l'écran chez un membre déjà connecté pendant que la session se charge. */
-  var GT = {
-    fr:{t:"Connecte-toi pour trouver ton groupe", lead:"SportsGroup forme des groupes de sportifs qui partent au même moment, près de chez eux. L'inscription est gratuite.",
-      why:"Le site ne marche qu'avec un compte : sans être connecté, rien de ce que tu choisis n'est enregistré. Connecte-toi d'abord, tu retrouveras ensuite tes groupes et tes dispos sur tous tes appareils.",
-      signup:"Créer mon compte", login:"Me connecter", tour:"Voir comment ça marche", age:"Réservé aux personnes de 18 ans et plus.", langs:"Langue", legal:"Informations légales"},
-    nl:{t:"Log in om je groep te vinden", lead:"SportsGroup vormt groepen sporters die op hetzelfde moment vertrekken, dicht bij huis. Inschrijven is gratis.",
-      why:"De site werkt alleen met een account: zonder in te loggen wordt niets van wat je kiest bewaard. Log eerst in, dan vind je je groepen en beschikbaarheden terug op al je toestellen.",
-      signup:"Account aanmaken", login:"Inloggen", tour:"Bekijk hoe het werkt", age:"Enkel voor personen van 18 jaar en ouder.", langs:"Taal", legal:"Juridische informatie"},
-    en:{t:"Log in to find your group", lead:"SportsGroup forms groups of people who head out at the same time, close to home. Signing up is free.",
-      why:"The site only works with an account: if you're not logged in, nothing you choose is saved. Log in first, then you'll find your groups and availability on all your devices.",
-      signup:"Create my account", login:"Log in", tour:"See how it works", age:"For people aged 18 and over only.", langs:"Language", legal:"Legal information"},
-    de:{t:"Melde dich an, um deine Gruppe zu finden", lead:"SportsGroup bildet Gruppen von Sportlern, die zur gleichen Zeit in ihrer Nähe starten. Die Anmeldung ist kostenlos.",
-      why:"Die Seite funktioniert nur mit einem Konto: Ohne Anmeldung wird nichts gespeichert, was du auswählst. Melde dich zuerst an, dann findest du deine Gruppen und Verfügbarkeiten auf all deinen Geräten wieder.",
-      signup:"Konto erstellen", login:"Anmelden", tour:"So funktioniert's", age:"Nur für Personen ab 18 Jahren.", langs:"Sprache", legal:"Rechtliche Hinweise"}};
-  function GTX(k){ var t = GT[LANG] || GT.fr; return t[k]; }
+  /* ---------- Visiteur sans compte (Martin, 19/12/2026) ----------
+     Remplace l'écran « Connecte-toi » obligatoire du 02/12/2026 : beaucoup de personnes arrivées par un lien partagé
+     abandonnaient devant. Le visiteur voit maintenant les sorties prévues (sans nom, photo ni point de RDV exact) et
+     l'inscription est demandée au moment d'agir (« Je viens ! »), voir sports/visiteur.js.
+     Pour ne pas montrer l'accueil « visiteur » à un membre pendant que sa session se charge, on regarde seulement si le
+     jeton de session Supabase (sb-…-auth-token, déjà listé dans cookies.html) existe. Aucune donnée ni clé en plus. */
   function storedSession(){ try { for (var i = 0; i < localStorage.length; i++) if (/^sb-.+-auth-token$/.test(localStorage.key(i) || "")) return true; } catch(e) {} return false; }
-  var gateLang = "";
-  function gateDraw(el){
-    var L = LEGAL[LANG] || LEGAL.fr, SP_ = SPORTS[SPORT_KEY] || {};
-    el.innerHTML = '<div class="sg-gate-card">' +
-      '<div class="sg-gate-langs" role="group" aria-label="' + esc(GTX("langs")) + '">' + ["fr","nl","en","de"].map(function(l){ return '<button type="button" data-gate-lang="' + l + '" lang="' + l + '" aria-pressed="' + (l === LANG) + '">' + l.toUpperCase() + "</button>"; }).join("") + "</div>" +
-      '<div class="sg-gate-brand"><span class="emb" aria-hidden="true">' + (SPORT_EMBLEM[SPORT_KEY] || "") + "</span><b>" + esc(SPORT_BUILD.brand + (SP_.tag ? " " + SP_.tag : "")) + "</b></div>" +
-      '<h1 id="sg-gate-t">' + esc(GTX("t")) + '</h1><p class="sg-gate-lead">' + esc(GTX("lead")) + "</p>" +
-      /* invitation à un groupe précis (sports/lien-groupe.js) : aperçu et présentation, remplis quand l'aperçu arrive */
-      '<div class="sg-gl-slot">' + (typeof SG_GL_GATE === "function" ? SG_GL_GATE() : "") + "</div>" +
-      '<div class="sg-gate-acts"><button type="button" class="btn btn-main" data-gate="signup">' + esc(GTX("signup")) + '</button><button type="button" class="btn btn-ghost" data-gate="login">' + esc(GTX("login")) + "</button></div>" +
-      '<p class="sg-gate-why">' + esc(GTX("why")) + "</p>" +
-      (typeof showIntro === "function" ? '<button type="button" class="sg-gate-tour" data-gate="tour">' + esc(GTX("tour")) + "</button>" : "") +
-      '<p class="sg-gate-age">' + esc(GTX("age")) + "</p>" +
-      '<nav class="sg-gate-legal" aria-label="' + esc(GTX("legal")) + '">' + SG_FOOT_KEYS.filter(function(k){ return L.pages[k]; }).map(function(k){ return '<button type="button" data-legal="' + k + '">' + L.foot[k] + "</button>"; }).join("") + "</nav></div>";
-    gateLang = LANG;
-    el.querySelectorAll("[data-gate-lang]").forEach(function(b){ b.addEventListener("click", function(){
-      LANG = b.dataset.gateLang; try { localStorage.setItem("dg-lang", LANG); } catch(e) {} rerender(); gateSync(); var nb = el.querySelector('[data-gate-lang="' + LANG + '"]'); if (nb) nb.focus(); }); });
-    el.querySelectorAll("[data-legal]").forEach(function(b){ b.addEventListener("click", function(){ SG_LEGAL(b.dataset.legal); }); });
-    el.querySelector('[data-gate="signup"]').addEventListener("click", function(){ SG_SIGNUP(1); });
-    el.querySelector('[data-gate="login"]').addEventListener("click", function(){ SG_LOGIN(); });
-    var tr = el.querySelector('[data-gate="tour"]'); if (tr) tr.addEventListener("click", function(){ showIntro(0); });
-  }
-  function gateSync(){
-    var want = S.started ? !S.uid : !storedSession(), el = document.getElementById("sg-gate"), root = document.documentElement;
-    root.classList.toggle("sg-gated", want);
-    [".app", "#tabs"].forEach(function(s){ var x = document.querySelector(s); if (x) { if (want) x.setAttribute("inert", ""); else x.removeAttribute("inert"); } });
-    if (!want) { if (el) el.remove(); gateLang = ""; return; }
-    var fresh = !el;
-    if (fresh) { el = document.createElement("div"); el.id = "sg-gate"; el.className = "sg-gate"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-labelledby", "sg-gate-t"); el.setAttribute("data-nofix", ""); document.body.appendChild(el); }
-    if (fresh || gateLang !== LANG) gateDraw(el);
-    if (fresh) { var lg = document.getElementById("sglegal"), it = document.getElementById("intro");
-      if ((!lg || lg.hidden) && (!it || it.hidden)) { var b0 = el.querySelector('[data-gate="signup"]'); if (b0) b0.focus({preventScroll:true}); } }
-  }
-  SG_LV.gate = gateSync;
-  var _renderGate = render;
-  render = function(){ _renderGate.apply(this, arguments); if (document.documentElement.classList.contains("sg-gated") && gateLang && gateLang !== LANG) gateSync(); };
-  gateSync();
+  SG_LV.anon = function(){ return S.started ? !S.uid : !storedSession(); };
 
   /* ---------- Session ---------- */
   function setUser(user){
@@ -3227,7 +3196,6 @@ var SG_INVCANDS = null;
     S.user = user || null; S.uid = id;
     if (changed) { S.people.clear(); S.byKey.clear(); S.photoUrl = {}; S.photoPath = {}; S.admin = null; S.adminRdv = []; S.adminClubs = []; S.admMem = null; S.admMemOpen = false; S.admMemQ = ""; S.ready = false; S.lieuSet = false; reload(); }
     if (changed) { S.mfa = null; if (id) mfaRefresh(); }
-    gateSync();
   }
   /* Langue des e-mails de sécurité (confirmation, mot de passe oublié, changement d'e-mail, lien de connexion) :
      les modèles Supabase lisent user_metadata.lang ({{ .Data.lang }}) et n'affichent que cette langue.
