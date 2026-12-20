@@ -22,19 +22,19 @@
   ],
   "icons": [
     {
-      "src": "../assets/icons/rando-192.png",
+      "src": "../assets/icons/v2/rando-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "../assets/icons/rando-512.png",
+      "src": "../assets/icons/v2/rando-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "../assets/icons/rando-maskable-512.png",
+      "src": "../assets/icons/v2/rando-maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"

@@ -98,7 +98,7 @@
       return sb.rpc("sg_push_unsubscribe", {p_endpoint:ep}).then(function(){ return sub.unsubscribe(); }); })
       .then(function(){ setFlag(null); state = "off"; toast(P("disabled")); }, function(){ state = "off"; toast(P("err")); });
   }
-  function iconUrl(){ return (SPORT_KEY === "velo" ? "" : "../") + "assets/icons/" + SPORT_KEY + "-192.png"; }
+  function iconUrl(){ return (SPORT_KEY === "velo" ? "" : "../") + "assets/icons/v2/" + SPORT_KEY + "-192.png"; }
 
   /* « Mon profil » : état de l'appareil et boutons, à la place de l'ancienne case « Notifications sur le téléphone » */
   function boxHtml(){

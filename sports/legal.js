@@ -92,6 +92,13 @@ if (typeof I18N !== "undefined") {
   Object.keys(SG_CLUB_WORDS).forEach(function(l){ if (I18N[l]) { I18N[l].verified = SG_CLUB_WORDS[l][0]; I18N[l].clubHint = SG_CLUB_WORDS[l][1]; } });
 }
 
+/* Logo du pied de page et de « Installer l'appli » : symbole SportsGroup validé (17/12/2026) dans les trois univers,
+   emblème du sport seulement pour « Avant » (identities.css). Dégradé renommé : le symbole du bandeau a déjà id="sgl". */
+function SG_BRAND_ICON(){
+  var m = typeof SG_BRANDMARK === "string" ? SG_BRANDMARK.replace(/id="sgl"/g, 'id="sgl-f"').replace(/url\(#sgl\)/g, "url(#sgl-f)") : "";
+  return (m ? '<span class="sg-brandmark">' + m + "</span>" : "") + '<span class="emb">' + SPORT_EMBLEM[SPORT_KEY] + "</span>";
+}
+
 /* Pied de page */
 var SG_FOOT_KEYS = ["about","legal","terms","sales","privacy","cookies","a11y","contact"];
 var SG_PROMPT = null;
@@ -104,7 +111,7 @@ function SG_FOOTER(){
     return '<a href="' + href + '" data-sport-go="' + k + '">' + SPORT_BUILD.brand + " " + SPORTS[k].tag + "</a>"; };
   var sites = SPORT_GROUPS.main.map(siteLink).join("") + "<span>" + SPORT_GROUPS.label[LANG] + "</span>" + SPORT_GROUPS.others.filter(function(k){ return SPORTS[k]; }).map(siteLink).join("");
   f.innerHTML =
-    '<div class="sgf-brand"><span class="emb">' + SPORT_EMBLEM[SPORT_KEY] + '</span><div><b>' + SPORT_BUILD.brand + '</b><p>' + L.pages.about[1].replace(/<[^>]+>/g, " ").split(". ")[0] + '.</p></div></div>' +
+    '<div class="sgf-brand">' + SG_BRAND_ICON() + '<div><b>' + SPORT_BUILD.brand + '</b><p>' + L.pages.about[1].replace(/<[^>]+>/g, " ").split(". ")[0] + '.</p></div></div>' +
     '<nav class="sgf-links" aria-label="' + L.foot.legal + '">' + SG_FOOT_KEYS.map(function(k){ return '<button type="button" data-legal="' + k + '">' + L.foot[k] + "</button>"; }).join("") + "</nav>" +
     '<div class="sgf-sites"><span>' + L.foot.sports + "</span>" + sites + "</div>" +
     (SG_STANDALONE() || SPORT_BUILD.mode !== "pages" ? "" : '<button type="button" class="btn btn-ghost sgf-install" data-install>⤓ ' + L.foot.install + "</button>") +
@@ -141,7 +148,7 @@ function SG_INSTALL(){
   if (SG_PROMPT) { SG_PROMPT.prompt(); SG_PROMPT.userChoice.then(function(){ SG_PROMPT = null; SG_FOOTER(); SPORT_SHELL(); }); return; }
   var ua = navigator.userAgent || "", ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1), android = /Android/.test(ua);
   var order = ios ? ["ios","android","desktop"] : android ? ["android","ios","desktop"] : ["desktop","android","ios"];
-  SG_PANEL(L.title, '<div class="sgl-inst"><span class="emb">' + SPORT_EMBLEM[SPORT_KEY] + "</span><p>" + L.lead + "</p></div><ul>" + order.map(function(k){ return "<li>" + L[k] + "</li>"; }).join("") + "</ul>");
+  SG_PANEL(L.title, '<div class="sgl-inst">' + SG_BRAND_ICON() + "<p>" + L.lead + "</p></div><ul>" + order.map(function(k){ return "<li>" + L[k] + "</li>"; }).join("") + "</ul>");
 }
 window.addEventListener("beforeinstallprompt", function(e){ e.preventDefault(); SG_PROMPT = e; });
 window.addEventListener("appinstalled", function(){ SG_PROMPT = null; toast((LEGAL[LANG] || LEGAL.fr).inst.done); });

@@ -1,4 +1,4 @@
-const CACHE = "sg-muscu-v1";
+const CACHE = "sg-muscu-v2";
 self.addEventListener("install", e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.add("./"))); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith("sg-muscu-") && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener("fetch", e => {
@@ -9,7 +9,7 @@ self.addEventListener("fetch", e => {
 self.addEventListener("push", e => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch (_) { d = {}; }
-  const o = { body: String(d.b || ""), tag: String(d.tag || "sg"), icon: "../assets/icons/muscu-192.png", data: { u: String(d.u || "./") } };
+  const o = { body: String(d.b || ""), tag: String(d.tag || "sg"), icon: "../assets/icons/v2/muscu-192.png", data: { u: String(d.u || "./") } };
   if (d.stop) o.actions = [{ action: "stop", title: String(d.stop) }];
   e.waitUntil(self.registration.showNotification(String(d.t || "SportsGroup"), o));
 });

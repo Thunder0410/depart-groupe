@@ -22,19 +22,19 @@
   ],
   "icons": [
     {
-      "src": "../assets/icons/natation-192.png",
+      "src": "../assets/icons/v2/natation-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "../assets/icons/natation-512.png",
+      "src": "../assets/icons/v2/natation-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "../assets/icons/natation-maskable-512.png",
+      "src": "../assets/icons/v2/natation-maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"

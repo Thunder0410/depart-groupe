@@ -441,6 +441,11 @@ html[data-sport="velo"]{--sport:var(--c-velo)}html[data-sport="course"]{--sport:
 /* ---------- 9.0 Socle commun aux trois univers ---------- */
 /* Symbole de marque commun (deux montagnes entrelacées) : remplace l'emblème du sport dans l'en-tête */
 .logo .sg-brandmark{display:none}
+.sgfoot .sg-brandmark,.sgl-inst .sg-brandmark{display:none}
+@X .sgfoot .sgf-brand .sg-brandmark{display:inline-grid;place-items:center;flex:none;width:46px;height:32px;margin-top:2px}
+@X .sgl-inst .sg-brandmark{display:inline-grid;place-items:center;flex:none;width:80px;height:56px}
+@X :is(.sgfoot,.sgl-inst) .sg-brandmark svg{width:100%;height:100%;display:block}
+@X :is(.sgfoot .sgf-brand,.sgl-inst)>.emb{display:none}
 @X .logo .sg-brandmark{display:inline-grid;place-items:center;flex:none;width:44px;height:31px}
 @X .logo .sg-brandmark svg{width:100%;height:100%;display:block}
 @X .top .logo>.emb{display:none}

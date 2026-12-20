@@ -22,19 +22,19 @@
   ],
   "icons": [
     {
-      "src": "../assets/icons/muscu-192.png",
+      "src": "../assets/icons/v2/muscu-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "../assets/icons/muscu-512.png",
+      "src": "../assets/icons/v2/muscu-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "../assets/icons/muscu-maskable-512.png",
+      "src": "../assets/icons/v2/muscu-maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"

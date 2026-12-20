@@ -37,6 +37,9 @@ MODE = os.environ.get("SG_MODE", "test")
 FROZEN = ["course", "rando", "natation", "muscu"]   # sports gelés en mode test (même liste que sports/flags.js) affiche le sélecteur. Version officielle : DA_SWITCH = False et DA_DEFAULT = l'identité retenue.
 DA_SWITCH = True
 DA_DEFAULT = "teal"
+# Icônes de l'appli et favicon : dossier versionné. Changer le logo = nouveau dossier (v3…), sinon Windows, Android et
+# les navigateurs gardent l'ancienne image en cache sous la même adresse (cas vécu le 20/12/2026 sur Windows).
+ICONS = "assets/icons/v2"
 # Couleur des barres du téléphone (barre d'état, barre de navigation Android de l'appli installée) : fond sombre de
 # chaque univers (--bg de @TLD, @NPD, @NHD dans identities.css). Le manifeste ne peut pas suivre le mode clair/sombre ;
 # sur la page, identities.js recopie ensuite le vrai fond affiché (univers + mode) dans <meta name="theme-color">.
@@ -118,15 +121,15 @@ def build(src, sport, mode, depth):
     head = f'<meta name="theme-color" content="{theme}">\n<meta name="application-name" content="{BRAND} {TAGS[sport]}">\n'
     if mode == "pages":
         head += (f'<link rel="manifest" href="manifest.webmanifest">\n'
-                 f'<link rel="icon" type="image/svg+xml" href="{up}assets/icons/sportsgroup.svg">\n'
-                 f'<link rel="icon" type="image/png" sizes="32x32" href="{up}assets/icons/{sport}-32.png">\n'
-                 f'<link rel="icon" type="image/png" sizes="192x192" href="{up}assets/icons/{sport}-192.png">\n'
-                 f'<link rel="apple-touch-icon" href="{up}assets/icons/{sport}-apple-180.png">\n'
+                 f'<link rel="icon" type="image/svg+xml" href="{up}{ICONS}/sportsgroup.svg">\n'
+                 f'<link rel="icon" type="image/png" sizes="32x32" href="{up}{ICONS}/{sport}-32.png">\n'
+                 f'<link rel="icon" type="image/png" sizes="192x192" href="{up}{ICONS}/{sport}-192.png">\n'
+                 f'<link rel="apple-touch-icon" href="{up}{ICONS}/{sport}-apple-180.png">\n'
                  f'<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="mobile-web-app-capable" content="yes">\n'
                  f'<meta name="apple-mobile-web-app-title" content="{BRAND} {TAGS[sport]}">\n'
                  f'<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">\n')
     else:
-        head += f'<link rel="icon" href="{data_uri(HERE.parent / "assets" / "icons" / "sportsgroup.svg")}">\n'  # logo validé le 17/12/2026
+        head += f'<link rel="icon" href="{data_uri(HERE.parent / ICONS / "sportsgroup.svg")}">\n'  # logo validé le 17/12/2026
     # Identité visuelle : fixée avant le premier affichage (pas de clignotement)
     if DA_SWITCH:
         head += ('<script>(function(){var d="' + DA_DEFAULT + '",k=["teal","neon","nature","orig"],o={indigo:"neon",mineral:"nature"};try{var q=new URLSearchParams(location.search).get("da");q=o[q]||q;'
@@ -273,6 +276,7 @@ def build(src, sport, mode, depth):
     layer = ("var SG_MODE_BUILD = " + json.dumps(MODE) + ";\n" + (HERE / "flags.js").read_text() + "\n"
              "var SPORT_BUILD = " + json.dumps(cfg, ensure_ascii=False) + ";\n"
              "var SPORT_EMBLEM = " + json.dumps(emblems, ensure_ascii=False) + ";\n"
+             "var SG_BRANDMARK = " + json.dumps(mark, ensure_ascii=False) + ";\n"
              + (HERE / "layer.js").read_text().replace(
                  "/* ---------- Application des données et textes ---------- */",
                  (HERE / "padel.js").read_text().replace("SPORT_VOCAB.padel", "var SPORT_VOCAB_PADEL") + "\n" + (HERE / "vocab.js").read_text() + "\n/* ---------- Application des données et textes ---------- */", 1)
@@ -305,7 +309,7 @@ def manifest(sport, depth):
     theme, bg = THEME[sport]
     if DA_DEFAULT in DA_BAR:  # sinon la barre de navigation Android reste à la couleur du sport (bande bleue du vélo)
         theme = bg = DA_BAR[DA_DEFAULT]
-    icon = lambda f, size, purpose: {"src": f"{up}assets/icons/{sport}-{f}.png", "sizes": f"{size}x{size}", "type": "image/png", "purpose": purpose}
+    icon = lambda f, size, purpose: {"src": f"{up}{ICONS}/{sport}-{f}.png", "sizes": f"{size}x{size}", "type": "image/png", "purpose": purpose}
     return json.dumps({
         "id": "./", "name": f"{BRAND} {TAGS[sport]}", "short_name": f"{BRAND} {TAGS[sport]}",
         "description": f"Trouve des partenaires de {NAMES[sport]} près de chez toi, au bon moment et au bon niveau.",
@@ -321,7 +325,7 @@ def service_worker(sport, depth=0):
     # Notifications (sports/push.js, supabase/functions/push-send) : affiche ce qui arrive et ouvre la bonne page au toucher.
     # Le bouton « Plus de relances » rouvre le site avec ?push=nonudge (réglage enregistré par sports/push.js).
     up = "../" * depth
-    return f"""const CACHE = "sg-{sport}-v1";
+    return f"""const CACHE = "sg-{sport}-v2";
 self.addEventListener("install", e => {{ self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.add("./"))); }});
 self.addEventListener("activate", e => {{ e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith("sg-{sport}-") && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); }});
 self.addEventListener("fetch", e => {{
@@ -332,7 +336,7 @@ self.addEventListener("fetch", e => {{
 self.addEventListener("push", e => {{
   let d = {{}};
   try {{ d = e.data ? e.data.json() : {{}}; }} catch (_) {{ d = {{}}; }}
-  const o = {{ body: String(d.b || ""), tag: String(d.tag || "sg"), icon: "{up}assets/icons/{sport}-192.png", data: {{ u: String(d.u || "./") }} }};
+  const o = {{ body: String(d.b || ""), tag: String(d.tag || "sg"), icon: "{up}{ICONS}/{sport}-192.png", data: {{ u: String(d.u || "./") }} }};
   if (d.stop) o.actions = [{{ action: "stop", title: String(d.stop) }}];
   e.waitUntil(self.registration.showNotification(String(d.t || "SportsGroup"), o));
 }});
