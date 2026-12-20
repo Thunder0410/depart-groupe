@@ -47,20 +47,25 @@ jobs:
           fi
           # L'adresse copiée dans Supabase contient « [YOUR-PASSWORD] » : on l'enlève, le mot de passe passe par PGPASSWORD.
           URL="$(printf '%s' "$SUPABASE_DB_URL" | tr -d '[:space:]')"
-          URL="${URL//:\[YOUR-PASSWORD\]/}"
-          URL="${URL//\[YOUR-PASSWORD\]/}"
+          # Supabase écrit selon l'écran [YOUR-PASSWORD] ou [YOUR-DATABASE-PASSWORD] : tout « :[…]@ » est retiré.
+          URL="$(printf '%s' "$URL" | sed -E 's#^([a-z]+://[^:/@]*):\[[A-Za-z_-]+\]@#\1@#')"
           # Espaces ou retour à la ligne collés avec le mot de passe : retirés
           PW="$(printf '%s' "$SUPABASE_DB_PASSWORD" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')"
           # Diagnostic sans aucun secret : utilisateur, hôte, port, base, mot de passe dans l'adresse ou non, longueur du mot de passe
-          python3 - "$URL" "${#PW}" <<'PY'
-          import sys, urllib.parse as u
-          p = u.urlsplit(sys.argv[1])
-          print(f"Connexion : utilisateur={p.username} hôte={p.hostname} port={p.port} base={p.path.lstrip('/')}"
-                f" | mot de passe dans l'adresse : {'oui (il remplace le secret !)' if p.password else 'non'} | secret : {sys.argv[2]} caractères")
-          if p.username == "postgres" and p.hostname and "pooler" in p.hostname:
-              print("::warning::Avec le pooler, l'utilisateur doit être postgres.<code du projet> : recopie l'adresse « Session pooler ».")
-          if p.port == 6543:
-              print("::warning::Port 6543 = « Transaction pooler » : prends l'adresse « Session pooler » (port 5432).")
+          python3 - "$URL" "${#PW}" <<'PY' || true
+          import re, sys
+          url, n = sys.argv[1], sys.argv[2]
+          masque = re.sub(r"^([a-z]+://[^:/@]*:).*@", r"\1•••@", url)   # mot de passe éventuel dans l'adresse masqué
+          m = re.match(r"^[a-z]+://([^:/@]*)(:.*)?@(.*)$", url)
+          print(f"Adresse utilisée (mot de passe masqué) : {masque} | secret mot de passe : {n} caractères")
+          if not m:
+              print("::warning::L'adresse n'a pas la forme postgresql://utilisateur@hôte:port/base : recopie-la depuis Supabase (Connect > Session pooler).")
+          else:
+              user, pw, rest = m.groups()
+              if pw: print("::warning::Un mot de passe est écrit dans l'adresse : il remplace le secret SUPABASE_DB_PASSWORD. Remets [YOUR-PASSWORD] à sa place.")
+              if user == "postgres" and "pooler" in rest: print("::warning::Utilisateur « postgres » seul : avec le pooler, il faut postgres.<code du projet> (adresse « Session pooler »).")
+              if "[" in rest or "]" in rest or "(" in rest: print("::warning::Crochets ou parenthèses autour de l'hôte : l'adresse a été copiée depuis un texte mis en forme. Recopie-la depuis Supabase.")
+              if ":6543" in rest: print("::warning::Port 6543 = « Transaction pooler » : prends « Session pooler » (port 5432).")
           PY
           export PGPASSWORD="$PW" PGSSLMODE=require PGCONNECT_TIMEOUT=20
           psql "$URL" -X -q -v ON_ERROR_STOP=1 --single-transaction -f supabase/schema.sql
