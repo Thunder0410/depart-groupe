@@ -1373,7 +1373,7 @@ const myChat = {};
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const mins = h => {const [a,b]=h.split(":").map(Number);return a*60+b};
-const fmtDuree = d => {const h=Math.floor(d), m=Math.round((d-h)*60);return m?`${h}h${String(m).padStart(2,"0")}`:`${h}h`};
+const fmtDuree = d => {const t=Math.round(d*60), h=Math.floor(t/60), m=t%60;return !h?`${m} min`:m?`${h}h${String(m).padStart(2,"0")}`:`${h}h`};
 const distKm = (a,b) => {const R=6371,t=Math.PI/180,A=LIEUX[a],B=LIEUX[b];const dl=(B.lat-A.lat)*t,dg=(B.lng-A.lng)*t;const h=Math.sin(dl/2)**2+Math.cos(A.lat*t)*Math.cos(B.lat*t)*Math.sin(dg/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
 const nbMembres = g => g.membres.length + (joined.has(g.id)?1:0);
 const kmh = v => `${v} ${T("kmh")}`;
@@ -1489,7 +1489,7 @@ function vPublier(mode){
     <div class="stack" id="lieu-box" style="gap:6px" ${d.virt?"hidden":""}><label for="lieu-q" style="margin:0">${T("place")}</label>
       <div class="combo"><input id="lieu-q" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="lieu-sug" autocomplete="off" value="${esc(pname(d.place||d.lieu))}" placeholder="${T("placePh")}"><ul id="lieu-sug" role="listbox" hidden></ul></div>
       <input type="hidden" id="lieu" value="${d.lieu}"><span class="hint" id="lieu-hint">${T(mode==="lead"?"radiusLead":"radius")}</span></div>
-    <label for="duree"><span class="range-head">${T("duration")} <output id="o-duree" class="num"></output></span><input id="duree" type="range" min="1" max="6" step="0.5" value="${d.duree}"></label>
+    <label for="duree"><span class="range-head">${T("duration")} <output id="o-duree" class="num"></output></span><input id="duree" type="range" min="0.25" max="6" step="0.25" value="${d.duree}"></label>
     <label for="allure"><span class="range-head">${T("pace")} <output id="o-allure" class="num"></output></span><input id="allure" type="range" min="14" max="35" step="1" value="${d.allure}"><span class="hint" id="h-allure"></span></label>
     <div class="dayform" role="group" aria-label="${T("pace")}">${T("dayForm").map((t,i)=>{const v=ME.cible+DAYOFF[i];return `<button type="button" data-day="${v}" aria-pressed="${d.allure===v}">${t}<small class="num">${v}</small></button>`}).join("")}</div>
     <p class="hint" style="margin-top:-6px">${T("dayHint")(ME.cible)}</p>
