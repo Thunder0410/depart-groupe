@@ -166,7 +166,7 @@ create table if not exists public.rides (
   lng         double precision check (lng is null or lng between -180 and 180),
   jour        date not null,
   heure       time not null,
-  duree       numeric(3,1) not null check (duree between 0.5 and 12),
+  duree       numeric(4,2) not null check (duree between 0.25 and 12),
   allure      numeric(4,1) not null check (allure between 1 and 60),
   max         smallint not null check (max between 2 and 50),
   velo        text not null default 'route' check (char_length(velo) <= 20),
@@ -182,6 +182,15 @@ create table if not exists public.rides (
   created_at  timestamptz not null default now()
 );
 create index if not exists rides_sport_jour on public.rides (sport, jour);
+-- Durées dès 15 minutes, par quarts d'heure (20/12/2026) : l'ancienne colonne numeric(3,1) arrondissait 0,25 en 0,3
+do $$ begin
+  if (select numeric_scale from information_schema.columns
+       where table_schema = 'public' and table_name = 'rides' and column_name = 'duree') is distinct from 2 then
+    alter table public.rides alter column duree type numeric(4,2);
+  end if;
+end $$;
+alter table public.rides drop constraint if exists rides_duree_check;
+alter table public.rides add constraint rides_duree_check check (duree between 0.25 and 12);
 -- 0 = tout public, 1 = sur invitation (visible seulement du chef de file, des invités et des inscrits)
 alter table public.rides add column if not exists vis smallint not null default 0 check (vis in (0,1));
 -- Modifier un groupe / chef de file qui se retire (01/12/2026) : tenues par le serveur, voir plus bas
