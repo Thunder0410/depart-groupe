@@ -2032,6 +2032,37 @@ end $$;
 revoke all on function public.sg_admin_hold(uuid, boolean, text, boolean) from public, anon;
 grant execute on function public.sg_admin_hold(uuid, boolean, text, boolean) to authenticated;
 
+-- ---------- Équipe : supprimer un compte (20/12/2026) ----------
+-- Pour une inscription restée sans suite (e-mail de confirmation jamais reçu : la personne peut ensuite se réinscrire
+-- avec la même adresse), un faux compte, ou à la demande du membre (CGU art. 3 et 15.3). Même effet que « Supprimer
+-- mon compte » : le compte et toutes ses données partent en cascade ; le journal de modération garde ses lignes sans
+-- le lien vers lui (sg_log_frozen). Garde-fous : équipe avec le code 2FA, jamais son propre compte ni un autre membre
+-- de l'équipe, et l'e-mail du compte retapé en entier (aucune suppression par erreur de ligne).
+-- Renvoie le chemin de la photo, que le site efface ensuite du stockage (la politique « sg avatars supprimer »
+-- l'autorise à l'équipe ; un oubli est rattrapé par sg_orphan_files).
+create or replace function public.sg_admin_delete(p_user uuid, p_email text)
+returns text language plpgsql security definer set search_path = public, auth as $$
+declare v_mail text; v_photo text;
+begin
+  if auth.uid() is null or not public.is_admin() or not public.sg_aal_ok() then
+    raise exception 'Réservé à l''équipe' using errcode = 'insufficient_privilege';
+  end if;
+  if p_user is null or p_user = auth.uid() then raise exception 'Pas sur ton propre compte' using errcode = 'check_violation'; end if;
+  if exists (select 1 from public.profiles where id = p_user and is_admin) then
+    raise exception 'Compte de l''équipe : retirer d''abord le rôle admin' using errcode = 'check_violation';
+  end if;
+  select u.email::text into v_mail from auth.users u where u.id = p_user;
+  if not found then raise exception 'Compte introuvable' using errcode = 'no_data_found'; end if;
+  if v_mail is null or lower(trim(coalesce(p_email, ''))) <> lower(v_mail) then
+    raise exception 'L''e-mail retapé ne correspond pas à ce compte' using errcode = 'check_violation';
+  end if;
+  select photo_path into v_photo from public.profiles where id = p_user;
+  delete from auth.users where id = p_user;
+  return v_photo;
+end $$;
+revoke all on function public.sg_admin_delete(uuid, text) from public, anon;
+grant execute on function public.sg_admin_delete(uuid, text) to authenticated;
+
 -- ---------- Regrouper sans chef de file et appel aux chefs de file volontaires (02/12/2026) ----------
 -- Deux leviers pour équilibrer les groupes et les cyclos qui ont mis leurs dispos, ÉTEINTS par défaut :
 -- l'équipe les allume dans l'espace Admin selon ce que montrent les chiffres (tableau des dispos).
