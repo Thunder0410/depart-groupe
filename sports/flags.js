@@ -64,6 +64,8 @@ var SG_FLAG_DEFS = [
    name:{fr:"Strava", nl:"Strava", en:"Strava", de:"Strava"}},
   {k:"profil", test:true, routes:[], sel:'[data-mp-report]',   /* ouvert à tous les membres connectés depuis le 08/12/2026 (Martin) */
    name:{fr:"Profil public des membres", nl:"Openbaar ledenprofiel", en:"Public member profile", de:"Öffentliches Mitgliederprofil"}},
+  {k:"avis", test:false, routes:[], sel:"",   /* en pause depuis le 20/12/2026 (Martin) : rallumable depuis l'admin */
+   name:{fr:"Demande d'avis des testeurs (fenêtre)", nl:"Feedbackvraag aan testers (venster)", en:"Tester feedback prompt (pop-up)", de:"Feedback-Abfrage an Tester (Fenster)"}},
   {k:"sports", test:false, routes:[],
    sel:SG_FROZEN_SPORTS.map(function(s){ return '[data-sport-go="' + s + '"], a[href$="' + s + '/"]'; }).join(", "),
    css:SG_FROZEN_SPORTS.map(function(s){ return 'label:has(> input[name="a-sport"][value="' + s + '"]), .sga-lv:has(input[name="p-sport"][value="' + s + '"])'; }).join(", "),
