@@ -1,11 +1,11 @@
 // Génère les icônes de l'appli (PNG) à partir du logo SportsGroup (design/brand/sportsgroup-favicon.svg, validé par Martin le 17/12/2026) :
 // même symbole pour tous les sports, avec une bande de la couleur du sport en bas pour distinguer les applis installées.
 // À relancer seulement si le logo change :  node sports/make_icons.js
-// Sorties : assets/icons/<sport>-{192,512}.png (coins arrondis), <sport>-maskable-512.png (plein cadre, Android),
+// Sorties : assets/icons/v2/<sport>-{192,512}.png (coins arrondis), <sport>-maskable-512.png (plein cadre, Android),
 //           <sport>-apple-180.png (iPhone), <sport>-32.png (favicon)
 const { chromium } = require("playwright");
 const fs = require("fs"), path = require("path");
-const root = path.resolve(__dirname, ".."), out = path.join(root, "assets", "icons");
+const root = path.resolve(__dirname, ".."), out = path.join(root, "assets", "icons", "v2")  // nouveau dossier à chaque changement de logo (caches Windows/Android);
 fs.mkdirSync(out, { recursive: true });
 const sports = ["velo", "course", "natation", "rando", "muscu", "padel"];
 const SPORT = { velo: "#2a6bb0", course: "#d0402a", natation: "#0f8ea6", rando: "#3a8a50", muscu: "#6d4fd6", padel: "#d12a6c" };  // couleurs des sports (sports/identities.css)

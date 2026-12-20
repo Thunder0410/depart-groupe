@@ -80,7 +80,7 @@ def esc(s):
 def head(sport, brand, tag, sports):
     """Balises ajoutées à l'en-tête d'une page publiée (mode « pages »)."""
     t, d, u = title(sport, "fr", brand, tag), desc(sport, "fr"), url(sport)
-    img = f"{SITE}/assets/og/{sport}.jpg"
+    img = f"{SITE}/assets/og/v2/{sport}.jpg"  # dossier versionné : voir sports/make_og.js
     h = [f'<meta name="description" content="{esc(d)}">',
          '<meta name="robots" content="index,follow,max-image-preview:large">',
          f'<link rel="canonical" href="{u}">']
@@ -101,7 +101,7 @@ def head(sport, brand, tag, sports):
           f'<meta name="twitter:description" content="{esc(d)}">',
           f'<meta name="twitter:image" content="{img}">']
     org = {"@type": "Organization", "@id": SITE + "/#org", "name": brand, "url": SITE + "/",
-           "logo": f"{SITE}/assets/icons/velo-512.png", "areaServed": {"@type": "Country", "name": "Belgium"}}
+           "logo": f"{SITE}/assets/icons/v2/velo-512.png", "areaServed": {"@type": "Country", "name": "Belgium"}}
     site = {"@type": "WebSite", "@id": SITE + "/#site", "name": brand, "url": SITE + "/",
             "inLanguage": LANGS, "publisher": {"@id": SITE + "/#org"}}
     page = {"@type": "WebPage", "@id": u + "#page", "url": u, "name": t, "description": d, "inLanguage": "fr",

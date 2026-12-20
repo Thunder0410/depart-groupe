@@ -154,7 +154,7 @@ const boxTxt = p => p.evaluate(() => (document.querySelector("#sglegal [data-pus
   L.push(ev({ data: { json: () => ({ t: "🎾 Diese Woche eine Runde Padel?", b: "Lust auf ein Match?", tag: "n", u: "/padel/#semaine", stop: "Keine Anstupser mehr" }) } }));
   L.push(ev({ data: { json: () => { throw new Error("vide"); } } }));
   await Promise.all(wait);
-  ok(shown[0][0] === "🎾 Diese Woche eine Runde Padel?" && shown[0][1].icon === "../assets/icons/padel-192.png" && shown[0][1].actions[0].title === "Keine Anstupser mehr" && shown[0][1].tag === "n",
+  ok(shown[0][0] === "🎾 Diese Woche eine Runde Padel?" && shown[0][1].icon === "../assets/icons/v2/padel-192.png" && shown[0][1].actions[0].title === "Keine Anstupser mehr" && shown[0][1].tag === "n",
     "service worker : notification affichée (titre, icône du sport, bouton « Plus de relances »)");
   ok(shown[1][0] === "SportsGroup" && !shown[1][1].actions, "service worker : contenu illisible = notification neutre, sans planter");
   const click = (u, action) => L.notificationclick(ev({ action: action || "", notification: { close() {}, data: { u } } }));
