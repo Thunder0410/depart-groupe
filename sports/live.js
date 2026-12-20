@@ -2492,7 +2492,7 @@ var SG_INVCANDS = null;
       if (!frHas(c.k, "decouverte") && c.on()) return {k:c.k, st:"decouverte", name:(SPORT_KEY === "padel" && c.nameP ? c.nameP : c.name)};
       if (frHas(c.k, "decouverte") && !frHas(c.k, "j7") && plus7(frDate(c.k, "decouverte")) && c.on()) return {k:c.k, st:"j7", name:(SPORT_KEY === "padel" && c.nameP ? c.nameP : c.name)}; }
     for (var j = 0; j < SG_FLAG_DEFS.length; j++) { var d = SG_FLAG_DEFS[j], since = SG_FLAG_SINCE(d.k);
-      if (d.test !== false || d.k === "accueil" || !SG_ON(d.k) || !since) continue;   /* seulement les fonctions rallumées pendant le test */
+      if (d.test !== false || d.k === "accueil" || d.k === "avis" || !SG_ON(d.k) || !since) continue;   /* seulement les fonctions rallumées pendant le test */
       if (!frHas(d.k, "decouverte") && frSeen(d)) return {k:d.k, st:"decouverte", name:d.name};
       if (!frHas(d.k, "j7") && plus7(since)) return {k:d.k, st:"j7", name:d.name}; }
     return null;
@@ -2524,10 +2524,10 @@ var SG_INVCANDS = null;
   var _renderFr = render;
   render = function(){
     _renderFr.apply(this, arguments);
-    if (SG_MODE !== "test" || !S.uid || S.frShown || location.hash === "#admin") return;
+    if (SG_MODE !== "test" || !SG_ON("avis") || !S.uid || S.frShown || location.hash === "#admin") return;   /* drapeau « avis » : en pause depuis le 20/12/2026 */
     frLoad(); if (S.frTimer) return;
     S.frTimer = setTimeout(function(){ S.frTimer = 0;
-      if (!S.fr || S.frShown || location.hash === "#admin" || document.getElementById("sg-fr")) return;
+      if (!S.fr || !SG_ON("avis") || S.frShown || location.hash === "#admin" || document.getElementById("sg-fr")) return;
       var pn = document.getElementById("sglegal"); if (pn && !pn.hidden && pn.checkVisibility && pn.checkVisibility()) { S.frShown = false; return; }
       var q = frNext(); if (!q || S.frLater[q.k + q.st]) return;
       S.frShown = true; frShow(q);

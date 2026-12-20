@@ -51,6 +51,10 @@ const traces = p => p.evaluate(sels => sels.filter(s => [...document.querySelect
   await p.click('[data-sg-flag="plus"]'); await sleep(1500);
   const v = (await db.query("select value from app_settings where key = 'features'")).rows[0].value;
   ok(v.plus && v.plus.on === true && /^\d{4}-\d\d-\d\d$/.test(v.plus.since), "admin : Plus rallumé et daté en base");
+  // Avis des testeurs : en pause par défaut depuis le 20/12/2026, l'admin le rallume pour la suite du scénario
+  ok(await p.evaluate(() => !SG_ON("avis") && !!document.querySelector('[data-sg-flag="avis"]:not(:checked)')), "admin : demande d'avis des testeurs en pause par défaut");
+  await p.click('[data-sg-flag="avis"]'); await sleep(1500);
+  ok((await db.query("select value from app_settings where key = 'features'")).rows[0].value.avis.on === true, "admin : demande d'avis rallumée en base");
   const p2 = await (await browser.newContext({ ...devices["iPhone 13"], serviceWorkers: "block" })).newPage();
   await signup(p2, "Sophie", "sophie.flags@test.be");
   await p2.evaluate(() => { location.hash = "plus"; }); await sleep(800);
