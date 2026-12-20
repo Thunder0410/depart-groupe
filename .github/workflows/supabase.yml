@@ -47,8 +47,8 @@ jobs:
           fi
           # L'adresse copiée dans Supabase contient « [YOUR-PASSWORD] » : on l'enlève, le mot de passe passe par PGPASSWORD.
           URL="$(printf '%s' "$SUPABASE_DB_URL" | tr -d '[:space:]')"
-          URL="${URL//:\[YOUR-PASSWORD\]/}"
-          URL="${URL//\[YOUR-PASSWORD\]/}"
+          # Supabase écrit selon l'écran [YOUR-PASSWORD] ou [YOUR-DATABASE-PASSWORD] : tout « :[…]@ » est retiré.
+          URL="$(printf '%s' "$URL" | sed -E 's#^([a-z]+://[^:/@]*):\[[A-Za-z_-]+\]@#\1@#')"
           # Espaces ou retour à la ligne collés avec le mot de passe : retirés
           PW="$(printf '%s' "$SUPABASE_DB_PASSWORD" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')"
           # Diagnostic sans aucun secret : utilisateur, hôte, port, base, mot de passe dans l'adresse ou non, longueur du mot de passe
@@ -62,7 +62,7 @@ jobs:
               print("::warning::L'adresse n'a pas la forme postgresql://utilisateur@hôte:port/base : recopie-la depuis Supabase (Connect > Session pooler).")
           else:
               user, pw, rest = m.groups()
-              if pw: print("::warning::Un mot de passe est écrit dans l'adresse : il remplace le secret SUPABASE_DB_PASSWORD. Remets [YOUR-PASSWORD].")
+              if pw: print("::warning::Un mot de passe est écrit dans l'adresse : il remplace le secret SUPABASE_DB_PASSWORD. Remets [YOUR-PASSWORD] à sa place.")
               if user == "postgres" and "pooler" in rest: print("::warning::Utilisateur « postgres » seul : avec le pooler, il faut postgres.<code du projet> (adresse « Session pooler »).")
               if "[" in rest or "]" in rest or "(" in rest: print("::warning::Crochets ou parenthèses autour de l'hôte : l'adresse a été copiée depuis un texte mis en forme. Recopie-la depuis Supabase.")
               if ":6543" in rest: print("::warning::Port 6543 = « Transaction pooler » : prends « Session pooler » (port 5432).")
