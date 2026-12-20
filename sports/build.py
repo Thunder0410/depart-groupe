@@ -37,6 +37,10 @@ MODE = os.environ.get("SG_MODE", "test")
 FROZEN = ["course", "rando", "natation", "muscu"]   # sports gelés en mode test (même liste que sports/flags.js) affiche le sélecteur. Version officielle : DA_SWITCH = False et DA_DEFAULT = l'identité retenue.
 DA_SWITCH = True
 DA_DEFAULT = "teal"
+# Couleur des barres du téléphone (barre d'état, barre de navigation Android de l'appli installée) : fond sombre de
+# chaque univers (--bg de @TLD, @NPD, @NHD dans identities.css). Le manifeste ne peut pas suivre le mode clair/sombre ;
+# sur la page, identities.js recopie ensuite le vrai fond affiché (univers + mode) dans <meta name="theme-color">.
+DA_BAR = {"teal": "#081a1e", "neon": "#05071a", "nature": "#161b14"}
 DA_FONTS = ("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400..700&family=Manrope:wght@400..800"
             "&family=Sora:wght@400..800&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600"
             "&family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,700..900&family=DM+Sans:opsz,wght@9..40,400..700"
@@ -109,6 +113,8 @@ def build(src, sport, mode, depth):
         warnings.append("[logo] bloc introuvable")
     # Icônes, couleur de fenêtre et manifeste de l'appli installable
     theme, bg = THEME[sport]
+    if DA_DEFAULT in DA_BAR:
+        theme = bg = DA_BAR[DA_DEFAULT]
     head = f'<meta name="theme-color" content="{theme}">\n<meta name="application-name" content="{BRAND} {TAGS[sport]}">\n'
     if mode == "pages":
         head += (f'<link rel="manifest" href="manifest.webmanifest">\n'
@@ -297,6 +303,8 @@ def build(src, sport, mode, depth):
 def manifest(sport, depth):
     up = "../" * depth
     theme, bg = THEME[sport]
+    if DA_DEFAULT in DA_BAR:  # sinon la barre de navigation Android reste à la couleur du sport (bande bleue du vélo)
+        theme = bg = DA_BAR[DA_DEFAULT]
     icon = lambda f, size, purpose: {"src": f"{up}assets/icons/{sport}-{f}.png", "sizes": f"{size}x{size}", "type": "image/png", "purpose": purpose}
     return json.dumps({
         "id": "./", "name": f"{BRAND} {TAGS[sport]}", "short_name": f"{BRAND} {TAGS[sport]}",

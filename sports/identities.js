@@ -26,16 +26,23 @@
   function byKey(k){ k = ALIAS[k] || k; for (var i = 0; i < IDS.length; i++) if (IDS[i].k === k) return IDS[i]; return IDS[0]; }
   function name(o){ return o.k === "orig" ? L().orig : o.n; }
 
-  function applyTheme(t){ if (t === "light" || t === "dark") root.setAttribute("data-theme", t); else root.removeAttribute("data-theme"); }
+  function applyTheme(t){ if (t === "light" || t === "dark") root.setAttribute("data-theme", t); else root.removeAttribute("data-theme"); bar(); }
   function applyDa(k){
     k = byKey(k).k;
     root.setAttribute("data-da", k);
-    var m = document.querySelector('meta[name="theme-color"]');
-    if (m) {
-      if (!m.dataset.sport) m.dataset.sport = m.content;
-      m.content = byKey(k).c || m.dataset.sport;
-    }
+    bar();
   }
+  /* Barres du téléphone (barre d'état, barre de navigation Android) : même couleur que le fond affiché,
+     selon l'univers et le mode clair/sombre. « Avant » garde la couleur du sport. */
+  var SPORT_C = {velo:"#1f4e79", course:"#9e2c15", rando:"#24532f", natation:"#075264", muscu:"#3a2585", padel:"#8e1046"};
+  function bar(){
+    var m = document.querySelector('meta[name="theme-color"]'); if (!m) return;
+    var o = byKey(root.getAttribute("data-da")), c = "";
+    if (o.k === "orig") c = SPORT_C[root.getAttribute("data-sport")] || "";
+    else { try { c = getComputedStyle(root).getPropertyValue("--bg").trim(); } catch(e) {} c = c || o.c; }
+    if (c && m.content !== c) m.content = c;
+  }
+  try { var mq = matchMedia("(prefers-color-scheme: dark)"); if (mq.addEventListener) mq.addEventListener("change", bar); else if (mq.addListener) mq.addListener(bar); } catch(e) {}
   applyTheme(get("sg-theme"));
   applyDa(root.getAttribute("data-da") || "teal");
 
