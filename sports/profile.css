@@ -76,3 +76,23 @@ a.mlink-av:hover{transform:scale(1.06);box-shadow:0 0 0 2px var(--brand)}
 .sg-cal-who{color:var(--warn);font-weight:600;font-size:13.5px;margin-right:8px}
 .sg-cal-list li.free .sg-cal-who{color:var(--ok)}
 .sg-cal-me{font-size:13px;color:var(--brand);font-weight:600}
+/* Recadrage carré (photo d'étiquette d'un groupe, sports/etiquette.js) */
+.ph-sq .ph-mask{border-radius:14px}
+/* Photo d'étiquette d'un groupe : vignette devant le nom, champ du formulaire, bloc du chef de file */
+.sg-tag-h{display:flex;align-items:center;gap:10px}
+img.sg-tag{flex:none;width:44px;height:44px;border-radius:10px;object-fit:cover;box-shadow:0 0 0 1px var(--line, rgba(0,0,0,.12))}
+h1.sg-tag-h img.sg-tag{width:56px;height:56px;border-radius:12px}
+.sg-tag-box{gap:8px}
+.sg-tag-lab{font-weight:600;font-size:14px}
+.sg-tag-row,.sg-tag-own{display:flex;align-items:center;gap:12px}
+.sg-tag-prev{flex:none;width:56px;height:56px;border-radius:12px;overflow:hidden;display:grid;place-items:center;font-size:22px;background:var(--brand-soft, rgba(0,0,0,.05));box-shadow:0 0 0 1px var(--line, rgba(0,0,0,.12))}
+.sg-tag-prev img{width:100%;height:100%;object-fit:cover;display:block}
+.sg-tag-reuse{display:flex;flex-direction:column;gap:6px}
+.sg-tag-reuse>span{display:flex;flex-wrap:wrap;gap:8px}
+.sg-tag-opt{width:44px;height:44px;padding:0;border:0;border-radius:10px;overflow:hidden;cursor:pointer;background:var(--brand-soft, rgba(0,0,0,.05));box-shadow:0 0 0 1px var(--line, rgba(0,0,0,.12))}
+.sg-tag-opt img{width:100%;height:100%;object-fit:cover;display:block}
+.sg-tag-opt:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+/* Discussion reprise de la sortie précédente (sports/discussion-reprise.js) */
+.sg-dr{display:contents}
+.sg-dr-sep{margin:6px 0;text-align:center;font-size:12.5px;color:var(--muted, #667);font-weight:600}
+.chat .msg.old{opacity:.8}

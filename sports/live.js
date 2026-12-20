@@ -236,7 +236,7 @@ var SG_INVCANDS = null;
   function idOfKey(k){ return S.byKey.get(k) || null; }
 
   /* ---------- Sorties : ligne de la base → objet de la démo ---------- */
-  var RIDE_COLS = "id,sport,leader,vis,nom,lieu,rdv,adr,lat,lng,jour,heure,duree,allure,max,velo,nerv,deniv,meteo,virtuel,org,mods,fav_first,slot,cancelled,created_at,route,support,event_id,orphan_since,edited_at,edit_fields,open_start";
+  var RIDE_COLS = "id,sport,leader,vis,nom,lieu,rdv,adr,lat,lng,jour,heure,duree,allure,max,velo,nerv,deniv,meteo,virtuel,org,mods,fav_first,slot,cancelled,created_at,route,support,event_id,orphan_since,edited_at,edit_fields,open_start,tag_path,prev_ride";
   /* Visiteur sans compte (19/12/2026) : la base ne lui donne que ces colonnes (droits par colonne, supabase/schema.sql).
      Ni chef de file, ni point de rendez-vous exact, ni adresse, ni coordonnées, ni parcours : seulement la commune. */
   var RIDE_COLS_ANON = "id,sport,vis,nom,lieu,jour,heure,duree,allure,max,velo,nerv,deniv,meteo,virtuel,org,mods,fav_first,slot,cancelled,created_at,support,event_id,orphan_since,edited_at,edit_fields,open_start";
@@ -248,7 +248,7 @@ var SG_INVCANDS = null;
     var g = {id:r.id, lieu:LIEUX[r.lieu] ? r.lieu : Object.keys(LIEUX)[0], jour:r.jour, heure:String(r.heure).slice(0, 5), duree:+r.duree, allure:+r.allure, max:r.max,
       velo:r.velo, deniv:r.deniv || 0, temp:"", nerv:r.nerv, meteo:!!r.meteo, virtuel:r.virtuel || null, org:r.org || null, favFirst:r.fav_first,
       leaderMe:!!me && r.leader === me, leader:r.leader, slot:r.slot, rdv:r.rdv || "", adr:r.adr || "", lat:r.lat, lng:r.lng,
-      membres:others.map(function(id){ return personArr(id, r.sport); }).filter(Boolean), msgs:[], live:true, route:r.route || null, support:r.support || [], event_id:r.event_id || null};
+      membres:others.map(function(id){ return personArr(id, r.sport); }).filter(Boolean), msgs:[], live:true, route:r.route || null, support:r.support || [], event_id:r.event_id || null, tagPath:r.tag_path || null, prevRide:r.prev_ride || null};
     if (r.slot == null) g.mods = (r.mods || []).slice();
     g.vis = r.vis || 0;
     /* Chef de file parti (personne n'a encore repris) ; dernière correction après qu'un membre a rejoint */
@@ -616,7 +616,7 @@ var SG_INVCANDS = null;
     GROUPES.filter(function(g){ return !o.gids.has(g.id) && !isUuid(g.id); }).forEach(function(g){
       if (!g.live) { var rowP = {sport:SPORT_KEY, leader:S.uid, nom:typeof g.nom === "string" ? g.nom.slice(0, 80) : "", lieu:g.lieu, rdv:(S.form.rdv || "").slice(0, 120), adr:(S.form.adr || "").slice(0, 160),
         jour:g.jour, heure:g.heure, duree:g.duree, allure:g.allure, max:Math.max(2, Math.min(50, g.max)), velo:g.velo || "route", nerv:g.nerv == null ? 2 : Math.min(3, g.nerv), deniv:g.deniv || 0, meteo:!!g.meteo,
-        virtuel:g.virtuel || null, org:g.org || null, mods:g.mods || [], fav_first:g.favFirst !== false, slot:g.slot == null ? null : g.slot, vis:g.invite && g.invite.length ? 1 : 0,
+        virtuel:g.virtuel || null, org:g.org || null, mods:g.mods || [], fav_first:g.favFirst !== false, slot:g.slot == null ? null : g.slot, vis:g.invite && g.invite.length ? 1 : 0, tag_path:g.slot == null && g.tagPath || null, prev_ride:g.slot == null && g.prevRide || null,
           route:g.slot == null && S.form.route && (S.form.route.pts || S.form.route.url || S.form.route.km) ? S.form.route : null, support:g.slot == null ? supOk(S.form.support) : []};
         if (rowP.route && rowP.route.dplus) rowP.deniv = Math.min(10000, rowP.route.dplus);
         // Lieu précis choisi dans les suggestions : ses coordonnées (carte, itinéraire) et son nom si l'adresse est vide
@@ -1160,6 +1160,7 @@ var SG_INVCANDS = null;
   }
   SG_LV.onboard = onboardPanel;
   /* Pour l'inscription courte (sports/visiteur.js) */
+  SG_LV.msgName = function(id){ return id === S.uid ? ME.prenom : msgName(id); };
   SG_LV.auth = {siteUrl:siteUrl, refGet:refGet, refClear:refClear, err:authErr, panelFix:panelFix, LV:LV, isUuid:isUuid};
   /* Le bouton Google n'apparaît que si le fournisseur Google est activé dans Supabase */
   S.google = false;
@@ -1238,10 +1239,15 @@ var SG_INVCANDS = null;
     rebind(el.querySelector("[data-export]"), function(){ exportData(); });
     rebind(el.querySelector("[data-del-yes]"), function(){
       var b0 = el.querySelector("[data-del-yes]"); b0.disabled = true;
-      (S.prof && S.prof.photo_path ? sb.storage.from("avatars").remove([S.prof.photo_path]) : Promise.resolve()).then(function(){ return sb.rpc("sg_delete_me"); }).then(chk)
+      (S.prof && S.prof.photo_path ? sb.storage.from("avatars").remove([S.prof.photo_path]) : Promise.resolve()).then(function(){ return delTags(); }).then(function(){ return sb.rpc("sg_delete_me"); }).then(chk)
         .then(function(){ return sb.auth.signOut({scope:"local"}); }).then(function(){ close(); toast(LV("deleted")); }, function(e){ b0.disabled = false; SG_ERR(el, errText(e)); });
     });
   };
+  /* Suppression du compte : photos d'étiquette de mes groupes (le reste apparaît dans sg_orphan_files pour l'équipe) */
+  function delTags(){
+    var ps = {}; (S.past || []).concat(GROUPES).forEach(function(g){ if (g.tagPath && String(g.tagPath).indexOf(S.uid + "/") === 0) ps[g.tagPath] = 1; });
+    var l = Object.keys(ps); return l.length ? sb.storage.from("tags").remove(l).then(function(){}, function(){}) : Promise.resolve();
+  }
   async function exportData(){
     try {
       var u = S.uid, all = await Promise.all([
@@ -1612,7 +1618,7 @@ var SG_INVCANDS = null;
       km:"Distance (km)", dplus:"Dénivelé (m)", badLink:"Lien non reconnu : colle un lien Strava, Komoot ou RideWithGPS.", badGpx:"Ce fichier .gpx n'a pas pu être lu.", cutHint:"Touche le tracé pour marquer un raccourci (où on peut couper).",
       cut:function(k){ return "Raccourci possible au km " + k; }, cutClear:"Retirer le raccourci", diff:"Difficulté", diffL:["Facile","Accessible","Moyen","Exigeant","Très exigeant"], see:"Voir le parcours",
       dl:"Télécharger le .gpx", pass:"Passages estimés", start:"Départ", finish:"Arrivée", atCut:"Raccourci", sup:"Accompagné de", supL:{balai:"Voiture balai", ravito:"Ravitaillement", meca:"Mécano", covoit:"Covoiturage"}, opts:"Options", covFrom:function(l){ return "Covoiturage au départ de " + l; }, covHint:"Covoiturage entre membres : organisez-vous dans le chat du groupe, rendez-vous dans un lieu public, jamais au domicile. Pas de bénéfice : au plus un partage des frais réels (carburant, péage).",
-      more:"Plus de détails", moreHint:"Nom, ambiance, taille du groupe, parcours, accompagnement…", moreHintNo:"Nom, ambiance, taille du groupe, options…", redo:"Refaire ma dernière sortie", redoAsk:function(d, h, l){ return "Publier la même sortie " + d + " à " + h + " (" + l + ") ?"; },
+      more:"Plus de détails", moreHint:"Nom, photo, ambiance, taille du groupe, parcours, accompagnement…", moreHintNo:"Nom, photo, ambiance, taille du groupe, options…", redo:"Refaire ma dernière sortie", redoAsk:function(d, h, l){ return "Publier la même sortie " + d + " à " + h + " (" + l + ") ?"; },
       redoNone:"Pas encore de sortie à refaire.", gd:"Grand Départ SportsGroup", gdSub:"Un parcours pour tous, plusieurs vagues d'allure. Les plus lents partent en premier : tout le monde se retrouve à l'arrivée.",
       wave:function(a){ return "Vague " + a + " km/h"; }, waveJoin:"Rejoindre cette vague", waveIn:"Tu es inscrit·e", waveFull:"Complet", waveN:function(n, m){ return n + " / " + m + " inscrits"; }, waveLeader:"Chef de file",
       waves:"Les vagues", otherWaves:"Les autres vagues du Grand Départ", joined:"Inscription enregistrée. À bientôt au départ !", gdSafety:"Moins de 50 par vague, comme le veut le code de la route."},
@@ -1623,7 +1629,7 @@ var SG_INVCANDS = null;
       km:"Afstand (km)", dplus:"Hoogtemeters", badLink:"Link niet herkend: plak een link van Strava, Komoot of RideWithGPS.", badGpx:"Dit .gpx-bestand kon niet gelezen worden.", cutHint:"Tik op het parcours om een afsnijpunt te markeren.",
       cut:function(k){ return "Afsnijden mogelijk bij km " + k; }, cutClear:"Afsnijpunt wissen", diff:"Moeilijkheid", diffL:["Makkelijk","Toegankelijk","Gemiddeld","Zwaar","Zeer zwaar"], see:"Parcours bekijken",
       dl:".gpx downloaden", pass:"Geschatte doorkomst", start:"Vertrek", finish:"Aankomst", atCut:"Afsnijpunt", sup:"Begeleid door", supL:{balai:"Bezemwagen", ravito:"Bevoorrading", meca:"Mecanicien", covoit:"Carpoolen"}, opts:"Opties", covFrom:function(l){ return "Carpoolen vanuit " + l; }, covHint:"Carpoolen tussen leden: spreek af in de groepschat, op een openbare plaats, nooit aan iemands huis. Geen winst: hoogstens een verdeling van de echte kosten (brandstof, tol).",
-      more:"Meer details", moreHint:"Naam, sfeer, groepsgrootte, parcours, begeleiding…", moreHintNo:"Naam, sfeer, groepsgrootte, opties…", redo:"Mijn laatste rit opnieuw", redoAsk:function(d, h, l){ return "Dezelfde rit publiceren op " + d + " om " + h + " (" + l + ")?"; },
+      more:"Meer details", moreHint:"Naam, foto, sfeer, groepsgrootte, parcours, begeleiding…", moreHintNo:"Naam, foto, sfeer, groepsgrootte, opties…", redo:"Mijn laatste rit opnieuw", redoAsk:function(d, h, l){ return "Dezelfde rit publiceren op " + d + " om " + h + " (" + l + ")?"; },
       redoNone:"Nog geen rit om te herhalen.", gd:"SportsGroup Grand Départ", gdSub:"Eén parcours voor iedereen, meerdere snelheidsgroepen. De traagsten vertrekken eerst: iedereen komt samen aan.",
       wave:function(a){ return "Groep " + a + " km/u"; }, waveJoin:"Bij deze groep", waveIn:"Je bent ingeschreven", waveFull:"Volzet", waveN:function(n, m){ return n + " / " + m + " ingeschreven"; }, waveLeader:"Kopman",
       waves:"De groepen", otherWaves:"De andere groepen van de Grand Départ", joined:"Inschrijving bewaard. Tot aan de start!", gdSafety:"Minder dan 50 per groep, zoals de wegcode het wil."},
@@ -1634,7 +1640,7 @@ var SG_INVCANDS = null;
       km:"Distance (km)", dplus:"Elevation (m)", badLink:"Link not recognised: paste a Strava, Komoot or RideWithGPS link.", badGpx:"This .gpx file could not be read.", cutHint:"Tap the route to mark a shortcut (where you can cut).",
       cut:function(k){ return "Shortcut possible at km " + k; }, cutClear:"Remove shortcut", diff:"Difficulty", diffL:["Easy","Accessible","Moderate","Hard","Very hard"], see:"See the route",
       dl:"Download .gpx", pass:"Estimated times", start:"Start", finish:"Finish", atCut:"Shortcut", sup:"Accompanied by", supL:{balai:"Sag wagon", ravito:"Feed station", meca:"Mechanic", covoit:"Car-sharing"}, opts:"Options", covFrom:function(l){ return "Car-sharing from " + l; }, covHint:"Car-sharing between members: arrange it in the group chat, meet in a public place, never at someone's home. No profit: at most a split of real costs (fuel, tolls).",
-      more:"More details", moreHint:"Name, mood, group size, route, support…", moreHintNo:"Name, mood, group size, options…", redo:"Repeat my last ride", redoAsk:function(d, h, l){ return "Publish the same ride on " + d + " at " + h + " (" + l + ")?"; },
+      more:"More details", moreHint:"Name, photo, mood, group size, route, support…", moreHintNo:"Name, photo, mood, group size, options…", redo:"Repeat my last ride", redoAsk:function(d, h, l){ return "Publish the same ride on " + d + " at " + h + " (" + l + ")?"; },
       redoNone:"No ride to repeat yet.", gd:"SportsGroup Grand Départ", gdSub:"One route for everyone, several pace waves. The slowest start first so everyone meets at the finish.",
       wave:function(a){ return "Wave " + a + " km/h"; }, waveJoin:"Join this wave", waveIn:"You're in", waveFull:"Full", waveN:function(n, m){ return n + " / " + m + " registered"; }, waveLeader:"Ride leader",
       waves:"The waves", otherWaves:"The other Grand Départ waves", joined:"You're registered. See you at the start!", gdSafety:"Under 50 per wave, as the highway code requires."},
@@ -1645,7 +1651,7 @@ var SG_INVCANDS = null;
       km:"Distanz (km)", dplus:"Höhenmeter", badLink:"Link nicht erkannt: Füge einen Link von Strava, Komoot oder RideWithGPS ein.", badGpx:"Diese .gpx-Datei konnte nicht gelesen werden.", cutHint:"Tippe auf die Strecke, um eine Abkürzung zu markieren.",
       cut:function(k){ return "Abkürzung möglich bei km " + k; }, cutClear:"Abkürzung entfernen", diff:"Schwierigkeit", diffL:["Leicht","Zugänglich","Mittel","Anspruchsvoll","Sehr anspruchsvoll"], see:"Strecke ansehen",
       dl:".gpx herunterladen", pass:"Geschätzte Zeiten", start:"Start", finish:"Ziel", atCut:"Abkürzung", sup:"Begleitet von", supL:{balai:"Besenwagen", ravito:"Verpflegung", meca:"Mechaniker", covoit:"Fahrgemeinschaft"}, opts:"Optionen", covFrom:function(l){ return "Fahrgemeinschaft ab " + l; }, covHint:"Fahrgemeinschaft unter Mitgliedern: Absprache im Gruppenchat, Treffpunkt an einem öffentlichen Ort, nie an der Haustür. Kein Gewinn: höchstens eine Teilung der echten Kosten (Sprit, Maut).",
-      more:"Mehr Details", moreHint:"Name, Stimmung, Gruppengröße, Strecke, Begleitung…", moreHintNo:"Name, Stimmung, Gruppengröße, Optionen…", redo:"Meine letzte Ausfahrt wiederholen", redoAsk:function(d, h, l){ return "Dieselbe Ausfahrt am " + d + " um " + h + " (" + l + ") veröffentlichen?"; },
+      more:"Mehr Details", moreHint:"Name, Foto, Stimmung, Gruppengröße, Strecke, Begleitung…", moreHintNo:"Name, Foto, Stimmung, Gruppengröße, Optionen…", redo:"Meine letzte Ausfahrt wiederholen", redoAsk:function(d, h, l){ return "Dieselbe Ausfahrt am " + d + " um " + h + " (" + l + ") veröffentlichen?"; },
       redoNone:"Noch keine Ausfahrt zum Wiederholen.", gd:"SportsGroup Grand Départ", gdSub:"Eine Strecke für alle, mehrere Tempogruppen. Die Langsamsten starten zuerst, alle treffen sich im Ziel.",
       wave:function(a){ return "Gruppe " + a + " km/h"; }, waveJoin:"Dieser Gruppe beitreten", waveIn:"Du bist dabei", waveFull:"Voll", waveN:function(n, m){ return n + " / " + m + " angemeldet"; }, waveLeader:"Gruppenleiter",
       waves:"Die Gruppen", otherWaves:"Die anderen Gruppen des Grand Départ", joined:"Anmeldung gespeichert. Bis zum Start!", gdSafety:"Unter 50 pro Gruppe, wie es die Straßenverkehrsordnung verlangt."}
@@ -1834,6 +1840,7 @@ var SG_INVCANDS = null;
     var inner = det.querySelector(".lv-more-in"), sub = f.querySelector("button[type=submit]");
     var move = function(el){ if (el && el.parentNode === f) inner.appendChild(el); };
     move(f.querySelector("label[for=ride-name]"));
+    move(f.querySelector(".sg-tag-box"));   /* photo d'étiquette, à côté du nom (sports/etiquette.js) */
     var nerv = f.querySelector("input[name=nerv]"); move(nerv && nerv.closest("fieldset"));
     move(f.querySelector("label[for=max]"));
     var velo = f.querySelector("input[name=velo]"); move(velo && velo.closest("fieldset"));
@@ -1886,6 +1893,8 @@ var SG_INVCANDS = null;
     demande.jour = d; demande.heure = L.heure; demande.duree = L.duree; demande.allure = L.allure; demande.lieu = L.lieu; demande.velo = L.velo || demande.velo; demande.nerv = L.nerv == null ? demande.nerv : Math.min(3, L.nerv);
     demande.max = L.max; demande.virt = isVirt(L) ? 1 : 0; demande.place = null;
     leadForm.nom = typeof L.nom === "string" ? L.nom : ""; leadForm.mods = (L.mods || []).slice(); leadForm.favFirst = L.favFirst !== false; leadForm.vis = 0; leadForm.inv = []; leadForm.meteo = !!L.meteo;
+    leadForm.tag = null; leadForm.tagPath = L.tagPath || null;   /* photo d'étiquette : la même (groupe habituel, sports/etiquette.js) */
+    leadForm.prev = isUuid(L.id) ? L.id : null;   /* la discussion de la sortie refaite continue (sports/discussion-reprise.js) */
     if (typeof SG_PINS !== "undefined") SG_PINS.ride = SG_PIN_EXACT(L) ? {lat:+L.lat, lng:+L.lng} : null;
     S.form.rdv = L.rdv || ""; S.form.adr = L.adr || ""; S.form.route = L.route ? JSON.parse(JSON.stringify(L.route)) : null; if (S.form.route) S.form.route.src = "same"; S.form.support = supOk(L.support);
     rerender();
@@ -2769,7 +2778,7 @@ var SG_INVCANDS = null;
       rItems:{profil:"Le profil en général", photo:"La photo", prenom:"Le prénom ou le nom", look:"« Comment me reconnaître »", message:"Un message dans ce groupe", groupe:"Le titre ou le point de rendez-vous de ce groupe", autre:"Autre chose"},
       motifs:{obscene:"Propos ou contenu obscène", haine:"Insulte, haine ou discrimination", harcelement:"Harcèlement ou menace", image:"Photo inappropriée ou d'une autre personne", faux:"Faux profil ou usurpation", pub:"Publicité ou spam", danger:"Mise en danger ou contenu illégal", autre:"Autre"},
       dT:"Décision de l'équipe", dWhat:{erase:"L'équipe a retiré {x}.", lock:"Tu ne peux plus modifier {x} jusqu'au {d}.", warn:"L'équipe t'adresse un avertissement.", suspend:"Ton compte est suspendu jusqu'au {d}.", suspendNo:"Ton compte est suspendu, sans date de fin pour l'instant.", lift:"Ta suspension et tes restrictions sont levées."},
-      dItems:{look:"ton texte « Comment me reconnaître »", prenom:"ton prénom (remplacé par « Membre » : tu peux en choisir un autre)", nom:"ton nom", photo:"ta photo de profil", message:"un de tes messages", groupe:"le titre et le point de rendez-vous d'un de tes groupes", rdv:"un RDV habituel que tu avais proposé", legende:"la légende d'une de tes photos", messages:"écrire des messages", publier:"publier des groupes et des RDV", compte:"ton compte"},
+      dItems:{look:"ton texte « Comment me reconnaître »", prenom:"ton prénom (remplacé par « Membre » : tu peux en choisir un autre)", nom:"ton nom", photo:"ta photo de profil", message:"un de tes messages", groupe:"le titre et le point de rendez-vous d'un de tes groupes", etiquette:"la photo d'étiquette d'un de tes groupes", rdv:"un RDV habituel que tu avais proposé", legende:"la légende d'une de tes photos", messages:"écrire des messages", publier:"publier des groupes et des RDV", compte:"ton compte"},
       dLocks:{look:"ton texte « Comment me reconnaître »", prenom:"ton prénom et ton nom", photo:"ta photo", messages:"écrire des messages", publier:"publier des groupes et des RDV"},
       dMotif:"Motif : ", dNote:"Message de l'équipe : ", dRule:"Règle concernée : conditions d'utilisation, articles 7 (charte de la communauté) et 11 (modération).",
       dHuman:"Décision prise par une personne de l'équipe, pas par un automate.", dOk:"J'ai compris", dContest:"Contester",
@@ -2785,7 +2794,7 @@ var SG_INVCANDS = null;
       rItems:{profil:"Het profiel in het algemeen", photo:"De foto", prenom:"De voornaam of naam", look:"« Hoe herken je me »", message:"Een bericht in deze groep", groupe:"De titel of afspraakplaats van deze groep", autre:"Iets anders"},
       motifs:{obscene:"Obscene taal of inhoud", haine:"Belediging, haat of discriminatie", harcelement:"Pesterij of bedreiging", image:"Ongepaste foto of foto van iemand anders", faux:"Nepprofiel of identiteitsfraude", pub:"Reclame of spam", danger:"Gevaar of illegale inhoud", autre:"Andere"},
       dT:"Beslissing van het team", dWhat:{erase:"Het team heeft {x} verwijderd.", lock:"Je kunt {x} niet meer wijzigen tot {d}.", warn:"Het team geeft je een waarschuwing.", suspend:"Je account is geschorst tot {d}.", suspendNo:"Je account is geschorst, voorlopig zonder einddatum.", lift:"Je schorsing en beperkingen zijn opgeheven."},
-      dItems:{look:"je tekst « Hoe herken je me »", prenom:"je voornaam (vervangen door « Lid »: je kunt een andere kiezen)", nom:"je naam", photo:"je profielfoto", message:"een van je berichten", groupe:"de titel en afspraakplaats van een van je groepen", rdv:"een vaste afspraak die je voorstelde", legende:"het bijschrift van een van je foto's", messages:"berichten schrijven", publier:"groepen en afspraken publiceren", compte:"je account"},
+      dItems:{look:"je tekst « Hoe herken je me »", prenom:"je voornaam (vervangen door « Lid »: je kunt een andere kiezen)", nom:"je naam", photo:"je profielfoto", message:"een van je berichten", groupe:"de titel en afspraakplaats van een van je groepen", etiquette:"de groepsfoto van een van je groepen", rdv:"een vaste afspraak die je voorstelde", legende:"het bijschrift van een van je foto's", messages:"berichten schrijven", publier:"groepen en afspraken publiceren", compte:"je account"},
       dLocks:{look:"je tekst « Hoe herken je me »", prenom:"je voornaam en naam", photo:"je foto", messages:"berichten schrijven", publier:"groepen en afspraken publiceren"},
       dMotif:"Reden: ", dNote:"Bericht van het team: ", dRule:"Betrokken regel: gebruiksvoorwaarden, artikelen 7 (gemeenschapscharter) en 11 (moderatie).",
       dHuman:"Beslissing genomen door een persoon van het team, niet door een automaat.", dOk:"Begrepen", dContest:"Betwisten",
@@ -2799,7 +2808,7 @@ var SG_INVCANDS = null;
       rItems:{profil:"The profile in general", photo:"The photo", prenom:"The first name or name", look:"« How to recognise me »", message:"A message in this group", groupe:"This group's title or meeting point", autre:"Something else"},
       motifs:{obscene:"Obscene words or content", haine:"Insult, hate or discrimination", harcelement:"Harassment or threat", image:"Inappropriate photo or photo of someone else", faux:"Fake profile or impersonation", pub:"Advertising or spam", danger:"Endangering others or illegal content", autre:"Other"},
       dT:"Team decision", dWhat:{erase:"The team removed {x}.", lock:"You can't change {x} until {d}.", warn:"The team is giving you a warning.", suspend:"Your account is suspended until {d}.", suspendNo:"Your account is suspended, with no end date for now.", lift:"Your suspension and restrictions have been lifted."},
-      dItems:{look:"your « How to recognise me » text", prenom:"your first name (replaced by « Member »: you can choose another)", nom:"your name", photo:"your profile photo", message:"one of your messages", groupe:"the title and meeting point of one of your groups", rdv:"a regular meet-up you had proposed", legende:"the caption of one of your photos", messages:"writing messages", publier:"publishing groups and meet-ups", compte:"your account"},
+      dItems:{look:"your « How to recognise me » text", prenom:"your first name (replaced by « Member »: you can choose another)", nom:"your name", photo:"your profile photo", message:"one of your messages", groupe:"the title and meeting point of one of your groups", etiquette:"the label photo of one of your groups", rdv:"a regular meet-up you had proposed", legende:"the caption of one of your photos", messages:"writing messages", publier:"publishing groups and meet-ups", compte:"your account"},
       dLocks:{look:"your « How to recognise me » text", prenom:"your first name and name", photo:"your photo", messages:"writing messages", publier:"publishing groups and meet-ups"},
       dMotif:"Reason: ", dNote:"Message from the team: ", dRule:"Rule concerned: terms of use, articles 7 (community charter) and 11 (moderation).",
       dHuman:"Decision taken by a person from the team, not by an automated system.", dOk:"Got it", dContest:"Appeal",
@@ -2813,7 +2822,7 @@ var SG_INVCANDS = null;
       rItems:{profil:"Das Profil allgemein", photo:"Das Foto", prenom:"Der Vor- oder Nachname", look:"« Woran man mich erkennt »", message:"Eine Nachricht in dieser Gruppe", groupe:"Titel oder Treffpunkt dieser Gruppe", autre:"Etwas anderes"},
       motifs:{obscene:"Obszöne Worte oder Inhalte", haine:"Beleidigung, Hass oder Diskriminierung", harcelement:"Belästigung oder Drohung", image:"Unangemessenes Foto oder Foto einer anderen Person", faux:"Fake-Profil oder Identitätsmissbrauch", pub:"Werbung oder Spam", danger:"Gefährdung oder illegale Inhalte", autre:"Sonstiges"},
       dT:"Entscheidung des Teams", dWhat:{erase:"Das Team hat {x} entfernt.", lock:"Du kannst {x} bis zum {d} nicht ändern.", warn:"Das Team erteilt dir eine Verwarnung.", suspend:"Dein Konto ist bis zum {d} gesperrt.", suspendNo:"Dein Konto ist gesperrt, vorerst ohne Enddatum.", lift:"Deine Sperre und Einschränkungen sind aufgehoben."},
-      dItems:{look:"deinen Text « Woran man mich erkennt »", prenom:"deinen Vornamen (ersetzt durch « Mitglied »: du kannst einen anderen wählen)", nom:"deinen Nachnamen", photo:"dein Profilfoto", message:"eine deiner Nachrichten", groupe:"Titel und Treffpunkt einer deiner Gruppen", rdv:"einen regelmäßigen Treffpunkt, den du vorgeschlagen hattest", legende:"die Bildunterschrift eines deiner Fotos", messages:"Nachrichten schreiben", publier:"Gruppen und Treffpunkte veröffentlichen", compte:"dein Konto"},
+      dItems:{look:"deinen Text « Woran man mich erkennt »", prenom:"deinen Vornamen (ersetzt durch « Mitglied »: du kannst einen anderen wählen)", nom:"deinen Nachnamen", photo:"dein Profilfoto", message:"eine deiner Nachrichten", groupe:"Titel und Treffpunkt einer deiner Gruppen", etiquette:"das Gruppenfoto einer deiner Gruppen", rdv:"einen regelmäßigen Treffpunkt, den du vorgeschlagen hattest", legende:"die Bildunterschrift eines deiner Fotos", messages:"Nachrichten schreiben", publier:"Gruppen und Treffpunkte veröffentlichen", compte:"dein Konto"},
       dLocks:{look:"deinen Text « Woran man mich erkennt »", prenom:"deinen Vor- und Nachnamen", photo:"dein Foto", messages:"Nachrichten schreiben", publier:"Gruppen und Treffpunkte veröffentlichen"},
       dMotif:"Grund: ", dNote:"Nachricht des Teams: ", dRule:"Betroffene Regel: Nutzungsbedingungen, Artikel 7 (Gemeinschaftscharta) und 11 (Moderation).",
       dHuman:"Entscheidung einer Person aus dem Team, nicht eines Automaten.", dOk:"Verstanden", dContest:"Widersprechen",
@@ -2909,7 +2918,7 @@ var SG_INVCANDS = null;
 
   /* ---------- Équipe : file « À modérer » et fiche de modération ---------- */
   var MOD_ADM = {
-    items:{profil:"profil", photo:"photo", prenom:"prénom ou nom", look:"« Comment me reconnaître »", message:"message", groupe:"titre ou RDV d'un groupe", autre:"autre", nom:"nom", rdv:"RDV habituel", legende:"légende", messages:"écrire des messages", publier:"publier", compte:"compte"},
+    items:{profil:"profil", photo:"photo", prenom:"prénom ou nom", look:"« Comment me reconnaître »", message:"message", groupe:"titre ou RDV d'un groupe", etiquette:"photo d'étiquette d'un groupe", autre:"autre", nom:"nom", rdv:"RDV habituel", legende:"légende", messages:"écrire des messages", publier:"publier", compte:"compte"},
     actions:{erase:"Effacé", lock:"Verrou", warn:"Avertissement", suspend:"Suspension", lift:"Levée"},
     appeal:{none:"", pending:"contestée, en attente", upheld:"contestée, maintenue", reverted:"contestée, annulée"}
   };
@@ -2935,15 +2944,17 @@ var SG_INVCANDS = null;
   }
   /* Ce que l'équipe peut effacer pour un signalement : l'élément visé, ou tout le profil visible si l'élément est vague */
   function modContents(g){
-    var n = g.now || {}, R = g.ride, rows = [], add = function(lab, txt, item, ref, img){ rows.push({lab:lab, txt:txt || "", item:item, ref:ref || "", img:!!img}); };
+    var n = g.now || {}, R = g.ride, rows = [], add = function(lab, txt, item, ref, img){ rows.push({lab:lab, txt:txt || "", item:item, ref:ref || "", img:!!img, tag:typeof img === "string" ? img : ""}); };
     var look = function(){ add("« Comment me reconnaître »" + (R ? " (affiché dans « Le groupe » de la sortie)" : ""), n.look, "look"); };
     if (g.item === "look") look();
     else if (g.item === "prenom") { add("Prénom", n.prenom === "Membre" ? "" : n.prenom, "prenom"); if (n.nom) add("Nom (privé)", n.nom, "nom"); }
     else if (g.item === "photo") add("Photo", n.photo_path ? "photo" : "", "photo", "", true);
     else if (g.item === "message") { (g.messages || []).forEach(function(m){ add("Message du " + admD(m.created_at), m.body, "message", m.id); }); if (!(g.messages || []).length) add("Messages dans ce groupe", "", "message"); }
-    else if (g.item === "groupe") add("Titre, point et adresse du RDV", R && R.leader ? [R.nom, R.rdv, R.adr].filter(Boolean).join(" · ") : "", "groupe", R && R.id);
+    else if (g.item === "groupe") { add("Titre, point et adresse du RDV", R && R.leader ? [R.nom, R.rdv, R.adr].filter(Boolean).join(" · ") : "", "groupe", R && R.id);
+      if (R && R.leader && R.tag) add("Photo d'étiquette du groupe", "photo", "etiquette", R.id, R.tag); }
     else { look(); add("Prénom", n.prenom === "Membre" ? "" : n.prenom, "prenom"); add("Photo", n.photo_path ? "photo" : "", "photo", "", true);
-      if (R && R.leader) add("Titre, point et adresse du RDV", [R.nom, R.rdv, R.adr].filter(Boolean).join(" · "), "groupe", R.id); }
+      if (R && R.leader) add("Titre, point et adresse du RDV", [R.nom, R.rdv, R.adr].filter(Boolean).join(" · "), "groupe", R.id);
+      if (R && R.leader && R.tag) add("Photo d'étiquette du groupe", "photo", "etiquette", R.id, R.tag); }
     return rows;
   }
   function modCardHtml(g, i){
@@ -2954,7 +2965,7 @@ var SG_INVCANDS = null;
     var btn = function(c, lock){ return '<button type="button" class="btn ' + (lock ? "btn-main" : "btn-ghost") + ' btn-sm" data-mq-do="' + i + "|erase|" + c.item + "|" + esc(c.ref) + "|" + (lock ? 30 : 0) + '">' + (lock ? "Effacer + bloquer 30 j" : "Effacer") + "</button>"; };
     var cont = rows.map(function(c){
       return '<div class="q-row mq-c"><div><small class="muted">' + esc(c.lab) + "</small><br>" +
-        (!c.txt ? '<span class="muted">Déjà retiré ou modifié par le membre.</span>' : c.img ? '<img alt="Photo signalée" width="96" height="96" data-mq-photo="' + esc(g.now.photo_path) + '">' : "<b>« " + esc(c.txt) + " »</b>") + "</div>" +
+        (!c.txt ? '<span class="muted">Déjà retiré ou modifié par le membre.</span>' : c.tag ? '<img alt="Photo d\'étiquette signalée" width="96" height="96" data-mq-tag="' + esc(c.tag) + '">' : c.img ? '<img alt="Photo signalée" width="96" height="96" data-mq-photo="' + esc(g.now.photo_path) + '">' : "<b>« " + esc(c.txt) + " »</b>") + "</div>" +
         (c.txt && !g.self ? '<div class="row">' + (/^(look|prenom|photo)$/.test(c.item) ? btn(c, true) : "") + btn(c, false) + "</div>" : "") + "</div>"; }).join("");
     return '<div class="card stack mq-card" data-mq="' + i + '"><p><b>' + esc(g.who) + "</b> · " + esc(MOD_ADM.items[g.item] || g.item) + " · " + esc(Object.keys(mot).map(admMotif).join(", ")) +
       (reps.length > 1 ? " · <b>" + reps.length + " signalements</b>" : "") + "</p>" +
@@ -2997,6 +3008,7 @@ var SG_INVCANDS = null;
   function modHistLoad(){ sb.rpc("sg_mod_reports", {p_scope:"all"}).then(function(res){ S.modHist = chk(res) || []; soft(); }).catch(function(e){ S.modHist = []; fail(e); }); }
   function modAfter(r, msg){
     if (r && r.path) sb.storage.from("avatars").remove([r.path]).catch(function(){});
+    if (r && r.tag) sb.storage.from("tags").remove([r.tag]).catch(function(){});
     toast(msg); S.modQAt = 0; modLoadQueue(true); if (S.modHistOpen) modHistLoad(); S.faces = {}; S.admMemAt = 0; S.sig = null; reload();
   }
   var MQ_ASK = {erase:"Effacer ce contenu maintenant ? Le membre verra la décision et pourra la contester. Une copie du texte reste au journal (12 mois).",
@@ -3056,6 +3068,8 @@ var SG_INVCANDS = null;
     _bindMq.apply(this, arguments);
     document.querySelectorAll("#main img[data-mq-photo]").forEach(function(im){ if (im.src) return;
       sb.storage.from("avatars").createSignedUrl(im.dataset.mqPhoto, 600).then(function(r){ if (r && r.data && r.data.signedUrl) im.src = r.data.signedUrl; }).catch(function(){}); });
+    document.querySelectorAll("#main img[data-mq-tag], #sglegal img[data-mq-tag]").forEach(function(im){ if (im.src) return;
+      sb.storage.from("tags").createSignedUrl(im.dataset.mqTag, 600).then(function(r){ if (r && r.data && r.data.signedUrl) im.src = r.data.signedUrl; }).catch(function(){}); });
   };
   /* 2FA obligatoire pour l'équipe : sans session protégée par le code, la base refuse les droits d'admin */
   function admNeed2faHtml(){
@@ -3101,7 +3115,8 @@ var SG_INVCANDS = null;
       '<div class="q-row mod-photo"><div><small class="muted">Photo</small><br>' + (v.photo_path ? '<img alt="" width="96" height="96">' : '<span class="muted">—</span>') + "</div>" + (v.photo_path ? '<div class="row">' + erase("photo") + "</div>" : "") + "</div>" +
       line("Prénom", v.prenom === "Membre" ? "" : v.prenom, "prenom") + line("Nom (privé)", v.nom, "nom") + line("« Comment me reconnaître » (vu des seuls partenaires de sortie)", v.look, "look") +
       (v.messages || []).map(function(m){ return line("Message du " + admD(m.created_at) + " (groupe signalé)", m.body, "message", m.id); }).join("") +
-      (v.rides || []).map(function(g){ return line("Groupe du " + admD(g.jour) + " · " + admSp(g.sport), [g.nom, g.rdv, g.adr].filter(Boolean).join(" · "), "groupe", g.id); }).join("") +
+      (v.rides || []).map(function(g){ return line("Groupe du " + admD(g.jour) + " · " + admSp(g.sport), [g.nom, g.rdv, g.adr].filter(Boolean).join(" · "), "groupe", g.id) +
+        (g.tag_path ? '<div class="q-row"><div><small class="muted">Photo d\'étiquette du groupe du ' + esc(admD(g.jour)) + '</small><br><img alt="" width="96" height="96" data-mq-tag="' + esc(g.tag_path) + '"></div>' + (v.self ? "" : '<div class="row">' + erase("etiquette", g.id) + "</div>") + "</div>" : ""); }).join("") +
       (v.rdv || []).map(function(r){ return line("RDV habituel" + (r.approved ? "" : " (en attente)"), r.ville + " · " + r.spot, "rdv", r.id); }).join("") +
       (v.captions || []).map(function(c){ return line("Légende du défi photo " + c.month, c.caption, "legende", c.id); }).join("") +
       "<h3>Compte</h3>" + state + (v.self ? "" :
@@ -3117,6 +3132,7 @@ var SG_INVCANDS = null;
     el.querySelector(".sgl-body").innerHTML = html;
     var ms = el.querySelector("#mod-m"); ms.addEventListener("change", function(){ el.querySelector(".mod-danger").hidden = ms.value !== "danger"; });
     if (v.photo_path) sb.storage.from("avatars").createSignedUrl(v.photo_path, 600).then(function(r){ var im = el.querySelector(".mod-photo img"); if (im && r && r.data && r.data.signedUrl) im.src = r.data.signedUrl; }).catch(function(){});
+    el.querySelectorAll("img[data-mq-tag]").forEach(function(im){ sb.storage.from("tags").createSignedUrl(im.dataset.mqTag, 600).then(function(r){ if (r && r.data && r.data.signedUrl) im.src = r.data.signedUrl; }).catch(function(){}); });
     el.querySelectorAll("[data-mod-do]").forEach(function(b){ b.addEventListener("click", function(){ modAct(el, v, b); }); });
     el.querySelectorAll("[data-mq-reopen-f]").forEach(function(b){ b.addEventListener("click", function(){
       if (!confirm("Rouvrir ce signalement ? Il revient dans « À modérer » pour une vraie décision.")) return; b.disabled = true;
@@ -3134,6 +3150,7 @@ var SG_INVCANDS = null;
     b.disabled = true; S.modLast = {id:v.id, motif:motif};   /* garde le motif pour le geste suivant sur la même fiche */
     sb.rpc("sg_mod_act", {p_user:v.id, p_action:act, p_item:item, p_motif:motif || "autre", p_note:note, p_ref:p[2] || "", p_days:days, p_cancel:cancel}).then(chk).then(function(r){
       if (r && r.path) sb.storage.from("avatars").remove([r.path]).catch(function(){});
+      if (r && r.tag) sb.storage.from("tags").remove([r.tag]).catch(function(){});
       toast("Décision enregistrée" + (r && r.reports ? " · " + r.reports + " signalement(s) clos" : "") + (r && r.cancelled ? " · " + r.cancelled + " groupe(s) annulé(s)" : "") + ".");
       S.modQAt = 0; modLoadQueue(true); S.admMemAt = 0; S.sig = null; reload(); modOpen(v.id);
     }, function(e){ b.disabled = false; SG_ERR(el, errText(e)); });

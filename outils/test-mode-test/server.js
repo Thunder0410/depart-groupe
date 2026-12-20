@@ -142,21 +142,26 @@ async function auth(req, res, u) {
 async function storage(req, res, u) {
   const p = u.pathname.replace(/.*\/storage\/v1/, ""), uid = uidOf(req);
   let m;
-  if ((m = p.match(/^\/object\/sign\/(avatars|contest)\/(.+)$/)) && req.method === "GET") { const f = files.get(m[1] + "/" + m[2]); return f ? (res.writeHead(200, { "content-type": "image/jpeg" }), res.end(f)) : send(res, 404, {}); }
-  if ((m = p.match(/^\/object\/sign\/(avatars|contest)$/)) && req.method === "POST") {
+  if ((m = p.match(/^\/object\/sign\/(avatars|contest|tags)\/(.+)$/)) && req.method === "GET") { const f = files.get(m[1] + "/" + m[2]); return f ? (res.writeHead(200, { "content-type": "image/jpeg" }), res.end(f)) : send(res, 404, {}); }
+  if ((m = p.match(/^\/object\/sign\/(avatars|contest|tags)$/)) && req.method === "POST") {
     const d = JSON.parse((await body(req)).toString()), bk = m[1];
     const ok = await asUser(uid, c => c.query("select name from storage.objects where bucket_id=$2 and name = any($1)", [d.paths, bk]));
     const allowed = new Set(ok.rows.map(r => r.name));
     return send(res, 200, d.paths.map(pp => allowed.has(pp) ? { path: pp, signedURL: "/object/sign/" + bk + "/" + pp + "?token=t", error: null } : { path: pp, signedURL: null, error: "Either the object does not exist or you do not have access to it" }));
   }
-  if ((m = p.match(/^\/object\/(avatars|contest)\/(.+)$/)) && (req.method === "POST" || req.method === "PUT")) {
-    const buf = await body(req), bk = m[1], nm = m[2];
+  if ((m = p.match(/^\/object\/(avatars|contest|tags)\/(.+)$/)) && (req.method === "POST" || req.method === "PUT")) {
+    let buf = await body(req); const bk = m[1], nm = m[2];
+    // supabase-js envoie un Blob en multipart/form-data (comme le vrai Storage, on garde seulement le fichier)
+    const bd = /boundary=(.+)$/.exec(req.headers["content-type"] || "");
+    if (bd) { const sep = Buffer.from("\r\n--" + bd[1]); let pos = buf.indexOf(Buffer.from("--" + bd[1]));
+      while (pos >= 0) { const h = buf.indexOf("\r\n\r\n", pos), nx = buf.indexOf(sep, h); if (h < 0 || nx < 0) break;
+        if (/filename=|content-type:\s*image/i.test(buf.subarray(pos, h).toString())) { buf = buf.subarray(h + 4, nx); break; } pos = nx + 2; } }
     try { await asUser(uid, async c => { if (req.headers["x-upsert"] === "true") await c.query("delete from storage.objects where bucket_id=$2 and name=$1", [nm, bk]);
       await c.query("insert into storage.objects(bucket_id,name,owner) values ($3,$1,$2)", [nm, uid, bk]); }); }
     catch (e) { return send(res, 403, { statusCode: "403", error: "Unauthorized", message: e.message }); }
     files.set(bk + "/" + nm, buf); return send(res, 200, { Key: bk + "/" + nm, Id: nm });
   }
-  if ((m = p.match(/^\/object\/(avatars|contest)$/)) && req.method === "DELETE") { const d = JSON.parse((await body(req)).toString()), bk = m[1]; const r = await asUser(uid, c => c.query("delete from storage.objects where bucket_id=$2 and name = any($1) returning name", [d.prefixes, bk])); r.rows.forEach(x => files.delete(bk + "/" + x.name)); return send(res, 200, r.rows); }
+  if ((m = p.match(/^\/object\/(avatars|contest|tags)$/)) && req.method === "DELETE") { const d = JSON.parse((await body(req)).toString()), bk = m[1]; const r = await asUser(uid, c => c.query("delete from storage.objects where bucket_id=$2 and name = any($1) returning name", [d.prefixes, bk])); r.rows.forEach(x => files.delete(bk + "/" + x.name)); return send(res, 200, r.rows); }
   return send(res, 404, { message: "storage " + p });
 }
 const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".webmanifest": "application/manifest+json", ".png": "image/png", ".jpg": "image/jpeg", ".svg": "image/svg+xml", ".txt": "text/plain" };

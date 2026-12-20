@@ -199,6 +199,10 @@ alter table public.rides add column if not exists edited_at timestamptz;      --
 alter table public.rides add column if not exists edit_fields text[] not null default '{}' check (cardinality(edit_fields) <= 20);
 -- Heure de l'annulation (16/12/2026) : tenue par le serveur, sert à prévenir les inscrits sur leur téléphone
 alter table public.rides add column if not exists cancelled_at timestamptz;
+-- Photo d'étiquette du groupe (20/12/2026), facultative : chemin dans le bucket privé « tags » (voir la section « Photo d'étiquette »)
+alter table public.rides add column if not exists tag_path text check (tag_path is null or char_length(tag_path) <= 120);
+-- Sortie refaite (« Refaire ma dernière sortie », 20/12/2026) : la discussion de la sortie précédente continue (section « Discussion reprise »)
+alter table public.rides add column if not exists prev_ride uuid references public.rides on delete set null;
 create or replace function public.sg_stamp_cancel() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
@@ -1482,8 +1486,8 @@ do $$ declare t record; begin
 end $$;
 drop policy if exists "sg 2fa" on storage.objects;
 create policy "sg 2fa" on storage.objects as restrictive for all to authenticated
-  using (bucket_id not in ('avatars', 'contest') or (select public.sg_aal_ok()))
-  with check (bucket_id not in ('avatars', 'contest') or (select public.sg_aal_ok()));
+  using (bucket_id not in ('avatars', 'contest', 'tags') or (select public.sg_aal_ok()))
+  with check (bucket_id not in ('avatars', 'contest', 'tags') or (select public.sg_aal_ok()));
 
 -- ---------- Durées de conservation (politique de confidentialité, art. 5.1.e RGPD) ------
 -- Exécutée chaque nuit par pg_cron. Les durées ici doivent rester identiques à celles du site.
@@ -1491,8 +1495,10 @@ create or replace function public.sg_purge() returns jsonb
 language plpgsql security definer set search_path = public, auth as $$
 declare n_msg int; n_rev int; n_rep int; n_disp int; n_resp int; n_loc int; n_inv int; n_photo int; n_acc int := 0;
 begin
-  -- messages de groupe : 30 jours après la fin de la sortie
-  delete from public.messages m using public.rides r where r.id = m.ride_id and public.sg_ride_end(r) < now() - interval '30 days';
+  -- messages de groupe : 30 jours après la fin de la sortie ; pour un groupe habituel (sorties refaites l'une après l'autre,
+  -- 20/12/2026), 30 jours après la fin de la dernière sortie de la suite, et jamais plus de 12 mois après la sortie du message
+  delete from public.messages m using public.rides r where r.id = m.ride_id and public.sg_ride_end(r) < now() - interval '30 days'
+     and (public.sg_ride_end(r) < now() - interval '12 months' or public.sg_chain_end(r.id) < now() - interval '30 days');
   get diagnostics n_msg = row_count;
   -- avis : 90 jours (au-delà, ils ne comptent plus dans la note)
   delete from public.reviews where created_at < now() - interval '90 days';
@@ -1510,6 +1516,9 @@ begin
    where public.sg_ride_end(r) < now() - interval '30 days' and (rdv <> '' or adr <> '' or lat is not null);
   get diagnostics n_loc = row_count;
   delete from public.ride_invites i using public.rides r where r.id = i.ride_id and public.sg_ride_end(r) < now() - interval '30 days';
+  -- photo d'étiquette d'un groupe (20/12/2026) : retirée des sorties terminées depuis 90 jours. Une photo reprise par une sortie
+  -- plus récente (groupe habituel) reste ; une photo que plus aucune sortie n'utilise apparaît dans sg_orphan_files() pour être effacée.
+  update public.rides r set tag_path = null where r.tag_path is not null and public.sg_ride_end(r) < now() - interval '90 days';
   -- liens d'invitation à un groupe (16/12/2026) : 30 jours après la fin de la sortie (la table peut ne pas encore exister)
   if to_regclass('public.ride_links') is not null then
     execute $q$delete from public.ride_links k using public.rides r where r.id = k.ride_id and public.sg_ride_end(r) < now() - interval '30 days'$q$;
@@ -1573,6 +1582,8 @@ begin
     select o.bucket_id::text, o.name::text, o.created_at from storage.objects o
      where (o.bucket_id = 'contest' and not exists (select 1 from public.photo_contest c where c.path = o.name))
         or (o.bucket_id = 'avatars' and not exists (select 1 from public.profiles p where p.id::text = (storage.foldername(o.name))[1]))
+        -- photos d'étiquette qu'aucune sortie n'utilise plus (un jour de marge : l'envoi précède l'enregistrement du groupe)
+        or (o.bucket_id = 'tags' and o.created_at < now() - interval '1 day' and not exists (select 1 from public.rides r where r.tag_path = o.name))
      order by o.created_at;
 end $$;
 revoke all on function public.sg_orphan_files() from public, anon;
@@ -2523,6 +2534,8 @@ begin
   if auth.uid() is null or not public.is_admin() then raise exception 'Réservé à l''équipe' using errcode = 'insufficient_privilege'; end if;
   select coalesce(array_agg(distinct r.ref::uuid), '{}') into v_rides from public.reports r
    where r.target = p_user and r.item in ('message','groupe') and r.ref ~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$';
+  -- discussion reprise d'une sortie à l'autre (20/12/2026) : les messages des sorties précédentes de ces groupes aussi
+  v_rides := v_rides || coalesce((select array_agg(x) from unnest(v_rides) u(id), lateral public.sg_chain_up(u.id) x), '{}');
   select jsonb_build_object(
     'id', p.id, 'prenom', p.prenom, 'initiale', p.initiale, 'nom', f.nom, 'look', coalesce(f.settings->>'look', ''),
     'photo_path', p.photo_path, 'sports', p.sports, 'created_at', p.created_at, 'is_admin', p.is_admin, 'self', p.id = auth.uid(),
@@ -2538,8 +2551,8 @@ begin
         select m.id, m.ride_id, m.body, m.created_at from public.messages m
          where m.user_id = p.id and m.ride_id = any(v_rides) order by m.created_at desc limit 50) x), '[]'::jsonb),
     'rides', coalesce((select jsonb_agg(x order by x.jour desc) from (
-        select g.id, g.nom, g.lieu, g.rdv, g.adr, g.jour, g.sport from public.rides g
-         where g.leader = p.id and g.jour >= public.sg_today() - 30 and (g.nom <> '' or g.rdv <> '' or g.adr <> '') order by g.jour desc limit 30) x), '[]'::jsonb),
+        select g.id, g.nom, g.lieu, g.rdv, g.adr, g.jour, g.sport, g.tag_path from public.rides g
+         where g.leader = p.id and g.jour >= public.sg_today() - 30 and (g.nom <> '' or g.rdv <> '' or g.adr <> '' or g.tag_path is not null) order by g.jour desc limit 30) x), '[]'::jsonb),
     'rdv', coalesce((select jsonb_agg(jsonb_build_object('id', s.id, 'ville', s.ville, 'spot', s.spot, 'approved', s.approved)) from public.rdv_spots s where s.author = p.id), '[]'::jsonb),
     'captions', coalesce((select jsonb_agg(jsonb_build_object('id', c.id, 'caption', c.caption, 'month', c.month)) from public.photo_contest c where c.user_id = p.id and c.caption <> ''), '[]'::jsonb),
     'decisions', coalesce((select jsonb_agg(x order by x.created_at desc) from (
@@ -3462,7 +3475,7 @@ create or replace function public.sg_mod_act(p_user uuid, p_action text, p_item 
   p_reports bigint[] default null, p_lock_days int default 0)
 returns jsonb language plpgsql security definer set search_path = public as $$
 declare v_removed jsonb; v_until timestamptz; v_path text; v_dec bigint; v_lock bigint; v_n int := 0; v_rows int := 0;
-        v_note text := left(btrim(coalesce(p_note, '')), 500); v_item text := coalesce(p_item, 'compte'); v_lu timestamptz;
+        v_note text := left(btrim(coalesce(p_note, '')), 500); v_item text := coalesce(p_item, 'compte'); v_lu timestamptz; v_tag text;
 begin
   if auth.uid() is null or not public.is_admin() then raise exception 'Réservé à l''équipe' using errcode = 'insufficient_privilege'; end if;
   if p_user = auth.uid() then raise exception 'Pas sur ton propre compte' using errcode = 'check_violation'; end if;
@@ -3494,6 +3507,11 @@ begin
     elsif v_item = 'groupe' then
       select jsonb_build_object('ride', id, 'nom', nom, 'rdv', rdv, 'adr', adr) into v_removed from public.rides where id::text = p_ref and leader = p_user;
       update public.rides set nom = '', rdv = '', adr = '' where id::text = p_ref and leader = p_user;
+    elsif v_item = 'etiquette' then
+      -- photo d'étiquette d'un groupe (20/12/2026) : retirée de tous les groupes du membre qui l'utilisent ; le site efface ensuite le fichier
+      select tag_path into v_tag from public.rides where id::text = p_ref and leader = p_user and tag_path is not null;
+      update public.rides set tag_path = null where leader = p_user and tag_path = v_tag;
+      v_removed := case when v_tag is not null then jsonb_build_object('etiquette', true, 'ride', p_ref) end;   -- l'image n'est pas copiée
     elsif v_item = 'rdv' then
       delete from public.rdv_spots where id::text = p_ref and author = p_user returning jsonb_build_object('rdv', ville || ' · ' || spot) into v_removed;
     elsif v_item = 'legende' then
@@ -3542,7 +3560,7 @@ begin
   get diagnostics v_rows = row_count;
   insert into public.moderation_log (admin_id, target, action, item, motif, note, removed, until, decision_id, reports)
   values (auth.uid(), p_user, p_action, v_item, p_motif, v_note, v_removed, v_until, v_dec, v_rows);
-  return jsonb_build_object('decision', v_dec, 'lock', v_lock, 'path', v_path, 'reports', v_rows, 'cancelled', v_n);
+  return jsonb_build_object('decision', v_dec, 'lock', v_lock, 'path', v_path, 'tag', v_tag, 'reports', v_rows, 'cancelled', v_n);
 end $$;
 revoke all on function public.sg_mod_act(uuid, text, text, text, text, text, int, boolean, bigint[], int) from public, anon;
 grant execute on function public.sg_mod_act(uuid, text, text, text, text, text, int, boolean, bigint[], int) to authenticated;
@@ -3560,11 +3578,13 @@ begin
            r.target, p.prenom || ' ' || p.initiale as who, p.id = auth.uid() as self,
            jsonb_build_object('prenom', p.prenom, 'nom', f.nom, 'look', coalesce(f.settings->>'look', ''), 'photo_path', p.photo_path) as now,
            (select jsonb_build_object('id', g.id, 'title', coalesce(nullif(g.nom, ''), g.lieu), 'jour', g.jour, 'sport', g.sport,
-                   'leader', g.leader = r.target, 'nom', g.nom, 'rdv', g.rdv, 'adr', g.adr)
+                   'leader', g.leader = r.target, 'nom', g.nom, 'rdv', g.rdv, 'adr', g.adr, 'tag', g.tag_path)
               from public.rides g where g.id::text = r.ref) as ride,
            case when r.item = 'message' and r.status = 'open' then coalesce((select jsonb_agg(m order by m.created_at desc) from (
                select m.id, m.body, m.created_at from public.messages m
-                where m.user_id = r.target and m.ride_id::text = r.ref order by m.created_at desc limit 5) m), '[]'::jsonb) end as messages,
+                where m.user_id = r.target and (m.ride_id::text = r.ref   -- et les sorties précédentes dont la discussion continue
+                   or m.ride_id in (select public.sg_chain_up(case when r.ref ~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' then r.ref::uuid end)))
+                order by m.created_at desc limit 5) m), '[]'::jsonb) end as messages,
            (select jsonb_build_object('action', d.action, 'item', d.item, 'note', d.note, 'until', d.until, 'removed', d.removed, 'appeal_status', d.appeal_status)
               from public.moderation_decisions d where d.id = r.decision_id) as decision,
            a.prenom || ' ' || a.initiale as decided_by
@@ -3875,3 +3895,103 @@ grant execute on function public.sg_ride_link_info(text) to anon, authenticated;
 revoke select on public.rides from anon;
 grant select (id, sport, vis, nom, lieu, jour, heure, duree, allure, max, velo, nerv, deniv, meteo, virtuel, org, mods, fav_first,
               slot, cancelled, created_at, support, event_id, orphan_since, edited_at, edit_fields, open_start, creneaux) on public.rides to anon;
+
+-- ---------- Photo d'étiquette d'un groupe (20/12/2026, demande de Martin) ----------------------------------
+-- Le chef de file peut mettre sa propre photo sur le groupe qu'il crée, pour que les groupes habituels se reconnaissent
+-- d'un coup d'œil dans les listes. Facultative, jamais mise par défaut. Le site la recadre en carré et la réenregistre
+-- en JPEG 256 px (ce qui retire le GPS et l'appareil) avant l'envoi. Rangée dans le bucket privé « tags » sous
+-- <id du chef de file>/tag-<horodatage>.jpg ; « Refaire ma dernière sortie » et « Reprendre une photo » réutilisent la même.
+-- Vue des seuls membres connectés qui voient le groupe (jamais des visiteurs : colonne non accordée à anon, plus bas).
+-- Conservation : retirée des sorties terminées depuis 90 jours (sg_purge) ; le chef de file la retire en un clic ; l'équipe peut l'effacer.
+create index if not exists rides_tag_path on public.rides (tag_path) where tag_path is not null;
+create or replace function public.sg_check_ride_tag() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if new.tag_path is null then return new; end if;   -- retirer la photo : toujours permis
+  if tg_op = 'UPDATE' and new.tag_path is not distinct from old.tag_path then return new; end if;
+  -- Seulement une photo rangée dans le dossier du chef de file (pas celle d'un autre membre)
+  if new.tag_path !~ ('^' || new.leader::text || '/tag-[a-z0-9]{1,20}\.jpg$') then
+    raise exception 'Photo d''étiquette invalide' using errcode = 'check_violation'; end if;
+  perform public.sg_lock_raise('photo');   -- photo verrouillée par l'équipe : pas de nouvelle photo d'étiquette non plus
+  return new;
+end $$;
+drop trigger if exists sg_check_ride_tag on public.rides;
+create trigger sg_check_ride_tag before insert or update on public.rides for each row execute function public.sg_check_ride_tag();
+
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('tags', 'tags', false, 204800, array['image/jpeg'])
+on conflict (id) do update set public = false, file_size_limit = 204800, allowed_mime_types = array['image/jpeg'];
+drop policy if exists "sg étiquettes lire" on storage.objects;
+drop policy if exists "sg étiquettes ajouter" on storage.objects;
+drop policy if exists "sg étiquettes remplacer" on storage.objects;
+drop policy if exists "sg étiquettes supprimer" on storage.objects;
+-- Lire : sa propre photo, celle d'une sortie que l'on voit (la règle RLS « sorties visibles » s'applique dans la sous-requête), l'équipe
+create policy "sg étiquettes lire" on storage.objects for select to authenticated using (
+  bucket_id = 'tags' and (
+    (storage.foldername(storage.objects.name))[1] = auth.uid()::text
+    or exists (select 1 from public.rides r where r.tag_path = storage.objects.name)
+    or public.is_admin()));
+create policy "sg étiquettes ajouter" on storage.objects for insert to authenticated
+  with check (bucket_id = 'tags' and (storage.foldername(name))[1] = auth.uid()::text and name ~ '^[0-9a-f-]{36}/tag-[a-z0-9]{1,20}\.jpg$');
+create policy "sg étiquettes remplacer" on storage.objects for update to authenticated
+  using (bucket_id = 'tags' and (storage.foldername(name))[1] = auth.uid()::text);
+create policy "sg étiquettes supprimer" on storage.objects for delete to authenticated
+  using (bucket_id = 'tags' and ((storage.foldername(name))[1] = auth.uid()::text or public.is_admin()));
+
+-- Modération : « etiquette » (photo d'étiquette d'un groupe) parmi les éléments que l'équipe peut effacer (sg_mod_act)
+alter table public.moderation_decisions drop constraint if exists moderation_decisions_item_check;
+alter table public.moderation_decisions add constraint moderation_decisions_item_check
+  check (item in ('look','prenom','nom','photo','etiquette','message','groupe','rdv','legende','messages','publier','compte'));
+
+-- ---------- Discussion reprise d'une sortie à l'autre (20/12/2026, choix de Martin) ----------------------------
+-- « Refaire ma dernière sortie » enregistre la sortie d'origine (prev_ride). La page du groupe montre alors aussi la discussion
+-- des sorties précédentes de la suite, pour qu'un groupe habituel garde sa discussion comme un groupe WhatsApp, mais
+-- seulement à ceux qui ont fait partie de ces sorties (un nouveau venu ne lit pas ce qui s'est dit avant lui).
+-- Conservation : 30 jours après la fin de la dernière sortie de la suite, 12 mois au plus (sg_purge).
+create or replace function public.sg_chain_up(p_ride uuid) returns setof uuid
+language sql stable security definer set search_path = public as $$
+  with recursive up(id, prev, n) as (
+    select r.id, r.prev_ride, 0 from public.rides r where r.id = p_ride
+    union all
+    select r.id, r.prev_ride, up.n + 1 from public.rides r join up on r.id = up.prev
+     where up.n < 60 and public.sg_ride_end(r) > now() - interval '12 months')
+  select id from up where n > 0
+$$;
+create or replace function public.sg_chain_end(p_ride uuid) returns timestamptz
+language sql stable security definer set search_path = public as $$
+  with recursive down(id, n) as (
+    select p_ride, 0
+    union all
+    select r.id, down.n + 1 from public.rides r join down on r.prev_ride = down.id where down.n < 60)
+  select max(public.sg_ride_end(r)) from down join public.rides r on r.id = down.id
+$$;
+revoke all on function public.sg_chain_up(uuid), public.sg_chain_end(uuid) from public, anon, authenticated;
+
+-- La sortie d'origine : une sortie plus ancienne du même chef de file, même sport ; fixée à la publication, ne change plus
+create or replace function public.sg_check_ride_prev() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare o public.rides;
+begin
+  if tg_op = 'UPDATE' then new.prev_ride := old.prev_ride; return new; end if;
+  if new.prev_ride is null then return new; end if;
+  select * into o from public.rides where id = new.prev_ride;
+  if o.id is null or o.leader is distinct from new.leader or o.sport <> new.sport or (o.jour, o.heure) >= (new.jour, new.heure) then
+    new.prev_ride := null;   -- lien douteux : la sortie est publiée sans reprendre de discussion
+  end if;
+  return new;
+end $$;
+drop trigger if exists sg_check_ride_prev on public.rides;
+create trigger sg_check_ride_prev before insert or update on public.rides for each row execute function public.sg_check_ride_prev();
+
+-- Membre : les sorties précédentes d'une sortie dont il fait partie, seulement celles auxquelles il a lui-même participé
+-- (il en lit déjà les messages : règle « lire les messages de ses groupes »)
+create or replace function public.sg_ride_chain(p_ride uuid) returns table (id uuid, jour date)
+language sql stable security definer set search_path = public as $$
+  select r.id, r.jour from public.rides r
+   where auth.uid() is not null and public.sg_is_member(p_ride)
+     and r.id in (select public.sg_chain_up(p_ride))
+     and exists (select 1 from public.ride_members m where m.ride_id = r.id and m.user_id = auth.uid())
+   order by r.jour, r.heure
+$$;
+revoke all on function public.sg_ride_chain(uuid) from public, anon;
+grant execute on function public.sg_ride_chain(uuid) to authenticated;
