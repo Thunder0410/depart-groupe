@@ -46,13 +46,15 @@ Les règles de sécurité restent dans `supabase/schema.sql`.
 | `granddepart` | Grand Départ mensuel | éteinte | non |
 | `strava` | Bouton Strava (déjà inactif en mode réel) | éteinte | non |
 | `profil` | Fiche des membres (page `#membre-…`, prénoms cliquables partout, recherche d'amis dans « Mes amis »). Allumée en mode test depuis le 8 décembre 2026 (décision de Martin) : chaque membre connecté peut ouvrir la fiche des autres. Éteinte : « Mon profil » ouvre directement les réglages, « Signaler » est sur chaque membre du groupe, et seul l'admin garde l'accès (modération) | **allumée** | non |
+| `avis` | Fenêtre « Qu'en penses-tu ? » de l'avis des testeurs (voir plus bas). Mise en pause le 20 décembre 2026 (décision de Martin) : plus aucune fenêtre ; les avis déjà donnés restent lisibles dans l'espace Admin. Se rallume depuis l'admin | éteinte | non |
 | `sports` | Course à pied, randonnée, natation, muscu : absents des menus et de l'inscription, leur page montre « bientôt » (non indexée, retirée du sitemap) | éteinte | oui |
 
 La réservation de terrain de padel n'existe pas dans le code : aucun drapeau n'est nécessaire.
 
 ## Avis des testeurs
 
-En mode `test`, une carte discrète (jamais bloquante, une seule par visite) demande une note de 1 à 5 et un mot facultatif :
+**En pause depuis le 20 décembre 2026** (drapeau `avis` éteint) : la carte n'apparaît plus tant que l'admin ne rallume pas « Demande d'avis des testeurs ».
+Une fois rallumée, en mode `test`, une carte discrète (jamais bloquante, une seule par visite) demande une note de 1 à 5 et un mot facultatif :
 
 - **à la découverte** : la première fois qu'un testeur rencontre un concept du cœur (accueil « Quand veux-tu rouler ? » après sa
   première demande, Ma semaine, RDV habituels, son groupe) ou une fonction rallumée par l'admin (sa page ou ses éléments visibles) ;
