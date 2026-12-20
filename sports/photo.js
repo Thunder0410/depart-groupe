@@ -52,36 +52,38 @@ function PH_MAGIC(b){
   if (s(0, 4) === "RIFF" && s(8, 4) === "WEBP") return "image/webp";
   return "";
 }
-function PH_PICK(){
+/* o (facultatif) : autre usage du même recadrage, par exemple la photo d'étiquette d'un groupe (sports/etiquette.js) :
+   {T:{cropT, drag, consent, use}, out:taille en px, square:true, use:function(dataUrl)} ; pas de compte demandé ni de visibilité */
+function PH_PICK(o){
   var T_ = PH_T();
-  if (!PH_ACC()) { toast(T_.needAcc); if (typeof SG_SIGNUP === "function") SG_SIGNUP(1); return; }
+  if (!o && !PH_ACC()) { toast(T_.needAcc); if (typeof SG_SIGNUP === "function") SG_SIGNUP(1); return; }
   var inp = document.createElement("input"); inp.type = "file"; inp.accept = PH_TYPES.join(","); inp.hidden = true;
   document.body.appendChild(inp);
-  inp.addEventListener("change", function(){ var f = inp.files && inp.files[0]; inp.remove(); if (f) PH_CHECK(f); });
+  inp.addEventListener("change", function(){ var f = inp.files && inp.files[0]; inp.remove(); if (f) PH_CHECK(f, o); });
   inp.click();
 }
-function PH_CHECK(f){
+function PH_CHECK(f, o){
   var T_ = PH_T();
   if (PH_TYPES.indexOf(f.type) < 0) { toast(T_.errType); return; }
   if (f.size > PH_MAX) { toast(T_.errSize); return; }
   f.slice(0, 12).arrayBuffer().then(function(b){
     if (PH_MAGIC(b) !== f.type) { toast(T_.errType); return; }
     var url = URL.createObjectURL(f), img = new Image();
-    img.onload = function(){ if (img.naturalWidth < PH_MIN || img.naturalHeight < PH_MIN) { URL.revokeObjectURL(url); toast(T_.errSmall); return; } PH_CROP(img, url); };
+    img.onload = function(){ if (img.naturalWidth < PH_MIN || img.naturalHeight < PH_MIN) { URL.revokeObjectURL(url); toast(T_.errSmall); return; } PH_CROP(img, url, o); };
     img.onerror = function(){ URL.revokeObjectURL(url); toast(T_.errRead); };
     img.src = url;
   }, function(){ toast(T_.errRead); });
 }
 
 /* Recadrage : glisser pour centrer, curseur de zoom ; sortie JPEG 320 × 320 sans métadonnées */
-function PH_CROP(img, url){
-  var T_ = PH_T(), a = PH_ACC(), V = 280, R = 2, st = {z:1, x:0, y:0};
-  var ov = document.createElement("div"); ov.className = "ph-ov"; ov.setAttribute("data-nofix", "");
+function PH_CROP(img, url, o){
+  var T_ = o ? Object.assign({}, PH_T(), o.T) : PH_T(), a = PH_ACC() || {}, V = 280, R = 2, st = {z:1, x:0, y:0}, OUT = o && o.out || PH_OUT;
+  var ov = document.createElement("div"); ov.className = "ph-ov" + (o && o.square ? " ph-sq" : ""); ov.setAttribute("data-nofix", "");
   ov.innerHTML = '<div class="ph-dlg" role="dialog" aria-modal="true" aria-labelledby="ph-t"><h2 id="ph-t">' + T_.cropT + "</h2>" +
     '<div class="ph-view"><canvas width="' + V * R + '" height="' + V * R + '"></canvas><span class="ph-mask" aria-hidden="true"></span></div>' +
     '<p class="hint">' + T_.drag + "</p>" +
     '<label class="ph-zoom" for="ph-z"><span>' + T_.zoom + '</span><input id="ph-z" type="range" min="1" max="4" step="0.01" value="1"></label>' +
-    '<label class="sga-f" for="ph-vis"><span>' + T_.vis + '</span><select id="ph-vis">' + T_.visOpts.map(function(t, i){ return i === 0 ? "" : '<option value="' + i + '"' + (Math.max(1, a.photo ? +a.photo.vis : 1) === i ? " selected" : "") + ">" + t + "</option>"; }).join("") + "</select></label>" +
+    (o ? "" : '<label class="sga-f" for="ph-vis"><span>' + T_.vis + '</span><select id="ph-vis">' + T_.visOpts.map(function(t, i){ return i === 0 ? "" : '<option value="' + i + '"' + (Math.max(1, a.photo ? +a.photo.vis : 1) === i ? " selected" : "") + ">" + t + "</option>"; }).join("") + "</select></label>") +
     '<label class="switch ph-consent" for="ph-ok"><input type="checkbox" id="ph-ok"> ' + T_.consent + "</label>" +
     '<p class="ph-err" role="alert" hidden></p>' +
     '<div class="row"><button type="button" class="btn btn-ghost" data-ph-cancel style="flex:1">' + T_.cancel + '</button><button type="button" class="btn btn-main" data-ph-use style="flex:1">' + T_.use + "</button></div></div>";
@@ -108,8 +110,9 @@ function PH_CROP(img, url){
   ov.querySelector("[data-ph-use]").addEventListener("click", function(){
     var err = ov.querySelector(".ph-err");
     if (!ov.querySelector("#ph-ok").checked) { err.textContent = T_.consentErr; err.hidden = false; return; }
-    var out = document.createElement("canvas"); out.width = out.height = PH_OUT;
-    var o = out.getContext("2d"), g = geo(PH_OUT); o.fillStyle = "#fff"; o.fillRect(0, 0, PH_OUT, PH_OUT); o.drawImage(img, g[0], g[1], g[2], g[3]);
+    var out = document.createElement("canvas"); out.width = out.height = OUT;
+    var c2 = out.getContext("2d"), g = geo(OUT); c2.fillStyle = "#fff"; c2.fillRect(0, 0, OUT, OUT); c2.drawImage(img, g[0], g[1], g[2], g[3]);
+    if (o) { var du = out.toDataURL("image/jpeg", 0.85); close(); o.use(du); return; }
     var acc = PH_ACC(); if (!acc) { close(); return; }
     acc.photo = {src:out.toDataURL("image/jpeg", 0.86), vis:+ov.querySelector("#ph-vis").value, consent:true, at:new Date().toISOString()};
     SG_STORE(acc); close(); PH_PANEL_REFRESH(); rerender(); toast(T_.saved);

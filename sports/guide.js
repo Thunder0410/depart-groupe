@@ -34,7 +34,8 @@ var SG_GUIDE = {
       ["Déjà partants avec toi", "Coche jusqu'à 2 amis (vous vous êtes mis en favori ★ tous les deux) qui t'ont déjà dit oui : ils sont inscrits et prévenus, et peuvent se retirer en un clic. Celui qui rejoint voit avec qui il va jouer et leur fiche officielle s'ils l'ont donnée.", "p"],
       ["Fixer le créneau", "Si tu as proposé plusieurs créneaux : sur la page de la partie, « Fixer 18h00 » dès que vous êtes 4 et que le terrain est réservé. Les joueurs voient la nouvelle heure.", "p"],
       ["Réserver le terrain", "Toujours auprès du club (site, téléphone ou système du club). SportsGroup ne réserve et ne fait rien payer.", "p"],
-      ["Refaire ma dernière sortie", "Remplit le formulaire avec ta sortie précédente : il ne reste qu'à choisir le jour."]]},
+      ["Refaire ma dernière sortie", "Remplit le formulaire avec ta sortie précédente : il ne reste qu'à choisir le jour. La discussion de la sortie précédente continue : ceux qui y étaient la retrouvent au-dessus des nouveaux messages."],
+      ["Photo d'étiquette", "Dans « Plus de détails », mets ta propre photo (logo, paysage, maillot…) sur ton groupe : elle s'affiche devant son nom dans les listes, et ton groupe habituel se reconnaît d'un coup d'œil. Facultative ; tu la changes ou la retires depuis la page du groupe."]]},
     {h:"📅 Ma semaine", i:[
       ["Matin · Midi · Après-midi · Soir", "Coche les moments où tu es libre cette semaine. Rien n'est publié à ton nom."],
       ["📌 Prévu", "Tes sorties de ce jour-là (groupes et RDV habituels) s'affichent en tête du jour, et 📌 marque leur créneau."],
@@ -93,7 +94,8 @@ var SG_GUIDE = {
       ["Al partant met jou", "Vink tot 2 vrienden aan (jullie hebben elkaar allebei als favoriet ★) die al ja zeiden: ze worden ingeschreven en verwittigd, en kunnen zich met één klik terugtrekken. Wie aansluit, ziet met wie hij speelt.", "p"],
       ["Het tijdslot vastleggen", "Heb je meerdere tijdsloten voorgesteld: op de pagina van de match « 18u00 vastleggen » zodra jullie met 4 zijn en het terrein gereserveerd is.", "p"],
       ["Het terrein reserveren", "Altijd bij de club (site, telefoon of systeem van de club). SportsGroup reserveert niets en laat niets betalen.", "p"],
-      ["Mijn laatste rit opnieuw", "Vult het formulier in met je vorige rit: je kiest alleen nog de dag."]]},
+      ["Mijn laatste rit opnieuw", "Vult het formulier in met je vorige rit: je kiest alleen nog de dag. Het gesprek van de vorige rit loopt verder: wie erbij was, vindt het boven de nieuwe berichten."],
+      ["Groepsfoto", "Zet in « Meer details » je eigen foto (logo, landschap, shirt…) op je groep: ze staat voor de naam in de lijsten, zodat je vaste groep meteen herkenbaar is. Optioneel; je wijzigt of verwijdert ze op de pagina van de groep."]]},
     {h:"📅 Mijn week", i:[
       ["Ochtend · Middag · Namiddag · Avond", "Vink de momenten aan waarop je deze week vrij bent. Er wordt niets op jouw naam gepubliceerd."],
       ["📌 Gepland", "Je ritten van die dag (groepen en vaste afspraken) staan bovenaan de dag, en 📌 markeert hun tijdslot."],
@@ -152,7 +154,8 @@ var SG_GUIDE = {
       ["Already in with you", "Tick up to 2 friends (you've both added each other as favourites ★) who already said yes: they are signed up and told, and can drop out in one click. Whoever joins sees who they'll play with.", "p"],
       ["Set the slot", "If you offered several slots: on the match page, \"Set 18h00\" once you're 4 and the court is booked.", "p"],
       ["Book the court", "Always with the club (website, phone or the club's own system). SportsGroup books nothing and charges nothing.", "p"],
-      ["Redo my last ride", "Fills the form with your previous ride: you only pick the day."]]},
+      ["Redo my last ride", "Fills the form with your previous ride: you only pick the day. The previous ride's conversation carries on: those who were there find it above the new messages."],
+      ["Group label photo", "Under « More details », put your own photo (logo, landscape, jersey…) on your group: it shows in front of its name in lists, so your regular group stands out at a glance. Optional; change or remove it from the group's page."]]},
     {h:"📅 My week", i:[
       ["Morning · Midday · Afternoon · Evening", "Tick the times you're free this week. Nothing is published under your name."],
       ["📌 Planned", "Your rides on that day (groups and regular meet-ups) show at the top of the day, and 📌 marks their slot."],
@@ -211,7 +214,8 @@ var SG_GUIDE = {
       ["Schon mit dir dabei", "Kreuze bis zu 2 Freunde an (ihr habt euch gegenseitig als Favorit ★ markiert), die schon zugesagt haben: Sie werden eingetragen und benachrichtigt und können sich mit einem Klick zurückziehen. Wer beitritt, sieht, mit wem er spielt.", "p"],
       ["Zeitfenster festlegen", "Wenn du mehrere Zeitfenster angeboten hast: auf der Seite des Spiels „18h00 festlegen“, sobald ihr zu viert seid und der Platz gebucht ist.", "p"],
       ["Platz buchen", "Immer beim Club (Website, Telefon oder System des Clubs). SportsGroup bucht nichts und kassiert nichts.", "p"],
-      ["Meine letzte Ausfahrt wiederholen", "Füllt das Formular mit deiner vorigen Ausfahrt: du wählst nur noch den Tag."]]},
+      ["Meine letzte Ausfahrt wiederholen", "Füllt das Formular mit deiner vorigen Ausfahrt: du wählst nur noch den Tag. Das Gespräch der vorigen Ausfahrt geht weiter: Wer dabei war, findet es über den neuen Nachrichten."],
+      ["Gruppenfoto", "Setze unter « Mehr Details » dein eigenes Foto (Logo, Landschaft, Trikot…) auf deine Gruppe: Es erscheint in Listen vor ihrem Namen, damit deine feste Gruppe auf einen Blick zu erkennen ist. Freiwillig; du änderst oder entfernst es auf der Seite der Gruppe."]]},
     {h:"📅 Meine Woche", i:[
       ["Morgen · Mittag · Nachmittag · Abend", "Hake die Zeiten an, an denen du diese Woche frei bist. Nichts wird unter deinem Namen veröffentlicht."],
       ["📌 Geplant", "Deine Ausfahrten an diesem Tag (Gruppen und feste Treffs) stehen oben im Tag, und 📌 markiert ihr Zeitfenster."],

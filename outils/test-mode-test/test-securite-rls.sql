@@ -1551,4 +1551,105 @@ do $$ begin
   insert into auth.users(id,email,raw_user_meta_data) values ('e9000000-0000-0000-0000-000000000003','r29-perdu@t.be','{"prenom":"Perdu"}');
   raise notice 'OK 29e : compte et profil effacés ; la même adresse peut se réinscrire';
 end $$;
+-- 30. Photo d'étiquette d'un groupe et discussion reprise d'une sortie refaite (20/12/2026)
+set local role authenticated;
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000001',true);
+select set_config('request.jwt.claims','{"sub":"a0000000-0000-0000-0000-000000000001","aal":"aal2"}',true);
+insert into storage.objects(bucket_id,name,owner) values ('tags','a0000000-0000-0000-0000-000000000001/tag-chef1.jpg','a0000000-0000-0000-0000-000000000001');
+insert into public.rides(id,sport,leader,lieu,jour,heure,duree,allure,max,vis,tag_path) values
+ ('ea000000-0000-0000-0000-000000000001','velo','a0000000-0000-0000-0000-000000000001','namur',current_date+4,'09:00',2,28,10,1,'a0000000-0000-0000-0000-000000000001/tag-chef1.jpg');
+insert into public.ride_invites(ride_id,user_id) values ('ea000000-0000-0000-0000-000000000001','a0000000-0000-0000-0000-000000000002');
+insert into public.rides(id,sport,leader,lieu,jour,heure,duree,allure,max,vis,tag_path,prev_ride) values
+ ('ea000000-0000-0000-0000-000000000002','velo','a0000000-0000-0000-0000-000000000001','namur',current_date+11,'09:00',2,28,10,0,'a0000000-0000-0000-0000-000000000001/tag-chef1.jpg','ea000000-0000-0000-0000-000000000001');
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000002',true);
+select set_config('request.jwt.claims','{"sub":"a0000000-0000-0000-0000-000000000002","aal":"aal1"}',true);
+insert into public.ride_members(ride_id,user_id) values ('ea000000-0000-0000-0000-000000000001','a0000000-0000-0000-0000-000000000002'), ('ea000000-0000-0000-0000-000000000002','a0000000-0000-0000-0000-000000000002');
+insert into public.messages(ride_id,user_id,body) values ('ea000000-0000-0000-0000-000000000001','a0000000-0000-0000-0000-000000000002','Café après ?');
+do $$ begin
+  if (select count(*) from public.sg_ride_chain('ea000000-0000-0000-0000-000000000002')) <> 1 then raise exception 'FAILLE 30a : la discussion précédente manque à celui qui y était'; end if;
+  if (select count(*) from storage.objects where bucket_id = 'tags') <> 1 then raise exception 'FAILLE 30b : photo d''étiquette invisible pour un invité'; end if;
+  raise notice 'OK 30 : discussion reprise et photo d''étiquette visibles des participants';
+end $$;
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000003',true);
+select set_config('request.jwt.claims','{"sub":"a0000000-0000-0000-0000-000000000003","aal":"aal1"}',true);
+insert into public.ride_members(ride_id,user_id) values ('ea000000-0000-0000-0000-000000000002','a0000000-0000-0000-0000-000000000003');
+do $$ declare n int; begin
+  if exists (select 1 from public.sg_ride_chain('ea000000-0000-0000-0000-000000000002')) then raise exception 'FAILLE 30c : un nouveau venu lit la discussion d''une sortie où il n''était pas'; end if;
+  if exists (select 1 from public.messages where ride_id = 'ea000000-0000-0000-0000-000000000001') then raise exception 'FAILLE 30d : messages d''une sortie précédente lus sans y avoir participé'; end if;
+  begin perform public.sg_chain_up('ea000000-0000-0000-0000-000000000002'); raise exception 'FAILLE 30e : fonction interne de la suite ouverte aux membres';
+  exception when insufficient_privilege then null; end;
+  raise notice 'OK 30b : un nouveau venu ne lit pas la discussion d''avant lui';
+  begin insert into storage.objects(bucket_id,name,owner) values ('tags','a0000000-0000-0000-0000-000000000001/tag-pirate.jpg','a0000000-0000-0000-0000-000000000003');
+    raise exception 'FAILLE 30f : photo déposée dans le dossier d''un autre membre';
+  exception when insufficient_privilege then null; end;
+  begin insert into public.rides(sport,leader,lieu,jour,heure,duree,allure,max,tag_path) values ('velo','a0000000-0000-0000-0000-000000000003','namur',current_date+5,'10:00',2,25,8,'a0000000-0000-0000-0000-000000000001/tag-chef1.jpg');
+    raise exception 'FAILLE 30g : un membre met sur son groupe la photo d''un autre';
+  exception when check_violation then null; end;
+  insert into public.rides(id,sport,leader,lieu,jour,heure,duree,allure,max,prev_ride) values
+   ('ea000000-0000-0000-0000-000000000003','velo','a0000000-0000-0000-0000-000000000003','namur',current_date+12,'10:00',2,25,8,'ea000000-0000-0000-0000-000000000002');
+  if (select prev_ride from public.rides where id = 'ea000000-0000-0000-0000-000000000003') is not null then raise exception 'FAILLE 30h : sortie rattachée à la discussion du groupe d''un autre'; end if;
+  begin update public.rides set tag_path = 'a0000000-0000-0000-0000-000000000003/x.png' where id = 'ea000000-0000-0000-0000-000000000003';
+    raise exception 'FAILLE 30i : chemin de photo libre';
+  exception when check_violation then null; end;
+  raise notice 'OK 30c : photo et discussion d''un autre membre impossibles à détourner';
+end $$;
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000001',true);
+select set_config('request.jwt.claims','{"sub":"a0000000-0000-0000-0000-000000000001","aal":"aal2"}',true);
+do $$ begin
+  update public.rides set prev_ride = null where id = 'ea000000-0000-0000-0000-000000000002';
+  if (select prev_ride from public.rides where id = 'ea000000-0000-0000-0000-000000000002') is null then raise exception 'FAILLE 30j : lien de la suite modifiable après publication'; end if;
+  raise notice 'OK 30d : la suite est fixée à la publication';
+end $$;
+reset role;
+do $$ begin
+  begin set local role anon; perform tag_path from public.rides limit 1; raise exception 'FAILLE 30k : photo d''étiquette donnée aux visiteurs';
+  exception when insufficient_privilege then null; end;
+  reset role;
+  raise notice 'OK 30e : les visiteurs sans compte ne reçoivent pas la photo d''étiquette';
+end $$;
+reset role;
+-- verrou « photo » posé par l'équipe : pas de nouvelle photo d'étiquette ; effacement par l'équipe
+insert into public.field_locks(user_id, field, until) values ('a0000000-0000-0000-0000-000000000003', 'photo', now() + interval '7 days');
+set local role authenticated;
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000003',true);
+select set_config('request.jwt.claims','{"sub":"a0000000-0000-0000-0000-000000000003","aal":"aal1"}',true);
+do $$ begin
+  begin update public.rides set tag_path = 'a0000000-0000-0000-0000-000000000003/tag-x1.jpg' where id = 'ea000000-0000-0000-0000-000000000003';
+    raise exception 'FAILLE 30l : photo d''étiquette malgré le verrou de l''équipe';
+  exception when check_violation then null; end;
+  raise notice 'OK 30f : verrou « photo » appliqué à la photo d''étiquette';
+end $$;
+reset role;
+delete from public.field_locks where user_id = 'a0000000-0000-0000-0000-000000000003';
+update public.rides set tag_path = 'a0000000-0000-0000-0000-000000000003/tag-x1.jpg' where id = 'ea000000-0000-0000-0000-000000000003';
+set local role authenticated;
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000001',true);
+select set_config('request.jwt.claims','{"sub":"a0000000-0000-0000-0000-000000000001","aal":"aal2"}',true);
+do $$ declare r jsonb; begin
+  r := public.sg_mod_act('a0000000-0000-0000-0000-000000000003', 'erase', 'etiquette', 'image', '', 'ea000000-0000-0000-0000-000000000003');
+  if r->>'tag' <> 'a0000000-0000-0000-0000-000000000003/tag-x1.jpg' or exists (select 1 from public.rides where id = 'ea000000-0000-0000-0000-000000000003' and tag_path is not null) then
+    raise exception 'FAILLE 30m : effacement de la photo d''étiquette par l''équipe'; end if;
+  raise notice 'OK 30g : l''équipe efface une photo d''étiquette (décision notée, fichier à effacer renvoyé)';
+end $$;
+reset role;
+-- purge : photo retirée 90 jours après la sortie ; messages d'une suite gardés tant que la suite vit, 12 mois au plus
+set local session_replication_role = replica;
+update public.rides set jour = current_date - 100 where id = 'ea000000-0000-0000-0000-000000000001';
+update public.messages set created_at = now() - interval '100 days' where ride_id = 'ea000000-0000-0000-0000-000000000001';
+set local session_replication_role = origin;
+do $$ begin
+  perform public.sg_purge();
+  if (select tag_path from public.rides where id = 'ea000000-0000-0000-0000-000000000001') is not null then raise exception 'FAILLE 30n : photo d''étiquette gardée plus de 90 jours'; end if;
+  if (select tag_path from public.rides where id = 'ea000000-0000-0000-0000-000000000002') is null then raise exception 'FAILLE 30o : photo reprise par une sortie récente effacée'; end if;
+  if not exists (select 1 from public.messages where ride_id = 'ea000000-0000-0000-0000-000000000001') then raise exception 'FAILLE 30p : discussion d''un groupe habituel effacée alors que la suite continue'; end if;
+  raise notice 'OK 30h : purge de la photo à 90 jours, discussion gardée tant que la suite continue';
+end $$;
+set local session_replication_role = replica;
+update public.rides set jour = current_date - 40 where id = 'ea000000-0000-0000-0000-000000000002';
+set local session_replication_role = origin;
+do $$ begin
+  perform public.sg_purge();
+  if exists (select 1 from public.messages where ride_id = 'ea000000-0000-0000-0000-000000000001') then raise exception 'FAILLE 30q : discussion gardée plus de 30 jours après la dernière sortie de la suite'; end if;
+  raise notice 'OK 30i : discussion effacée 30 jours après la dernière sortie de la suite';
+end $$;
 rollback;
