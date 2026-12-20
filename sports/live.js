@@ -2703,10 +2703,31 @@ var SG_INVCANDS = null;
   function abAccountCell(r){
     var mail = r.email_ok === false ? '<span class="ab-bad">✉ non confirmé</span>' : '<span class="muted">✉ confirmé</span>';
     if (r.pause) return mail + '<br><b class="ab-bad">⏸ ' + esc(AB_WHY_ADM[r.pause] || r.pause) + "</b>" + (r.pause_note ? "<br><small>" + esc(r.pause_note) + "</small>" : "") +
-      '<br><button type="button" class="btn btn-ghost btn-sm" data-ab-free="' + esc(r.id) + '">' + (r.pause === "review" || r.pause === "wave" ? "Valider le compte" : "Lever la pause") + "</button>";
+      '<br><button type="button" class="btn btn-ghost btn-sm" data-ab-free="' + esc(r.id) + '">' + (r.pause === "review" || r.pause === "wave" ? "Valider le compte" : "Lever la pause") + "</button>" + admDelBtn(r);
     if (r.id === S.uid) return mail;
-    return mail + '<br><button type="button" class="btn btn-ghost btn-sm" data-ab-hold="' + esc(r.id) + '">Suspendre…</button>';
+    return mail + '<br><button type="button" class="btn btn-ghost btn-sm" data-ab-hold="' + esc(r.id) + '">Suspendre…</button>' + admDelBtn(r);
   }
+  /* Équipe : supprimer totalement un compte (20/12/2026), par ex. une inscription dont l'e-mail de confirmation n'est
+     jamais arrivé : la personne peut ensuite se réinscrire avec la même adresse. La base (sg_admin_delete) exige le
+     code 2FA, refuse son propre compte et ceux de l'équipe, et veut l'e-mail retapé en entier. */
+  function admDelBtn(r){
+    if (r.id === S.uid || !r.email) return "";
+    return '<br><button type="button" class="btn btn-ghost btn-sm adm-del" data-adm-del="' + esc(r.id) + '" data-adm-del-mail="' + esc(r.email) + '" data-adm-del-who="' + esc((r.prenom + " " + r.nom).trim()) + '">🗑 Supprimer…</button>';
+  }
+  document.addEventListener("click", function(e){
+    var b = e.target.closest && e.target.closest("#main [data-adm-del]"); if (!b) return;
+    var id = b.dataset.admDel, mail = b.dataset.admDelMail || "", who = b.dataset.admDelWho || mail;
+    var typed = prompt("Supprimer définitivement le compte de " + who + " et toutes ses données (profil, sorties, messages, photo). Impossible à annuler.\n\n" +
+      "À utiliser pour une inscription restée sans suite (e-mail de confirmation jamais reçu : la personne pourra se réinscrire avec la même adresse), un faux compte ou à la demande du membre. Pour sanctionner un comportement, utiliser plutôt « Suspendre… » (motif montré au membre).\n\n" +
+      "Pour confirmer, retape son adresse e-mail :", "");
+    if (typed === null) return;
+    if (typed.trim().toLowerCase() !== mail.toLowerCase()) { toast("L'adresse retapée ne correspond pas : rien n'a été supprimé."); return; }
+    b.disabled = true;
+    sb.rpc("sg_admin_delete", {p_user:id, p_email:typed.trim()}).then(chk).then(function(photo){
+      return (photo ? sb.storage.from("avatars").remove([photo]).then(function(){}, function(){}) : Promise.resolve()).then(function(){
+        toast("Compte de " + who + " supprimé."); S.admMemAt = 0; loadAdmMembers(true); });
+    }, function(err){ b.disabled = false; fail(err); });
+  });
   S.abSet = null;
   function abLoadSettings(){ sb.from("app_settings").select("value").eq("key", "anti_bot").maybeSingle().then(function(res){ var v = res && !res.error && res.data ? res.data.value : null; var ch = JSON.stringify(v) !== JSON.stringify(S.abSet); S.abSet = v; if (ch) soft(); }, function(){}); }
   function abSettingsHtml(){

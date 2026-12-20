@@ -1505,4 +1505,50 @@ do $$ begin
   if exists (select 1 from public.private_profiles where id = 'e8000000-0000-0000-0000-000000000002' and settings ? 'want') then raise exception 'FAILLE 28i : choix gardé plus de 30 jours'; end if;
   raise notice 'OK 28b : groupe choisi avant l''inscription effacé par la purge après 30 jours';
 end $$;
+-- 29. Suppression d'un compte par l'équipe (20/12/2026) : équipe + 2FA, e-mail retapé, jamais soi-même ni l'équipe
+insert into auth.users(id,email,raw_user_meta_data,email_confirmed_at) values
+ ('e9000000-0000-0000-0000-000000000001','r29-perdu@t.be','{"prenom":"Perdu"}', null),
+ ('e9000000-0000-0000-0000-000000000002','r29-admin2@t.be','{"prenom":"Admin2"}', now());
+set local session_replication_role = replica;
+update public.profiles set is_admin = true where id = 'e9000000-0000-0000-0000-000000000002';
+set local session_replication_role = origin;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000003',true);
+select set_config('request.jwt.claims','{"sub":"a0000000-0000-0000-0000-000000000003","aal":"aal2"}',true);
+do $$ begin
+  begin perform public.sg_admin_delete('e9000000-0000-0000-0000-000000000001', 'r29-perdu@t.be'); raise exception 'FAILLE 29a : un membre supprime le compte d''un autre';
+  exception when insufficient_privilege then null; end;
+  begin delete from auth.users where id = 'e9000000-0000-0000-0000-000000000001'; raise exception 'FAILLE 29b : table des comptes modifiable par un membre';
+  exception when insufficient_privilege then null; end;
+  raise notice 'OK 29 : un membre ne peut supprimer le compte de personne';
+end $$;
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000001',true);
+do $$ begin
+  begin perform public.sg_admin_delete('e9000000-0000-0000-0000-000000000001', 'autre@t.be'); raise exception 'FAILLE 29c : suppression avec un e-mail qui ne correspond pas';
+  exception when check_violation then null; end;
+  begin perform public.sg_admin_delete('a0000000-0000-0000-0000-000000000001', 'chef@t.be'); raise exception 'FAILLE 29d : l''admin supprime son propre compte par ce bouton';
+  exception when check_violation then null; end;
+  begin perform public.sg_admin_delete('e9000000-0000-0000-0000-000000000002', 'r29-admin2@t.be'); raise exception 'FAILLE 29e : un admin supprime un autre admin';
+  exception when check_violation then null; end;
+  raise notice 'OK 29b : e-mail retapé exigé, jamais son propre compte ni un autre admin';
+end $$;
+select set_config('request.jwt.claims','{"sub":"a0000000-0000-0000-0000-000000000001","aal":"aal1"}',true);
+do $$ begin
+  begin perform public.sg_admin_delete('e9000000-0000-0000-0000-000000000001', 'r29-perdu@t.be'); raise exception 'FAILLE 29f : suppression sans le code 2FA';
+  exception when insufficient_privilege then null; end;
+  raise notice 'OK 29c : rien sans le code 2FA';
+end $$;
+select set_config('request.jwt.claims','{"sub":"a0000000-0000-0000-0000-000000000001","aal":"aal2"}',true);
+do $$ begin
+  perform public.sg_admin_delete('e9000000-0000-0000-0000-000000000001', '  R29-Perdu@t.be ');
+  raise notice 'OK 29d : l''équipe supprime un compte non confirmé';
+end $$;
+reset role;
+do $$ begin
+  if exists (select 1 from auth.users where id = 'e9000000-0000-0000-0000-000000000001') or exists (select 1 from public.profiles where id = 'e9000000-0000-0000-0000-000000000001')
+     or exists (select 1 from public.private_profiles where id = 'e9000000-0000-0000-0000-000000000001') then
+    raise exception 'FAILLE 29g : des données restent après la suppression'; end if;
+  insert into auth.users(id,email,raw_user_meta_data) values ('e9000000-0000-0000-0000-000000000003','r29-perdu@t.be','{"prenom":"Perdu"}');
+  raise notice 'OK 29e : compte et profil effacés ; la même adresse peut se réinscrire';
+end $$;
 rollback;
