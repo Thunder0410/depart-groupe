@@ -13,8 +13,8 @@
     "standalone",
     "minimal-ui"
   ],
-  "theme_color": "#1f4e79",
-  "background_color": "#eef1f4",
+  "theme_color": "#081a1e",
+  "background_color": "#081a1e",
   "categories": [
     "sports",
     "health",

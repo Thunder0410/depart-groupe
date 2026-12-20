@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
 <title>SportsGroup Bike</title>
-<meta name="theme-color" content="#1f4e79">
+<meta name="theme-color" content="#081a1e">
 <meta name="application-name" content="SportsGroup Bike">
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9InNnZiIgeDE9IjM4IiB5MT0iNTAiIHgyPSI1MCIgeTI9IjMyIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjM2ZlMGI2Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZmZmZmZmIi8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PHJlY3Qgd2lkdGg9IjEwMCIgaGVpZ2h0PSIxMDAiIHJ4PSIyMiIgZmlsbD0iIzBlMmMzMyIvPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKC0yIDApIj48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMCAyMC41KSBzY2FsZSgwLjg4MDYpIj48cGF0aCBmaWxsPSIjM2ZlMGI2IiBkPSJNMzIuMDAgNTQuMDBMNjkuMDAgNTQuMDBMNTguMDAgMzcuMDBMNTguMDAgNDcuMDBMNDcuNjUgNDcuMDBaIi8+PHBhdGggZmlsbD0idXJsKCNzZ2YpIiBkPSJNMzIuMDAgNTQuMDBMNjQuMDAgNy4wMEw5MS4wMCA1NC4wMEw4MC42MiA1NC4wMEw2My4zNSAyMy45NEw0Mi44OSA1NC4wMFoiLz48cGF0aCBmaWxsPSIjM2ZlMGI2IiBkPSJNNi4wMCA2My4wMEwzOS4wMCAxOS4wMEw0Ny4wMiAzMS45NEw0MS40OCA0MC4wOEwzOC4yOSAzNC45NEwxNy4yNSA2My4wMFoiLz48L2c+PC9nPjwvc3ZnPgo=">
 <script>(function(){var d="teal",k=["teal","neon","nature","orig"],o={indigo:"neon",mineral:"nature"};try{var q=new URLSearchParams(location.search).get("da");q=o[q]||q;if(k.indexOf(q)>=0)localStorage.setItem("sg-da",q);var s=localStorage.getItem("sg-da");s=o[s]||s;if(k.indexOf(s)>=0)d=s;var t=localStorage.getItem("sg-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}document.documentElement.setAttribute("data-da",d)})()</script>
@@ -12776,16 +12776,23 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#intro").hidden
   function byKey(k){ k = ALIAS[k] || k; for (var i = 0; i < IDS.length; i++) if (IDS[i].k === k) return IDS[i]; return IDS[0]; }
   function name(o){ return o.k === "orig" ? L().orig : o.n; }
 
-  function applyTheme(t){ if (t === "light" || t === "dark") root.setAttribute("data-theme", t); else root.removeAttribute("data-theme"); }
+  function applyTheme(t){ if (t === "light" || t === "dark") root.setAttribute("data-theme", t); else root.removeAttribute("data-theme"); bar(); }
   function applyDa(k){
     k = byKey(k).k;
     root.setAttribute("data-da", k);
-    var m = document.querySelector('meta[name="theme-color"]');
-    if (m) {
-      if (!m.dataset.sport) m.dataset.sport = m.content;
-      m.content = byKey(k).c || m.dataset.sport;
-    }
+    bar();
   }
+  /* Barres du téléphone (barre d'état, barre de navigation Android) : même couleur que le fond affiché,
+     selon l'univers et le mode clair/sombre. « Avant » garde la couleur du sport. */
+  var SPORT_C = {velo:"#1f4e79", course:"#9e2c15", rando:"#24532f", natation:"#075264", muscu:"#3a2585", padel:"#8e1046"};
+  function bar(){
+    var m = document.querySelector('meta[name="theme-color"]'); if (!m) return;
+    var o = byKey(root.getAttribute("data-da")), c = "";
+    if (o.k === "orig") c = SPORT_C[root.getAttribute("data-sport")] || "";
+    else { try { c = getComputedStyle(root).getPropertyValue("--bg").trim(); } catch(e) {} c = c || o.c; }
+    if (c && m.content !== c) m.content = c;
+  }
+  try { var mq = matchMedia("(prefers-color-scheme: dark)"); if (mq.addEventListener) mq.addEventListener("change", bar); else if (mq.addListener) mq.addListener(bar); } catch(e) {}
   applyTheme(get("sg-theme"));
   applyDa(root.getAttribute("data-da") || "teal");
 
