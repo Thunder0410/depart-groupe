@@ -3374,7 +3374,7 @@ var SG_INVCANDS = null;
       inp(GE("fHeure"), "heure", "time", g.heure, dis) +
       (isVirt(g) ? "" : inp(GE("fRdv"), "rdv", "text", g.rdv, ' maxlength="120"' + dis) + inp(GE("fAdr"), "adr", "text", g.adr, ' maxlength="160"' + dis)) +
       inp(GE("fAllure"), "allure", "number", g.allure, ' min="1" max="60" step="0.5"' + dis) +
-      inp(GE("fDuree"), "duree", "number", g.duree, ' min="0.5" max="12" step="0.5"' + dis) +
+      inp(GE("fDuree"), "duree", "number", g.duree, ' min="0.25" max="12" step="0.25"' + dis) +
       inp(GE("fMax"), "max", "number", g.max, ' min="' + Math.max(2, n + 1) + '" max="' + (g.event_id ? 49 : 50) + '" step="1"') +
       inp(GE("fNom"), "nom", "text", typeof g.nom === "string" ? g.nom : "", ' maxlength="80"') +
       '</div>' + (n ? "" : '<p class="hint">' + GE("editCommune") + "</p>") + (geRouteOk(g) ? routeBoxHtml(geRt(g)) : "") +
@@ -3460,7 +3460,7 @@ var SG_INVCANDS = null;
         var want = {nom:v("nom"), max:parseInt(v("max"), 10)};
         if (!lock) { want.jour = v("jour"); want.heure = v("heure"); want.allure = num(v("allure")); want.duree = num(v("duree")); if (!isVirt(g)) { want.rdv = v("rdv"); want.adr = v("adr"); } }
         if (!isFinite(want.max) || want.max < Math.max(2, g.membres.length + 1) || want.max > 50 || (want.allure != null && !(want.allure >= 1 && want.allure <= 60))
-            || (want.duree != null && !(want.duree >= 0.5 && want.duree <= 12)) || (want.jour != null && !/^\d{4}-\d{2}-\d{2}$/.test(want.jour)) || (want.heure != null && !/^\d{2}:\d{2}$/.test(want.heure))) { toast(GE("bad")); return; }
+            || (want.duree != null && !(want.duree >= 0.25 && want.duree <= 12 && want.duree * 4 === Math.round(want.duree * 4))) || (want.jour != null && !/^\d{4}-\d{2}-\d{2}$/.test(want.jour)) || (want.heure != null && !/^\d{2}:\d{2}$/.test(want.heure))) { toast(GE("bad")); return; }
         var cur = {nom:typeof g.nom === "string" ? g.nom : "", max:g.max, jour:g.jour, heure:g.heure, allure:g.allure, duree:g.duree, rdv:g.rdv, adr:g.adr};
         Object.keys(want).forEach(function(k){ if (want[k] != null && want[k] !== cur[k]) patch[k] = want[k]; });
         if (geRouteOk(g)) { var nr = geRouteVal(geRt(g).route); if (JSON.stringify(nr) !== JSON.stringify(g.route || null)) { patch.route = nr; if (nr && nr.dplus && !lock) patch.deniv = Math.round(nr.dplus); } }
