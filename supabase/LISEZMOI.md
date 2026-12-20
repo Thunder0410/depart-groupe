@@ -306,6 +306,9 @@ générés à jour, `schema.sql` chargé deux fois (il doit rester relançable) 
 3. Copie l'adresse telle quelle. Elle ressemble à
    `postgresql://postgres.pakolkhmykjyonmcgweg:[YOUR-PASSWORD]@aws-0-eu-west-1.pooler.supabase.com:5432/postgres`.
    Laisse `[YOUR-PASSWORD]` dedans : l'action le remplace elle-même par le mot de passe de l'étape 2.
+   Si l'action échoue sur « password authentication failed », ouvre son journal : la ligne « Connexion : utilisateur=… hôte=… port=… »
+   (sans aucun secret) dit ce qui ne va pas. Attendu : `utilisateur=postgres.pakolkhmykjyonmcgweg`, `port=5432`,
+   « mot de passe dans l'adresse : non ». Depuis le 20/12/2026, l'action passe au rouge si un secret manque.
 
 **Étape 4 : les trois secrets dans GitHub**
 1. Ouvre https://github.com/thunder0410/depart-groupe/settings/secrets/actions
