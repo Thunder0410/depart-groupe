@@ -5,7 +5,7 @@
 #   2) déploie les fonctions Edge (push-send, mail-nudge) avec « Verify JWT » désactivé.
 # Secrets GitHub nécessaires (Settings > Secrets and variables > Actions), voir supabase/LISEZMOI.md :
 #   SUPABASE_ACCESS_TOKEN, SUPABASE_DB_URL (« Session pooler »), SUPABASE_DB_PASSWORD.
-# Tant qu'ils manquent, l'action s'arrête proprement sans rien toucher.
+# Tant qu'ils manquent, l'action passe au rouge sans rien toucher.
 # Aucun secret n'est écrit dans les journaux ; l'action ne lit aucune donnée des membres.
 name: Supabase (base et fonctions)
 
@@ -41,13 +41,28 @@ jobs:
           SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
         run: |
           if [ -z "$SUPABASE_DB_URL" ] || [ -z "$SUPABASE_DB_PASSWORD" ]; then
-            echo "::warning::Secrets SUPABASE_DB_URL / SUPABASE_DB_PASSWORD absents : base non mise à jour (voir supabase/LISEZMOI.md)."
-            exit 0
+            # En rouge (20/12/2026) : avant, l'action restait verte sans rien faire et la base n'était jamais mise à jour.
+            echo "::error::Secrets SUPABASE_DB_URL / SUPABASE_DB_PASSWORD absents : base NON mise à jour (voir supabase/LISEZMOI.md)."
+            exit 1
           fi
           # L'adresse copiée dans Supabase contient « [YOUR-PASSWORD] » : on l'enlève, le mot de passe passe par PGPASSWORD.
-          URL="${SUPABASE_DB_URL//:\[YOUR-PASSWORD\]/}"
+          URL="$(printf '%s' "$SUPABASE_DB_URL" | tr -d '[:space:]')"
+          URL="${URL//:\[YOUR-PASSWORD\]/}"
           URL="${URL//\[YOUR-PASSWORD\]/}"
-          export PGPASSWORD="$SUPABASE_DB_PASSWORD" PGSSLMODE=require PGCONNECT_TIMEOUT=20
+          # Espaces ou retour à la ligne collés avec le mot de passe : retirés
+          PW="$(printf '%s' "$SUPABASE_DB_PASSWORD" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')"
+          # Diagnostic sans aucun secret : utilisateur, hôte, port, base, mot de passe dans l'adresse ou non, longueur du mot de passe
+          python3 - "$URL" "${#PW}" <<'PY'
+          import sys, urllib.parse as u
+          p = u.urlsplit(sys.argv[1])
+          print(f"Connexion : utilisateur={p.username} hôte={p.hostname} port={p.port} base={p.path.lstrip('/')}"
+                f" | mot de passe dans l'adresse : {'oui (il remplace le secret !)' if p.password else 'non'} | secret : {sys.argv[2]} caractères")
+          if p.username == "postgres" and p.hostname and "pooler" in p.hostname:
+              print("::warning::Avec le pooler, l'utilisateur doit être postgres.<code du projet> : recopie l'adresse « Session pooler ».")
+          if p.port == 6543:
+              print("::warning::Port 6543 = « Transaction pooler » : prends l'adresse « Session pooler » (port 5432).")
+          PY
+          export PGPASSWORD="$PW" PGSSLMODE=require PGCONNECT_TIMEOUT=20
           psql "$URL" -X -q -v ON_ERROR_STOP=1 --single-transaction -f supabase/schema.sql
           echo "Base à jour."
           psql "$URL" -X -A -t -c "select 'Tâches programmées : ' || coalesce(string_agg(jobname, ', ' order by jobname), 'aucune') from cron.job" || true
