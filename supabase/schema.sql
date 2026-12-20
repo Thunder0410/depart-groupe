@@ -2719,7 +2719,7 @@ revoke all on public.banned_words from anon, authenticated;
 
 alter table public.moderation_log drop constraint if exists moderation_log_action_check;
 alter table public.moderation_log add constraint moderation_log_action_check
-  check (action in ('erase','lock','warn','suspend','lift','dismiss','contest','uphold','revert','words'));
+  check (action in ('erase','lock','warn','suspend','lift','dismiss','gone','reopen','contest','uphold','revert','words'));  -- liste complète : la base réelle a déjà des lignes « gone » et « reopen » (24, plus bas)
 
 create or replace function public.sg_norm(p text) returns text
 language sql immutable set search_path = public as $$
