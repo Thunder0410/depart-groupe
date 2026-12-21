@@ -59,6 +59,18 @@ Si la langue est inconnue (compte créé par invitation), l'e-mail montre les qu
 5. Vérifier : site en néerlandais, « Mot de passe oublié » avec ton adresse ; l'e-mail arrive en néerlandais seulement.
    Ton compte prend la langue du site à la connexion : si tu n'étais pas connecté depuis, connecte-toi une fois en néerlandais avant.
 
+**Liens sur sportsgroup.be (21/12/2026).** Le bouton des e-mails mène à `https://sportsgroup.be/…#sg_th=…&sg_tt=…`
+et non plus à `https://pakolkhmykjyonmcgweg.supabase.co/auth/v1/verify…` : Hotmail/Outlook classait en indésirables
+(ou ne livrait pas) des e-mails dont les liens partent vers un autre domaine que l'expéditeur, et ses robots qui ouvrent
+les liens à l'avance consommaient le lien à usage unique. C'est le site (`sports/live.js`) qui vérifie le jeton en
+JavaScript ; le lien marche donc aussi sur un autre appareil que celui de l'inscription. Le jeton est placé après « # » :
+il n'est jamais envoyé à GitHub Pages et quitte la barre d'adresse dès l'ouverture. **Ordre** : publier d'abord le site
+(fusion), puis recoller les 5 modèles à lien (le 6e, le code, ne change pas). Test : `outils/test-mode-test/e2e-lien-email.js`.
+
+**Délivrabilité (à faire une fois chez OVH)** : SPF `v=spf1 include:mx.ovh.com -all` et DKIM (sélecteurs `ovhmo-selector-1/2`)
+sont en place (vérifié le 21/12/2026). Ajouter un enregistrement DMARC dans la zone DNS : sous-domaine `_dmarc`, type TXT,
+valeur `v=DMARC1; p=none; adkim=r; aspf=r`. Dans l'espace client OVH, page MX Plan → Vue d'ensemble : la pastille DKIM doit être verte.
+
 Limite : « mot de passe oublié » se fait sans être connecté ; l'e-mail part dans la dernière langue utilisée par le membre
 une fois connecté (pas forcément celle de la page à ce moment-là). Pour modifier un texte, changer `supabase/emails/fabriquer.py`,
 lancer `python3 supabase/emails/fabriquer.py`, puis recoller le fichier. Les modèles n'insèrent jamais le prénom
