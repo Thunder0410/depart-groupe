@@ -88,6 +88,7 @@ async function auth(req, res, u) {
     const id = crypto.randomUUID(), x = { id, email: d.email, password: d.password, confirmed: !CONFIRM, meta: d.data || {}, created: new Date().toISOString() };
     await pool.query("insert into auth.users(id,email,raw_user_meta_data,email_confirmed_at) values ($1,$2,$3,$4)", [id, d.email, d.data || {}, CONFIRM ? null : new Date()]);
     users.set(d.email, x);
+    if (CONFIRM) x.th = { email: "pkce_" + crypto.randomBytes(28).toString("hex") }; // jeton du lien de confirmation ({{ .TokenHash }})
     return send(res, 200, CONFIRM ? userObj(x) : session(x));
   }
   if (p === "/authorize") { // faux Google : crée le compte et revient avec un code
@@ -96,6 +97,13 @@ async function auth(req, res, u) {
       await pool.query("insert into auth.users(id,email,raw_user_meta_data) values ($1,$2,$3)", [id, email, x.meta]); users.set(email, x); }
     const code = "c" + crypto.randomUUID(); x.code = code;
     res.writeHead(302, { location: u.searchParams.get("redirect_to") + "?code=" + code }); return res.end();
+  }
+  // Lien des e-mails sur notre domaine (#sg_th=…&sg_tt=…) : supabase-js appelle POST /verify {token_hash, type}, comme Supabase (usage unique)
+  if (p === "/verify" && req.method === "POST" && d.token_hash) {
+    const t = d.type === "signup" || d.type === "magiclink" ? "email" : d.type, x = [...users.values()].find(y => y.th && y.th[t] && y.th[t] === d.token_hash);
+    if (!x) return send(res, 403, { code: 403, error_code: "otp_expired", msg: "Email link is invalid or has expired" });
+    delete x.th[t]; if (t === "email" && !x.confirmed) { x.confirmed = true; await pool.query("update auth.users set email_confirmed_at = now() where id = $1", [x.id]); }
+    return send(res, 200, session(x));
   }
   if (p === "/token" && u.searchParams.get("grant_type") === "pkce") { const x = [...users.values()].find(y => y.code && y.code === d.auth_code); if (!x) return send(res, 400, { msg: "bad code" }); x.code = null; return send(res, 200, session(x)); }
   if (p === "/token" && u.searchParams.get("grant_type") === "password") {
@@ -136,7 +144,7 @@ async function auth(req, res, u) {
     return send(res, 200, userObj(x)); }
   if (p === "/logout") return send(res, 204);
   // « Mot de passe oublié » : comme Supabase (PKCE), le lien de l'e-mail ramène sur redirect_to avec ?code=… ; le test lit ce lien sur /__recover
-  if (p === "/recover") { const x = users.get((d.email || "").toLowerCase()); if (x) { x.code = "c" + crypto.randomUUID(); const r = u.searchParams.get("redirect_to") || ""; x.recoverLink = r + (r.includes("?") ? "&" : "?") + "code=" + x.code; } return send(res, 200, {}); }
+  if (p === "/recover") { const x = users.get((d.email || "").toLowerCase()); if (x) { x.code = "c" + crypto.randomUUID(); const r = u.searchParams.get("redirect_to") || ""; x.recoverLink = r + (r.includes("?") ? "&" : "?") + "code=" + x.code; x.th = Object.assign(x.th || {}, { recovery: crypto.randomBytes(28).toString("hex") }); } return send(res, 200, {}); }
   return send(res, 404, { msg: "auth " + p });
 }
 async function storage(req, res, u) {
@@ -168,6 +176,7 @@ const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".
 http.createServer(async (req, res) => {
   const u = new URL(req.url, "http://x");
   if (req.method === "OPTIONS") return send(res, 204, undefined, { "access-control-allow-headers": "*", "access-control-allow-methods": "*" });
+  if (u.pathname === "/__th") { const x = users.get(u.searchParams.get("email")); return send(res, 200, { th: x ? x.th || {} : {} }); }
   if (u.pathname === "/__recover") { const x = users.get(u.searchParams.get("email")); return send(res, 200, { link: x ? x.recoverLink || null : null }); }
   if (u.pathname === "/__totp") { const x = users.get(u.searchParams.get("email")), f = x && (x.factors || []).slice(-1)[0]; return send(res, 200, { code: f ? totp(f.secret) : null }); }
   const cl = claimsOf(req);

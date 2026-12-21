@@ -125,29 +125,37 @@ T = {
 
 # Langue du membre : vide si absente ou si user_metadata est vide (aucune erreur de modèle)
 LANG_VAR = '{{ $l := "" }}{{ with .Data }}{{ with .lang }}{{ $l = printf "%v" . }}{{ end }}{{ end }}'
+# Lien du bouton : il pointe vers sportsgroup.be (même domaine que l'expéditeur) et non vers xxxx.supabase.co.
+# Hotmail/Outlook se méfie d'un e-mail dont les liens mènent à un autre domaine que l'expéditeur, et ses robots
+# qui ouvrent les liens à l'avance (« Liens fiables ») consommaient le lien à usage unique. Le jeton est mis après
+# « # » (jamais envoyé au serveur, ni dans les journaux de GitHub Pages) ; c'est le site (sports/live.js, sgTokenLink)
+# qui le vérifie en JavaScript, ce que les robots ne font pas. Le lien marche aussi dans un autre navigateur.
+LINK_TYPE = {"1-confirmer-inscription": "email", "2-inviter": "invite", "3-lien-de-connexion": "email",
+             "4-changer-adresse": "email_change", "5-mot-de-passe-oublie": "recovery"}
+LINK = '{{ if .RedirectTo }}{{ .RedirectTo }}{{ else }}{{ .SiteURL }}{{ end }}#sg_th={{ .TokenHash }}&sg_tt=%s'
 INK, MINT, BG = "#123b43", "#72d6b0", "#eef3f2"
 P = 'style="margin:0 0 14px;font-size:15px;line-height:1.55;color:#1d2b2e"'
 
 
-def block(lang, t):
+def block(lang, t, url=""):
     out = ['<div lang="%s">' % lang, '<h1 style="margin:0 0 14px;font-size:21px;line-height:1.3;color:%s">%s</h1>' % (INK, t["h"])]
     out += ['<p %s>%s</p>' % (P, x) for x in t["p"]]
     if t.get("code"):
         out.append('<p style="margin:6px 0 18px;font-size:30px;letter-spacing:6px;font-weight:bold;color:%s;font-family:Consolas,Menlo,monospace">{{ .Token }}</p>' % INK)
     else:
-        out.append('<p style="margin:22px 0"><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:%s;color:#ffffff;text-decoration:none;font-weight:bold;font-size:15px;padding:13px 22px;border-radius:8px">%s</a></p>' % (INK, t["btn"]))
+        out.append('<p style="margin:22px 0"><a href="%s" style="display:inline-block;background:%s;color:#ffffff;text-decoration:none;font-weight:bold;font-size:15px;padding:13px 22px;border-radius:8px">%s</a></p>' % (url, INK, t["btn"]))
         out.append('<p style="margin:0 0 4px;font-size:13px;color:#4a5a5d">%s</p>' % COPY[lang])
-        out.append('<p style="margin:0 0 18px;font-size:13px;word-break:break-all"><a href="{{ .ConfirmationURL }}" style="color:%s">{{ .ConfirmationURL }}</a></p>' % INK)
+        out.append('<p style="margin:0 0 18px;font-size:13px;word-break:break-all"><a href="%s" style="color:%s">%s</a></p>' % (url, INK, url))
     out.append('<p style="margin:0 0 6px;font-size:13px;line-height:1.5;color:#4a5a5d">%s</p>' % t["ign"])
     out.append('<p style="margin:18px 0 0;padding-top:12px;border-top:1px solid #dfe7e6;font-size:12px;line-height:1.5;color:#6b7a7d">%s</p>' % FOOT[lang])
     out.append('</div>')
     return "\n".join(out)
 
 
-def page(texts):
+def page(texts, url=""):
     sep = '\n<hr style="border:0;border-top:2px solid %s;margin:28px 0">\n' % MINT
-    branches = "".join('{{ %s eq $l "%s" }}\n%s\n' % ("if" if i == 0 else "else if", l, block(l, texts[l])) for i, l in enumerate(LANGS))
-    every = sep.join(block(l, texts[l]) for l in LANGS)
+    branches = "".join('{{ %s eq $l "%s" }}\n%s\n' % ("if" if i == 0 else "else if", l, block(l, texts[l], url)) for i, l in enumerate(LANGS))
+    every = sep.join(block(l, texts[l], url) for l in LANGS)
     return LANG_VAR + ('<!doctype html>\n<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>\n'
             '<body style="margin:0;padding:24px 12px;background:%s;font-family:Arial,Helvetica,sans-serif">\n'
             '<div style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:12px;padding:28px 24px;border-top:6px solid %s">\n'
@@ -167,7 +175,7 @@ def main():
     lines = ["Sujets à coller dans Supabase (Authentication → Emails → Templates → champ « Subject »).", ""]
     for name, (sb_name, texts) in T.items():
         with open(os.path.join(HERE, name + ".html"), "w", encoding="utf-8") as f:
-            f.write(page(texts))
+            f.write(page(texts, LINK % LINK_TYPE[name] if name in LINK_TYPE else ""))
         lines += ["%s  (%s.html)" % (sb_name, name), subject(texts), ""]
     with open(os.path.join(HERE, "sujets.txt"), "w", encoding="utf-8") as f:
         f.write("\n".join(lines))
