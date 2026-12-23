@@ -34,6 +34,25 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     if (W === "mobile") {
       const bar = await p.$$eval("#tabs div > a", a => a.map(x => x.getAttribute("href")));
       ok(bar.length === 5 && bar[3] === "#cyclos", "mobile · barre du bas : « Amis » à la place de Défis (" + bar.join(", ") + ")");
+    } else {
+      // Menu latéral : « Amis » dans les trois univers et les quatre langues, une seule entrée allumée (Martin, 23/12/2026)
+      await p.evaluate(() => { location.hash = "#cyclos"; }); await sleep(250);
+      for (const da of ["teal", "neon", "nature"]) {
+        const names = [];
+        for (const l of ["nl", "en", "de", "fr"]) {
+          await p.evaluate(([da, l]) => { document.documentElement.setAttribute("data-da", da); LANG = l; rerender(); }, [da, l]); await sleep(120);
+          names.push(await p.$$eval('#topnav a[href="#cyclos"]', a => a.filter(x => x.offsetWidth).map(x => x.textContent.trim()).join("+")));
+        }
+        ok(names.join("|") === "Vrienden|Friends|Freunde|Amis", "ordinateur · menu latéral " + da + " : « Amis » en 4 langues (" + names.join(", ") + ")");
+        const on = await p.$$eval('#topnav a[aria-current="page"]', a => a.map(x => x.getAttribute("href")));
+        ok(on.join() === "#cyclos", "ordinateur · menu latéral " + da + " : seule « Amis » est allumée sur sa page (" + on.join(", ") + ")");
+      }
+      await p.evaluate(() => { document.documentElement.setAttribute("data-da", "teal"); location.hash = "#avis"; }); await sleep(250);
+      const onAvis = await p.$$eval('#topnav a[aria-current="page"]', a => a.map(x => x.getAttribute("href")));
+      ok(onAvis.join() === "#avis", "ordinateur · page Avis : « Mes sorties » n'est plus allumée en même temps (" + onAvis.join(", ") + ")");
+      await p.evaluate(() => { location.hash = "#accueil"; }); await sleep(250);
+      await p.click('#topnav a[href="#cyclos"]', { timeout: 2000 }).catch(() => {}); await sleep(250);
+      ok(await p.evaluate(() => location.hash === "#cyclos" && !!document.getElementById("sg-mb-form")), "ordinateur · un clic sur « Amis » ouvre la page Mes amis");
     }
 
     // Mes sorties : trois chiffres sûrs, plus de km ni d'heures

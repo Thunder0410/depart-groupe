@@ -5808,17 +5808,18 @@ admCharts = function(){ return FIN_HTML() + _admChartsFin.apply(this, arguments)
    construits avec les données existantes (saison, compagnons de route). */
 var SG_DA_ON = function(){ var d = document.documentElement.getAttribute("data-da"); return d === "teal" || d === "neon" || d === "nature"; };
 var SG_TXT = {
-  fr:{groups:"Groupes", trust:"Confiance", rdv:"RDV habituels", plus:"Plus", invite:"Parrainer", reviews:"Avis", stats:"Statistiques", week:"Ma semaine",
+  fr:{groups:"Groupes", friends:"Amis", trust:"Confiance", rdv:"RDV habituels", plus:"Plus", invite:"Parrainer", reviews:"Avis", stats:"Statistiques", week:"Ma semaine",
       see:"Voir tout", sports:"Disciplines", hours:"heures", goStats:"Voir mes statistiques", community:"Ta communauté", start:"Lancer mon groupe", find:"Trouver mon groupe", menu:"Menu"},
-  nl:{groups:"Groepen", trust:"Vertrouwen", rdv:"Vaste afspraken", plus:"Plus", invite:"Uitnodigen", reviews:"Beoordelingen", stats:"Statistieken", week:"Mijn week",
+  nl:{groups:"Groepen", friends:"Vrienden", trust:"Vertrouwen", rdv:"Vaste afspraken", plus:"Plus", invite:"Uitnodigen", reviews:"Beoordelingen", stats:"Statistieken", week:"Mijn week",
       see:"Alles bekijken", sports:"Sporten", hours:"uur", goStats:"Mijn statistieken", community:"Jouw community", start:"Mijn groep starten", find:"Mijn groep vinden", menu:"Menu"},
-  en:{groups:"Groups", trust:"Trust", rdv:"Regular meet-ups", plus:"Plus", invite:"Invite", reviews:"Reviews", stats:"Statistics", week:"My week",
+  en:{groups:"Groups", friends:"Friends", trust:"Trust", rdv:"Regular meet-ups", plus:"Plus", invite:"Invite", reviews:"Reviews", stats:"Statistics", week:"My week",
       see:"See all", sports:"Sports", hours:"hours", goStats:"See my statistics", community:"Your community", start:"Start my group", find:"Find my group", menu:"Menu"},
-  de:{groups:"Gruppen", trust:"Vertrauen", rdv:"Feste Treffs", plus:"Plus", invite:"Einladen", reviews:"Bewertungen", stats:"Statistiken", week:"Meine Woche",
+  de:{groups:"Gruppen", friends:"Freunde", trust:"Vertrauen", rdv:"Feste Treffs", plus:"Plus", invite:"Einladen", reviews:"Bewertungen", stats:"Statistiken", week:"Meine Woche",
       see:"Alle ansehen", sports:"Sportarten", hours:"Stunden", goStats:"Meine Statistiken", community:"Deine Community", start:"Meine Gruppe starten", find:"Meine Gruppe finden", menu:"Menü"}
 };
 var SG_IC = {
   groups:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.4 3-5.5 6-5.5s5.4 2.1 6 5.5"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.6c2.6.2 4.4 2 5 4.9"/></svg>',
+  friends:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3.5 2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg>',
   trust:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.3-7.5 9.5-4.3-1.2-7.5-4.9-7.5-9.5V6z"/><path d="M8.6 12l2.4 2.4 4.4-4.6" stroke-linecap="round"/></svg>',
   rdv:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',
   plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg>',
@@ -5836,7 +5837,7 @@ function SG_NAV(h){
   var nav = document.getElementById("topnav"); if (!nav) return;
   nav.querySelectorAll(".sgx").forEach(function(a){ a.remove(); });
   if (!SG_DA_ON()) return;
-  var items = [["groupes","groups"],["confiance","trust"],["rdv","rdv"],["plus","plus"],["parrainer","invite"],["avis","reviews"]];
+  var items = [["groupes","groups"],["cyclos","friends"],["confiance","trust"],["rdv","rdv"],["plus","plus"],["parrainer","invite"],["avis","reviews"]];
   var after = nav.querySelector('a[href="#mes-sorties"]') || nav.querySelector('a[href="#defis"]');
   var frag = document.createDocumentFragment();
   items.forEach(function(it){
@@ -5847,7 +5848,8 @@ function SG_NAV(h){
   });
   if (after) after.after(frag); else nav.appendChild(frag);
   /* Dans la barre latérale, « Mes sorties » passe juste après l'accueil pour regrouper l'espace perso */
-  if (h === "groupes") { var p = nav.querySelector('a.pub'); if (p) p.removeAttribute("aria-current"); }
+  /* Une seule entrée allumée : la page ouverte, pas aussi l'onglet dont elle dépend (« Mes sorties », « Rouler ») */
+  if (nav.querySelector(".sgx[aria-current]")) nav.querySelectorAll("a[aria-current]:not(.sgx)").forEach(function(a){ a.removeAttribute("aria-current"); });
 }
 
 /* Rangée des disciplines avec photo et couleur de chaque sport */
