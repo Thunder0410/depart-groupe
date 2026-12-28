@@ -2,7 +2,7 @@
 // toujours au moins une proposition, idéalement trois, jusqu'à dix quand cinq ou plus collent au filtre ;
 // tolérance ±2 km/h ; chaque écart dit ; autre type de vélo en rouge avec « ça te va ? » ; RDV habituels proches de l'heure.
 //   python3 sports/build.py && node outils/test-mode-test/e2e-propositions.js
-const { chromium } = require("playwright");
+const { chromium, town } = require("./aide.js");
 const path = require("path");
 const FILE = "file://" + path.resolve(__dirname, "../../dist/sportsgroup-multisports.html");
 let step = 0; const ok = (c, m) => { step++; console.log((c ? "OK  " : "FAIL") + " " + step + ". " + m); if (!c) process.exitCode = 1; };
@@ -16,7 +16,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await p.evaluate(() => { const i = document.getElementById("intro"); if (i) i.remove(); joined.clear(); rdvResp.clear(); });
   const ask = async (day, time, from, pace, bike) => {
     await p.evaluate(() => { location.hash = "#accueil"; }); await sleep(150);
-    await p.selectOption("#hq-day", day); await p.fill("#hq-time", time); await p.selectOption("#hq-from", from);
+    await p.selectOption("#hq-day", day); await p.fill("#hq-time", time); await town(p, "hq-from", from);
     await p.$eval("#hq-pace", (e, v) => { e.value = v; e.dispatchEvent(new Event("input")); }, String(pace));
     await p.selectOption("#hq-bike", bike);
     await p.$eval("#sg-hq", f => f.requestSubmit()); await sleep(250);

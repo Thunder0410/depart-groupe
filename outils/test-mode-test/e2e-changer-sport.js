@@ -1,7 +1,7 @@
 // Changer de sport (vélo ↔ padel) sur ordinateur et sur téléphone, en mode test (sports gelés retirés de la page),
 // sur la démo autonome (dist/, aucune base de données). Bug du 09/12/2026 : sur ordinateur, plus aucun moyen de passer au padel.
 //   python3 sports/build.py && node outils/test-mode-test/e2e-changer-sport.js
-const { chromium } = require("playwright");
+const { chromium } = require("./aide.js");
 const path = require("path");
 const FILE = "file://" + path.resolve(__dirname, "../../dist/sportsgroup-multisports.html");
 let step = 0; const ok = (c, m) => { step++; console.log((c ? "OK  " : "FAIL") + " " + step + ". " + m); if (!c) process.exitCode = 1; };

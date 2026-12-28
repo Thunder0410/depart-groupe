@@ -1,5 +1,5 @@
 // Parcours GPX, « Accompagné de », publication simplifiée (4 champs + « Plus de détails »), « Refaire ma dernière sortie », Grand Départ mensuel.
-const { chromium } = require("playwright");
+const { chromium, next, rdv } = require("./aide.js");
 const fs = require("fs"), path = require("path"), os = require("os");
 const { Pool } = require(__dirname + "/node_modules/pg");
 const db = new Pool({ host: "/tmp/pgsg", port: 5499, user: "postgres", database: "postgres" });
@@ -20,8 +20,8 @@ async function person(browser, prenom, nom, email) {
   await p.goto(BASE); await sleep(1800); await hideIntro(p);
   await p.evaluate(() => SG_SIGNUP(1)); await sleep(200);
   await p.fill("#a-first", prenom); await p.fill("#a-last", nom); await p.fill("#a-email", email); await p.fill("#a-pwd", "motdepasse123");
-  await p.check("#a-age"); await p.check("#a-terms");
-  for (let i = 0; i < 3; i++) { await p.click("#sglegal [data-next]"); await sleep(400); }
+
+  for (let i = 0; i < 3; i++) { await next(p); await sleep(400); }
   await sleep(2500); await hideIntro(p); return p;
 }
 const go = async (p, h) => { await p.evaluate(x => { location.hash = x; }, h); await sleep(900); };
@@ -34,7 +34,7 @@ const go = async (p, h) => { await p.evaluate(x => { location.hash = x; }, h); a
   await go(a, "publier");
   const vis = await a.evaluate(() => ({ more: !!document.querySelector(".lv-more:not([open])"), name: document.querySelector("#ride-name").checkVisibility(), jour: document.querySelector("#jour").checkVisibility(),
     heure: document.querySelector("#heure").checkVisibility(), allure: document.querySelector("#allure").checkVisibility(), duree: document.querySelector("#duree").checkVisibility(), max: document.querySelector("#max").checkVisibility(), redo: !!document.querySelector(".lv-redo") }));
-  ok(vis.more && vis.jour && vis.heure && vis.allure && vis.duree && !vis.name && !vis.max, "Publier : quand, où, allure, durée visibles ; le reste replié sous « Plus de détails »");
+  ok(vis.more && vis.jour && vis.heure && vis.allure && vis.max && !vis.name && !vis.duree, "Publier : jour, heure, lieu, allure et places visibles ; durée, nom… repliés sous « Plus d'options »");
   ok(vis.redo, "bouton « Refaire ma dernière sortie »");
   await a.click(".lv-redo"); await sleep(400);
   ok(/Pas encore de sortie/.test(await a.textContent("body")), "sans sortie passée : « Pas encore de sortie à refaire »");
@@ -53,7 +53,7 @@ const go = async (p, h) => { await p.evaluate(x => { location.hash = x; }, h); a
   ok(await a.evaluate(() => SG_LV.S.form.route.cut > 0 && /Raccourci possible au km/.test(document.querySelector(".rt-box").textContent)), "raccourci marqué en touchant le tracé");
   await a.fill("[data-rt-link]", "https://www.komoot.com/tour/123456"); await a.dispatchEvent("[data-rt-link]", "change");
   await a.click("label:has([data-sup='balai'])"); await a.click("label:has([data-sup='ravito'])"); await sleep(200);
-  await a.fill("#ride-name", "Boucle de la Meuse"); await a.fill("#lv-rdv", "Pont de Jambes"); await a.evaluate(() => { SG_PINS.ride = {lat:50.461937, lng:4.869713}; });
+  await a.fill("#ride-name", "Boucle de la Meuse"); await rdv(a, "Pont de Jambes"); await a.evaluate(() => { SG_PINS.ride = {lat:50.461937, lng:4.869713}; });
   await a.click("#f button[type=submit]"); await sleep(2500);
   let row = (await db.query("select * from rides where leader=$1", [ids.Martin])).rows[0];
   ok(row && row.route && row.route.km === r.km && row.route.url === "https://www.komoot.com/tour/123456" && row.route.cut > 0 && row.deniv === r.dplus, "sortie enregistrée avec parcours, lien Komoot, raccourci et dénivelé");

@@ -1,5 +1,5 @@
 // Attraits de Plus et partage : maillot personnalisé, carnet « Mon peloton », story de sortie, défi photo du mois.
-const { chromium } = require("playwright");
+const { chromium, next } = require("./aide.js");
 const fs = require("fs"), path = require("path"), os = require("os");
 const { Pool } = require(__dirname + "/node_modules/pg");
 const db = new Pool({ host: "/tmp/pgsg", port: 5499, user: "postgres", database: "postgres" });
@@ -17,8 +17,8 @@ async function person(browser, prenom, nom, email) {
   await p.goto(BASE); await sleep(1800); await hideIntro(p);
   await p.evaluate(() => SG_SIGNUP(1)); await sleep(200);
   await p.fill("#a-first", prenom); await p.fill("#a-last", nom); await p.fill("#a-email", email); await p.fill("#a-pwd", "motdepasse123");
-  await p.check("#a-age"); await p.check("#a-terms");
-  for (let i = 0; i < 3; i++) { await p.click("#sglegal [data-next]"); await sleep(400); }
+
+  for (let i = 0; i < 3; i++) { await next(p); await sleep(400); }
   await sleep(2500); await hideIntro(p); return p;
 }
 const go = async (p, h) => { await p.evaluate(x => { location.hash = x; }, h); await sleep(900); };

@@ -2,7 +2,7 @@
 //   remplace la connexion obligatoire du 02/12/2026 (ancien e2e-connexion-obligatoire.js).
 //   SG_LIVE_URL=http://localhost:8787/sb python3 sports/build.py, base remise à zéro, node server.js <site> 8787,
 //   puis node e2e-visiteur.js   (SHOTS=<dossier> : captures)
-const { chromium, devices } = require("playwright");
+const { chromium, devices, next } = require("./aide.js");
 const { Pool } = require("pg");
 const db = new Pool({ host: "/tmp/pgsg", port: 5499, user: "postgres", database: "postgres" });
 const BASE = "http://localhost:8787/", SHOTS = process.env.SHOTS || "";
@@ -22,8 +22,8 @@ async function member(browser, prenom, email) {
   const p = await ctx.newPage(); watch(p, prenom);
   await p.goto(BASE); await sleep(1500); await hide(p);
   await p.evaluate(() => SG_SIGNUP(1)); await sleep(250);
-  await p.fill("#a-first", prenom); await p.fill("#a-last", "Test"); await p.fill("#a-email", email); await p.fill("#a-pwd", "motdepasse123"); await p.check("#a-age"); await p.check("#a-terms");
-  for (let i = 0; i < 3; i++) { await p.click("#sglegal [data-next]"); await sleep(400); }
+  await p.fill("#a-first", prenom); await p.fill("#a-last", "Test"); await p.fill("#a-email", email); await p.fill("#a-pwd", "motdepasse123");
+  for (let i = 0; i < 3; i++) { await next(p); await sleep(400); }
   await sleep(2500); await hide(p);
   p.uid = await p.evaluate(() => SG_LV.S.uid);
   return p;
@@ -35,7 +35,7 @@ async function visitor(browser, who, opt) {
   return p;
 }
 async function quickSignup(p, email) {
-  await p.fill("#a-email", email); await p.fill("#a-pwd", "motdepasse123"); await p.check("#a-age"); await p.check("#a-terms");
+  await p.fill("#a-email", email); await p.fill("#a-pwd", "motdepasse123"); await p.check("#a-age");
   await p.click("#sglegal [data-q-go]"); await sleep(2500);
 }
 async function lastStep(p, prenom) {
@@ -93,11 +93,11 @@ async function lastStep(p, prenom) {
   ok(await v.evaluate(id => JSON.parse(localStorage.getItem("sg-want") || "{}").r === id && joined.size === 0, rid), "choix gardé sur l'appareil (sg-want), pas encore rejoint");
   ok(/18 ans/.test(t) && /conditions/i.test(t) && /confirmer ton adresse/.test(t), "cases 18 ans et conditions, e-mail de confirmation annoncé");
   if (SHOTS) await v.screenshot({ path: SHOTS + "/visiteur-4-inscription.png" });
-  await v.click("#sglegal [data-q-go]"); await sleep(200);
+  await v.click("#sglegal [data-q-go]", { force: true }); await sleep(200);
   ok(/e-mail/i.test(await v.evaluate(() => document.querySelector("#sglegal .sga-err").textContent)), "formulaire vide : erreur");
-  await v.fill("#a-email", "victor@test.be"); await v.fill("#a-pwd", "motdepasse123"); await v.click("#sglegal [data-q-go]"); await sleep(200);
-  ok(/18/.test(await v.evaluate(() => document.querySelector("#sglegal .sga-err").textContent)), "sans la case 18 ans : refusé");
-  await v.check("#a-age"); await v.check("#a-terms"); await v.click("#sglegal [data-q-go]"); await sleep(3000);
+  await v.fill("#a-email", "victor@test.be"); await v.fill("#a-pwd", "motdepasse123"); await v.click("#sglegal [data-q-go]", { force: true }); await sleep(200);
+  ok(await v.evaluate(() => /Coche la case ci-dessus pour continuer/.test(document.querySelector("#sglegal .sga-gate, #sglegal").parentNode.textContent) && !!document.querySelector("#sglegal #a-age") && !SG_LV.S.uid), "sans la case 18 ans : refusé, « Coche la case ci-dessus pour continuer »");
+  await v.check("#a-age"); await v.click("#sglegal [data-q-go]"); await sleep(3000);
 
   // 5. Dernière étape (prénom, sports, commune), sans redemander les cases, puis ajout au groupe gardé
   t = await panel(v);
@@ -122,7 +122,7 @@ async function lastStep(p, prenom) {
   await w.goto(BASE); await sleep(2500); await noIntro(w);
   await w.evaluate(id => { location.hash = "groupe-" + id; }, rid); await sleep(800);
   await w.click("#main #join"); await sleep(400);
-  await w.fill("#a-email", "wanda@test.be"); await w.fill("#a-pwd", "motdepasse123"); await w.check("#a-age"); await w.check("#a-terms");
+  await w.fill("#a-email", "wanda@test.be"); await w.fill("#a-pwd", "motdepasse123"); await w.check("#a-age");
   await w.evaluate(() => { const go = document.querySelector("#sglegal [data-q-go]"); go.addEventListener("click", () => setTimeout(() => localStorage.removeItem("sg-want"), 50)); });
   await w.click("#sglegal [data-q-go]"); await sleep(3000);
   const wid = await w.evaluate(() => SG_LV.S.uid);

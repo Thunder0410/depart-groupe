@@ -2,7 +2,7 @@
 // champ facultatif du formulaire, recadrage carré avec case obligatoire, vignette dans les listes et sur la page du groupe,
 // reprise de la photo d'un groupe précédent, changement et retrait par le chef de file, quatre langues.
 //   python3 sports/build.py && node outils/test-mode-test/e2e-etiquette.js      (SHOTS=<dossier> pour les captures)
-const { chromium } = require("playwright");
+const { chromium } = require("./aide.js");
 const path = require("path");
 const FILE = "file://" + path.resolve(__dirname, "../../dist/sportsgroup-multisports.html");
 const SHOTS = process.env.SHOTS || "";

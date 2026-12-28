@@ -1,7 +1,7 @@
 // Padel : créneaux de 1 h 30 à choix multiple, clubs (« Club souhaité »), champs retirés, amis déjà partants,
 // créer sa partie directement, fixer le créneau (idées de Piet, feu vert de Martin le 08/12/2026).
 // Site construit en mode test (SG_LIVE_URL=http://localhost:8787/sb python3 sports/build.py), base remise à zéro, server.js relancé.
-const { chromium, devices } = require("playwright");
+const { chromium, devices, next } = require("./aide.js");
 const { Pool } = require(__dirname + "/node_modules/pg");
 const db = new Pool({ host: "/tmp/pgsg", port: 5499, user: "postgres", database: "postgres" });
 const BASE = "http://localhost:8787/padel/";
@@ -16,8 +16,8 @@ async function person(browser, prenom, nom, email) {
   await p.goto(BASE); await sleep(1500); await hideIntro(p);
   await p.evaluate(() => SG_SIGNUP(1)); await sleep(200);
   await p.fill("#a-first", prenom); await p.fill("#a-last", nom); await p.fill("#a-email", email); await p.fill("#a-pwd", "motdepasse123");
-  await p.check("#a-age"); await p.check("#a-terms");
-  for (let i = 0; i < 3; i++) { await p.click("#sglegal [data-next]"); await sleep(400); }
+
+  for (let i = 0; i < 3; i++) { await next(p); await sleep(400); }
   await sleep(2500); await hideIntro(p); return p;
 }
 const uid = async email => (await db.query("select id from auth.users where email = $1", [email])).rows[0].id;
@@ -67,6 +67,10 @@ const uid = async email => (await db.query("select id from auth.users where emai
   ok(!pub.duree && !pub.max && !pub.velo, "créer : plus de durée, de taille max ni de type de partie");
   ok(!pub.rdv && !pub.pin, "créer : plus de point de RDV précis ni de carte");
   ok(pub.clubMulti === "0", "créer : un seul club (la partie a lieu dans un club)");
+  // Créneau proposé d'office = le prochain ; le scénario se place demain à 10h30 pour ne pas dépendre de l'heure du test
+  ok(await paula.evaluate(() => document.querySelectorAll('#f [data-pp-slot]:checked').length === 1), "créer : un créneau (le prochain) déjà proposé");
+  await paula.evaluate(() => { const i = document.querySelector("#f #jour"), d = SG_WALL(new Date(Date.now() + 864e5), SG_TZ(demande.lieu)).jour; i.value = d; i.dispatchEvent(new Event("input", { bubbles: true })); i.dispatchEvent(new Event("change", { bubbles: true }));
+    document.querySelectorAll("#f [data-pp-slot]").forEach(x => { const on = x.dataset.ppSlot === "10:30"; if (x.checked !== on) { x.checked = on; x.dispatchEvent(new Event("change", { bubbles: true })); } }); });
   await paula.click('#f [data-pp-dd="slot"] .pp-btn'); await sleep(200);
   await paula.check('#f [data-pp-slot="18:00"]'); await sleep(100);
   await paula.click('#f [data-pp-dd="slot"] .pp-done'); await sleep(200);
@@ -80,6 +84,7 @@ const uid = async email => (await db.query("select id from auth.users where emai
   const fr = await paula.evaluate(() => [...document.querySelectorAll("#f [data-pp-friend]")].map(x => x.closest("label").textContent.trim()));
   ok(fr.length === 4 && fr.some(t => /Jules/.test(t)) && !fr.some(t => /Zoé/.test(t)), "amis proposés : favoris réciproques seulement (pas Zoé, favorite à sens unique)");
   ok(new Set(fr).size === fr.length, "deux amies homonymes ont des noms distincts (" + fr.join(", ") + ")");
+  await paula.evaluate(() => { document.querySelector("#f .lv-more").open = true; });   // les amis sont sous « Plus d'options »
   const ids = await paula.evaluate(() => [...document.querySelectorAll("#f [data-pp-friend]")].map(x => x.dataset.ppFriend));
   for (const i of ids) await paula.click(`#f [data-pp-friend="${i}"]`);
   ok(await paula.evaluate(() => document.querySelectorAll("#f [data-pp-friend]:checked").length === 2 && !document.querySelector(".pp-fr-err").hidden), "au plus 2 amis : il reste au moins une place à trouver");

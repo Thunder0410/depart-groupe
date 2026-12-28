@@ -1,7 +1,7 @@
 // Bouton « + » (deux choix : rejoindre / créer) et « Je participe » sur un RDV à plus de 30 (avertissement), sports/choix.js,
 // sur la démo autonome (dist/, aucune base de données), mobile et ordinateur, vélo et padel, quatre langues.
 //   python3 sports/build.py && node outils/test-mode-test/e2e-choix.js
-const { chromium } = require("playwright");
+const { chromium } = require("./aide.js");
 const path = require("path");
 const FILE = "file://" + path.resolve(__dirname, "../../dist/sportsgroup-multisports.html");
 const SHOTS = process.env.SHOTS || "";

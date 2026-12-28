@@ -133,12 +133,18 @@ var PADEL_OLD = {P25:"100",P50:"100",P100:"100",P200:"200",P300:"300",P400:"400"
 function PADEL_NORM(cat){ cat = String(cat == null ? "" : cat).trim(); return PADEL_OLD[cat] || cat.replace(/^(MD|WD|MX)\s*/i, ""); }
 function PADEL_CAT(v){ v = +v; var best = PADEL_CATS[0]; PADEL_CATS.forEach(function(c){ if (Math.abs(c[1] - v) < Math.abs(best[1] - v)) best = c; }); return best[0]; }
 function PADEL_VAL(cat){ cat = PADEL_NORM(cat); var c = PADEL_CATS.filter(function(x){ return x[0] === cat; })[0]; return c ? c[1] : null; }
+/* Les niveaux 100 à 1000 sont belges. Ailleurs (région du profil, sinon ville cherchée), on montre une échelle simple de 1 à 8,
+   du premier échange au niveau national. La valeur enregistrée ne change pas : un Belge et un Lillois se comparent sans conversion. */
+function PADEL_BE(){ var a = typeof SG_LOGGED === "function" && SG_LOGGED() ? SG_LOAD() : null, L = (a && LIEUX[a.region]) || LIEUX[demande.lieu]; return !L || !L.pays || L.pays === "BE"; }
+function PADEL_RANK(cat){ cat = PADEL_NORM(cat); for (var i = 0; i < PADEL_CATS.length; i++) if (PADEL_CATS[i][0] === cat) return i + 1; return 0; }
+function PADEL_SHOW(cat){ var n = PADEL_NORM(cat); return PADEL_BE() || !PADEL_RANK(n) ? n : PADEL_RANK(n) + "/8"; }
+var PADEL_WORLD = {fr:"Échelle de 1 (je découvre le padel) à 8 (niveau national).", nl:"Schaal van 1 (ik ontdek padel) tot 8 (nationaal niveau).", en:"Scale from 1 (new to padel) to 8 (national level).", de:"Skala von 1 (ich entdecke Padel) bis 8 (nationales Niveau)."};
 if (SPORT_KEY === "padel") {
   LEVEL_WORD = {fr:"niveau", nl:"niveau", en:"level", de:"Stufe"};
-  SPORT_LEVEL = function(v){ return PADEL_CAT(v); };
-  SPORT_NUM = function(v){ return PADEL_CAT(v); };
+  SPORT_LEVEL = function(v){ return PADEL_BE() ? PADEL_CAT(v) : PADEL_RANK(PADEL_CAT(v)); };
+  SPORT_NUM = function(v){ return PADEL_SHOW(PADEL_CAT(v)); };
   SPORT_DELTA = function(){ return {fr:"1 niveau", nl:"1 niveau", en:"1 level", de:"1 Stufe"}[LANG] || "1 niveau"; };
   var _padelFix = SPORT_FIX;
-  SPORT_FIX = function(s){ var t = _padelFix(s); return t ? t.replace(/\b(100|150|200|300|400|500|700|1000)\/5\b/g, "$1")
+  SPORT_FIX = function(s){ var t = _padelFix(s); return t ? t.replace(/\b(100|150|200|300|400|500|700|1000)\/5\b/g, "$1").replace(PADEL_BE() ? /^\b$/ : /\b([1-8])\/5\b/g, "$1/8")
     .replace(/\b(niveau|level|Stufe)\s(100|150|200|300|400|500|700|1000)\b/g, "$2").replace(/\bTa niveau visé habituelle\b/g, "Ton niveau visé habituel").replace(/\bTa niveau\b/g, "Ton niveau") : t; };
 }

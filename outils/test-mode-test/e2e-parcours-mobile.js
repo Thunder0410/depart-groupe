@@ -3,7 +3,7 @@
 // Padel : inscription, « Quand veux-tu jouer ? », Ma semaine et partie de 4.
 // Captures dans SHOTS (par défaut ./captures-parcours). Pour chaque écran : pas de défilement horizontal, pas d'erreur JS,
 // pas de mot anglais oublié, boutons d'au moins 40 px de haut.
-const { chromium, devices } = require("playwright");
+const { chromium, devices, next, rdv } = require("./aide.js");
 const { Pool } = require("pg");
 const fs = require("fs");
 const ROOT = "http://localhost:8787/", OUT = process.env.SHOTS || __dirname + "/captures-parcours";
@@ -35,12 +35,12 @@ async function signup(p, first, email, look, prefix) {
   await p.evaluate(() => { const i = document.getElementById("intro"); if (i) i.hidden = true; });
   await p.evaluate(() => SG_SIGNUP(1)); await sleep(300);
   await p.fill("#a-first", first); await p.fill("#a-last", "Testeur"); await p.fill("#a-email", email); await p.fill("#a-pwd", "motdepasse123");
-  await p.check("#a-age"); await p.check("#a-terms"); await screen(p, prefix + "-02-inscription-1");
-  await p.click("#sglegal [data-next]"); await sleep(400); await screen(p, prefix + "-03-inscription-2");
-  await p.click("#sglegal [data-next]"); await sleep(400);
+ await screen(p, prefix + "-02-inscription-1");
+  await next(p); await sleep(400); await screen(p, prefix + "-03-inscription-2");
+  await next(p); await sleep(400);
   if (look) await p.fill("#a-look", look);
   await screen(p, prefix + "-04-inscription-3");
-  await p.click("#sglegal [data-next]"); await sleep(2800);
+  await next(p); await sleep(2800);
   const intro = await p.evaluate(() => { const i = document.getElementById("intro"); return !!i && !i.hidden; });
   if (intro) { await screen(p, prefix + "-05-presentation"); await p.evaluate(() => { document.getElementById("intro").hidden = true; }); }
 }
@@ -68,7 +68,7 @@ async function signup(p, first, email, look, prefix) {
   const tp = Date.now(); await lead.click(); await sleep(800);
   await screen(v, "velo-08-publier");
   ok(await v.evaluate(() => { const w = document.querySelector('input[name="where"]'); return !w || !w.checkVisibility(); }), "vélo : formulaire court, sans « En virtuel » ni invitation");
-  await v.fill("#lv-rdv", "Grand-Place de Tournai, devant le beffroi"); await v.evaluate(() => { SG_PINS.ride = {lat:50.606414, lng:3.388203}; });
+  await rdv(v, "Grand-Place de Tournai, devant le beffroi"); await v.evaluate(() => { SG_PINS.ride = {lat:50.606414, lng:3.388203}; });
   await v.click("#f button[type=submit]"); await sleep(2500);
   const pubS = Math.round((Date.now() - tp) / 1000);
   const ride = (await db.query("select id, rdv from rides where sport = 'velo' order by created_at desc limit 1")).rows[0];

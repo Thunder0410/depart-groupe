@@ -19,9 +19,9 @@ var SG_ORG = {
   PRIX_MOIS: "3,99 €",
   PRIX_AN: "29,99 €",
   PLAFOND_PARRAINAGE: "6 mois offerts par année civile",
-  DATE: "20 décembre 2026"
+  DATE: "28 décembre 2026"
 };
-var SG_TERMS_VERSION = "2026-12-20";   // à changer à chaque modification de fond des CGU ou de la politique de confidentialité
+var SG_TERMS_VERSION = "2026-12-28";   // à changer à chaque modification de fond des CGU ou de la politique de confidentialité
 var TODO = function(t){ return '<mark class="sg-fill">[' + t + ']</mark>'; };
 function SG_O(k){ return SG_ORG[k] ? SG_ORG[k] : TODO("à compléter : " + k.toLowerCase().replace(/_/g, " ")); }
 function SG_DOC(name){
@@ -115,9 +115,11 @@ function SG_FOOTER(){
     '<nav class="sgf-links" aria-label="' + L.foot.legal + '">' + SG_FOOT_KEYS.map(function(k){ return '<button type="button" data-legal="' + k + '">' + L.foot[k] + "</button>"; }).join("") + "</nav>" +
     '<div class="sgf-sites"><span>' + L.foot.sports + "</span>" + sites + "</div>" +
     (SG_STANDALONE() || SPORT_BUILD.mode !== "pages" ? "" : '<button type="button" class="btn btn-ghost sgf-install" data-install>⤓ ' + L.foot.install + "</button>") +
+    '<div class="sgf-lang" role="group" aria-label="Langue / Taal / Language / Sprache">' + [["fr","Français"],["nl","Nederlands"],["en","English"],["de","Deutsch"]].map(function(x){ return '<button type="button" lang="' + x[0] + '" data-foot-lang="' + x[0] + '" aria-pressed="' + (x[0] === LANG) + '">' + x[1] + "</button>"; }).join("") + "</div>" +
     '<p class="sgf-copy">© 2026 ' + SPORT_BUILD.brand + (SG_ORG.EXPLOITANT ? " (" + SG_ORG.EXPLOITANT + ")" : "") + " · " + L.foot.rights + " · " + L.foot.demo + "</p>";
   document.body.dataset.wcoTitle = SPORT_BUILD.brand + " " + SP.tag;
   f.querySelectorAll("[data-legal]").forEach(function(b){ b.addEventListener("click", function(){ SG_LEGAL(b.dataset.legal); }); });
+  f.querySelectorAll("[data-foot-lang]").forEach(function(b){ b.addEventListener("click", function(){ LANG = b.dataset.footLang; try { localStorage.setItem("dg-lang", LANG); } catch(e) {} rerender(); var n = document.querySelector('#sgfoot [data-foot-lang="' + LANG + '"]'); if (n) n.focus({preventScroll:true}); }); });
   f.querySelectorAll("[data-install]").forEach(function(b){ b.addEventListener("click", SG_INSTALL); });
   if (typeof SG_ACCOUNT_BAR === "function") SG_ACCOUNT_BAR();
   if (SPORT_BUILD.mode !== "pages") f.querySelectorAll("[data-sport-go]").forEach(function(a){

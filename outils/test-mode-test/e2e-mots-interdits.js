@@ -1,7 +1,7 @@
 // Liste noire de mots (09/12/2026) : l'admin importe et modifie la liste dans l'Espace admin (volet replié), teste une phrase,
 // la base refuse un mot bloqué (message clair, mot non cité), accepte un mot surveillé avec un signalement automatique,
 // « Chercher dans l'existant » retrouve un profil, un membre ne lit pas la liste.
-const { chromium } = require("playwright");
+const { chromium, next } = require("./aide.js");
 const { Pool } = require("pg");
 const db = new Pool({ host: "/tmp/pgsg", port: 5499, user: "postgres", database: "postgres" });
 const BASE = "http://localhost:8787/";
@@ -14,8 +14,8 @@ async function signup(browser, prenom, email) {
   p.on("console", m => { if (m.type() === "error" && !/favicon|hero-|groupe-|og\/|Failed to load resource|open-meteo/.test(m.text())) errors.push(prenom + " console: " + m.text()); });
   await p.goto(BASE); await sleep(1500); await hide(p);
   await p.evaluate(() => SG_SIGNUP(1)); await sleep(200);
-  await p.fill("#a-first", prenom); await p.fill("#a-last", "Test"); await p.fill("#a-email", email); await p.fill("#a-pwd", "motdepasse123"); await p.check("#a-age"); await p.check("#a-terms");
-  for (let i = 0; i < 3; i++) { await p.click("#sglegal [data-next]"); await sleep(400); }
+  await p.fill("#a-first", prenom); await p.fill("#a-last", "Test"); await p.fill("#a-email", email); await p.fill("#a-pwd", "motdepasse123");
+  for (let i = 0; i < 3; i++) { await next(p); await sleep(400); }
   await sleep(2500); await hide(p);
   p.uid = await p.evaluate(() => SG_LV.S.uid);
   return p;

@@ -41,7 +41,7 @@ var SG_HQ_T = {
    en rouge, avec la question « ça te va ? » (Non = la proposition disparaît pour cette visite, rien n'est enregistré).
    Quand trop peu de sorties collent, on élargit : jours voisins (3 jours max) et 80 km, puis toute la semaine.
    Les RDV habituels du même jour à ±1 h de l'heure cherchée sont toujours ajoutés, avec leurs écarts. */
-var SG_TOL = {pace:2, min:30, kmOk:5, kmTol:15, near:30, far:80, days:3, want:3, many:5, max:10, rdvNear:60};
+var SG_TOL = {pace:2, min:30, kmOk:5, far:80, max2:200, days:3, want:3, many:5, max:10, rdvNear:60};
 var SG_PR_T = {
   fr:{fit:"Colle à ton filtre", otherDay:function(d){ return "Autre jour : " + d; }, ask:"Ce n'est pas le type que tu as choisi. Ça te va ?",
       yes:"Oui, ça me va", no:"Non, merci", wider:"Pas assez de sorties pile dans ton filtre : on a élargi un peu. Chaque écart est indiqué.", type:"Quel type ?"},
@@ -64,13 +64,13 @@ compat = function(g, d, o){
   if (hasBlocked(g)) return {hidden:true};
   if (!!d.virt !== isVirt(g)) return null;
   var km = isVirt(g) ? 0 : distKm(g.lieu, d.lieu);
-  if (km > (wide === 2 ? Infinity : wide ? SG_TOL.far : SG_TOL.near)) return null;
+  if (km > (wide === 2 ? SG_TOL.max2 : wide ? SG_TOL.far : SG_RADIUS())) return null;
   var why = [], s = 100;
   if (dd) { s -= 18 * dd; why.push({ok:false, t:SG_PR_TX("otherDay")(jour(g.jour))}); }
   var dt = Math.abs(mins(g.heure) - mins(d.heure)); s -= dt / 3;
   why.push(SG_PR_ITEM(dt, SG_TOL.min, dt === 0 ? T("sameTime")(g.heure) : T("diffTime")(g.heure, dt)));
   s -= km * 1.2;
-  why.push(isVirt(g) ? {ok:true, t:T("virtSame")(g.virtuel.app)} : {ok:km < SG_TOL.kmOk, tol:km >= SG_TOL.kmOk && km <= SG_TOL.kmTol, t:km < SG_TOL.kmOk ? T("samePlace")(lieu(g.lieu)) : T("farPlace")(Math.round(km))});
+  why.push(isVirt(g) ? {ok:true, t:T("virtSame")(g.virtuel.app)} : {ok:km < SG_TOL.kmOk, tol:km >= SG_TOL.kmOk && km <= SG_RADIUS(), t:km < SG_TOL.kmOk ? T("samePlace")(lieu(g.lieu)) : T("farPlace")(Math.round(km))});
   if (!d.anyDur) { var du = Math.abs(g.duree - d.duree); s -= du * 14;
     why.push(SG_PR_ITEM(du, .5, du === 0 ? T("sameDur")(fmtDuree(g.duree)) : T("diffDur")(fmtDuree(g.duree), fmtDuree(d.duree)))); }
   var da = Math.abs(g.allure - d.allure); s -= da * 4;
@@ -87,7 +87,7 @@ compat = function(g, d, o){
   var fv = favsIn(g);
   if (fv.length) { s += 8; why.unshift({ok:true, fav:true, t:T("favGoes")(fv.join(", "), fv.length)}); }
   var full = nbMembres(g) >= g.max;
-  return {g:g, score:Math.max(0, Math.min(100, Math.round(s))), why:why, full:full, wide:!!dd || km > SG_TOL.near,
+  return {g:g, score:Math.max(0, Math.min(100, Math.round(s))), why:why, full:full, wide:!!dd || km > SG_RADIUS(),
           fit:!full && why.every(function(w){ return w.ok || w.tol; })};
 };
 
@@ -144,8 +144,8 @@ function SG_HQ_RDV(r, d){
   if (r.lat != null && r.lng != null && L) {
     var t = Math.PI / 180, dl = (r.lat - L.lat) * t, dg = (r.lng - L.lng) * t;
     var h = Math.sin(dl / 2) * Math.sin(dl / 2) + Math.cos(L.lat * t) * Math.cos(r.lat * t) * Math.sin(dg / 2) * Math.sin(dg / 2);
-    var km = 2 * 6371 * Math.asin(Math.sqrt(h)); if (km > SG_TOL.near) return null; s -= km * 1.2;
-    if (km >= SG_TOL.kmOk) why.push({ok:false, tol:km <= SG_TOL.kmTol, t:T("farPlace")(Math.round(km))});
+    var km = 2 * 6371 * Math.asin(Math.sqrt(h)); if (km > SG_RADIUS()) return null; s -= km * 1.2;
+    if (km >= SG_TOL.kmOk) why.push({ok:false, tol:km <= SG_RADIUS(), t:T("farPlace")(Math.round(km))});
   }
   if (r.allure) { var da = Math.abs(r.allure - d.allure); s -= da * 4; why.push(SG_PR_ITEM(da, SG_TOL.pace, da === 0 ? T("samePace")(r.allure) : T("diffPace")(r.allure, d.allure))); }
   return {rdv:r, near:dt <= SG_TOL.rdvNear, score:Math.max(0, Math.min(100, Math.round(s))), why:why, fit:why.every(function(w){ return w.ok || w.tol; })};
@@ -165,12 +165,11 @@ function SG_HQ_RDVTILE(x){
 function SG_HQ_FORM(){
   var d = demande, P = SG_HQ_PADEL(), max = typeof SG_PACE_MAX !== "undefined" ? SG_PACE_MAX : 36;
   var a = Math.max(14, Math.min(max, +d.allure || (typeof ME !== "undefined" ? ME.cible : 25) || 25));
-  var lieux = Object.keys(LIEUX).sort(function(x, y){ return lieu(x).localeCompare(lieu(y), LANGS[LANG]); });
   return '<form class="card stack sg-hq-form" id="sg-hq" novalidate>' +
     '<div class="two"><label for="hq-day">' + SG_HQ_TX("day") + '<select id="hq-day">' + WEEK.map(function(k){ return '<option value="' + k + '"' + (k === d.jour ? " selected" : "") + ">" + jour(k) + "</option>"; }).join("") + "</select></label>" +
     '<label for="hq-time">' + SG_HQ_TX("time") + '<input id="hq-time" type="time" step="900" value="' + esc(d.heure || "09:00") + '"></label></div>' +
     (SPORT_KEY === "velo" ? '<label for="hq-bike">' + SG_PR_TX("type") + '<select id="hq-bike">' + Object.keys(T("bikes")).map(function(k){ return '<option value="' + k + '"' + (k === (d.velo || "route") ? " selected" : "") + ">" + esc(T("bikes")[k]) + "</option>"; }).join("") + "</select></label>" : "") +
-    '<label for="hq-from">' + SG_HQ_TX("from") + '<select id="hq-from">' + lieux.map(function(k){ return '<option value="' + k + '"' + (k === d.lieu ? " selected" : "") + ">" + esc(lieu(k)) + "</option>"; }).join("") + "</select></label>" +
+    '<div class="two sg-place-row"><div class="sg-place-f"><label for="hq-from-q">' + SG_HQ_TX("from") + "</label>" + SG_PLACE_FIELD("hq-from", d.lieu, "town") + "</div>" + SG_RADIUS_FIELD("hq-rayon") + '</div><!--/lieu-->' +
     '<label for="hq-pace"><span class="range-head">' + SG_HQ_TX(P ? "level" : "pace") + ' <output class="num" id="hq-o">' + (SPORT_KEY === "velo" ? kmh(a) : SPORT_NUM(a)) + "</output></span>" +
     '<input id="hq-pace" type="range" min="14" max="' + max + '" step="1" value="' + a + '"></label>' +
     '<button class="btn btn-main" type="submit">' + SG_HQ_TX("go") + "</button></form>";
@@ -274,12 +273,13 @@ function SG_HQ_VIEW(){
 function SG_HQ_WIRE(){
   var np = document.querySelector("[data-hq-prof]"); if (np && !np.dataset.w) { np.dataset.w = "1"; np.addEventListener("click", function(){ SG_PROFILE(); }); }
   var f = document.getElementById("sg-hq"); if (!f || f.dataset.w) return; f.dataset.w = "1";
+  SG_PLACE_WIRE(f);
   var o = document.getElementById("hq-o"), pc = document.getElementById("hq-pace");
   pc.addEventListener("input", function(){ o.textContent = SPORT_KEY === "velo" ? kmh(+pc.value) : SPORT_NUM(+pc.value); });
   f.addEventListener("submit", function(e){
     e.preventDefault();
     demande.jour = document.getElementById("hq-day").value; demande.heure = document.getElementById("hq-time").value || "09:00";
-    demande.lieu = document.getElementById("hq-from").value; demande.allure = +pc.value; demande.virt = false; demande.anyDur = true;
+    demande.lieu = document.getElementById("hq-from").value; demande.place = null; var ry = document.getElementById("hq-rayon"); if (ry) demande.rayon = +ry.value; demande.allure = +pc.value; demande.virt = false; demande.anyDur = true;
     var bk = document.getElementById("hq-bike"); if (bk) demande.velo = bk.value;
     SG_PR_NO.clear();
     SG_HQ.asked = true;

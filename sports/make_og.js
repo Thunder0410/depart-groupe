@@ -1,10 +1,10 @@
-// Génère les images d'aperçu de partage (WhatsApp, Facebook, Google) : assets/og/v2/<sport>.jpg, 1200 x 630.
+// Génère les images d'aperçu de partage (WhatsApp, Facebook, Google) : assets/og/v3/<sport>.jpg, 1200 x 630.
 // Photo d'accueil du sport (Deep Teal si elle existe, sinon assets/hero-<sport>.jpg) + logo validé le 17/12/2026 + nom.
-// Nouveau dossier (v3…) à chaque changement : WhatsApp et Facebook gardent l'image en cache sous la même adresse. À relancer si une photo ou un logo change :
+// Nouveau dossier (v4…) à chaque changement : WhatsApp et Facebook gardent l'image en cache sous la même adresse. À relancer si une photo ou un logo change :
 //   node sports/make_og.js
 const { chromium } = require("playwright");
 const fs = require("fs"), path = require("path");
-const root = path.resolve(__dirname, ".."), out = path.join(root, "assets", "og", "v2");
+const root = path.resolve(__dirname, ".."), out = path.join(root, "assets", "og", "v3");
 fs.mkdirSync(out, { recursive: true });
 const S = {
   velo: ["Bike", "Sorties vélo en groupe"], course: ["Run", "Courir en groupe"], natation: ["Swim", "Nager en groupe"],
@@ -25,7 +25,7 @@ const S = {
         <div style="display:flex;align-items:center;gap:22px">${svg.replace("<svg ", '<svg width="104" height="104" ')}
           <div style="font-size:64px;font-weight:800;letter-spacing:-1px">SportsGroup <span style="font-weight:500;opacity:.85">${tag}</span></div></div>
         <div style="font-size:46px;font-weight:700;margin-top:34px;line-height:1.1">${line}</div>
-        <div style="font-size:28px;margin-top:14px;opacity:.85">Belgique · FR · NL · EN · DE &nbsp;—&nbsp; sportsgroup.be</div>
+        <div style="font-size:28px;margin-top:14px;opacity:.85">FR · NL · EN · DE &nbsp;—&nbsp; sportsgroup.be</div>
       </div></body></html>`);
     await p.screenshot({ path: path.join(out, `${s}.jpg`), type: "jpeg", quality: 82 });
     console.log("aperçu", s);

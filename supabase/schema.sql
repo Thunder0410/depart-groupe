@@ -23,7 +23,7 @@ create table if not exists public.profiles (
   sports      text[] not null default '{}',
   levels      jsonb not null default '{}'::jsonb,
   cibles      jsonb not null default '{}'::jsonb,       -- allure cible par sport (échelle interne du site)
-  region      text not null default 'namur' check (char_length(region) <= 40),
+  region      text not null default 'namur',   -- contrôlée par sg_place_ok (section « Lieux du monde entier »)
   lang        text not null default 'fr' check (lang in ('fr','nl','en','de')),
   photo_path  text check (photo_path is null or char_length(photo_path) <= 120),
   photo_vis   smallint not null default 1 check (photo_vis between 0 and 2),  -- 1 membres de mes sorties, 2 personne (0 « tous » n'existe plus : traité comme 1)
@@ -82,6 +82,59 @@ create or replace function public.sg_today() returns date
 language sql stable as $$ select (now() at time zone 'Europe/Brussels')::date $$;
 
 -- Création automatique du profil à l'inscription (données envoyées par le formulaire)
+-- ---------- Lieux du monde entier (28/12/2026) ----------------------------------------
+-- Une ville est une clé qui se décrit elle-même : PAYS~lat~lng~Fuseau~Nom, par exemple FR~50.63~3.06~Europe/Paris~Lille
+-- (code ISO du pays, centre de la commune à 2 décimales, fuseau IANA). Les 51 villes belges d'avant (« tournai »…) restent valables.
+create or replace function public.sg_legacy_places() returns table (k text, ville text, lat double precision, lng double precision)
+language sql immutable set search_path = public as $$
+  select * from (values
+    ('namur','Namur',50.4605,4.8606),('bxl','Bruxelles',50.8115,4.3760),('wavre','Wavre',50.7155,4.6110),('lln','Louvain-la-Neuve',50.6677,4.6120),
+    ('liege','Liège',50.6170,5.5730),('spa','Spa (Ardennes)',50.4925,5.8640),('gand','Gand',51.0470,3.6930),('tournai','Tournai',50.6276,3.3826),
+    ('oudenaarde','Audenarde',50.8460,3.6050),('mons','Mons',50.4542,3.9523),('charleroi','Charleroi',50.4108,4.4446),('laLouviere','La Louvière',50.4797,4.1867),
+    ('mouscron','Mouscron',50.7446,3.2063),('ath','Ath',50.6292,3.7778),('leuze','Leuze-en-Hainaut',50.6000,3.6170),('peruwelz','Péruwelz',50.5090,3.5930),
+    ('soignies','Soignies',50.5794,4.0710),('binche','Binche',50.4110,4.1650),('nivelles','Nivelles',50.5981,4.3285),('waterloo','Waterloo',50.7146,4.3995),
+    ('gembloux','Gembloux',50.5610,4.6990),('huy','Huy',50.5193,5.2394),('andenne','Andenne',50.4880,5.0960),('dinant','Dinant',50.2606,4.9122),
+    ('ciney','Ciney',50.2945,5.1000),('marche','Marche-en-Famenne',50.2271,5.3444),('durbuy','Durbuy',50.3530,5.4560),('verviers','Verviers',50.5891,5.8626),
+    ('eupen','Eupen',50.6280,6.0360),('malmedy','Malmedy',50.4260,6.0280),('bastogne','Bastogne',50.0003,5.7158),('libramont','Libramont',49.9200,5.3790),
+    ('arlon','Arlon',49.6833,5.8167),('chimay','Chimay',50.0480,4.3170),('halle','Hal',50.7340,4.2340),('leuven','Louvain',50.8798,4.7005),
+    ('mechelen','Malines',51.0259,4.4776),('antwerpen','Anvers',51.2194,4.4025),('brugge','Bruges',51.2093,3.2247),('oostende','Ostende',51.2300,2.9200),
+    ('kortrijk','Courtrai',50.8280,3.2650),('ieper','Ypres',50.8510,2.8850),('roeselare','Roulers',50.9440,3.1240),('ronse','Renaix',50.7460,3.6000),
+    ('geraardsbergen','Grammont',50.7730,3.8820),('aalst','Alost',50.9380,4.0400),('sintniklaas','Saint-Nicolas',51.1650,4.1430),
+    ('turnhout','Turnhout',51.3220,4.9440),('hasselt','Hasselt',50.9300,5.3378),('genk','Genk',50.9650,5.5000),('tongeren','Tongres',50.7800,5.4640)
+    
+  ) v(k, ville, lat, lng) $$;
+-- Clé bien formée ? Les caractères < > " & ' ` sont refusés, le fuseau doit exister (un faux fuseau bloquerait les rappels de tous).
+create or replace function public.sg_place_ok(p text) returns boolean
+language plpgsql stable set search_path = public as $$
+declare a text[];
+begin
+  if p is null then return false; end if;
+  if position('~' in p) = 0 then return char_length(p) between 1 and 40; end if;
+  if char_length(p) > 120 or p !~ '^[A-Z]{2}~-?[0-9]{1,2}(\.[0-9]{1,2})?~-?[0-9]{1,3}(\.[0-9]{1,2})?~[A-Za-z0-9_+/-]{1,40}~[^~<>"&''`[:cntrl:]]{1,60}$' then return false; end if;
+  a := string_to_array(p, '~');
+  if abs(a[2]::numeric) > 90 or abs(a[3]::numeric) > 180 then return false; end if;
+  perform now() at time zone a[4];
+  return true;
+exception when others then return false;
+end $$;
+create or replace function public.sg_place(p text) returns table (pays text, ville text, lat double precision, lng double precision, tz text)
+language sql immutable set search_path = public as $$
+  select a[1], a[5], a[2]::double precision, a[3]::double precision, a[4] from (select string_to_array(p, '~') as a) x where p like '%~%~%~%~%'
+  union all
+  select 'BE', coalesce(l.ville, initcap(p)), l.lat, l.lng, 'Europe/Brussels'
+    from (select 1) one left join public.sg_legacy_places() l on l.k = p where p not like '%~%~%~%~%' $$;
+create or replace function public.sg_place_name(p text) returns text
+language sql immutable set search_path = public as $$ select ville from public.sg_place(p) $$;
+-- L'heure qu'il est chez un membre, d'après la ville de son profil (rappels, notifications, relances par e-mail)
+create or replace function public.sg_local(p_region text, p_now timestamptz)
+returns table (tz text, loc timestamp, today date, hm time, mon date, day boolean)
+language sql stable set search_path = public as $$
+  select z.tz, t.loc, t.loc::date, t.loc::time, date_trunc('week', t.loc)::date, t.loc::time between time '07:30' and time '22:00'
+    from (select coalesce((select x.tz from public.sg_place(p_region) x limit 1), 'Europe/Brussels') as tz) z
+    cross join lateral (select p_now at time zone z.tz as loc) t $$;
+alter table public.profiles drop constraint if exists profiles_region_check;
+alter table public.profiles add constraint profiles_region_check check (public.sg_place_ok(region)) not valid;
+
 -- « Comment me reconnaître » (tenue, vélo) : texte court (80 caractères), montré seulement aux membres d'une même sortie (sg_ride_faces)
 create or replace function public.sg_clean_settings(s jsonb) returns jsonb
 language sql immutable set search_path = public as $$
@@ -108,7 +161,7 @@ begin
           v_sports,
           case when jsonb_typeof(m->'levels') = 'object' then m->'levels' else '{}'::jsonb end,
           '{}'::jsonb,
-          left(coalesce(nullif(m->>'region', ''), 'namur'), 40),
+          case when public.sg_place_ok(m->>'region') then m->>'region' else 'namur' end,
           case when m->>'lang' in ('fr','nl','en','de') then m->>'lang' else 'fr' end)
   on conflict (id) do nothing;
   if coalesce(m->>'ref', '') <> '' then
@@ -159,7 +212,7 @@ create table if not exists public.rides (
   sport       text not null check (sport in ('velo','course','natation','rando','muscu','padel')),
   leader      uuid not null references public.profiles on delete cascade,
   nom         text not null default '' check (char_length(nom) <= 80),
-  lieu        text not null check (char_length(lieu) between 1 and 40),
+  lieu        text not null check (public.sg_place_ok(lieu)),
   rdv         text not null default '' check (char_length(rdv) <= 120),
   adr         text not null default '' check (char_length(adr) <= 160),
   lat         double precision check (lat is null or lat between -90 and 90),
@@ -203,6 +256,29 @@ alter table public.rides add column if not exists cancelled_at timestamptz;
 alter table public.rides add column if not exists tag_path text check (tag_path is null or char_length(tag_path) <= 120);
 -- Sortie refaite (« Refaire ma dernière sortie », 20/12/2026) : la discussion de la sortie précédente continue (section « Discussion reprise »)
 alter table public.rides add column if not exists prev_ride uuid references public.rides on delete set null;
+-- Lieu, pays et fuseau (28/12/2026) : tenus par le serveur d'après « lieu » (sg_a_place). « jour » et « heure » sont ceux du lieu de départ ;
+-- starts_at est l'instant du départ en temps universel (UTC), calculé par la base : c'est lui qui sert à comparer deux heures.
+alter table public.rides add column if not exists tz text not null default 'Europe/Brussels' check (char_length(tz) <= 40);
+alter table public.rides add column if not exists pays text not null default 'BE' check (pays ~ '^[A-Z]{2}$');
+alter table public.rides add column if not exists ville text not null default '' check (char_length(ville) <= 60);
+alter table public.rides add column if not exists starts_at timestamptz generated always as ((jour + heure) at time zone tz) stored;
+create index if not exists rides_sport_start on public.rides (sport, starts_at);
+alter table public.rides drop constraint if exists rides_lieu_check;
+alter table public.rides add constraint rides_lieu_check check (public.sg_place_ok(lieu)) not valid;
+create or replace function public.sg_a_place() returns trigger   -- « a » : passe avant sg_check_ride (ordre alphabétique)
+language plpgsql security definer set search_path = public as $$
+declare x record;
+begin
+  if not public.sg_place_ok(new.lieu) then raise exception 'Lieu inconnu' using errcode = 'check_violation'; end if;
+  select * into x from public.sg_place(new.lieu) limit 1;
+  new.tz := x.tz; new.pays := x.pays; new.ville := left(x.ville, 60);
+  -- sans point précis, la sortie compte au centre de sa ville (la recherche par distance a toujours une position)
+  if new.lat is null and new.virtuel is null and x.lat is not null and (tg_op = 'INSERT' or new.lieu is distinct from old.lieu) then
+    new.lat := x.lat; new.lng := x.lng; end if;
+  return new;
+end $$;
+drop trigger if exists sg_a_place on public.rides;
+create trigger sg_a_place before insert or update on public.rides for each row execute function public.sg_a_place();
 create or replace function public.sg_stamp_cancel() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
@@ -216,16 +292,17 @@ drop trigger if exists sg_stamp_cancel on public.rides;
 create trigger sg_stamp_cancel before insert or update on public.rides for each row execute function public.sg_stamp_cancel();
 
 create or replace function public.sg_ride_end(r public.rides) returns timestamptz
-language sql immutable as $$ select ((r.jour + r.heure) at time zone 'Europe/Brussels') + r.duree * interval '1 hour' $$;
+language sql immutable as $$ select ((r.jour + r.heure) at time zone r.tz) + r.duree * interval '1 hour' $$;
 
 create or replace function public.sg_check_ride() returns trigger
 language plpgsql security definer set search_path = public as $$
+declare v_today date := (now() at time zone new.tz)::date;   -- le jour qu'il est au lieu de départ
 begin
   if tg_op = 'INSERT' then
     new.leader := auth.uid();
     new.cancelled := false;
     perform public.sg_guard('lead');   -- faux profils : e-mail confirmé, pas en pause, plafonds (section « Anti-robots »)
-    if new.jour < public.sg_today() or new.jour > public.sg_today() + 30 then
+    if new.jour < v_today or new.jour > v_today + 30 then
       raise exception 'Date hors de la période autorisée' using errcode = 'check_violation';
     end if;
   else
@@ -238,7 +315,7 @@ begin
       new.leader := old.leader;
     end if;
     if (new.jour, new.heure) is distinct from (old.jour, old.heure) and auth.uid() is not null and not public.is_admin()
-       and (new.jour < public.sg_today() or new.jour > public.sg_today() + 30) then
+       and (new.jour < v_today or new.jour > v_today + 30) then
       raise exception 'Date hors de la période autorisée' using errcode = 'check_violation';
     end if;
   end if;
@@ -282,7 +359,7 @@ begin
   if r.vis = 1 and not exists (select 1 from public.ride_invites i where i.ride_id = new.ride_id and i.user_id = new.user_id) then
     raise exception 'Sortie sur invitation' using errcode = 'check_violation';
   end if;
-  if (r.jour + r.heure) at time zone 'Europe/Brussels' < now() then raise exception 'Sortie déjà partie' using errcode = 'check_violation'; end if;
+  if (r.jour + r.heure) at time zone r.tz < now() then raise exception 'Sortie déjà partie' using errcode = 'check_violation'; end if;
   select count(*) into n from public.ride_members where ride_id = new.ride_id;
   if n >= r.max then raise exception 'Groupe complet' using errcode = 'check_violation'; end if;
   return new;
@@ -357,7 +434,7 @@ language plpgsql security definer set search_path = public as $$
 declare r public.rides;
 begin
   select * into r from public.rides where id = new.ride_id;
-  if r.id is null or r.cancelled or (r.jour + r.heure) at time zone 'Europe/Brussels' < now() then
+  if r.id is null or r.cancelled or (r.jour + r.heure) at time zone r.tz < now() then
     raise exception 'Sortie indisponible' using errcode = 'check_violation'; end if;
   if r.vis = 1 and r.leader <> new.user_id and not exists (select 1 from public.ride_invites i where i.ride_id = new.ride_id and i.user_id = new.user_id) then
     raise exception 'Sortie sur invitation' using errcode = 'check_violation'; end if;
@@ -407,12 +484,15 @@ create table if not exists public.dispos (
   sport    text not null check (sport in ('velo','course','natation','rando','muscu','padel')),
   jour     date not null,
   slot     smallint not null check (slot between 0 and 3),
-  lieu     text not null check (char_length(lieu) <= 40),
+  lieu     text not null check (public.sg_place_ok(lieu)),
   lat      double precision, lng double precision,
   allure   numeric(4,1),
   meteo    boolean not null default false,
   primary key (user_id, sport, jour, slot)
 );
+
+alter table public.dispos drop constraint if exists dispos_lieu_check;
+alter table public.dispos add constraint dispos_lieu_check check (public.sg_place_ok(lieu)) not valid;
 
 -- ---------- Listes privées : favoris (liste blanche) et évités (liste noire) ---------
 create table if not exists public.lists (
@@ -494,6 +574,10 @@ create table if not exists public.rdv_spots (
   approved   boolean not null default false,
   created_at timestamptz not null default now()
 );
+-- Fuseau du RDV habituel (28/12/2026) : l'heure « h » est celle du lieu
+alter table public.rdv_spots add column if not exists tz text not null default 'Europe/Brussels';
+alter table public.rdv_spots drop constraint if exists rdv_spots_tz_check;
+alter table public.rdv_spots add constraint rdv_spots_tz_check check (public.sg_place_ok('XX~0~0~' || tz || '~x')) not valid;
 create or replace function public.sg_check_rdv() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
@@ -520,7 +604,7 @@ create or replace function public.sg_check_rdv_resp() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
   new.user_id := auth.uid();
-  if new.jour < public.sg_today() or new.jour > public.sg_today() + 7 then
+  if new.jour < public.sg_today() - 1 or new.jour > public.sg_today() + 8 then   -- un jour de marge : il n'est pas la même date partout
     raise exception 'Date hors de la période autorisée' using errcode = 'check_violation'; end if;
   if not exists (select 1 from public.rdv_spots s where s.id = new.rdv_id and s.approved) then
     raise exception 'RDV indisponible' using errcode = 'check_violation'; end if;
@@ -816,7 +900,7 @@ language sql stable security definer set search_path = public as $$
   select r.rdv_id, r.jour, count(*) filter (where resp = 'yes')::int, count(*) filter (where resp = 'maybe')::int,
          count(*) filter (where resp = 'yes' and split = 0)::int, count(*) filter (where resp = 'yes' and split = 1)::int
   from public.rdv_responses r join public.rdv_spots s on s.id = r.rdv_id
-  where s.sport = p_sport and s.approved and r.jour between public.sg_today() and public.sg_today() + 7
+  where s.sport = p_sport and s.approved and r.jour between public.sg_today() - 1 and public.sg_today() + 8
     and r.user_id is distinct from auth.uid()
   group by r.rdv_id, r.jour $$;
 revoke all on function public.sg_rdv_counts(text) from public;
@@ -967,7 +1051,7 @@ begin
     if (select count(*) from public.ride_members m where m.ride_id = r.id and m.user_id <> r.leader
           and not exists (select 1 from public.lists l where l.owner = r.leader and l.target = m.user_id and l.kind = 'fav')) < c_nonfav then continue; end if;
     if exists (select 1 from public.reviews v where v.ride_id = r.id and v.target = r.leader and cardinality(v.crits) > 0) then continue; end if;
-    if exists (select 1 from public.reports p where p.target = r.leader and p.created_at >= (r.jour + r.heure) at time zone 'Europe/Brussels' and p.status <> 'dismissed') then continue; end if;
+    if exists (select 1 from public.reports p where p.target = r.leader and p.created_at >= (r.jour + r.heure) at time zone r.tz and p.status <> 'dismissed') then continue; end if;
     if (select count(*) from public.plus_credits pc where pc.user_id = r.leader and pc.reason = 'leader'
           and date_trunc('week', pc.created_at at time zone 'Europe/Brussels') = date_trunc('week', now() at time zone 'Europe/Brussels')) >= c_week then continue; end if;
     if (select count(*) from public.plus_credits pc where pc.user_id = r.leader and pc.reason = 'leader' and pc.created_at > now() - interval '365 days') >= c_year then continue; end if;
@@ -1145,13 +1229,15 @@ create table if not exists public.events (
   sport      text not null check (char_length(sport) <= 20),
   nom        text not null check (char_length(nom) between 1 and 80),
   jour       date not null,
-  lieu       text not null check (char_length(lieu) between 1 and 40),
+  lieu       text not null check (public.sg_place_ok(lieu)),
   rdv        text not null default '' check (char_length(rdv) <= 120),
   note       text not null default '' check (char_length(note) <= 500),
   cancelled  boolean not null default false,
   created_by uuid references public.profiles on delete set null,
   created_at timestamptz not null default now()
 );
+alter table public.events drop constraint if exists events_lieu_check;
+alter table public.events add constraint events_lieu_check check (public.sg_place_ok(lieu)) not valid;
 alter table public.events enable row level security;
 drop policy if exists "événements visibles" on public.events;
 drop policy if exists "événements : équipe" on public.events;
@@ -1238,7 +1324,7 @@ language sql stable security definer set search_path = public as $$
      and exists (select 1 from public.lists a where a.owner = d.user_id and a.target = auth.uid() and a.kind = 'fav')
      and exists (select 1 from public.lists b where b.owner = auth.uid() and b.target = d.user_id and b.kind = 'fav')
      and (p_sport is null or d.sport = p_sport)
-     and d.jour between greatest(p_from, public.sg_today()) and least(p_to, p_from + 14)
+     and d.jour between greatest(p_from, public.sg_today() - 1) and least(p_to, p_from + 14)
    order by d.jour, d.slot, p.prenom
 $$;
 revoke all on function public.sg_friend_dispos(text, date, date) from public, anon;
@@ -1296,7 +1382,7 @@ begin
     raise exception 'Tu t''es retiré de ce groupe : un membre peut reprendre le rôle de chef de file' using errcode = 'check_violation'; end if;
   if old.cancelled then raise exception 'Sortie annulée' using errcode = 'check_violation'; end if;
   select count(*), count(*) filter (where user_id <> old.leader) into v_all, v_others from public.ride_members where ride_id = old.id;
-  v_start := (old.jour + old.heure) at time zone 'Europe/Brussels';
+  v_start := (old.jour + old.heure) at time zone old.tz;
   if new.cancelled and v_others > 0 then
     raise exception 'Des membres ont rejoint ce groupe : retire-toi plutôt, un membre pourra reprendre le rôle' using errcode = 'check_violation'; end if;
   if new.jour is distinct from old.jour then v_f := v_f || 'jour'::text; end if;
@@ -1371,7 +1457,7 @@ language plpgsql security definer set search_path = public as $$
 declare r public.rides;
 begin
   select * into r from public.rides where id = new.ride_id;
-  if r.id is null or r.cancelled or r.orphan_since is null or (r.jour + r.heure) at time zone 'Europe/Brussels' < now()
+  if r.id is null or r.cancelled or r.orphan_since is null or (r.jour + r.heure) at time zone r.tz < now()
      or not exists (select 1 from public.ride_members m where m.ride_id = new.ride_id and m.user_id = new.user_id) then
     raise exception 'Action impossible' using errcode = 'check_violation'; end if;
   new.created_at := now();
@@ -1401,7 +1487,7 @@ language plpgsql security definer set search_path = public as $$
 declare r public.rides; v_start timestamptz;
 begin
   select * into r from public.rides where id = new.ride_id;
-  v_start := (r.jour + r.heure) at time zone 'Europe/Brussels';
+  v_start := (r.jour + r.heure) at time zone r.tz;
   if r.id is null or r.cancelled or now() < v_start - interval '3 hours' or now() > v_start + interval '30 minutes'
      or not exists (select 1 from public.ride_members m where m.ride_id = new.ride_id and m.user_id = new.user_id) then
     raise exception 'Action impossible' using errcode = 'check_violation'; end if;
@@ -1420,7 +1506,7 @@ begin
   select * into r from public.rides where id = p_ride for update;
   if r.id is null or r.leader <> auth.uid() or r.cancelled or r.orphan_since is not null then
     raise exception 'Action impossible' using errcode = 'check_violation'; end if;
-  if (r.jour + r.heure) at time zone 'Europe/Brussels' < now() then raise exception 'Sortie déjà partie' using errcode = 'check_violation'; end if;
+  if (r.jour + r.heure) at time zone r.tz < now() then raise exception 'Sortie déjà partie' using errcode = 'check_violation'; end if;
   select count(*) into v_others from public.ride_members where ride_id = p_ride and user_id <> r.leader;
   perform set_config('sg.sys', '1', true);
   if v_others = 0 then
@@ -1428,7 +1514,7 @@ begin
     perform set_config('sg.sys', '', true);
     return 'cancelled';
   end if;
-  v_late := (r.jour + r.heure) at time zone 'Europe/Brussels' - now() < interval '24 hours';
+  v_late := (r.jour + r.heure) at time zone r.tz - now() < interval '24 hours';
   insert into public.leader_withdrawals (ride_id, user_id, late) values (p_ride, r.leader, v_late)
     on conflict (ride_id, user_id) do update set late = excluded.late, taken_over = false, created_at = now();
   update public.rides set orphan_since = now() where id = p_ride;
@@ -1618,10 +1704,12 @@ create table if not exists public.ride_wishes (
   sport      text not null check (sport in ('velo','course','natation','rando','muscu','padel')),
   jour       date not null,
   heure      time not null,
-  lieu       text not null check (char_length(lieu) between 1 and 40),
+  lieu       text not null check (public.sg_place_ok(lieu)),
   allure     numeric(4,1) check (allure is null or allure between 1 and 60),
   created_at timestamptz not null default now()
 );
+alter table public.ride_wishes drop constraint if exists ride_wishes_lieu_check;
+alter table public.ride_wishes add constraint ride_wishes_lieu_check check (public.sg_place_ok(lieu)) not valid;
 create index if not exists ride_wishes_user on public.ride_wishes (user_id, created_at);
 alter table public.ride_wishes enable row level security;
 drop policy if exists "sg souhait ajouter" on public.ride_wishes;
@@ -1635,7 +1723,7 @@ language plpgsql security definer set search_path = public as $$
 begin
   if auth.uid() is null then raise exception 'Connexion requise' using errcode = 'insufficient_privilege'; end if;
   new.user_id := auth.uid(); new.created_at := now();
-  if new.jour < public.sg_today() or new.jour > public.sg_today() + 14 then
+  if new.jour < public.sg_today() - 1 or new.jour > public.sg_today() + 15 then   -- un jour de marge pour les autres fuseaux
     raise exception 'Date hors de la quinzaine' using errcode = 'check_violation'; end if;
   -- une même demande répétée (même jour) ne compte qu'une fois par heure
   if exists (select 1 from public.ride_wishes w where w.user_id = new.user_id and w.sport = new.sport and w.jour = new.jour
@@ -1831,7 +1919,7 @@ begin
                       and ((l.owner = o.user_id and l.target = me) or (l.owner = me and l.target = o.user_id)))
      and not exists (select 1 from public.ride_members m join public.rides r on r.id = m.ride_id
                       where m.user_id = o.user_id and r.sport = 'padel' and r.jour = p_jour and not r.cancelled);
-  if n_cand >= 3 or (n_cand = 2 and ((p_jour + h) at time zone 'Europe/Brussels') < now() + interval '24 hours') then
+  if n_cand >= 3 or (n_cand = 2 and ((p_jour + h) at time zone (select x.tz from public.sg_place(d.lieu) x limit 1)) < now() + interval '24 hours') then
     insert into public.rides(sport, leader, lieu, lat, lng, jour, heure, duree, allure, max, slot, nerv)
     values ('padel', me, d.lieu, d.lat, d.lng, p_jour, h, 1.5,
             coalesce(d.allure, (array[16,19,22,25,28])[lv]), 4, p_slot, 1)
@@ -1960,7 +2048,7 @@ begin
       raise exception 'SG_LIMIT_DAY : % groupes publiés en 24 h', n using errcode = 'check_violation'; end if;
   elsif p_kind = 'join' then
     select count(*) into n from public.ride_members m join public.rides r on r.id = m.ride_id
-     where m.user_id = u and r.leader <> u and not r.cancelled and (r.jour + r.heure) at time zone 'Europe/Brussels' > now();
+     where m.user_id = u and r.leader <> u and not r.cancelled and (r.jour + r.heure) at time zone r.tz > now();
     lim := case when seasoned then coalesce((s->>'open_joined')::int, 12) else coalesce((s->>'new_joined')::int, 4) end;
     if n >= lim then
       raise exception 'SG_LIMIT_% : déjà % groupes rejoints à venir', case when seasoned then 'JOIN' else 'NEWJ' end, n using errcode = 'check_violation'; end if;
@@ -2038,14 +2126,14 @@ begin
   on conflict (user_id) do update set reason = 'admin', note = excluded.note, created_at = now();
   if p_cancel then
     -- groupes à venir : supprimés s'il n'y a personne d'autre, annulés sinon (les membres sont prévenus par le site)
-    delete from public.rides r where r.leader = p_user and (r.jour + r.heure) at time zone 'Europe/Brussels' > now()
+    delete from public.rides r where r.leader = p_user and (r.jour + r.heure) at time zone r.tz > now()
        and not exists (select 1 from public.ride_members m where m.ride_id = r.id and m.user_id <> p_user);
     get diagnostics n = row_count;
-    update public.rides r set cancelled = true where r.leader = p_user and not r.cancelled and (r.jour + r.heure) at time zone 'Europe/Brussels' > now();
+    update public.rides r set cancelled = true where r.leader = p_user and not r.cancelled and (r.jour + r.heure) at time zone r.tz > now();
     get diagnostics m = row_count;
     n := n + m;
     delete from public.ride_members m using public.rides r where r.id = m.ride_id and m.user_id = p_user and r.leader <> p_user
-       and (r.jour + r.heure) at time zone 'Europe/Brussels' > now();
+       and (r.jour + r.heure) at time zone r.tz > now();
   end if;
   return n;
 end $$;
@@ -2136,7 +2224,7 @@ declare
 begin
   if me is null or not public.sg_aal_ok() then raise exception 'Connexion requise'; end if;
   if not public.sg_matching_on('auto_groups') or p_sport = 'padel' then return jsonb_build_object('status', 'off'); end if;
-  if p_jour < public.sg_today() or p_jour > public.sg_today() + 14 then raise exception 'Date hors de la période autorisée' using errcode = 'check_violation'; end if;
+  if p_jour < public.sg_today() - 1 or p_jour > public.sg_today() + 15 then raise exception 'Date hors de la période autorisée' using errcode = 'check_violation'; end if;
   select * into d from public.dispos where user_id = me and sport = p_sport and jour = p_jour and slot = p_slot;
   if d.user_id is null or d.lat is null then raise exception 'Coche d''abord ce créneau dans Ma semaine' using errcode = 'check_violation'; end if;
   -- déjà dans un groupe ce jour-là
@@ -2146,7 +2234,7 @@ begin
   -- un groupe ouvert compatible (même créneau, zone, allure, pas complet, sans personne évitée)
   select r.id into r_id from public.rides r
    where r.sport = p_sport and r.jour = p_jour and not r.cancelled and r.vis = 0 and public.sg_slot_of(r.heure) = p_slot
-     and (r.jour + r.heure) at time zone 'Europe/Brussels' > now()
+     and (r.jour + r.heure) at time zone r.tz > now()
      and r.lat is not null and public.sg_km(d.lat, d.lng, r.lat, r.lng) <= v_rad
      and (d.allure is null or abs(r.allure - d.allure) <= v_tol)
      and (select count(*) from public.ride_members m where m.ride_id = r.id) < r.max
@@ -2204,7 +2292,7 @@ begin
     with mine as (
       select d.* from public.dispos d
        where d.user_id = me and d.sport = p_sport and d.lat is not null
-         and d.jour between public.sg_today() and public.sg_today() + 6
+         and d.jour between public.sg_today() - 1 and public.sg_today() + 7
          and not exists (select 1 from public.ride_members m join public.rides r on r.id = m.ride_id
                           where m.user_id = me and r.jour = d.jour and r.sport = p_sport and not r.cancelled)),
     c as (
@@ -2309,7 +2397,7 @@ begin
   select * into r from public.rides where id = p_ride for update;
   if r.id is null or r.leader <> me or r.sport <> 'padel' or r.cancelled then
     raise exception 'Réservé au chef de file de la partie' using errcode = 'insufficient_privilege'; end if;
-  if (r.jour + r.heure) at time zone 'Europe/Brussels' < now() then raise exception 'Partie déjà commencée' using errcode = 'check_violation'; end if;
+  if (r.jour + r.heure) at time zone r.tz < now() then raise exception 'Partie déjà commencée' using errcode = 'check_violation'; end if;
   if p_ids is null or cardinality(p_ids) = 0 then return 0; end if;
   select count(*) into n from public.ride_members where ride_id = p_ride;
   -- au moins une place doit rester à trouver (sinon il n'y a rien à chercher sur le site)
@@ -2345,7 +2433,7 @@ begin
     raise exception 'Réservé au chef de file de la partie' using errcode = 'insufficient_privilege'; end if;
   if p_heure is distinct from r.heure and not (p_heure = any(coalesce(r.creneaux, '{}'))) then
     raise exception 'Ce créneau ne faisait pas partie de la partie' using errcode = 'check_violation'; end if;
-  if (r.jour + least(r.heure, p_heure)) at time zone 'Europe/Brussels' < now() then raise exception 'Partie déjà commencée' using errcode = 'check_violation'; end if;
+  if (r.jour + least(r.heure, p_heure)) at time zone r.tz < now() then raise exception 'Partie déjà commencée' using errcode = 'check_violation'; end if;
   perform set_config('sg.sys', '1', true);
   update public.rides set heure = p_heure, creneaux = null,
          edited_at = case when p_heure is distinct from r.heure and exists (select 1 from public.ride_members m where m.ride_id = r.id and m.user_id <> r.leader) then now() else edited_at end,
@@ -2544,7 +2632,7 @@ begin
     'locks', coalesce((select jsonb_agg(jsonb_build_object('field', l.field, 'until', l.until)) from public.field_locks l where l.user_id = p.id and l.until > now()), '[]'::jsonb),
     'reports', coalesce((select jsonb_agg(x order by x.created_at desc) from (
         select r.id, r.item, r.motif, r.reason, r.ref, r.status, r.outcome, r.created_at, case when r.reporter = r.target then 'automatique' else q.prenom || ' ' || q.initiale end as by,
-               (select coalesce(nullif(g.nom, ''), g.lieu) || ' · ' || to_char(g.jour, 'DD/MM') from public.rides g where g.id::text = r.ref) as ride
+               (select coalesce(nullif(g.nom, ''), public.sg_place_name(g.lieu)) || ' · ' || to_char(g.jour, 'DD/MM') from public.rides g where g.id::text = r.ref) as ride
           from public.reports r left join public.profiles q on q.id = r.reporter
          where r.target = p.id and r.created_at > now() - interval '12 months') x), '[]'::jsonb),
     'messages', coalesce((select jsonb_agg(x order by x.created_at desc) from (
@@ -3127,11 +3215,6 @@ returns table (sub_id bigint, endpoint text, p256dh text, auth text, payload jso
 language plpgsql security definer set search_path = public as $$
 declare
   v_now timestamptz := coalesce(p_now, now());
-  v_loc timestamp := coalesce(p_now, now()) at time zone 'Europe/Brussels';
-  v_today date := (coalesce(p_now, now()) at time zone 'Europe/Brussels')::date;
-  v_hm time := (coalesce(p_now, now()) at time zone 'Europe/Brussels')::time;
-  v_mon date := date_trunc('week', coalesce(p_now, now()) at time zone 'Europe/Brussels')::date;
-  v_day boolean := (coalesce(p_now, now()) at time zone 'Europe/Brussels')::time between time '07:30' and time '22:00';
   v_rad numeric := public.sg_setting('matching', 'radius_km', 30);
   v_tol numeric := public.sg_setting('matching', 'pace_tol', 3);
 begin
@@ -3151,6 +3234,7 @@ begin
       from public.ride_members m
       join public.rides r on r.id = m.ride_id
       join public.profiles p on p.id = m.user_id
+      cross join lateral public.sg_local(p.region, v_now) z
       left join public.private_profiles pp on pp.id = m.user_id
       left join public.push_sent s on s.user_id = m.user_id and s.k = 'm:' || r.id
       cross join lateral (
@@ -3159,7 +3243,7 @@ begin
            and x.created_at > greatest(coalesce(s.at, '-infinity'::timestamptz), m.created_at, v_now - interval '12 hours')
            and not exists (select 1 from public.lists l where l.owner = m.user_id and l.target = x.user_id and l.kind = 'block')
          order by x.created_at desc limit 1) last
-     where v_day and not r.cancelled and public.sg_ride_end(r) > v_now - interval '1 day'
+     where z.day and not r.cancelled and public.sg_ride_end(r) > v_now - interval '1 day'
        and coalesce(pp.settings->>'notifMsg', 'true') <> 'false'
        and (s.at is null or s.at < v_now - interval '20 minutes')
        and exists (select 1 from public.push_subs ps where ps.user_id = m.user_id)
@@ -3168,14 +3252,15 @@ begin
     select i.user_id, 'i:' || r.id, r.sport, 86400, false,
            public.sg_push_txt(p.lang, 'inv_t', ld.prenom),
            public.sg_push_txt(p.lang, 'inv_b', coalesce(nullif(r.nom, ''), public.sg_push_txt(p.lang, 'sp_' || r.sport)),
-                              public.sg_push_when(p.lang, r.jour, r.heure, v_today), coalesce(nullif(r.rdv, ''), initcap(r.lieu))),
+                              public.sg_push_when(p.lang, (r.starts_at at time zone z.tz)::date, (r.starts_at at time zone z.tz)::time, z.today), coalesce(nullif(r.rdv, ''), public.sg_place_name(r.lieu))),
            '#groupe-' || r.id
       from public.ride_invites i
       join public.rides r on r.id = i.ride_id
       join public.profiles p on p.id = i.user_id
+      cross join lateral public.sg_local(p.region, v_now) z
       join public.profiles ld on ld.id = r.leader
-     where v_day and not i.declined and i.created_at > v_now - interval '2 days' and not r.cancelled
-       and (r.jour + r.heure) at time zone 'Europe/Brussels' > v_now
+     where z.day and not i.declined and i.created_at > v_now - interval '2 days' and not r.cancelled
+       and r.starts_at > v_now
        and not exists (select 1 from public.push_sent s where s.user_id = i.user_id and s.k = 'i:' || r.id)
        and not exists (select 1 from public.ride_members x where x.ride_id = r.id and x.user_id = i.user_id)
        and exists (select 1 from public.push_subs ps where ps.user_id = i.user_id)
@@ -3184,15 +3269,16 @@ begin
     select f.uid, f.k, f.sport, 43200, false, f.t, f.b, f.h from (
       select l.owner as uid, 'f:' || r.id as k, r.sport,
              public.sg_push_txt(p.lang, 'fav_t', ld.prenom, coalesce(nullif(r.nom, ''), public.sg_push_txt(p.lang, 'sp_' || r.sport))) as t,
-             public.sg_push_txt(p.lang, 'fav_b', public.sg_push_when(p.lang, r.jour, r.heure, v_today), coalesce(nullif(r.rdv, ''), initcap(r.lieu))) as b,
+             public.sg_push_txt(p.lang, 'fav_b', public.sg_push_when(p.lang, (r.starts_at at time zone z.tz)::date, (r.starts_at at time zone z.tz)::time, z.today), coalesce(nullif(r.rdv, ''), public.sg_place_name(r.lieu))) as b,
              '#groupe-' || r.id as h, row_number() over (partition by l.owner order by r.created_at desc) as n
         from public.rides r
         join public.lists l on l.target = r.leader and l.kind = 'fav'
         join public.profiles p on p.id = l.owner
+        cross join lateral public.sg_local(p.region, v_now) z
         join public.profiles ld on ld.id = r.leader
         left join public.private_profiles pp on pp.id = l.owner
-       where v_day and r.vis = 0 and not r.cancelled and r.created_at > v_now - interval '1 day' and r.created_at <= v_now
-         and (r.jour + r.heure) at time zone 'Europe/Brussels' > v_now
+       where z.day and r.vis = 0 and not r.cancelled and r.created_at > v_now - interval '1 day' and r.created_at <= v_now
+         and r.starts_at > v_now
          and coalesce(pp.settings->>'notifFav', 'true') <> 'false'
          and (cardinality(p.sports) = 0 or r.sport = any(p.sports))
          and not exists (select 1 from public.demo_users d where d.id = r.leader)
@@ -3202,45 +3288,48 @@ begin
          and exists (select 1 from public.push_subs ps where ps.user_id = l.owner)) f
      where f.n <= 2
     union all
-    -- 4. rappel d'un engagement : la veille entre 19 h et 21 h 30, sinon 2 h avant (entre 7 h et 21 h 30)
-    select m.user_id, 'r:' || r.id, r.sport, case when r.jour = v_today + 1 then 43200 else 7200 end, false,
-           public.sg_push_txt(p.lang, case when r.jour = v_today + 1 then 'r1_t' else 'r2_t' end, coalesce(nullif(r.nom, ''), public.sg_push_txt(p.lang, 'sp_' || r.sport))),
-           public.sg_push_txt(p.lang, 'r_b', public.sg_push_when(p.lang, r.jour, r.heure, v_today, true), coalesce(nullif(r.rdv, ''), initcap(r.lieu))),
+    -- 4. rappel d'un engagement (heure du membre, sg_local) : la veille entre 19 h et 21 h 30, sinon 2 h avant (entre 7 h et 21 h 30)
+    select m.user_id, 'r:' || r.id, r.sport, case when (r.starts_at at time zone z.tz)::date = z.today + 1 then 43200 else 7200 end, false,
+           public.sg_push_txt(p.lang, case when (r.starts_at at time zone z.tz)::date = z.today + 1 then 'r1_t' else 'r2_t' end, coalesce(nullif(r.nom, ''), public.sg_push_txt(p.lang, 'sp_' || r.sport))),
+           public.sg_push_txt(p.lang, 'r_b', public.sg_push_when(p.lang, (r.starts_at at time zone z.tz)::date, (r.starts_at at time zone z.tz)::time, z.today, true), coalesce(nullif(r.rdv, ''), public.sg_place_name(r.lieu))),
            '#groupe-' || r.id
       from public.ride_members m
       join public.rides r on r.id = m.ride_id
       join public.profiles p on p.id = m.user_id
+      cross join lateral public.sg_local(p.region, v_now) z
       left join public.private_profiles pp on pp.id = m.user_id
      where not r.cancelled and coalesce(pp.settings->>'notifRemind', 'true') <> 'false'
-       and ((r.jour = v_today + 1 and v_hm between time '19:00' and time '21:30')
-         or ((r.jour + r.heure) at time zone 'Europe/Brussels' between v_now and v_now + interval '2 hours'
-             and v_hm between time '07:00' and time '21:30' and m.created_at < v_now - interval '30 minutes'))
+       and (((r.starts_at at time zone z.tz)::date = z.today + 1 and z.hm between time '19:00' and time '21:30')
+         or (r.starts_at between v_now and v_now + interval '2 hours'
+             and z.hm between time '07:00' and time '21:30' and m.created_at < v_now - interval '30 minutes'))
        and not exists (select 1 from public.push_sent s where s.user_id = m.user_id and s.k = 'r:' || r.id)
        and exists (select 1 from public.push_subs ps where ps.user_id = m.user_id)
     union all
     -- 6. sortie annulée (par l'équipe, ou tout le monde parti) : les inscrits qui ne l'ont pas annulée eux-mêmes (16/12/2026)
     select m.user_id, 'x:' || r.id, r.sport, 21600, false,
            public.sg_push_txt(p.lang, 'x_t', coalesce(nullif(r.nom, ''), public.sg_push_txt(p.lang, 'sp_' || r.sport))),
-           public.sg_push_txt(p.lang, 'x_b', public.sg_push_when(p.lang, r.jour, r.heure, v_today), coalesce(nullif(r.rdv, ''), initcap(r.lieu))),
+           public.sg_push_txt(p.lang, 'x_b', public.sg_push_when(p.lang, (r.starts_at at time zone z.tz)::date, (r.starts_at at time zone z.tz)::time, z.today), coalesce(nullif(r.rdv, ''), public.sg_place_name(r.lieu))),
            '#accueil'
       from public.rides r
       join public.ride_members m on m.ride_id = r.id
       join public.profiles p on p.id = m.user_id
-     where v_day and r.cancelled and r.cancelled_at > v_now - interval '1 day' and m.user_id <> r.leader
-       and (r.jour + r.heure) at time zone 'Europe/Brussels' > v_now
+      cross join lateral public.sg_local(p.region, v_now) z
+     where z.day and r.cancelled and r.cancelled_at > v_now - interval '1 day' and m.user_id <> r.leader
+       and r.starts_at > v_now
        and not exists (select 1 from public.push_sent s where s.user_id = m.user_id and s.k = 'x:' || r.id)
        and exists (select 1 from public.push_subs ps where ps.user_id = m.user_id)
     union all
     -- 7. le chef de file s'est retiré : les membres reprennent le groupe ou disent s'ils maintiennent
     select m.user_id, 'o:' || r.id || ':' || floor(extract(epoch from r.orphan_since))::bigint, r.sport, 21600, false,
            public.sg_push_txt(p.lang, 'o_t', coalesce(nullif(r.nom, ''), public.sg_push_txt(p.lang, 'sp_' || r.sport))),
-           public.sg_push_txt(p.lang, 'o_b', public.sg_push_when(p.lang, r.jour, r.heure, v_today)),
+           public.sg_push_txt(p.lang, 'o_b', public.sg_push_when(p.lang, (r.starts_at at time zone z.tz)::date, (r.starts_at at time zone z.tz)::time, z.today)),
            '#groupe-' || r.id
       from public.rides r
       join public.ride_members m on m.ride_id = r.id
       join public.profiles p on p.id = m.user_id
-     where v_day and not r.cancelled and r.orphan_since is not null and r.orphan_since > v_now - interval '1 day'
-       and r.orphan_since <= v_now and (r.jour + r.heure) at time zone 'Europe/Brussels' > v_now
+      cross join lateral public.sg_local(p.region, v_now) z
+     where z.day and not r.cancelled and r.orphan_since is not null and r.orphan_since > v_now - interval '1 day'
+       and r.orphan_since <= v_now and r.starts_at > v_now
        and not exists (select 1 from public.push_sent s where s.user_id = m.user_id
                         and s.k = 'o:' || r.id || ':' || floor(extract(epoch from r.orphan_since))::bigint)
        and exists (select 1 from public.push_subs ps where ps.user_id = m.user_id)
@@ -3248,15 +3337,16 @@ begin
     -- 8. jour, heure, lieu ou point de rendez-vous changés après l'inscription
     select m.user_id, 'e:' || r.id || ':' || floor(extract(epoch from r.edited_at))::bigint, r.sport, 21600, false,
            public.sg_push_txt(p.lang, 'e_t', coalesce(nullif(r.nom, ''), public.sg_push_txt(p.lang, 'sp_' || r.sport))),
-           public.sg_push_txt(p.lang, 'e_b', public.sg_push_when(p.lang, r.jour, r.heure, v_today), coalesce(nullif(r.rdv, ''), initcap(r.lieu))),
+           public.sg_push_txt(p.lang, 'e_b', public.sg_push_when(p.lang, (r.starts_at at time zone z.tz)::date, (r.starts_at at time zone z.tz)::time, z.today), coalesce(nullif(r.rdv, ''), public.sg_place_name(r.lieu))),
            '#groupe-' || r.id
       from public.rides r
       join public.ride_members m on m.ride_id = r.id
       join public.profiles p on p.id = m.user_id
-     where v_day and not r.cancelled and r.edited_at > v_now - interval '1 day' and r.edited_at <= v_now
+      cross join lateral public.sg_local(p.region, v_now) z
+     where z.day and not r.cancelled and r.edited_at > v_now - interval '1 day' and r.edited_at <= v_now
        and r.edit_fields && array['jour','heure','lieu','rdv']::text[]
        and m.user_id <> r.leader and m.created_at < r.edited_at
-       and (r.jour + r.heure) at time zone 'Europe/Brussels' > v_now
+       and r.starts_at > v_now
        and not exists (select 1 from public.push_sent s where s.user_id = m.user_id
                         and s.k = 'e:' || r.id || ':' || floor(extract(epoch from r.edited_at))::bigint)
        and exists (select 1 from public.push_subs ps where ps.user_id = m.user_id)
@@ -3265,11 +3355,12 @@ begin
     select r.leader, 'j:' || r.id, r.sport, 21600, false,
            case when nj.n > 1 then public.sg_push_txt(p.lang, 'j2_t', nj.prenom, (nj.n - 1)::text)
                 else public.sg_push_txt(p.lang, 'j_t', nj.prenom) end,
-           public.sg_push_txt(p.lang, 'j_b', public.sg_push_when(p.lang, r.jour, r.heure, v_today),
+           public.sg_push_txt(p.lang, 'j_b', public.sg_push_when(p.lang, (r.starts_at at time zone z.tz)::date, (r.starts_at at time zone z.tz)::time, z.today),
                               (select count(*) from public.ride_members x where x.ride_id = r.id)::text, r.max::text),
            '#groupe-' || r.id
       from public.rides r
       join public.profiles p on p.id = r.leader
+      cross join lateral public.sg_local(p.region, v_now) z
       left join public.private_profiles pp on pp.id = r.leader
       left join public.push_sent s on s.user_id = r.leader and s.k = 'j:' || r.id
       cross join lateral (
@@ -3278,8 +3369,8 @@ begin
          where x.ride_id = r.id and x.user_id <> r.leader and x.created_at <= v_now
            and x.created_at > greatest(coalesce(s.at, '-infinity'::timestamptz), r.created_at, v_now - interval '12 hours')
            and not public.sg_is_demo(x.user_id)) nj
-     where v_day and nj.n > 0 and not r.cancelled and r.orphan_since is null
-       and (r.jour + r.heure) at time zone 'Europe/Brussels' > v_now
+     where z.day and nj.n > 0 and not r.cancelled and r.orphan_since is null
+       and r.starts_at > v_now
        and coalesce(pp.settings->>'notifLead', 'true') <> 'false'
        and (s.at is null or s.at < v_now - interval '30 minutes')
        and exists (select 1 from public.push_subs ps where ps.user_id = r.leader)
@@ -3289,14 +3380,15 @@ begin
       select d.user_id as uid, 'd:' || r.id as k, r.sport,
              public.sg_push_txt(p.lang, case when r.sport = 'padel' then 'd_t_padel' else 'd_t' end) as t,
              public.sg_push_txt(p.lang, 'd_b', coalesce(nullif(r.nom, ''), public.sg_push_txt(p.lang, 'sp_' || r.sport)),
-                                public.sg_push_when(p.lang, r.jour, r.heure, v_today), coalesce(nullif(r.rdv, ''), initcap(r.lieu))) as b,
+                                public.sg_push_when(p.lang, (r.starts_at at time zone z.tz)::date, (r.starts_at at time zone z.tz)::time, z.today), coalesce(nullif(r.rdv, ''), public.sg_place_name(r.lieu))) as b,
              '#groupe-' || r.id as h, row_number() over (partition by d.user_id order by r.created_at desc) as n
         from public.rides r
         join public.dispos d on d.sport = r.sport and d.jour = r.jour and d.slot = public.sg_slot_of(r.heure) and d.user_id <> r.leader
         join public.profiles p on p.id = d.user_id
+        cross join lateral public.sg_local(p.region, v_now) z
         left join public.private_profiles pp on pp.id = d.user_id
-       where v_day and r.vis = 0 and not r.cancelled and r.created_at > v_now - interval '1 day' and r.created_at <= v_now
-         and (r.jour + r.heure) at time zone 'Europe/Brussels' > v_now
+       where z.day and r.vis = 0 and not r.cancelled and r.created_at > v_now - interval '1 day' and r.created_at <= v_now
+         and r.starts_at > v_now
          and coalesce(pp.settings->>'notifMatch', 'true') <> 'false'
          and not public.sg_is_demo(r.leader) and not public.sg_is_demo(d.user_id)
          and case when r.sport = 'padel'
@@ -3318,12 +3410,13 @@ begin
     -- 11. le chef de file, la veille entre 17 h et 19 h : son groupe est encore seul
     select r.leader, 'a:' || r.id, r.sport, 14400, false,
            public.sg_push_txt(p.lang, 'a_t', coalesce(nullif(r.nom, ''), public.sg_push_txt(p.lang, 'sp_' || r.sport))),
-           public.sg_push_txt(p.lang, 'a_b', public.sg_push_when(p.lang, r.jour, r.heure, v_today, true)),
+           public.sg_push_txt(p.lang, 'a_b', public.sg_push_when(p.lang, (r.starts_at at time zone z.tz)::date, (r.starts_at at time zone z.tz)::time, z.today, true)),
            '#groupe-' || r.id
       from public.rides r
       join public.profiles p on p.id = r.leader
+      cross join lateral public.sg_local(p.region, v_now) z
       left join public.private_profiles pp on pp.id = r.leader
-     where r.jour = v_today + 1 and v_hm between time '17:00' and time '19:00'
+     where (r.starts_at at time zone z.tz)::date = z.today + 1 and z.hm between time '17:00' and time '19:00'
        and not r.cancelled and r.orphan_since is null and r.created_at < v_now - interval '2 hours'
        and not exists (select 1 from public.ride_members x where x.ride_id = r.id and x.user_id <> r.leader)
        and coalesce(pp.settings->>'notifLead', 'true') <> 'false'
@@ -3334,18 +3427,19 @@ begin
     -- 5. relance amicale : le jeudi entre 18 h et 20 h, si aucun rendez-vous de toute la semaine (lundi à dimanche)
     select p.id, 'n', ns.sport, 43200, true,
            public.sg_push_txt(p.lang, 'n_t_' || ns.sport),
-           public.sg_push_txt(p.lang, 'n_b' || (extract(week from v_loc)::int % 3), public.sg_push_txt(p.lang, 'w_' || ns.sport)),
+           public.sg_push_txt(p.lang, 'n_b' || (extract(week from z.loc)::int % 3), public.sg_push_txt(p.lang, 'w_' || ns.sport)),
            '#semaine'
       from public.profiles p
+      cross join lateral public.sg_local(p.region, v_now) z
       join public.private_profiles pp on pp.id = p.id
       cross join lateral (select ps.sport from public.push_subs ps where ps.user_id = p.id order by ps.last_seen desc limit 1) ns
       left join public.push_sent s on s.user_id = p.id and s.k = 'n'
-     where extract(isodow from v_loc) = 4 and v_hm between time '18:00' and time '20:00'
+     where extract(isodow from z.loc) = 4 and z.hm between time '18:00' and time '20:00'
        and coalesce(pp.settings->>'notifNudge', '1') in ('1', '2')
        and (s.at is null or s.at < v_now - case when pp.settings->>'notifNudge' = '2' then interval '13 days' else interval '6 days' end)
        and not exists (select 1 from public.ride_members m join public.rides r on r.id = m.ride_id
-                        where m.user_id = p.id and not r.cancelled and r.jour between v_mon and v_mon + 6)
-       and not exists (select 1 from public.rdv_responses x where x.user_id = p.id and x.resp in ('yes', 'maybe') and x.jour between v_mon and v_mon + 6)
+                        where m.user_id = p.id and not r.cancelled and r.jour between z.mon and z.mon + 6)
+       and not exists (select 1 from public.rdv_responses x where x.user_id = p.id and x.resp in ('yes', 'maybe') and x.jour between z.mon and z.mon + 6)
        and not exists (select 1 from public.account_holds h where h.user_id = p.id and (h.until is null or h.until > v_now))
        and not exists (select 1 from public.demo_users d where d.id = p.id)
   ),
@@ -3577,7 +3671,7 @@ begin
            r.reporter = r.target as auto, case when r.reporter = r.target then null else q.prenom || ' ' || q.initiale end as by,
            r.target, p.prenom || ' ' || p.initiale as who, p.id = auth.uid() as self,
            jsonb_build_object('prenom', p.prenom, 'nom', f.nom, 'look', coalesce(f.settings->>'look', ''), 'photo_path', p.photo_path) as now,
-           (select jsonb_build_object('id', g.id, 'title', coalesce(nullif(g.nom, ''), g.lieu), 'jour', g.jour, 'sport', g.sport,
+           (select jsonb_build_object('id', g.id, 'title', coalesce(nullif(g.nom, ''), public.sg_place_name(g.lieu)), 'jour', g.jour, 'sport', g.sport,
                    'leader', g.leader = r.target, 'nom', g.nom, 'rdv', g.rdv, 'adr', g.adr, 'tag', g.tag_path)
               from public.rides g where g.id::text = r.ref) as ride,
            case when r.item = 'message' and r.status = 'open' then coalesce((select jsonb_agg(m order by m.created_at desc) from (
@@ -3705,8 +3799,6 @@ returns table (user_id uuid, email text, lang text, step int, sport text, token 
 language plpgsql security definer set search_path = public as $$
 declare
   v_now timestamptz := coalesce(p_now, now());
-  v_today date := (coalesce(p_now, now()) at time zone 'Europe/Brussels')::date;
-  v_hm time := (coalesce(p_now, now()) at time zone 'Europe/Brussels')::time;
 begin
   if auth.uid() is not null or coalesce(auth.jwt()->>'role', '') in ('anon', 'authenticated') then
     raise exception 'Réservé au serveur' using errcode = 'insufficient_privilege';
@@ -3714,35 +3806,36 @@ begin
   if p_now is not null and p_now <> now() and current_setting('sg.push_test', true) is distinct from 'on' then
     raise exception 'p_now réservé aux tests' using errcode = 'insufficient_privilege';
   end if;
-  -- en journée seulement (9 h - 19 h, heure de Bruxelles), jamais le dimanche
-  if v_hm not between time '09:00' and time '19:00' or extract(isodow from v_today) = 7 then return; end if;
+  -- en journée seulement (9 h - 19 h, à l'heure du membre), jamais le dimanche
   return query
   with c as (
-    select a.user_id, u.email::text as email, p.lang, a.stop_token,
+    select a.user_id, z.today, u.email::text as email, p.lang, a.stop_token,
            case when 'velo' = any(p.sports) then 'velo' when 'padel' = any(p.sports) then 'padel' else coalesce(p.sports[1], 'velo') end as sport,
            case
-             when a.last_visit <= v_today - 60 and a.last_visit > v_today - 90
-                  and a.mail1_at is not null and (a.mail1_at at time zone 'Europe/Brussels')::date > a.last_visit
-                  and (a.mail2_at is null or (a.mail2_at at time zone 'Europe/Brussels')::date <= a.last_visit) then 2
-             when a.last_visit <= v_today - 21 and a.last_visit > v_today - 60
-                  and (a.mail1_at is null or (a.mail1_at at time zone 'Europe/Brussels')::date <= a.last_visit) then 1
+             when a.last_visit <= z.today - 60 and a.last_visit > z.today - 90
+                  and a.mail1_at is not null and (a.mail1_at at time zone z.tz)::date > a.last_visit
+                  and (a.mail2_at is null or (a.mail2_at at time zone z.tz)::date <= a.last_visit) then 2
+             when a.last_visit <= z.today - 21 and a.last_visit > z.today - 60
+                  and (a.mail1_at is null or (a.mail1_at at time zone z.tz)::date <= a.last_visit) then 1
            end as step
       from public.member_activity a
       join public.profiles p on p.id = a.user_id
+      cross join lateral public.sg_local(p.region, v_now) z
       join public.private_profiles pp on pp.id = a.user_id
       join auth.users u on u.id = a.user_id
-     where coalesce(pp.settings->>'mailBack', 'false') = 'true'
+     where z.hm between time '09:00' and time '19:00' and extract(isodow from z.loc) <> 7
+       and coalesce(pp.settings->>'mailBack', 'false') = 'true'
        and coalesce(pp.settings->>'notifNudge', '1') <> '0'
        and u.email_confirmed_at is not null and coalesce(u.email, '') <> ''
        and not exists (select 1 from public.account_holds h where h.user_id = a.user_id and (h.until is null or h.until > v_now))
        and not exists (select 1 from public.demo_users d where d.id = a.user_id)
        and not exists (select 1 from public.ride_members m join public.rides r on r.id = m.ride_id
-                        where m.user_id = a.user_id and not r.cancelled and r.jour >= v_today)
-       and not exists (select 1 from public.rdv_responses x where x.user_id = a.user_id and x.resp in ('yes', 'maybe') and x.jour >= v_today)
+                        where m.user_id = a.user_id and not r.cancelled and r.jour >= z.today)
+       and not exists (select 1 from public.rdv_responses x where x.user_id = a.user_id and x.resp in ('yes', 'maybe') and x.jour >= z.today)
   )
   select c.user_id, c.email, c.lang, c.step, c.sport, c.stop_token,
          (select count(*)::int from public.rides r where r.sport = c.sport and not r.cancelled and coalesce(r.vis, 0) = 0
-             and r.jour between v_today and v_today + 7),
+             and r.jour between c.today and c.today + 7),
          (select count(*)::int from public.rdv_spots s where s.sport = c.sport)
     from c where c.step is not null
    order by c.step desc, c.user_id
@@ -3825,7 +3918,7 @@ begin
   select * into r from public.rides where id = p_ride;
   if r.id is null or not exists (select 1 from public.ride_members m where m.ride_id = p_ride and m.user_id = auth.uid()) then
     raise exception 'Réservé aux participants' using errcode = 'insufficient_privilege'; end if;
-  if r.cancelled or (r.jour + r.heure) at time zone 'Europe/Brussels' < now() then
+  if r.cancelled or (r.jour + r.heure) at time zone r.tz < now() then
     raise exception 'Sortie terminée ou annulée' using errcode = 'check_violation'; end if;
   select token into t from public.ride_links where ride_id = p_ride and inviter = auth.uid();
   if t is null then
@@ -3848,8 +3941,8 @@ begin
   select p.prenom || case when coalesce(p.initiale, '') <> '' then ' ' || p.initiale else '' end, p.ref_code into who, code
     from public.profiles p where p.id = l.inviter;
   return jsonb_build_object('ride', r.id, 'sport', r.sport, 'nom', r.nom, 'jour', r.jour, 'heure', to_char(r.heure, 'HH24:MI'),
-    'lieu', r.lieu, 'n', n, 'max', r.max, 'by', who, 'ref', code,
-    'state', case when r.cancelled then 'cancelled' when (r.jour + r.heure) at time zone 'Europe/Brussels' < now() then 'started'
+    'lieu', r.lieu, 'tz', r.tz, 'n', n, 'max', r.max, 'by', who, 'ref', code,
+    'state', case when r.cancelled then 'cancelled' when (r.jour + r.heure) at time zone r.tz < now() then 'started'
                   when n >= r.max then 'full' else 'open' end);
 end $$;
 
@@ -3866,7 +3959,7 @@ begin
   if exists (select 1 from public.ride_members where ride_id = r.id and user_id = me) then
     return jsonb_build_object('state', 'already', 'ride', r.id, 'sport', r.sport); end if;
   if r.cancelled then return jsonb_build_object('state', 'cancelled', 'sport', r.sport); end if;
-  if (r.jour + r.heure) at time zone 'Europe/Brussels' < now() then return jsonb_build_object('state', 'started', 'sport', r.sport); end if;
+  if (r.jour + r.heure) at time zone r.tz < now() then return jsonb_build_object('state', 'started', 'sport', r.sport); end if;
   select count(*) into n from public.ride_members where ride_id = r.id;
   if n >= r.max then return jsonb_build_object('state', 'full', 'sport', r.sport); end if;
   -- personne qui s'évite (dans un sens ou dans l'autre) entre l'invité et un participant : refus, sans dire qui
@@ -3894,7 +3987,8 @@ grant execute on function public.sg_ride_link_info(text) to anon, authenticated;
 -- Placé en fin de fichier : toutes les colonnes existent, et le droit par table donné plus haut (ou par défaut par Supabase) est retiré.
 revoke select on public.rides from anon;
 grant select (id, sport, vis, nom, lieu, jour, heure, duree, allure, max, velo, nerv, deniv, meteo, virtuel, org, mods, fav_first,
-              slot, cancelled, created_at, support, event_id, orphan_since, edited_at, edit_fields, open_start, creneaux) on public.rides to anon;
+              slot, cancelled, created_at, support, event_id, orphan_since, edited_at, edit_fields, open_start, creneaux,
+              tz, pays, ville, starts_at) on public.rides to anon;
 
 -- ---------- Photo d'étiquette d'un groupe (20/12/2026, demande de Martin) ----------------------------------
 -- Le chef de file peut mettre sa propre photo sur le groupe qu'il crée, pour que les groupes habituels se reconnaissent
@@ -3995,3 +4089,16 @@ language sql stable security definer set search_path = public as $$
 $$;
 revoke all on function public.sg_ride_chain(uuid) from public, anon;
 grant execute on function public.sg_ride_chain(uuid) to authenticated;
+
+-- ---------- Ouverture mondiale : sorties et disponibilités déjà enregistrées (28/12/2026) ----------------
+-- Donne ville, pays, fuseau et coordonnées (centre de la ville) à ce qui existe déjà. Relançable : ne touche que ce qui manque.
+-- Les sorties passées restent sans coordonnées : sg_purge les efface exprès 30 jours après.
+do $$ begin
+  perform set_config('sg.sys', '1', true);
+  update public.rides r set ville = left(public.sg_place_name(r.lieu), 60) where r.ville = '';
+  update public.rides r set lat = l.lat, lng = l.lng from public.sg_legacy_places() l
+   where l.k = r.lieu and r.lat is null and r.virtuel is null and r.jour >= public.sg_today() - 1;
+  update public.dispos d set lat = l.lat, lng = l.lng from public.sg_legacy_places() l
+   where l.k = d.lieu and d.lat is null and d.jour >= public.sg_today() - 1;
+  perform set_config('sg.sys', '', true);
+end $$;

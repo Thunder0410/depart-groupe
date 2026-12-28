@@ -1,7 +1,7 @@
 // Volet « Inviter des amis » (formulaire et fiche du groupe) + 20 membres fictifs (supabase/demo-fictifs.sql),
 // visibles du seul compte admin, puis supprimés (demo-fictifs-supprimer.sql).
 const fs = require("fs");
-const { chromium } = require("playwright");
+const { chromium, next } = require("./aide.js");
 const { Pool } = require(__dirname + "/node_modules/pg");
 const db = new Pool({ host: "/tmp/pgsg", port: 5499, user: "postgres", database: "postgres" });
 const BASE = "http://localhost:8787/";
@@ -15,8 +15,8 @@ async function user(browser, prenom, email){
   p.on("console", m => { if (m.type() === "error" && !/favicon|hero-|groupe-|og\/|Failed to load resource|open-meteo/.test(m.text())) errors.push(prenom + " console: " + m.text()); });
   await p.goto(BASE); await sleep(1500); await hide(p);
   await p.evaluate(() => SG_SIGNUP(1)); await sleep(200);
-  await p.fill("#a-first", prenom); await p.fill("#a-email", email); await p.fill("#a-pwd", "motdepasse123"); await p.check("#a-age"); await p.check("#a-terms");
-  for (let i = 0; i < 3; i++) { await p.click("#sglegal [data-next]"); await sleep(400); }
+  await p.fill("#a-first", prenom); await p.fill("#a-email", email); await p.fill("#a-pwd", "motdepasse123");
+  for (let i = 0; i < 3; i++) { await next(p); await sleep(400); }
   await sleep(2500); await hide(p);
   return p;
 }

@@ -3,7 +3,7 @@
 // Les noms des sports (menu « Vélo · Course à pied · … », [data-sport-go]) ne comptent pas.
 // Sur la démo autonome construite avec tous les sports :
 //   SG_MODE=complet python3 sports/build.py && node outils/test-mode-test/e2e-lexique-sports.js     (puis reconstruire sans SG_MODE)
-const { chromium } = require("playwright");
+const { chromium } = require("./aide.js");
 const path = require("path");
 const ROOT = process.env.ROOT || path.resolve(__dirname, "../..");
 const sleep = ms => new Promise(r => setTimeout(r, ms));

@@ -1,7 +1,7 @@
 // « Mot de passe oublié » : le lien reçu par e-mail ouvre « Choisis un nouveau mot de passe ».
 // Avec la double authentification active, Supabase refuse le changement tant que le code à 6 chiffres n'est pas donné (session AAL2) :
 // le panneau demande le code, sinon l'erreur restait « Une erreur est survenue » (incident du 02/12).
-const { chromium } = require("playwright");
+const { chromium, next } = require("./aide.js");
 const BASE = "http://localhost:8787/", EMAIL = "martin.mdp@test.be", PWD = "motdepasse123", NEW = "nouveau-mdp-456";
 const errors = []; const sleep = ms => new Promise(r => setTimeout(r, ms));
 let step = 0; const ok = (c, m) => { step++; console.log((c ? "OK  " : "FAIL") + " " + step + ". " + m); if (!c) process.exitCode = 1; };
@@ -18,8 +18,8 @@ const err = p => p.evaluate(() => { const e = document.querySelector("#sglegal .
   p.on("console", m => { if (m.type() === "error" && !/favicon|hero-|groupe-|og\/|Failed to load resource|open-meteo/.test(m.text())) errors.push("console: " + m.text()); });
   await p.goto(BASE); await sleep(1800); await hideIntro(p);
   await p.evaluate(() => SG_SIGNUP(1)); await sleep(200);
-  await p.fill("#a-first", "Martin"); await p.fill("#a-email", EMAIL); await p.fill("#a-pwd", PWD); await p.check("#a-age"); await p.check("#a-terms");
-  for (let i = 0; i < 3; i++) { await p.click("#sglegal [data-next]"); await sleep(400); }
+  await p.fill("#a-first", "Martin"); await p.fill("#a-email", EMAIL); await p.fill("#a-pwd", PWD);
+  for (let i = 0; i < 3; i++) { await next(p); await sleep(400); }
   await sleep(2500); await hideIntro(p); await p.evaluate(() => { const l = document.getElementById("sglegal"); if (l) l.hidden = true; location.hash = "accueil"; }); await sleep(800);
 
   // 1) Sans double authentification : le nouveau mot de passe passe directement

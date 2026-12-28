@@ -1,7 +1,7 @@
 /* Point exact du RDV sur une carte + notification « Infos pratiques » (02/12/2026)
    Base remise à zéro, construction en mode test (SG_LIVE_URL=http://localhost:8787/sb python3 sports/build.py), server.js lancé.
    Les tuiles OpenStreetMap sont bloquées ici (aucune requête ne sort) : on vérifie seulement qu'elles ne partent qu'après le clic. */
-const { chromium } = require("playwright");
+const { chromium, next, town, rdv } = require("./aide.js");
 const { Pool } = require("pg");
 const db = new Pool({ host: "/tmp/pgsg", port: 5499, user: "postgres", database: "postgres" });
 const BASE = "http://localhost:8787/";
@@ -22,9 +22,9 @@ const toastTxt = p => p.evaluate(() => { const t = document.getElementById("toas
 async function signup(p, prenom, nom, email) {
   await p.evaluate(() => SG_SIGNUP(1)); await sleep(200);
   await p.fill("#a-first", prenom); await p.fill("#a-last", nom); await p.fill("#a-email", email); await p.fill("#a-pwd", "motdepasse123");
-  await p.check("#a-age"); await p.check("#a-terms"); await p.click("#sglegal [data-next]"); await sleep(200);
-  await p.selectOption("#a-region", "tournai"); await p.click("#sglegal [data-next]"); await sleep(200);
-  await p.click("#sglegal [data-next]"); await sleep(3300); await hideIntro(p);
+ await next(p); await sleep(200);
+  await town(p, "a-region", "tournai"); await next(p); await sleep(200);
+  await next(p); await sleep(3300); await hideIntro(p);
 }
 (async () => {
   const browser = await chromium.launch();
@@ -38,7 +38,7 @@ async function signup(p, prenom, nom, email) {
   await go(a, "publier"); await a.evaluate(() => { const d = document.querySelector(".lv-more"); if (d) d.open = true; });
   ok(await a.evaluate(() => !!document.querySelector('[data-pin-box="ride"]')), "encart « Point exact du rendez-vous » sous le point de RDV");
   ok(tiles.length === 0, "aucune tuile OpenStreetMap chargée avant le clic");
-  await a.fill("#ride-name", "Boucle de la carte"); await a.fill("#lv-rdv", "Parking de l'église de Rumes");
+  await a.fill("#ride-name", "Boucle de la carte"); await rdv(a, "Parking de l'église de Rumes");
   ok(await a.evaluate(() => document.querySelector('[data-pin-box="ride"]').classList.contains("pin-need")), "lieu vague : l'encart demande de pointer");
   await a.click("#f button[type=submit]"); await sleep(600);
   ok((await toastTxt(a)).includes("Pointe sur la carte"), "publication bloquée avec un message clair");
@@ -70,7 +70,7 @@ async function signup(p, prenom, nom, email) {
 
   // 2. Adresse précise : publiée sans carte
   await go(a, "publier"); await a.evaluate(() => { const d = document.querySelector(".lv-more"); if (d) d.open = true; });
-  await a.fill("#ride-name", "Boucle de l'adresse"); await a.fill("#lv-rdv", "Devant la boulangerie"); await a.fill("#lv-adr", "Rue de la Gare 12, Rumes");
+  await a.fill("#ride-name", "Boucle de l'adresse"); await rdv(a, "Devant la boulangerie", "Rue de la Gare 12, Rumes");
   ok(!(await a.evaluate(() => document.querySelector('[data-pin-box="ride"]').classList.contains("pin-need"))), "adresse précise : le point devient facultatif");
   await a.click("#f button[type=submit]"); await sleep(2500);
   r = await db.query("select count(*)::int n from rides"); ok(r.rows[0].n === 2, "sortie avec adresse précise publiée sans point");
@@ -78,7 +78,7 @@ async function signup(p, prenom, nom, email) {
   // 3. RDV habituel : même règle
   await go(a, "rdv"); await sleep(300);
   ok(await a.evaluate(() => !!document.querySelector('[data-pin-box="spot"]')), "encart carte dans « Proposer un RDV habituel »");
-  await a.fill("#rv-ville", "Rumes"); await a.fill("#rv-spot", "Parking du terrain de foot"); await a.check("#rv-ack");
+  await town(a, "rv-ville", "tournai"); await a.fill("#rv-spot", "Parking du terrain de foot"); await a.check("#rv-ack");
   await a.click("#rdv-form button[type=submit]"); await sleep(500);
   r = await db.query("select count(*)::int n from rdv_spots"); ok(r.rows[0].n === 0 && (await toastTxt(a)).includes("Pointe sur la carte"), "RDV habituel vague bloqué sans point");
   const b2 = await a.locator('[data-pin-box="spot"] .pin-map').boundingBox();

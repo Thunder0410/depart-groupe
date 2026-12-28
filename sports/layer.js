@@ -471,9 +471,12 @@ function SPORT_FIX(s){
 (function(){
   var SKIP = {SCRIPT:1, STYLE:1, TEXTAREA:1};
   var ATTRS = ["placeholder", "aria-label", "title"];
-  function fixText(n){ var p = n.parentNode; if (!p || SKIP[p.nodeName] || (p.closest && p.closest("[data-nofix]"))) return; var t = SPORT_FIX(n.nodeValue); if (t !== n.nodeValue) n.nodeValue = t; }
+  /* Miles (sports/monde.js) : jamais dans ce qu'écrivent les membres */
+  var OWN = "[data-nofix], .msg, .sg-look, [data-own]";
+  function mi(t, p){ return typeof SG_MI !== "undefined" && SG_MI && !(p.closest && p.closest(OWN)) ? SG_MI_TXT(t) : t; }
+  function fixText(n){ var p = n.parentNode; if (!p || SKIP[p.nodeName] || (p.closest && p.closest("[data-nofix]"))) return; var t = mi(SPORT_FIX(n.nodeValue), p); if (t !== n.nodeValue) n.nodeValue = t; }
   function fixEl(el){
-    ATTRS.forEach(function(a){ var v = el.getAttribute && el.getAttribute(a); if (v) { var t = SPORT_FIX(v); if (t !== v) el.setAttribute(a, t); } });
+    ATTRS.forEach(function(a){ var v = el.getAttribute && el.getAttribute(a); if (v) { var t = mi(SPORT_FIX(v), el); if (t !== v) el.setAttribute(a, t); } });
     if (el.classList && el.classList.contains("intro-ill") && el.textContent.trim() === "DG") el.innerHTML = SPORT_EMBLEM[SPORT_KEY];
   }
   function walk(root){
@@ -541,9 +544,8 @@ var SG_CAL_T = {
 };
 function SG_CAL_EV(g){
   var iso = /^\d{4}-\d{2}-\d{2}$/.test(g.jour) ? g.jour : JOURS[g.jour]; if (!iso) return null;
-  var hm = String(g.heure || "09:00").slice(0, 5), guess = new Date(iso + "T" + hm + ":00Z");
-  var off = new Date(guess.toLocaleString("en-US", {timeZone:"Europe/Brussels"})) - new Date(guess.toLocaleString("en-US", {timeZone:"UTC"}));
-  var start = new Date(guess.getTime() - off), end = new Date(start.getTime() + (+g.duree || 2) * 3600e3);
+  var hm = String(g.heure || "09:00").slice(0, 5);
+  var start = g.at ? new Date(g.at) : SG_INST(iso, hm, SG_TZ(g.lieu)), end = new Date(start.getTime() + (+g.duree || 2) * 3600e3);
   var L = typeof SG_LIEU === "function" ? SG_LIEU(g) : LIEUX[g.lieu] || {}, virt = typeof isVirt === "function" && isVirt(g);
   var where = virt ? (g.virtuel && g.virtuel.app) || "" : [L.rdv, L.adr].filter(Boolean).join(", ");
   var url = location.origin + location.pathname + "#groupe-" + g.id;

@@ -1,7 +1,7 @@
 // Lien d'invitation à un groupe précis (16/12/2026), en mode test (vrais comptes, faux Supabase) :
 //   SG_LIVE_URL=http://localhost:8787/sb python3 sports/build.py (copie du site), base remise à zéro, node server.js <site> 8787,
 //   puis node e2e-lien-groupe.js   (SHOTS=<dossier> : captures sur téléphone)
-const { chromium, devices } = require("playwright");
+const { chromium, devices, next } = require("./aide.js");
 const { Pool } = require("pg");
 const db = new Pool({ host: "/tmp/pgsg", port: 5499, user: "postgres", database: "postgres" });
 const BASE = "http://localhost:8787/", SHOTS = process.env.SHOTS || "";
@@ -14,8 +14,8 @@ const watch = (p, who) => {
 };
 const SHARE_STUB = () => { window.__shared = []; navigator.share = d => { window.__shared.push(d); return Promise.resolve(); }; navigator.canShare = () => true; };
 async function fill(p, prenom, email) {
-  await p.fill("#a-first", prenom); await p.fill("#a-last", "Test"); await p.fill("#a-email", email); await p.fill("#a-pwd", "motdepasse123"); await p.check("#a-age"); await p.check("#a-terms");
-  for (let i = 0; i < 3; i++) { await p.click("#sglegal [data-next]"); await sleep(400); }
+  await p.fill("#a-first", prenom); await p.fill("#a-last", "Test"); await p.fill("#a-email", email); await p.fill("#a-pwd", "motdepasse123");
+  for (let i = 0; i < 3; i++) { await next(p); await sleep(400); }
 }
 async function member(browser, prenom, email) {
   const ctx = await browser.newContext({ ...devices["Pixel 7"], serviceWorkers: "block" }); await ctx.addInitScript(SHARE_STUB);
@@ -62,7 +62,7 @@ const iso = d => new Date(Date.now() + d * 864e5).toLocaleDateString("sv-SE", { 
   if (SHOTS) await b.screenshot({ path: SHOTS + "/lien-groupe-2-apercu.png" });
   await b.click("#main .sg-gl-gate [data-gl-want]"); await sleep(400);
   ok(!!(await b.$("#sglegal #a-email")) && !(await b.$("#sglegal #a-first")), "« Je viens ! » : inscription courte (e-mail et mot de passe)");
-  await b.fill("#a-email", "bruno.lien@test.be"); await b.fill("#a-pwd", "motdepasse123"); await b.check("#a-age"); await b.check("#a-terms");
+  await b.fill("#a-email", "bruno.lien@test.be"); await b.fill("#a-pwd", "motdepasse123"); await b.check("#a-age");
   await b.click("#sglegal [data-q-go]"); await sleep(3000);
   ok(await b.evaluate(() => joined.size === 0) && !!(await b.$("#sglegal #g-first")), "connecté : prénom demandé avant l'ajout au groupe");
   await b.fill("#g-first", "Bruno"); await b.fill("#g-last", "Test"); await b.click("#sglegal [data-g-done]"); await sleep(4000);

@@ -1,4 +1,4 @@
-const { chromium } = require("playwright");
+const { chromium, next, town, rdv } = require("./aide.js");
 const { Pool } = require("pg");
 const db = new Pool({ host: "/tmp/pgsg", port: 5499, user: "postgres", database: "postgres" });
 const BASE = "http://localhost:8787/";
@@ -20,11 +20,11 @@ async function text(p) { return p.evaluate(() => document.querySelector("#main")
 async function signup(p, prenom, nom, email) {
   await p.evaluate(() => SG_SIGNUP(1)); await sleep(200);
   await p.fill("#a-first", prenom); await p.fill("#a-last", nom); await p.fill("#a-email", email); await p.fill("#a-pwd", "motdepasse123");
-  await p.check("#a-age"); await p.check("#a-terms");
-  await p.click("#sglegal [data-next]"); await sleep(200);
-  await p.selectOption("#a-region", "tournai");
-  await p.click("#sglegal [data-next]"); await sleep(200);
-  await p.click("#sglegal [data-next]"); await sleep(2500);
+
+  await next(p); await sleep(200);
+  await town(p, "a-region", "tournai");
+  await next(p); await sleep(200);
+  await next(p); await sleep(2500);
   await sleep(800); global.INTRO = await p.evaluate(() => !document.getElementById("intro").hidden); await p.evaluate(() => { document.getElementById("intro").hidden = true; });
 }
 (async () => {
@@ -51,7 +51,7 @@ async function signup(p, prenom, nom, email) {
   await a.evaluate(() => { const d = document.querySelector(".lv-more"); if (d) d.open = true; }); await a.fill("#ride-name", "Boucle test du dimanche");
   await a.click("#f button[type=submit]"); await sleep(400);
   ok(await a.evaluate(() => location.hash === "#publier"), "publication bloquée sans point de rendez-vous");
-  await a.fill("#lv-rdv", "Parking de l'église de Rumes"); await a.evaluate(() => { SG_PINS.ride = {lat:50.553712, lng:3.304455}; });
+  await rdv(a, "Parking de l'église de Rumes"); await a.evaluate(() => { SG_PINS.ride = {lat:50.553712, lng:3.304455}; });
   await a.click("#f button[type=submit]"); await sleep(2500);
   r = await db.query("select id, nom, rdv, leader from rides");
   ok(r.rows.length === 1 && r.rows[0].rdv.includes("Rumes"), "sortie en base avec le point de RDV");

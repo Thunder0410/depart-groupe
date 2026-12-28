@@ -71,7 +71,7 @@ var SG_GL = {token:"", info:null, busy:false}, SG_GL_GATE = null;
     var i = SG_GL.info; if (!i || !anon()) return "";
     var st = i.state !== "open" ? '<p class="sg-gl-st">' + esc(SG_GL_TX("st")[i.state] || "") + "</p>" : "";
     return '<section class="sg-gl-gate" aria-label="' + esc(i.by ? SG_GL_TX("inv")(i.by) : SG_GL_TX("invAnon")) + '"><p class="sg-gl-by">👋 ' + esc(i.by ? SG_GL_TX("inv")(i.by) : SG_GL_TX("invAnon")) + "</p>" +
-      '<p class="sg-gl-what"><b>' + esc(spName(i.sport)) + (i.nom ? " « " + esc(i.nom) + " »" : "") + "</b><br>" + esc(fmtWhen(i.jour, i.heure)) + " · " + esc(town(i.lieu)) + " · " + esc(SG_GL_TX("places")(i.n, i.max)) + "</p>" + st +
+      '<p class="sg-gl-what"><b>' + esc(spName(i.sport)) + (i.nom ? " « " + esc(i.nom) + " »" : "") + "</b><br>" + esc(fmtWhen(i.jour, i.heure)) + " · " + esc(town(i.lieu)) + " · " + esc(SG_GL_TX("places")(i.n, i.max)) + "</p>" + SG_LOCAL(i) + st +
       (i.state === "open" ? '<p class="sg-gl-next">' + esc(SG_GL_TX("gateNext")) + '</p><div class="row sgv-acts"><button type="button" class="btn btn-main" data-gl-want>' + esc(SG_GL_TX("want")) + '</button><button type="button" class="btn btn-ghost" data-gl-login>' + esc(SG_GL_TX("login")) + "</button></div>" : "") +
       '<details class="sg-gl-about"><summary>' + esc(SG_GL_TX("aboutT")) + "</summary><ul>" + SG_GL_TX("about").map(function(x){ return "<li>" + esc(x) + "</li>"; }).join("") + "</ul></details></section>";
   };
@@ -92,6 +92,8 @@ var SG_GL = {token:"", info:null, busy:false}, SG_GL_GATE = null;
   if (SG_GL.token) sb.rpc("sg_ride_link_info", {p_token:SG_GL.token}).then(function(res){
     var i = res && !res.error ? res.data : null;
     if (!i) { if (res && !res.error) { forget(); setTimeout(function(){ toast(SG_GL_TX("st").invalid); }, 1500); } return;   /* après le « Content de te revoir » */ }
+    /* l'heure de la base est celle du lieu : on montre celle de l'appareil, et l'heure sur place si elle diffère */
+    if (i.tz && /^\d{4}-/.test(String(i.jour))) { i.jourL = i.jour; i.heureL = String(i.heure).slice(0, 5); var w = SG_WALL(SG_INST(i.jour, i.heureL, i.tz), SG_MYTZ); i.jour = w.jour; i.heure = w.heure; }
     SG_GL.info = i;
     /* qui invite compte aussi comme parrain si la personne s'inscrit (même règle que le lien ?ref=, 30 jours) */
     try { if (i.ref && /^[a-z0-9]{6,12}$/i.test(i.ref) && !localStorage.getItem("sg-ref")) localStorage.setItem("sg-ref", JSON.stringify({c:i.ref, t:Date.now()})); } catch(e) {}
@@ -153,7 +155,7 @@ var SG_GL = {token:"", info:null, busy:false}, SG_GL_GATE = null;
     sb.rpc("sg_ride_link", {p_ride:id}).then(function(res){
       b.disabled = false; if (res.error || !res.data) { toast(res.error ? SG_LV.errText(res.error) : SG_GL_TX("st").invalid); return; }
       var url = location.origin + location.pathname.replace(/index\.html$/, "") + "?groupe=" + res.data;
-      var text = SG_GL_TX("share")(spName(g.sport || SPORT_KEY), gname(g), (typeof jour === "function" ? jour(g.jour) : g.jour) + " " + g.heure, town(g.lieu));
+      var text = SG_GL_TX("share")(spName(g.sport || SPORT_KEY), gname(g), (typeof jour === "function" ? jour(g.jourL || g.jour) : g.jour) + " " + (g.heureL || g.heure), town(g.lieu));   /* message : l'heure du lieu, la même pour tout le monde */
       var show = function(){ var c = b.closest(".sg-gl-card"), m = c && c.querySelector(".sg-inv-manual"); if (!m) return; var i = m.querySelector("input"); i.value = url; m.hidden = false; i.focus(); i.select(); };
       var copy = function(){ if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text + " " + url).then(function(){ toast(SG_GL_TX("copied")); }, show); else show(); };
       var data = {title:"SportsGroup", text:text, url:url};

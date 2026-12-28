@@ -1,6 +1,6 @@
 // Mode « test » (sports/flags.js) : les fonctions éteintes ne laissent aucune trace, la section « Bientôt » est là,
 // l'admin rallume une fonction pour tout le monde. Site construit avec SG_MODE=test (valeur par défaut).
-const { chromium, devices } = require("playwright");
+const { chromium, devices, next, town } = require("./aide.js");
 const { Pool } = require("pg");
 const BASE = "http://localhost:8787/";
 const db = new Pool({ host: "/tmp/pgsg", port: 5499, user: "postgres", database: "postgres" });
@@ -11,8 +11,8 @@ async function signup(p, first, email) {
   await p.goto(BASE); await sleep(1500); await p.evaluate(() => { const i = document.getElementById("intro"); if (i) i.hidden = true; });
   await p.evaluate(() => SG_SIGNUP(1)); await sleep(200);
   await p.fill("#a-first", first); await p.fill("#a-last", "Test"); await p.fill("#a-email", email); await p.fill("#a-pwd", "motdepasse123");
-  await p.check("#a-age"); await p.check("#a-terms");
-  for (let i = 0; i < 3; i++) { await p.click("#sglegal [data-next]"); await sleep(400); }
+
+  for (let i = 0; i < 3; i++) { await next(p); await sleep(400); }
   await sleep(2500); await p.evaluate(() => { const i = document.getElementById("intro"); if (i) i.hidden = true; });
 }
 const traces = p => p.evaluate(sels => sels.filter(s => [...document.querySelectorAll(s)].some(e => e.checkVisibility())), HIDDEN);
@@ -67,7 +67,7 @@ const traces = p => p.evaluate(sels => sels.filter(s => [...document.querySelect
     await c.query("set session_replication_role = origin"); c.release(); }
   await p2.reload(); await sleep(2500); await p2.evaluate(() => { const i = document.getElementById("intro"); if (i) i.hidden = true; location.hash = "accueil"; }); await sleep(800);
   ok(await p2.evaluate(() => !!document.querySelector("#sg-hq #hq-day") && !document.querySelector(".sg-hq-res")), "accueil : une seule question (jour, heure, lieu, allure), pas encore de liste");
-  await p2.selectOption("#hq-day", day); await p2.fill("#hq-time", "09:00"); await p2.selectOption("#hq-from", "tournai");
+  await p2.selectOption("#hq-day", day); await p2.fill("#hq-time", "09:00"); await town(p2, "hq-from", "tournai");
   await p2.click("#sg-hq button[type=submit]"); await sleep(900);
   ok(await p2.evaluate(() => { const r = document.querySelector(".sg-hq-res"); return !!r && /Boucle du test/.test(r.textContent) && !r.querySelector(".sg-hq-lead"); }), "accueil : le groupe de Martin est proposé, sans « Lance ton groupe »");
   await sleep(9000);

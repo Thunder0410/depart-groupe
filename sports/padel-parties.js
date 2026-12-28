@@ -14,7 +14,8 @@
    sg_padel_fix_slot (supabase/schema.sql). Injecté par sports/build.py après sports/padel-clubs.js. */
 var PP_SLOTS = ["09:00", "10:30", "12:00", "13:30", "15:00", "16:30", "18:00", "19:30", "21:00"];
 var PP_T = {
-  fr:{slots:"Quel(s) créneau(x) ?", slotsCreate:"Créneau(x) possible(s)", slotsHint:"Une partie dure 1 h 30. Coche tous les créneaux qui te vont.",
+  fr:{ailleurs:"Jouer hors de Belgique ou dans un autre club", belge:"Choisir parmi les clubs belges", places:function(n, m){ return m + " places au total"; },
+      slots:"Quel(s) créneau(x) ?", slotsCreate:"Créneau(x) possible(s)", slotsHint:"Une partie dure 1 h 30. Coche tous les créneaux qui te vont.",
       slotsCreateHint:"Un seul créneau si le terrain est déjà réservé. Plusieurs si tu es flexible : tu fixeras l'heure quand la partie est complète.",
       clubs:"Club(s) souhaité(s)", club:"Club", clubsHint:"Coche un ou plusieurs clubs : on te montre les parties de ces clubs, puis celles des clubs proches.",
       clubHint:"L'adresse du club est reprise automatiquement.", search:"Rechercher un club ou une commune", recent:"Tes derniers clubs", all:"Tous les clubs",
@@ -32,7 +33,8 @@ var PP_T = {
       crFixed:"Créneau fixé. Les joueurs voient la nouvelle heure.", crOthers:function(l){ return "ou " + l; },
       create:"＋ Créer ma partie directement", createSub:"Tu as déjà des partenaires ou un terrain ? Publie ta partie sans passer par la recherche.",
       level:"Niveau"},
-  nl:{slots:"Welk(e) tijdslot(en)?", slotsCreate:"Mogelijke tijdslot(en)", slotsHint:"Een match duurt 1 u 30. Vink alle tijdsloten aan die passen.",
+  nl:{ailleurs:"Buiten België of in een andere club spelen", belge:"Kiezen uit de Belgische clubs", places:function(n, m){ return m + " plaatsen in totaal"; },
+      slots:"Welk(e) tijdslot(en)?", slotsCreate:"Mogelijke tijdslot(en)", slotsHint:"Een match duurt 1 u 30. Vink alle tijdsloten aan die passen.",
       slotsCreateHint:"Eén tijdslot als het terrein al gereserveerd is. Meerdere als je flexibel bent: je legt het uur vast zodra de match volzet is.",
       clubs:"Gewenste club(s)", club:"Club", clubsHint:"Vink één of meer clubs aan: we tonen de matchen van die clubs, daarna die van clubs in de buurt.",
       clubHint:"Het adres van de club wordt automatisch ingevuld.", search:"Zoek een club of gemeente", recent:"Je laatste clubs", all:"Alle clubs",
@@ -50,7 +52,8 @@ var PP_T = {
       crFixed:"Tijdslot vastgelegd. De spelers zien het nieuwe uur.", crOthers:function(l){ return "of " + l; },
       create:"＋ Mijn match meteen aanmaken", createSub:"Heb je al partners of een terrein? Plaats je match zonder eerst te zoeken.",
       level:"Niveau"},
-  en:{slots:"Which time slot(s)?", slotsCreate:"Possible time slot(s)", slotsHint:"A match lasts 1 h 30. Tick every slot that suits you.",
+  en:{ailleurs:"Play outside Belgium or at another club", belge:"Choose from the Belgian clubs", places:function(n, m){ return m + " places in total"; },
+      slots:"Which time slot(s)?", slotsCreate:"Possible time slot(s)", slotsHint:"A match lasts 1 h 30. Tick every slot that suits you.",
       slotsCreateHint:"One slot if the court is already booked. Several if you're flexible: you'll set the time once the match is full.",
       clubs:"Preferred club(s)", club:"Club", clubsHint:"Tick one or more clubs: we show matches at those clubs first, then at nearby clubs.",
       clubHint:"The club's address is filled in automatically.", search:"Search for a club or town", recent:"Your recent clubs", all:"All clubs",
@@ -68,7 +71,8 @@ var PP_T = {
       crFixed:"Slot set. Players see the new time.", crOthers:function(l){ return "or " + l; },
       create:"＋ Create my match directly", createSub:"Already have partners or a court? Post your match without searching first.",
       level:"Level"},
-  de:{slots:"Welche(s) Zeitfenster?", slotsCreate:"Mögliche(s) Zeitfenster", slotsHint:"Ein Spiel dauert 1 Std. 30. Kreuze alle passenden Zeitfenster an.",
+  de:{ailleurs:"Außerhalb Belgiens oder in einem anderen Club spielen", belge:"Aus den belgischen Clubs wählen", places:function(n, m){ return m + " Plätze insgesamt"; },
+      slots:"Welche(s) Zeitfenster?", slotsCreate:"Mögliche(s) Zeitfenster", slotsHint:"Ein Spiel dauert 1 Std. 30. Kreuze alle passenden Zeitfenster an.",
       slotsCreateHint:"Ein Zeitfenster, wenn der Platz schon gebucht ist. Mehrere, wenn du flexibel bist: Du legst die Uhrzeit fest, sobald das Spiel voll ist.",
       clubs:"Gewünschte(r) Club(s)", club:"Club", clubsHint:"Kreuze einen oder mehrere Clubs an: Wir zeigen zuerst die Spiele dort, dann die in Clubs in der Nähe.",
       clubHint:"Die Adresse des Clubs wird automatisch übernommen.", search:"Club oder Gemeinde suchen", recent:"Deine letzten Clubs", all:"Alle Clubs",
@@ -132,10 +136,20 @@ function PP_RECENT(){
 /* Le club choisi par défaut : le dernier utilisé, sinon le plus proche de la région du membre */
 function PP_DEFAULT_CLUB(){ var r = PP_RECENT(); if (r.length) return r[0]; var h = PP_HOME(), best = null, bk = 1e9;
   PADEL_CLUBS.forEach(function(c){ var d = PP_KM(h, c); if (d < bk) { bk = d; best = c.id; } }); return best; }
+/* Hors de Belgique (28/12/2026) : la liste des clubs est belge. Loin d'elle (60 km), ou au choix, on cherche et on crée par adresse et par rayon. */
+function PP_TOWN_MODE(){
+  if (demande.ppTown == null) { var L = LIEUX[demande.lieu] || PP_HOME(); return !PADEL_CLUBS.some(function(c){ return PP_KM(L, c) < 60; }); }
+  return !!demande.ppTown;
+}
+function PP_SWITCH(){ return '<button type="button" class="lnk pp-switch" data-pp-town>' + esc(PPT(PP_TOWN_MODE() ? "belge" : "ailleurs")) + "</button>"; }
+document.addEventListener("click", function(e){ var b = e.target.closest && e.target.closest("[data-pp-town]"); if (!b) return; e.preventDefault();
+  demande.ppTown = !PP_TOWN_MODE(); demande.clubs = []; demande.place = null; if (typeof SG_PINS !== "undefined") SG_PINS.ride = null;
+  var S = typeof SG_LV !== "undefined" && SG_LV.S; if (S && S.form) { S.form.rdv = ""; S.form.adr = ""; } rerender(); });
 function PP_DEFAULTS(){
   if (!demande.slots || !demande.slots.length) { var m = PP_MIN(demande.heure || "10:30"), best = PP_SLOTS[0];
     PP_SLOTS.forEach(function(h){ if (Math.abs(PP_MIN(h) - m) < Math.abs(PP_MIN(best) - m)) best = h; }); demande.slots = [best]; }
-  if (!demande.clubs || !demande.clubs.length) { var c = PP_DEFAULT_CLUB(); demande.clubs = c ? [c] : []; }
+  if (PP_TOWN_MODE()) demande.clubs = [];
+  else if (!demande.clubs || !demande.clubs.length) { var c = PP_DEFAULT_CLUB(); demande.clubs = c ? [c] : []; }
   demande.slots = PP_SLOTS.filter(function(h){ return demande.slots.indexOf(h) >= 0; });
   demande.clubs = demande.clubs.filter(function(id){ return !!PADEL_CLUB[id]; });
 }
@@ -210,7 +224,7 @@ document.addEventListener("click", function(e){ if (PP.open && !PP.open.contains
 function PP_CHECK(root){
   var bad = null;
   if (!demande.slots.length) { bad = root.querySelector('[data-pp-dd="slot"]'); if (bad) { var e1 = bad.querySelector(".pp-err"); e1.textContent = PPT("needSlot"); e1.hidden = false; } }
-  if (!demande.clubs.length) { var c = root.querySelector('[data-pp-dd="club"]'); if (c) { var e2 = c.querySelector(".pp-err"); e2.textContent = PPT("needClub"); e2.hidden = false; bad = bad || c; } }
+  if (!demande.clubs.length && !PP_TOWN_MODE()) { var c = root.querySelector('[data-pp-dd="club"]'); if (c) { var e2 = c.querySelector(".pp-err"); e2.textContent = PPT("needClub"); e2.hidden = false; bad = bad || c; } }
   if (bad) { var b = bad.querySelector(".pp-btn"); if (b) b.focus(); }
   return !bad;
 }
@@ -224,8 +238,9 @@ SG_HQ_FORM = function(){
   /* l'horloge devient un champ caché (lu par l'accueil) + le menu des créneaux ; la ville devient le menu des clubs */
   h = h.replace(/<label for="hq-time">[\s\S]*?<\/label>/, '<input type="hidden" id="hq-time" value="' + esc(demande.heure) + '">');
   h = h.replace('<div class="two"><label for="hq-day">', '<div class="stack pp-hq" style="gap:12px"><label for="hq-day">');
-  h = h.replace(/<label for="hq-from">[\s\S]*?<\/select><\/label>/, '<input type="hidden" id="hq-from" value="' + esc(demande.lieu) + '">' +
-    PP_DD("club", {label:PPT("clubs"), hint:PPT("clubsHint"), ctx:"hq"}));
+  if (PP_TOWN_MODE()) h = h.replace("<!--/lieu-->", PP_SWITCH());
+  else h = h.replace(/<div class="two sg-place-row">[\s\S]*?<!--\/lieu-->/, '<input type="hidden" id="hq-from" value="' + esc(demande.lieu) + '">' +
+    PP_DD("club", {label:PPT("clubs"), hint:PPT("clubsHint"), ctx:"hq"}) + PP_SWITCH());
   return h.replace('<input type="hidden" id="hq-time"', PP_DD("slot", {label:PPT("slots"), hint:PPT("slotsHint"), ctx:"hq"}) + '<input type="hidden" id="hq-time"');
 };
 var _ppHqView = SG_HQ_VIEW;
@@ -242,7 +257,7 @@ SG_HQ_VIEW = function(){
 };
 function PP_HQ_WIRE(){
   var f = document.getElementById("sg-hq"); if (!f || f.dataset.pp) return; f.dataset.pp = "1";
-  var sync = function(){ PP_APPLY(); var t = document.getElementById("hq-time"), fr = document.getElementById("hq-from"); if (t) t.value = demande.heure; if (fr) fr.value = demande.lieu; };
+  var sync = function(){ PP_APPLY(); var t = document.getElementById("hq-time"), fr = document.getElementById("hq-from"); if (t) t.value = demande.heure; if (fr && !PP_TOWN_MODE()) fr.value = demande.lieu; };
   PP_WIRE(f, sync); sync();
   f.addEventListener("submit", function(e){ if (!PP_CHECK(f)) { e.preventDefault(); e.stopImmediatePropagation(); } else sync(); }, true);
 }
@@ -282,21 +297,24 @@ function PP_FORM(h){
     he.type = "hidden"; he.value = demande.heure; hl.after(he); hl.remove(); }
   /* Lieu de départ → menu des clubs (plusieurs pour chercher, un seul pour créer : la partie a lieu dans un club) */
   var lb = q("#lieu-box");
-  if (lb) { var cb = document.createElement("div");
+  if (lb && PP_TOWN_MODE()) { var sw = document.createElement("div"); sw.innerHTML = PP_SWITCH(); lb.appendChild(sw.firstChild); }
+  else if (lb) { var cb = document.createElement("div");
     if (lead && demande.clubs.length > 1) demande.clubs = demande.clubs.slice(0, 1);
     cb.innerHTML = PP_DD("club", {label:PPT(lead ? "club" : "clubs"), hint:PPT(lead ? "clubHint" : "clubsHint"), multi:!lead});
-    cb.firstChild.classList.add("pp-clubdd"); lb.after(cb.firstChild); hide(lb); }
+    cb.firstChild.classList.add("pp-clubdd"); lb.after(cb.firstChild); q(".pp-clubdd").insertAdjacentHTML("beforeend", PP_SWITCH()); hide(lb); hide(q(".lv-rdv")); hide(q('[data-pin-box="ride"]')); }
   /* Retirés au padel : durée (toujours 1 h 30), taille max (toujours 4), type de partie, point de RDV précis et carte */
   hide(q("#duree") && q("#duree").closest("label")); hide(q("#max") && q("#max").closest("label"));
   var vf = q('input[name="velo"]'); hide(vf && vf.closest("fieldset"));
-  hide(q(".lv-rdv")); hide(q('[data-pin-box="ride"]'));
   var du = q("#duree"); if (du) du.value = "1.5";
   /* Amis déjà partants (créer une partie) */
-  if (lead) { var cl = q(".pp-clubdd"), fb = document.createElement("div"); fb.className = "pp-fr-wrap"; fb.innerHTML = PP_FRIENDS_BOX(); var al = q("#allure"); (al && al.closest("label") || cl).after(fb); }
+  if (lead) { var cl = q(".pp-clubdd"), fb = document.createElement("div"); fb.className = "pp-fr-wrap"; fb.innerHTML = PP_FRIENDS_BOX(); var al = q("#allure"), mi = q(".lv-more-in");
+    /* 5 champs visibles : les places restent en vue, les amis déjà partants sont sous « Plus d'options » */
+    if (mi) { mi.insertBefore(fb, mi.firstChild); var pl = document.createElement("p"); pl.className = "pp-places num"; al.closest("label").after(pl); } else (al && al.closest("label") || cl).after(fb); }
+  var places = function(){ var x = q(".pp-places"); if (x) x.textContent = "👥 " + PPT("places")(0, PP_MAX()) + " · " + PPT("lookFor")(PP_MAX() - 1 - (demande.ppFriends || []).length); };
   var sync = function(kind){
-    PP_APPLY();
+    PP_APPLY(); places();
     if (he) he.value = demande.heure;
-    var li = q("#lieu"); if (li) li.value = demande.lieu;
+    var li = q("#lieu"); if (li && !PP_TOWN_MODE()) li.value = demande.lieu;
     var mx = q("#max"); if (mx) { mx.min = "2"; mx.value = String(PP_MAX()); }
     var c = PADEL_CLUB[demande.clubs[0]];
     if (lead && c) {
@@ -308,6 +326,7 @@ function PP_FORM(h){
     }
     f.dispatchEvent(new Event("input", {bubbles:true}));
   };
+  if (!PADEL_BE()) { var sc = document.createElement("p"); sc.className = "hint pp-scale"; sc.textContent = PADEL_WORLD[LANG] || PADEL_WORLD.fr; var a1 = q("#allure"); if (a1) a1.closest("label").after(sc); }
   PP_WIRE(f, sync);
   f.addEventListener("change", function(e){
     var t = e.target; if (!t) return;
@@ -316,7 +335,7 @@ function PP_FORM(h){
       var ids = []; f.querySelectorAll("[data-pp-friend]").forEach(function(x){ if (x.checked) ids.push(x.dataset.ppFriend); });
       var max = PP_MAX() - 2, er = q(".pp-fr-err");
       if (ids.length > max) { t.checked = false; ids = ids.filter(function(x){ return x !== t.dataset.ppFriend; }); er.textContent = PPT("friendsMax")(max); er.hidden = false; } else er.hidden = true;
-      demande.ppFriends = ids; var lk = q(".pp-look"); if (lk) lk.textContent = PPT("lookFor")(PP_MAX() - 1 - ids.length);
+      demande.ppFriends = ids; var lk = q(".pp-look"); if (lk) lk.textContent = PPT("lookFor")(PP_MAX() - 1 - ids.length); places();
     }
   });
   /* Avant les autres contrôles (point de RDV de live.js, point exact de carte-rdv.js) */
@@ -364,13 +383,13 @@ compat = function(g, d, o){
   clubs.forEach(function(c){ var k = PP_KM(pos, c); if (k < nk) { nk = k; near = c; } });
   var gc = PP_CLUB_OF(g), same = !!(gc && d.clubs.indexOf(gc.id) >= 0) || (near && nk < .3);
   var wide = (o && o.wide) || 0;
-  if (near && !same && nk > (wide === 2 ? Infinity : wide ? 80 : 15)) return null;
+  if (near && !same && nk > (wide === 2 ? 200 : wide ? 80 : 15)) return null;
   var g2 = Object.create(g); g2.heure = bestG;
   var d2 = Object.assign({}, d, {heure:bestD, anyDur:true, velo:g.velo, lieu:near ? near.town : d.lieu});
   if (!LIEUX[d2.lieu]) d2.lieu = d.lieu;
   var r = _ppCompat.call(this, g2, d2, o);
   if (!r || r.hidden || r.profHidden || !r.why) return r;
-  r.g = g;
+  r.g = g; if (!near) return r;   /* recherche par ville : la distance à la ville suffit */
   var km0 = Math.round(distKm(g.lieu, d2.lieu)), sp = T("samePlace")(lieu(g.lieu)), fp = T("farPlace")(km0), at = -1;
   r.why = r.why.filter(function(w, i){ var hit = w.t === sp || w.t === fp; if (hit && at < 0) at = i; return !hit; });
   var item = same ? {ok:true, t:PPT("atClub")((gc || near).name)} : gc ? {ok:false, tol:nk <= 15, t:PPT("otherClub")(gc.name, Math.round(nk))} : {ok:nk < 5, tol:nk >= 5 && nk <= 15, t:PPT("nearClub")(lieu(g.lieu))};
@@ -399,7 +418,7 @@ function PP_GROUP(id){
   var head = h1.closest("section") || h1.parentNode; head.after(box);
   box.querySelectorAll("[data-pp-fix]").forEach(function(b){ b.addEventListener("click", function(){
     b.disabled = true;
-    SG_LV.sb.rpc("sg_padel_fix_slot", {p_ride:g.id, p_heure:b.dataset.ppFix}).then(function(r){ b.disabled = false;
+    SG_LV.sb.rpc("sg_padel_fix_slot", {p_ride:g.id, p_heure:PP_SHIFT(g, b.dataset.ppFix, true)}).then(function(r){ b.disabled = false;
       if (r.error) { toast(r.error.message || String(r.error)); return; } PP.cr[g.id] = []; toast(PPT("crFixed")); SG_LV.reload(); }); }); });
 }
 function PP_ADDED(id){
@@ -431,7 +450,10 @@ function PP_FETCH(){
     if (any && typeof rerender === "function") rerender();
   });
 }
-function PP_PREP(){ GROUPES.forEach(function(g){ if (PP.cr[g.id] && PP.cr[g.id].length) g.creneaux = PP.cr[g.id]; else if (PP.cr[g.id]) g.creneaux = null; }); }
+/* Les créneaux enregistrés sont à l'heure du club ; on les montre à l'heure de l'appareil, comme g.heure (sports/monde.js) */
+function PP_SHIFT(g, h, back){ if (!g.heureL || g.heureL === g.heure) return h; var d = PP_MIN(g.heure) - PP_MIN(g.heureL), m = ((PP_MIN(h) + (back ? -d : d)) % 1440 + 1440) % 1440;
+  return String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0"); }
+function PP_PREP(){ GROUPES.forEach(function(g){ if (PP.cr[g.id] && PP.cr[g.id].length) g.creneaux = PP.cr[g.id].map(function(h){ return PP_SHIFT(g, h); }); else if (PP.cr[g.id]) g.creneaux = null; }); }
 
 /* Carte d'une partie : le club au lieu de la ville, les autres créneaux encore possibles, plus de type de partie */
 var _ppTile = rideTile;

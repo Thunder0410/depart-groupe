@@ -1,6 +1,6 @@
 // Langue des e-mails de sécurité : les modèles Supabase (supabase/emails/) lisent user_metadata.lang.
 // Le site l'envoie à l'inscription, puis la garde égale à la langue choisie (bouton de langue, profil, changement d'e-mail).
-const { chromium } = require("playwright");
+const { chromium, next } = require("./aide.js");
 const BASE = "http://localhost:8787/", EMAIL = "lien.taal@test.be", PWD = "motdepasse123";
 const errors = []; const sleep = ms => new Promise(r => setTimeout(r, ms));
 let step = 0; const ok = (c, m) => { step++; console.log((c ? "OK  " : "FAIL") + " " + step + ". " + m); if (!c) process.exitCode = 1; };
@@ -13,8 +13,8 @@ const serverLang = p => p.evaluate(async () => ((await SG_LV.sb.auth.getUser()).
   await p.addInitScript(() => { try { if (!sessionStorage.getItem("t")) { localStorage.setItem("dg-lang", "nl"); sessionStorage.setItem("t", "1"); } } catch(e) {} });
   await p.goto(BASE); await sleep(1800); await hideIntro(p);
   await p.evaluate(() => SG_SIGNUP(1)); await sleep(200);
-  await p.fill("#a-first", "Lien"); await p.fill("#a-email", EMAIL); await p.fill("#a-pwd", PWD); await p.check("#a-age"); await p.check("#a-terms");
-  for (let i = 0; i < 3; i++) { await p.click("#sglegal [data-next]"); await sleep(400); }
+  await p.fill("#a-first", "Lien"); await p.fill("#a-email", EMAIL); await p.fill("#a-pwd", PWD);
+  for (let i = 0; i < 3; i++) { await next(p); await sleep(400); }
   await sleep(2500); await hideIntro(p); await p.evaluate(() => { const l = document.getElementById("sglegal"); if (l) l.hidden = true; });
   ok(await serverLang(p) === "nl", "inscription en néerlandais : user_metadata.lang = nl (e-mail de confirmation en NL)");
 

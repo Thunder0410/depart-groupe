@@ -11,18 +11,18 @@ LANGS = ["fr", "nl", "en", "de"]
 LOCALES = {"fr": "fr_BE", "nl": "nl_BE", "en": "en_GB", "de": "de_BE"}
 
 TITLES = {
-    "fr": {"velo": "Sorties vélo en groupe en Belgique", "course": "Courir en groupe en Belgique",
-           "natation": "Nager en groupe en Belgique", "rando": "Randonnées en groupe en Belgique",
-           "muscu": "Partenaires de muscu en Belgique", "padel": "Trouver des joueurs de padel en Belgique"},
-    "nl": {"velo": "Groepsritten fietsen in België", "course": "Samen lopen in groep in België",
-           "natation": "Samen zwemmen in België", "rando": "Groepswandelingen in België",
-           "muscu": "Trainingspartners fitness in België", "padel": "Padelspelers vinden in België"},
-    "en": {"velo": "Group bike rides in Belgium", "course": "Group runs in Belgium",
-           "natation": "Group swims in Belgium", "rando": "Group hikes in Belgium",
-           "muscu": "Gym training partners in Belgium", "padel": "Find padel players in Belgium"},
-    "de": {"velo": "Gruppenausfahrten mit dem Rad in Belgien", "course": "Gemeinsam laufen in Belgien",
-           "natation": "Gemeinsam schwimmen in Belgien", "rando": "Gruppenwanderungen in Belgien",
-           "muscu": "Trainingspartner fürs Fitnessstudio in Belgien", "padel": "Padelspieler finden in Belgien"},
+    "fr": {"velo": "Sorties vélo en groupe", "course": "Courir en groupe",
+           "natation": "Nager en groupe", "rando": "Randonnées en groupe",
+           "muscu": "Partenaires de muscu", "padel": "Trouver des joueurs de padel"},
+    "nl": {"velo": "Groepsritten fietsen", "course": "Samen lopen in groep",
+           "natation": "Samen zwemmen", "rando": "Groepswandelingen",
+           "muscu": "Trainingspartners fitness", "padel": "Padelspelers vinden"},
+    "en": {"velo": "Group bike rides", "course": "Group runs",
+           "natation": "Group swims", "rando": "Group hikes",
+           "muscu": "Gym training partners", "padel": "Find padel players"},
+    "de": {"velo": "Gruppenausfahrten mit dem Rad", "course": "Gemeinsam laufen",
+           "natation": "Gemeinsam schwimmen", "rando": "Gruppenwanderungen",
+           "muscu": "Trainingspartner fürs Fitnessstudio", "padel": "Padelspieler finden"},
 }
 ACTS = {
     "fr": {"velo": "rouler", "course": "courir", "natation": "nager", "rando": "randonner",
@@ -53,7 +53,7 @@ NAMES = {
 INTRO = {  # texte lisible sans JavaScript (robots qui n'exécutent pas les scripts)
     "fr": "SportsGroup réunit les sportifs qui veulent partir ensemble : chacun publie son intention de sortie "
           "(heure, lieu, durée, niveau) et le service regroupe les intentions proches pour former un groupe. "
-          "Pour la motivation, pas pour les rencontres. En Belgique, en français, néerlandais, anglais et allemand.",
+          "Pour la motivation, pas pour les rencontres. Partout où des membres publient une sortie, en français, néerlandais, anglais et allemand.",
 }
 
 
@@ -80,7 +80,7 @@ def esc(s):
 def head(sport, brand, tag, sports):
     """Balises ajoutées à l'en-tête d'une page publiée (mode « pages »)."""
     t, d, u = title(sport, "fr", brand, tag), desc(sport, "fr"), url(sport)
-    img = f"{SITE}/assets/og/v2/{sport}.jpg"  # dossier versionné : voir sports/make_og.js
+    img = f"{SITE}/assets/og/v3/{sport}.jpg"  # dossier versionné : voir sports/make_og.js
     h = [f'<meta name="description" content="{esc(d)}">',
          '<meta name="robots" content="index,follow,max-image-preview:large">',
          f'<link rel="canonical" href="{u}">']
@@ -101,7 +101,7 @@ def head(sport, brand, tag, sports):
           f'<meta name="twitter:description" content="{esc(d)}">',
           f'<meta name="twitter:image" content="{img}">']
     org = {"@type": "Organization", "@id": SITE + "/#org", "name": brand, "url": SITE + "/",
-           "logo": f"{SITE}/assets/icons/v2/velo-512.png", "areaServed": {"@type": "Country", "name": "Belgium"}}
+           "logo": f"{SITE}/assets/icons/v2/velo-512.png"}
     site = {"@type": "WebSite", "@id": SITE + "/#site", "name": brand, "url": SITE + "/",
             "inLanguage": LANGS, "publisher": {"@id": SITE + "/#org"}}
     page = {"@type": "WebPage", "@id": u + "#page", "url": u, "name": t, "description": d, "inLanguage": "fr",
