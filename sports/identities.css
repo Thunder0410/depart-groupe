@@ -509,6 +509,7 @@ html[data-sport="velo"]{--sport:var(--c-velo)}html[data-sport="course"]{--sport:
 @TL .card.ride,@TL .card.match,@TL .card.rdv{position:relative;overflow:hidden;border-radius:14px}
 @TL .card.ride::before,@TL .card.match::before,@TL .card.rdv::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:3px;border-radius:0 3px 3px 0;background:var(--brand)}
 @TL .time{background:var(--id);color:var(--id-ink);border-radius:10px}
+@TL .time b{font-size:18px;letter-spacing:-.03em}   /* « 10:00 » tient dans la tuile sur téléphone */
 @TL .time small{color:var(--accent)}
 @TL .chip{border-radius:6px;background:var(--surface-2);font-weight:600}
 @TL .chip.velo{background:color-mix(in srgb,var(--brand) 14%,transparent)}
