@@ -37,7 +37,7 @@ var SG_INVCANDS = null;
     taken:"Un compte existe déjà avec cette adresse. Connecte-toi.", weak:"Mot de passe trop faible : mélange lettres, chiffres et au moins 8 caractères.", rate:"Trop d'essais. Réessaie dans quelques minutes.",
     netErr:"Connexion au serveur impossible. Réessaie dans un instant.", saveErr:"Pas enregistré : ", full:"Ce groupe est complet.", gone:"Cette sortie n'est plus disponible.",
     leave:"Quitter cette sortie", left:"Tu as quitté la sortie.", cancelRide:"Annuler la sortie", cancelAsk:"Annuler la sortie pour tout le groupe ?", cancelled:"Sortie annulée. Les inscrits la voient disparaître.", yes:"Oui", no:"Non",
-    rdvLab:"Point de rendez-vous précis", rdvPh:"ex. parking de l'église", adrLab:"Adresse (facultatif)", adrPh:"rue, numéro, commune", rdvNeed:"Indique le point de rendez-vous.",
+    rdvLab:"Point de rendez-vous précis", rdvPh:"ex. parking de l'église", adrLab:"Adresse (facultatif)", adrPh:"rue, numéro, commune", rdvNeed:"Choisis le lieu de départ.",
     lbT:"Bonus chef de file", lbBonus:function(a,g,r,f){ return "Ici, il manque des groupes : " + a + " personne" + (a > 1 ? "s" : "") + " dispo pour " + g + " groupe" + (g > 1 ? "s" : "") + ". Si ta sortie part avec au moins " + r + " participants (dont " + f + " hors de tes favoris) et sans signalement, tu gagnes 1 semaine de Plus."; }, lbNo:function(a,g){ return "Ce créneau a déjà assez de groupes (" + a + " dispo pour " + g + ") : pas de bonus ici, mais ta sortie est la bienvenue."; }, lbJoin:function(a,g){ return "Peu de monde dispo sur ce créneau (" + a + " pour " + g + " groupes). Rejoindre un groupe existant donnera des sorties plus fournies."; }, lbSee:"Voir les sorties", lbWon:function(n){ return n + " semaine" + (n > 1 ? "s" : "") + " de Plus gagnée" + (n > 1 ? "s" : "") + " comme chef de file. Elles seront ajoutées quand Plus deviendra payant (pour l'instant, Plus est offert)."; },
     plusFree:"Offert à tous les membres pendant la phase de test. Aucun paiement.", emailChange:"Un lien de confirmation a été envoyé à ta nouvelle adresse.",
     pwdOk:"Mot de passe modifié.", newPwdT:"Choisis un nouveau mot de passe", resetSent:"Si un compte existe pour cette adresse, un lien vient d'être envoyé.", needEmail:"Indique d'abord ton e-mail.",
@@ -56,7 +56,7 @@ var SG_INVCANDS = null;
     taken:"Er bestaat al een account met dit adres. Log in.", weak:"Wachtwoord te zwak: minstens 8 tekens met letters en cijfers.", rate:"Te veel pogingen. Probeer het over enkele minuten opnieuw.",
     netErr:"Geen verbinding met de server. Probeer het zo meteen opnieuw.", saveErr:"Niet opgeslagen: ", full:"Deze groep is volzet.", gone:"Deze rit is niet meer beschikbaar.",
     leave:"Deze rit verlaten", left:"Je hebt de rit verlaten.", cancelRide:"Rit annuleren", cancelAsk:"De rit voor de hele groep annuleren?", cancelled:"Rit geannuleerd.", yes:"Ja", no:"Nee",
-    rdvLab:"Precieze afspraakplaats", rdvPh:"bv. parking aan de kerk", adrLab:"Adres (optioneel)", adrPh:"straat, nummer, gemeente", rdvNeed:"Vul de afspraakplaats in.",
+    rdvLab:"Precieze afspraakplaats", rdvPh:"bv. parking aan de kerk", adrLab:"Adres (optioneel)", adrPh:"straat, nummer, gemeente", rdvNeed:"Kies de vertrekplaats.",
     lbT:"Bonus voor de kopman", lbBonus:function(a,g,r,f){ return "Hier zijn groepen nodig: " + a + " beschikbaar voor " + g + " groep(en). Vertrekt je rit met minstens " + r + " deelnemers (waarvan " + f + " buiten je favorieten) en zonder melding, dan krijg je 1 week Plus."; }, lbNo:function(a,g){ return "Dit tijdslot heeft al genoeg groepen (" + a + " beschikbaar voor " + g + "): geen bonus hier, maar je rit is welkom."; }, lbJoin:function(a,g){ return "Weinig mensen beschikbaar in dit tijdslot (" + a + " voor " + g + " groepen). Sluit je liever aan bij een bestaande groep."; }, lbSee:"Ritten bekijken", lbWon:function(n){ return n + " week/weken Plus verdiend als kopman. Ze worden toegevoegd zodra Plus betalend wordt (nu is Plus gratis)."; },
     plusFree:"Gratis voor alle leden tijdens de testfase. Geen betaling.", emailChange:"Er is een bevestigingslink naar je nieuwe adres gestuurd.",
     pwdOk:"Wachtwoord gewijzigd.", newPwdT:"Kies een nieuw wachtwoord", resetSent:"Als er een account bestaat voor dit adres, is er een link gestuurd.", needEmail:"Vul eerst je e-mailadres in.",
@@ -72,7 +72,7 @@ var SG_INVCANDS = null;
     taken:"An account already exists with this email. Log in.", weak:"Password too weak: at least 8 characters with letters and numbers.", rate:"Too many attempts. Try again in a few minutes.",
     netErr:"Can't reach the server. Try again in a moment.", saveErr:"Not saved: ", full:"This group is full.", gone:"This ride is no longer available.",
     leave:"Leave this ride", left:"You left the ride.", cancelRide:"Cancel the ride", cancelAsk:"Cancel the ride for the whole group?", cancelled:"Ride cancelled.", yes:"Yes", no:"No",
-    rdvLab:"Exact meeting point", rdvPh:"e.g. church car park", adrLab:"Address (optional)", adrPh:"street, number, town", rdvNeed:"Enter the meeting point.",
+    rdvLab:"Exact meeting point", rdvPh:"e.g. church car park", adrLab:"Address (optional)", adrPh:"street, number, town", rdvNeed:"Choose the starting point.",
     lbT:"Ride leader bonus", lbBonus:function(a,g,r,f){ return "Groups are needed here: " + a + " available for " + g + " group(s). If your ride leaves with at least " + r + " riders (" + f + " outside your favourites) and no report, you earn 1 week of Plus."; }, lbNo:function(a,g){ return "This slot already has enough groups (" + a + " available for " + g + "): no bonus here, but your ride is welcome."; }, lbJoin:function(a,g){ return "Few people available in this slot (" + a + " for " + g + " groups). Joining an existing group will make fuller rides."; }, lbSee:"See rides", lbWon:function(n){ return n + " week(s) of Plus earned as ride leader. They will be added when Plus becomes paid (Plus is free for now)."; },
     plusFree:"Free for all members during the test phase. No payment.", emailChange:"A confirmation link has been sent to your new email.",
     pwdOk:"Password changed.", newPwdT:"Choose a new password", resetSent:"If an account exists for this email, a link has just been sent.", needEmail:"Enter your email first.",
@@ -88,7 +88,7 @@ var SG_INVCANDS = null;
     taken:"Mit dieser Adresse gibt es schon ein Konto. Melde dich an.", weak:"Passwort zu schwach: mindestens 8 Zeichen mit Buchstaben und Ziffern.", rate:"Zu viele Versuche. Versuche es in ein paar Minuten erneut.",
     netErr:"Keine Verbindung zum Server. Versuche es gleich noch einmal.", saveErr:"Nicht gespeichert: ", full:"Diese Gruppe ist voll.", gone:"Diese Ausfahrt ist nicht mehr verfügbar.",
     leave:"Ausfahrt verlassen", left:"Du hast die Ausfahrt verlassen.", cancelRide:"Ausfahrt absagen", cancelAsk:"Die Ausfahrt für die ganze Gruppe absagen?", cancelled:"Ausfahrt abgesagt.", yes:"Ja", no:"Nein",
-    rdvLab:"Genauer Treffpunkt", rdvPh:"z. B. Parkplatz an der Kirche", adrLab:"Adresse (optional)", adrPh:"Straße, Nummer, Ort", rdvNeed:"Gib den Treffpunkt an.",
+    rdvLab:"Genauer Treffpunkt", rdvPh:"z. B. Parkplatz an der Kirche", adrLab:"Adresse (optional)", adrPh:"Straße, Nummer, Ort", rdvNeed:"Wähle den Startort.",
     lbT:"Bonus für Gruppenleiter", lbBonus:function(a,g,r,f){ return "Hier fehlen Gruppen: " + a + " verfügbar für " + g + " Gruppe(n). Startet deine Ausfahrt mit mindestens " + r + " Teilnehmenden (davon " + f + " außerhalb deiner Favoriten) und ohne Meldung, bekommst du 1 Woche Plus."; }, lbNo:function(a,g){ return "Dieses Zeitfenster hat schon genug Gruppen (" + a + " verfügbar für " + g + "): hier kein Bonus, aber deine Ausfahrt ist willkommen."; }, lbJoin:function(a,g){ return "Wenig Leute in diesem Zeitfenster verfügbar (" + a + " für " + g + " Gruppen). Schließ dich lieber einer bestehenden Gruppe an."; }, lbSee:"Ausfahrten ansehen", lbWon:function(n){ return n + " Woche(n) Plus als Gruppenleiter verdient. Sie werden gutgeschrieben, sobald Plus kostenpflichtig wird (derzeit ist Plus gratis)."; },
     plusFree:"Während der Testphase für alle Mitglieder kostenlos. Keine Zahlung.", emailChange:"Ein Bestätigungslink wurde an deine neue Adresse geschickt.",
     pwdOk:"Passwort geändert.", newPwdT:"Wähle ein neues Passwort", resetSent:"Falls ein Konto mit dieser Adresse existiert, wurde gerade ein Link geschickt.", needEmail:"Gib zuerst deine E-Mail ein.",
@@ -131,16 +131,16 @@ var SG_INVCANDS = null;
   /* Les villes ajoutées sont aussi proposées pendant la frappe du lieu de départ */
   Object.keys(LIEUX).forEach(function(k){ if (!PBK[k]) { var p = {k:k, lieu:k}; PLACES.push(p); PBK[k] = p; } });
 
-  /* ---------- Dates : la semaine qui commence aujourd'hui (heure de Bruxelles) ---------- */
-  function isoToday(){ return new Intl.DateTimeFormat("en-CA", {timeZone:"Europe/Brussels", year:"numeric", month:"2-digit", day:"2-digit"}).format(new Date()); }
+  /* ---------- Dates : la semaine qui commence aujourd'hui, à l'heure de l'appareil du visiteur (sports/monde.js) ---------- */
+  function isoToday(){ return SG_TODAY(); }
   function addIso(iso, d){ var x = new Date(iso + "T12:00:00Z"); x.setUTCDate(x.getUTCDate() + d); return x.toISOString().slice(0, 10); }
-  /* Prochaine date d'un RDV habituel (wd : 0 = dimanche) ; le jour même jusqu'à l'heure du départ */
-  function rdvNext(r){ var t = TODAY || isoToday(), d = new Date(t + "T12:00:00Z").getUTCDay(), add = (r.wd - d + 7) % 7;
-    if (add === 0 && brussels(t, r.h) < new Date()) add = 7; return addIso(t, add); }
-  function brussels(iso, hm){ /* instant UTC d'une heure locale de Bruxelles */
-    var guess = new Date(iso + "T" + hm + ":00Z"), off = (new Date(guess.toLocaleString("en-US", {timeZone:"Europe/Brussels"})) - new Date(guess.toLocaleString("en-US", {timeZone:"UTC"})));
-    return new Date(guess.getTime() - off); }
-  function endOf(g){ return new Date(brussels(g.jour, g.heure).getTime() + g.duree * 3600e3); }
+  /* Prochaine date d'un RDV habituel (wd : 0 = dimanche), au jour et à l'heure de son lieu ; le jour même jusqu'à l'heure du départ */
+  function rdvNext(r){ var tz = r.tz || "Europe/Brussels", t = SG_WALL(new Date(), tz).jour, d = new Date(t + "T12:00:00Z").getUTCDay(), add = (r.wd - d + 7) % 7;
+    if (add === 0 && SG_INST(t, r.h, tz) < new Date()) add = 7; return addIso(t, add); }
+  function atMine(iso, hm){ return SG_INST(iso, hm, SG_MYTZ); }   /* jour et heure affichés → instant */
+  function rowAt(r){ return SG_INST(r.jour, r.heure, r.tz || SG_TZ(r.lieu)); }   /* ligne de la base (jour et heure du lieu de départ) → instant */
+  function rowDay(r){ return SG_WALL(rowAt(r), SG_MYTZ).jour; }
+  function endOf(g){ return new Date(atMine(g.jour, g.heure).getTime() + g.duree * 3600e3); }
   var TODAY = isoToday();
   Object.keys(JOURS).forEach(function(k){ delete JOURS[k]; });
   WEEK.length = 0;
@@ -236,16 +236,20 @@ var SG_INVCANDS = null;
   function idOfKey(k){ return S.byKey.get(k) || null; }
 
   /* ---------- Sorties : ligne de la base → objet de la démo ---------- */
-  var RIDE_COLS = "id,sport,leader,vis,nom,lieu,rdv,adr,lat,lng,jour,heure,duree,allure,max,velo,nerv,deniv,meteo,virtuel,org,mods,fav_first,slot,cancelled,created_at,route,support,event_id,orphan_since,edited_at,edit_fields,open_start,tag_path,prev_ride";
+  var RIDE_COLS = "id,sport,leader,vis,nom,lieu,rdv,adr,lat,lng,jour,heure,duree,allure,max,velo,nerv,deniv,meteo,virtuel,org,mods,fav_first,slot,cancelled,created_at,route,support,event_id,orphan_since,edited_at,edit_fields,open_start,tag_path,prev_ride,tz,pays,ville";
   /* Visiteur sans compte (19/12/2026) : la base ne lui donne que ces colonnes (droits par colonne, supabase/schema.sql).
      Ni chef de file, ni point de rendez-vous exact, ni adresse, ni coordonnées, ni parcours : seulement la commune. */
-  var RIDE_COLS_ANON = "id,sport,vis,nom,lieu,jour,heure,duree,allure,max,velo,nerv,deniv,meteo,virtuel,org,mods,fav_first,slot,cancelled,created_at,support,event_id,orphan_since,edited_at,edit_fields,open_start";
+  var RIDE_COLS_ANON = "id,sport,vis,nom,lieu,jour,heure,duree,allure,max,velo,nerv,deniv,meteo,virtuel,org,mods,fav_first,slot,cancelled,created_at,support,event_id,orphan_since,edited_at,edit_fields,open_start,tz,pays,ville";
   function rideCols(){ return S.uid ? RIDE_COLS : RIDE_COLS_ANON; }
+  /* Le site peut être en ligne quelques minutes avant la mise à jour de la base : sans les nouvelles colonnes, on lit comme avant */
+  function noTz(e){ return !S.oldDb && e && /starts_at|\btz\b|\bpays\b|\bville\b/.test(String(e.message || "")); }
+  function oldDb(){ S.oldDb = true; RIDE_COLS = RIDE_COLS.replace(",tz,pays,ville", ""); RIDE_COLS_ANON = RIDE_COLS_ANON.replace(",tz,pays,ville", ""); }
   function toG(r, members){
     var leader = S.people.get(r.leader), me = S.uid;
     var others = members.filter(function(id){ return id !== me; });
     others.sort(function(a, b){ return a === r.leader ? -1 : b === r.leader ? 1 : 0; });
-    var g = {id:r.id, lieu:LIEUX[r.lieu] ? r.lieu : Object.keys(LIEUX)[0], jour:r.jour, heure:String(r.heure).slice(0, 5), duree:+r.duree, allure:+r.allure, max:r.max,
+    var at = rowAt(r), w = SG_WALL(at, SG_MYTZ);   /* jour, heure : chez le visiteur ; jourL, heureL : au lieu de départ */
+    var g = {id:r.id, lieu:LIEUX[r.lieu] ? r.lieu : Object.keys(LIEUX)[0], at:at.getTime(), jour:w.jour, heure:w.heure, jourL:r.jour, heureL:String(r.heure).slice(0, 5), tz:r.tz || SG_TZ(r.lieu), duree:+r.duree, allure:+r.allure, max:r.max,
       velo:r.velo, deniv:r.deniv || 0, temp:"", nerv:r.nerv, meteo:!!r.meteo, virtuel:r.virtuel || null, org:r.org || null, favFirst:r.fav_first,
       leaderMe:!!me && r.leader === me, leader:r.leader, slot:r.slot, rdv:r.rdv || "", adr:r.adr || "", lat:r.lat, lng:r.lng,
       membres:others.map(function(id){ return personArr(id, r.sport); }).filter(Boolean), msgs:[], live:true, route:r.route || null, support:r.support || [], event_id:r.event_id || null, tagPath:r.tag_path || null, prevRide:r.prev_ride || null};
@@ -262,7 +266,7 @@ var SG_INVCANDS = null;
   /* ---------- Chargement ---------- */
   var loading = null;
   SG_LV.reload = function(){ return reload(); };
-  function reload(){ S.faces = {}; if (loading) { loading.again = true; return loading; } loading = load().catch(function(e){ console.warn("SportsGroup", e); toast(LV("netErr")); })
+  function reload(){ S.faces = {}; if (loading) { loading.again = true; return loading; } loading = load().catch(function(e){ if (noTz(e)) { oldDb(); return load(); } throw e; }).catch(function(e){ console.warn("SportsGroup", e); toast(LV("netErr")); })
     .then(function(){ var a = loading && loading.again; loading = null; if (a) return reload(); }); return loading; }
 
   async function load(){
@@ -272,7 +276,10 @@ var SG_INVCANDS = null;
       if (fz && !fz.error && SG_FLAGS_APPLY(fz.data ? fz.data.value : {})) rerender(); });
     loadEvents();
     var end = addIso(TODAY, 6), sport = SPORT_KEY;
-    var ridesQ = sb.from("rides").select(rideCols()).eq("sport", sport).gte("jour", TODAY).lte("jour", end).eq("cancelled", false).order("jour").order("heure");
+    var ridesQ = sb.from("rides").select(rideCols()).eq("sport", sport).eq("cancelled", false);
+    /* La semaine du visiteur, d'après l'instant du départ (UTC) */
+    ridesQ = S.oldDb ? ridesQ.gte("jour", TODAY).lte("jour", end).order("jour").order("heure")
+      : ridesQ.gte("starts_at", atMine(TODAY, "00:00").toISOString()).lt("starts_at", atMine(addIso(end, 1), "00:00").toISOString()).order("starts_at");
     var rdvQ = sb.from("rdv_spots").select("*").eq("sport", sport).order("created_at");
     var out = {};
     if (!S.uid) {
@@ -297,7 +304,7 @@ var SG_INVCANDS = null;
       sb.from("dispos").select("jour,slot,meteo").eq("user_id", uid).eq("sport", sport).gte("jour", TODAY),
       sb.from("reviews").select("ride_id").eq("author", uid),
       sb.rpc("sg_my_trust"), SG_ON("allures") ? sb.rpc("sg_pace_hist", {p_sport:sport}) : {data:[]}, SG_ON("competition") ? sb.rpc("sg_challenges", {p_sport:sport}) : {data:{}}, SG_ON("parrainage") ? sb.rpc("sg_my_referrals") : {data:[]},
-      sb.from("rdv_responses").select("rdv_id,jour,resp,split").eq("user_id", uid).gte("jour", TODAY), sb.rpc("sg_rdv_counts", {p_sport:sport}),
+      sb.from("rdv_responses").select("rdv_id,jour,resp,split").eq("user_id", uid).gte("jour", addIso(TODAY, -1)), sb.rpc("sg_rdv_counts", {p_sport:sport}),
       SG_ON("plus") ? sb.from("plus_credits").select("weeks,reason,created_at").eq("user_id", uid) : {data:[]}, SG_ON("plus") ? sb.from("app_settings").select("value").eq("key", "leader_bonus").maybeSingle() : {data:null},
       SG_ON("invitations") ? sb.from("ride_invites").select("ride_id,declined").eq("user_id", uid) : {data:[]}, sb.rpc("sg_my_friends")
     ]);
@@ -314,9 +321,9 @@ var SG_INVCANDS = null;
     var since = addIso(TODAY, -365);
     var pastIds = mineIds.filter(function(id){ return upIds.indexOf(id) < 0; });
     var past = pastIds.length ? chk(await sb.from("rides").select(RIDE_COLS).in("id", pastIds).gte("jour", since).lte("jour", end).eq("cancelled", false).order("jour", {ascending:false})) || [] : [];
-    past = past.filter(function(r){ return r.jour <= TODAY; });
+    past = past.filter(function(r){ return rowDay(r) <= TODAY; });
     /* Sorties d'aujourd'hui déjà terminées : elles comptent aussi (story 1 h après, carnet, avis), même si elles viennent de la liste « à venir » */
-    rides.forEach(function(r){ if (r.jour === TODAY && mineIds.indexOf(r.id) >= 0 && brussels(r.jour, String(r.heure).slice(0, 5)).getTime() + r.duree * 3600e3 < Date.now()
+    rides.forEach(function(r){ if (rowDay(r) <= TODAY && mineIds.indexOf(r.id) >= 0 && rowAt(r).getTime() + r.duree * 3600e3 < Date.now()
       && !past.some(function(x){ return x.id === r.id; })) past.unshift(r); });
     var allIds = upIds.concat(past.map(function(r){ return r.id; }));
     var leadIds = rides.filter(function(r){ return r.leader === uid && !r.orphan_since; }).map(function(r){ return r.id; });
@@ -355,7 +362,7 @@ var SG_INVCANDS = null;
       if (!/insufficient_privilege|42501|Réservé/i.test(((e && e.code) || "") + " " + ((e && e.message) || ""))) throw e;
       S.admin = null; S.adm2fa = true;
     }
-    out.rides = rides.filter(function(r){ return mineIds.indexOf(r.id) >= 0 || (!hidden.has(r.id) && brussels(r.jour, String(r.heure).slice(0, 5)) > new Date()); });
+    out.rides = rides.filter(function(r){ return mineIds.indexOf(r.id) >= 0 || (!hidden.has(r.id) && rowAt(r) > new Date()); });
     out.past = past; out.members = members; out.msgs = msgs; out.rdv = rdv; out.mine = new Set(mineIds);
     S.prof = out.prof; S.priv = out.priv;
     if (same([out, S.lb, S.adminCredits, S.admin, S.adminRdv, S.adminClubs, Array.from(S.people.values()).map(function(p){ return [p.id, p.n, p.lvl, p.photo_path, p.prenom, p.jersey, p.story_ok, p.padel]; })])) { loadPhotos(); return; }
@@ -388,10 +395,10 @@ var SG_INVCANDS = null;
     if (uid && S.prof) {
       ME.prenom = S.prof.prenom; ME.init = S.prof.initiale || ""; ME.cible = cibleOf(S.prof);
       plus = true; role = S.prof.is_admin ? "admin" : "plus";
-      S.acc = toAcc(); S.accJson = JSON.stringify(S.acc);
+      S.acc = toAcc(); SG_MI = S.acc.units === "mi"; S.accJson = JSON.stringify(S.acc);
       if (S.prof.region && LIEUX[S.prof.region] && !S.lieuSet) { demande.lieu = S.prof.region; S.lieuSet = true; }
       demande.allure = demande.allure || ME.cible;
-    } else { ME.prenom = ""; ME.init = ""; plus = false; role = "free"; S.acc = null; S.accJson = ""; }
+    } else { ME.prenom = ""; ME.init = ""; plus = false; role = "free"; SG_MI = false; S.acc = null; S.accJson = ""; }
     // Sorties de la semaine
     GROUPES.length = 0; joined.clear();
     (o.rides || []).forEach(function(r){
@@ -462,7 +469,7 @@ var SG_INVCANDS = null;
     RDVS.length = 0; rdvMine.length = 0;
     (o.rdv || []).forEach(function(r){
       var x = {id:r.id, ville:r.ville, spot:r.spot, wd:r.wd, h:String(r.h).slice(0, 5), saison:r.saison, allure:r.allure ? +r.allure : 0, rep:1,
-        last:Math.max(1, Math.round((Date.now() - new Date(r.created_at)) / 864e5)), going:0, lat:r.lat, lng:r.lng, pending:!r.approved};
+        last:Math.max(1, Math.round((Date.now() - new Date(r.created_at)) / 864e5)), going:0, lat:r.lat, lng:r.lng, tz:r.tz || "Europe/Brussels", pending:!r.approved};
       if (r.approved) RDVS.push(x); else if (r.author === uid) rdvMine.push(x);
     });
     // Réponses aux RDV pour leur prochaine date : les miennes (rdvResp, rdvSplit) et celles des autres (jauge)
@@ -529,7 +536,7 @@ var SG_INVCANDS = null;
   function toAcc(){
     var p = S.prof, v = S.priv || {}, st = v.settings || {};
     var a = {prenom:p.prenom, nom:v.nom || "", email:(S.user && S.user.email) || "", news:!!st.news, strava:false, sports:(p.sports || []).filter(function(k){ return SPORTS[k]; }),
-      levels:p.levels || {}, region:p.region, lang:p.lang, refs:st.refs || {}, refVis:st.refVis || 0, agenda:st.agendaFriends === true ? 0 : 1, suggest:st.suggest !== false,
+      levels:p.levels || {}, region:p.region, lang:p.lang, units:st.units === "mi" ? "mi" : "km", refs:st.refs || {}, refVis:st.refVis || 0, agenda:st.agendaFriends === true ? 0 : 1, suggest:st.suggest !== false,
       notifMail:!!st.notifMail, mailBack:st.mailBack === true, notifPush:st.notifPush !== false, notifFav:st.notifFav !== false, notifMsg:st.notifMsg !== false, notifRemind:st.notifRemind !== false, notifMatch:st.notifMatch !== false, notifLead:st.notifLead !== false, notifNudge:[0,1,2].indexOf(+st.notifNudge) >= 0 && st.notifNudge != null ? +st.notifNudge : 1, leadCall:st.leadCall !== false, findable:st.findable !== false, look:typeof st.look === "string" ? st.look : "", created:String(p.created_at).slice(0, 10)};
     if (!a.sports.length) a.sports = [SPORT_KEY];
     if (p.photo_path) a.photo = {src:S.photoUrl[S.uid] || "", vis:p.photo_vis, consent:true, path:p.photo_path};
@@ -538,18 +545,18 @@ var SG_INVCANDS = null;
   SG_LOAD = function(){ return S.acc ? JSON.parse(JSON.stringify(S.acc)) : null; };
   SG_LOGGED = function(){ return !!S.uid && !!S.acc; };
   SG_SET_SESSION = function(){};
-  SG_APPLY_ME = function(){ if (S.acc) { ME.prenom = S.acc.prenom; ME.init = S.prof ? S.prof.initiale || "" : ""; } else { ME.prenom = ""; ME.init = ""; } };
+  SG_APPLY_ME = function(){ SG_MI = !!S.acc && S.acc.units === "mi"; if (S.acc) { ME.prenom = S.acc.prenom; ME.init = S.prof ? S.prof.initiale || "" : ""; } else { ME.prenom = ""; ME.init = ""; } };
   SG_STORE = function(a){
     if (!a || !S.uid) return;
     var before = JSON.parse(S.accJson || "{}");
-    S.acc = JSON.parse(JSON.stringify(a)); S.accJson = JSON.stringify(S.acc);
+    S.acc = JSON.parse(JSON.stringify(a)); SG_MI = a.units === "mi"; S.accJson = JSON.stringify(S.acc);
     ME.prenom = a.prenom;
     var jobs = [];
     var prof = {prenom:a.prenom, sports:a.sports, levels:a.levels, region:a.region, lang:a.lang};
     if (JSON.stringify(prof) !== JSON.stringify({prenom:before.prenom, sports:before.sports, levels:before.levels, region:before.region, lang:before.lang}))
       jobs.push(sb.from("profiles").update(prof).eq("id", S.uid).then(chk));
     /* On garde les autres réglages (preuve d'acceptation, intro…) ; « Mon agenda » : 0 = mes amis (favoris réciproques), 1 = personne */
-    var st = Object.assign({}, (S.priv && S.priv.settings) || {}, {refs:a.refs || {}, refVis:a.refVis || 0, agenda:+a.agenda === 0 ? 0 : 1, agendaFriends:+a.agenda === 0, suggest:a.suggest !== false, notifMail:!!a.notifMail, notifPush:!!a.notifPush, notifFav:!!a.notifFav, notifMsg:a.notifMsg !== false, notifRemind:a.notifRemind !== false, notifMatch:a.notifMatch !== false, notifLead:a.notifLead !== false, notifNudge:[0,1,2].indexOf(+a.notifNudge) >= 0 ? +a.notifNudge : 1, leadCall:a.leadCall !== false, findable:a.findable !== false, news:!!a.news, mailBack:a.mailBack === true});
+    var st = Object.assign({}, (S.priv && S.priv.settings) || {}, {units:a.units === "mi" ? "mi" : "km", refs:a.refs || {}, refVis:a.refVis || 0, agenda:+a.agenda === 0 ? 0 : 1, agendaFriends:+a.agenda === 0, suggest:a.suggest !== false, notifMail:!!a.notifMail, notifPush:!!a.notifPush, notifFav:!!a.notifFav, notifMsg:a.notifMsg !== false, notifRemind:a.notifRemind !== false, notifMatch:a.notifMatch !== false, notifLead:a.notifLead !== false, notifNudge:[0,1,2].indexOf(+a.notifNudge) >= 0 ? +a.notifNudge : 1, leadCall:a.leadCall !== false, findable:a.findable !== false, news:!!a.news, mailBack:a.mailBack === true});
     if (a.look) st.look = String(a.look).slice(0, 80); else delete st.look;
     if (a.nom !== before.nom || JSON.stringify(st) !== JSON.stringify((S.priv && S.priv.settings) || {}))
       jobs.push(sb.from("private_profiles").update({nom:a.nom || "", settings:st}).eq("id", S.uid).then(chk).then(function(){ if (S.priv) { S.priv.nom = a.nom; S.priv.settings = st; } }));
@@ -619,6 +626,8 @@ var SG_INVCANDS = null;
         virtuel:g.virtuel || null, org:g.org || null, mods:g.mods || [], fav_first:g.favFirst !== false, slot:g.slot == null ? null : g.slot, vis:g.invite && g.invite.length ? 1 : 0, tag_path:g.slot == null && g.tagPath || null, prev_ride:g.slot == null && g.prevRide || null,
           route:g.slot == null && S.form.route && (S.form.route.pts || S.form.route.url || S.form.route.km) ? S.form.route : null, support:g.slot == null ? supOk(S.form.support) : []};
         if (rowP.route && rowP.route.dplus) rowP.deniv = Math.min(10000, rowP.route.dplus);
+        /* Sortie virtuelle : l'heure tapée est celle de l'appareil, la base garde celle de la ville de référence */
+        if (isVirt(g)) { var wv = SG_WALL(atMine(g.jour, g.heure), SG_TZ(g.lieu)); rowP.jour = wv.jour; rowP.heure = wv.heure; }
         // Lieu précis choisi dans les suggestions : ses coordonnées (carte, itinéraire) et son nom si l'adresse est vide
         var pl = g.slot == null && demande.place ? geo(demande.place) : null;
         if (pl && pl.lat != null) { rowP.lat = pl.lat; rowP.lng = pl.lng; if (!rowP.adr) rowP.adr = pname(demande.place).slice(0, 160); }
@@ -631,7 +640,7 @@ var SG_INVCANDS = null;
           var old = g.id; g.id = r.id; g.live = true; joined.delete(old); joined.add(r.id);
           Object.keys(formed).forEach(function(k){ if (formed[k] === old) formed[k] = r.id; });
           if (location.hash === "#groupe-" + old) history.replaceState(null, "", "#groupe-" + r.id);
-          S.form.rdv = ""; S.form.adr = ""; S.form.route = null; S.form.support = null; S.form.prefilled = false; demande.place = null; if (typeof SG_PINS !== "undefined") SG_PINS.ride = null;
+          S.form.rdv = ""; S.form.adr = ""; S.form.route = null; S.form.support = null; S.form.prefilled = false; S.form.lieu = null; SG_GEO.lead = null; demande.place = null; if (typeof SG_PINS !== "undefined") SG_PINS.ride = null;
           /* Padel (sports/padel-parties.js) : créneaux encore possibles et amis déjà partants, enregistrés une fois la partie créée */
           if (typeof SG_AFTER_RIDE === "function") { try { SG_AFTER_RIDE(g, r.id); } catch(e) { console.warn("SportsGroup", e); } }
           if (invIds.length) return sb.from("ride_invites").insert(invIds.map(function(u){ return {ride_id:r.id, user_id:u}; })).then(chk);
@@ -685,7 +694,7 @@ var SG_INVCANDS = null;
     // RDV habituel proposé
     if (n.rdvN > o.rdvN) rdvMine.slice(o.rdvN).forEach(function(r){
       jobs.push(sb.from("rdv_spots").insert({sport:SPORT_KEY, ville:String(r.ville).slice(0, 60), spot:String(r.spot).slice(0, 120), wd:r.wd, h:r.h, saison:r.saison, allure:r.allure || null,
-        lat:r.lat != null ? r.lat : null, lng:r.lng != null ? r.lng : null}).then(chk)); });
+        lat:r.lat != null ? r.lat : null, lng:r.lng != null ? r.lng : null, tz:r.tz || "Europe/Brussels"}).then(chk)); });
     if (!jobs.length) return;
     S.busy++;
     Promise.all(jobs).then(function(){ S.busy--; after.forEach(function(f){ f(); }); return reload(); }, function(e){ S.busy--; fail(e); });
@@ -931,7 +940,7 @@ var SG_INVCANDS = null;
           else if (v.status === "wait") toast(RG("wait"));
           else { S.mt.auto_groups = false; toast(RG("off")); } }, function(e){ b0.disabled = false; fail(e); });
         return; }
-      var g = GROUPES.find(function(x){ return x.slot === i && x.jour === k && !isVirt(x) && distKm(x.lieu, demande.lieu) <= 30; });
+      var g = GROUPES.find(function(x){ return x.slot === i && x.jour === k && !isVirt(x) && distKm(x.lieu, demande.lieu) <= SG_RADIUS(); });
       if (g) { joined.add(g.id); formed[sk] = g.id; toast(T("tJoined")); rerender(); return; }
       var id = "g" + Date.now();
       GROUPES.push({id:id, nom:"", lieu:demande.lieu, jour:k, heure:SLOTH[i], duree:2.5, allure:ME.cible, max:Math.max(8, slotCount(k, i) + 2), velo:demande.velo || "route", deniv:0, temp:"",
@@ -944,7 +953,7 @@ var SG_INVCANDS = null;
         box.innerHTML = '<label for="lv-rdv">' + LV("rdvLab") + '<input id="lv-rdv" maxlength="120" placeholder="' + esc(LV("rdvPh")) + '" value="' + esc(S.form.rdv) + '"></label>' +
           '<label for="lv-adr">' + LV("adrLab") + '<input id="lv-adr" maxlength="160" placeholder="' + esc(LV("adrPh")) + '" value="' + esc(S.form.adr) + '"></label>';
         lb.after(box);
-        var sync_ = function(){ S.form.rdv = q("#lv-rdv").value.trim(); S.form.adr = q("#lv-adr").value.trim(); box.hidden = lb.hidden; };
+        var sync_ = function(){ S.form.rdv = q("#lv-rdv").value.trim(); S.form.adr = q("#lv-adr").value.trim(); S.form.lieu = q("#lieu").value; box.hidden = lb.hidden; };
         box.addEventListener("input", sync_); q("#f").addEventListener("input", sync_); sync_();
       }
       leaderOutlook(q);
@@ -955,7 +964,7 @@ var SG_INVCANDS = null;
       var lv = q("[data-lv-leave]"); if (lv) lv.addEventListener("click", function(){ joined.delete(id); toast(LV("left")); rerender(); });
       var cc = q("[data-lv-cancel]"); if (cc) cc.addEventListener("click", function(){
         var g = GROUPES.find(function(x){ return x.id === id; }); if (!g) return;
-        var late = brussels(g.jour, g.heure) - Date.now() < 24 * 3600e3;
+        var late = atMine(g.jour, g.heure) - Date.now() < 24 * 3600e3;
         if (!confirm(g.membres.length ? GE(late ? "leaveAskLate" : "leaveAsk") : LV("cancelAsk"))) return;
         sb.rpc("sg_leader_leave", {p_ride:id}).then(chk).then(function(r){ toast(r === "cancelled" ? LV("cancelled") : GE("left")); history.replaceState(null, "", "#mes-sorties"); return reload(); }, fail); });
     }
@@ -1032,7 +1041,7 @@ var SG_INVCANDS = null;
     var f = q("#f"); if (!S.uid || !f || f.dataset.mode !== "lead") return;
     var box = q("#lv-lb");
     if (!box) { box = document.createElement("div"); box.id = "lv-lb"; box.className = "lv-lb"; box.hidden = true; box.setAttribute("aria-live", "polite");
-      var anchor = q(".lv-rdv") || q("#lieu-box"); if (!anchor) return; anchor.after(box);
+      var anchor = q("#lieu-box"); if (!anchor) return; anchor.after(box);
       f.addEventListener("input", function(){ clearTimeout(lbTimer); lbTimer = setTimeout(function(){ leaderOutlook(q); }, 500); });
       f.addEventListener("change", function(){ clearTimeout(lbTimer); lbTimer = setTimeout(function(){ leaderOutlook(q); }, 200); }); }
     var virt = (f.querySelector("input[name=where]:checked") || {}).value === "1";
@@ -1087,23 +1096,16 @@ var SG_INVCANDS = null;
     if (st && S.google && el.querySelector("#a-first, #l-email, .sgq-form")) {
       var gb = document.createElement("button"); gb.type = "button"; gb.className = "sga-google"; gb.setAttribute("data-google", "");
       gb.innerHTML = '<svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.2C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.8c4.3-4 6.9-9.9 6.9-17.2z"/><path fill="#FBBC05" d="M10.6 28.5c-.5-1.4-.8-2.9-.8-4.5s.3-3.1.8-4.5l-7.9-6.2C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.8c-2.1 1.4-4.8 2.3-8.5 2.3-6.2 0-11.5-4.1-13.4-9.8l-7.9 6.2C6.6 42.6 14.6 48 24 48z"/></svg><span>' + esc(LV("google")) + "</span>";
-      st.replaceWith(gb);
+      var gx = document.createElement("div"); gx.className = "sga-gbox"; st.replaceWith(gx); gx.innerHTML = SG_AGREE(); gx.insertBefore(gb, gx.firstChild); SG_LEGAL_LINKS(gx);
       gb.addEventListener("click", function(){ google(el); });
     }
     el.querySelectorAll("[data-strava]").forEach(function(x){ x.remove(); });
     if (!el.querySelector("[data-google]")) el.querySelectorAll(".sga-or").forEach(function(x){ x.remove(); });
   }
   /* ---------- Connexion avec Google (Supabase OAuth) ----------
-     À l'inscription, les cases « 18 ans et plus » et « conditions » restent obligatoires avant de partir chez Google.
-     Au retour, un dernier écran fait vérifier prénom, nom, région et sports, et redemande les cases si elles manquent. */
+     Le bouton part tout de suite chez Google, sans case à cocher (Martin, 28/12/2026) : la phrase sous le bouton suffit pour les conditions.
+     Au premier retour seulement, un dernier écran demande prénom, ville, sports et la case « 18 ans ou plus », au-dessus du bouton final. */
   function google(el){
-    var signup = !!el.querySelector("#a-first, .sgq-form"), A = SG_A(), c = {};
-    if (signup) {
-      c = {age:el.querySelector("#a-age").checked, terms:el.querySelector("#a-terms").checked, news:!!(el.querySelector("#a-news") || {}).checked, mailBack:!!(el.querySelector("#a-mailback") || {}).checked};
-      if (!SG_ERR(el, !c.age ? A.errAge : !c.terms ? A.errTerms : "")) { var bx = el.querySelector(!c.age ? "#a-age" : "#a-terms"); bx.focus(); bx.scrollIntoView({block:"center", behavior:"smooth"}); return; }
-      c.at = new Date().toISOString();
-    }
-    try { sessionStorage.setItem("sg-google", JSON.stringify(c)); } catch(e) {}
     sb.auth.signInWithOAuth({provider:"google", options:{redirectTo:siteUrl()}}).then(function(res){ if (res.error) SG_ERR(el, LV("gErr")); });
   }
   /* Dernière étape après une inscription Google ou une inscription courte (e-mail + mot de passe, sports/visiteur.js) */
@@ -1119,13 +1121,13 @@ var SG_INVCANDS = null;
     S.onb = true;
     var A = SG_A(), md = (S.user && S.user.user_metadata) || {}, full = String(md.full_name || md.name || "").trim().split(/\s+/);
     var pre = S.prof.prenom && S.prof.prenom !== "Membre" ? S.prof.prenom : (md.given_name || full[0] || ""), nom = (S.priv && S.priv.nom) || md.family_name || (full.length > 1 ? full.slice(1).join(" ") : "");
-    var c = {}; try { c = JSON.parse(sessionStorage.getItem("sg-google") || "{}"); } catch(e) {}
+    var st1 = (S.priv && S.priv.settings) || {}, proof = quick && st1.accept;   /* inscription courte : la case et la date sont déjà enregistrées */
     var region = S.prof.region && LIEUX[S.prof.region] ? S.prof.region : demande.lieu, sports = (S.prof.sports && S.prof.sports.length) ? S.prof.sports : [SPORT_KEY];
     var el = SG_PANEL(LV("gTitle"), '<p class="muted" style="font-size:14px">' + esc(LV(quick ? "qIntro" : "gIntro")) + "</p>" +
       '<div class="sga-row">' + SG_FIELD("g-first", A.first, "text", pre.slice(0, 40), "", 'autocomplete="given-name" required') + SG_FIELD("g-last", A.last, "text", nom.slice(0, 60), A.lastHint, 'autocomplete="family-name"') + "</div>" +
       '<fieldset class="sga-sports"><legend>' + A.sportsLab + "</legend>" + SG_SPORT_ORDER().map(function(k){ return '<label><input type="checkbox" name="g-sport" value="' + k + '"' + (sports.indexOf(k) >= 0 ? " checked" : "") + ">" + SPORT_EMBLEM[k] + "<span>" + SPORTS[k].name[LANG] + "</span></label>"; }).join("") + "</fieldset>" +
-      '<label class="sga-f" for="g-region"><span>' + A.region + '</span><select id="g-region">' + Object.keys(LIEUX).map(function(k){ return '<option value="' + k + '"' + (k === region ? " selected" : "") + ">" + esc(LIEUX[k].nom[LANG] || LIEUX[k].nom.fr) + "</option>"; }).join("") + "</select></label>" +
-      (quick ? "" : SG_CHECK("a-age", A.age, c.age) + SG_CHECK("a-terms", A.terms, c.terms) + SG_CHECK("a-news", A.news, c.news) + SG_CHECK("a-mailback", A.mailBack, c.mailBack !== false)) +
+      SG_REGION("g-region", region) +
+      SG_OPTINS(st1.news, st1.mailBack) + (proof ? "" : SG_GATE(false)) +
       '<p class="sga-err" role="alert" hidden></p><div class="sga-actions"><button type="button" class="btn btn-main" data-g-done>' + A.finish + "</button></div>");
     SG_WIRE(el);
     var done = false;
@@ -1137,22 +1139,23 @@ var SG_INVCANDS = null;
       var b = this, p = el.querySelector("#g-first").value.trim(), n = el.querySelector("#g-last").value.trim();
       var sp = [].slice.call(el.querySelectorAll('input[name="g-sport"]:checked')).map(function(i){ return i.value; });
       var st0 = (S.priv && S.priv.settings) || {}, box = function(id, dflt){ var x = el.querySelector(id); return x ? x.checked : dflt; };
-      var age = quick || box("#a-age", false), terms = quick || box("#a-terms", false), news = quick ? !!st0.news : box("#a-news", false);
-      if (!SG_ERR(el, !p ? A.errFirst : !sp.length ? A.errSports : !age ? A.errAge : !terms ? A.errTerms : "")) return;
+      var news = box("#a-news", false);
+      if (!SG_ERR(el, !p ? A.errFirst : !sp.length ? A.errSports : "")) return;
+      if (!SG_GATE_OK(el)) return;
       var ini = /^\p{Lu}$/u.test(n.charAt(0).toUpperCase()) ? n.charAt(0).toUpperCase() + "." : "";
       var st = Object.assign({refVis:1, agenda:1, agendaFriends:false, suggest:true, notifPush:true, notifFav:true}, (S.priv && S.priv.settings) || {},
-        {onboarded:true, news:news, notifMail:news, mailBack:quick ? st0.mailBack !== false : box("#a-mailback", false)});
+        {onboarded:true, news:news, notifMail:news, mailBack:box("#a-mailback", false)});
       delete st.quick;
-      /* Preuve d'acceptation : même format que l'inscription par e-mail (cases cochées par la personne elle-même) */
+      /* Preuve d'acceptation (version, date, majorité déclarée) : même format que l'inscription par e-mail */
       var tv = typeof SG_TERMS_VERSION !== "undefined" ? SG_TERMS_VERSION : "";
-      if (!(quick && st0.accept)) st.accept = {terms:tv, privacy:tv, adult:true, at:c.at || new Date().toISOString(), via:"google"};   /* inscription courte : preuve déjà enregistrée */
+      if (!(quick && st0.accept)) st.accept = {terms:tv, privacy:tv, adult:true, at:new Date().toISOString(), via:quick ? "quick" : "google"};
       delete st.consent;
       b.disabled = true;
       Promise.all([
-        sb.from("profiles").update({prenom:p.slice(0, 40), initiale:ini, sports:sp, region:el.querySelector("#g-region").value, lang:LANG}).eq("id", S.uid).then(chk),
+        sb.from("profiles").update({prenom:p.slice(0, 40), initiale:ini, sports:sp, region:el.querySelector("#g-region").value || region, lang:LANG}).eq("id", S.uid).then(chk),
         sb.from("private_profiles").update({nom:n.slice(0, 60), settings:st}).eq("id", S.uid).then(chk)
       ]).then(function(){
-        done = true; mo.disconnect(); S.onb = false; S.lieuSet = false; try { sessionStorage.removeItem("sg-google"); } catch(e) {}
+        done = true; mo.disconnect(); S.onb = false; S.lieuSet = false;
         if (refGet()) sb.rpc("sg_set_referrer", {p_code:refGet()}).then(refClear, function(){});
         el.hidden = true; toast(A.welcome(p)); S.people.clear(); S.byKey.clear(); reload();
       }, function(e){ b.disabled = false; SG_ERR(el, errText(e)); });
@@ -1175,7 +1178,9 @@ var SG_INVCANDS = null;
     if (SG_STEP === 1) { var p = el.querySelector("#a-pwd"); PWD = p ? p.value : ""; return; }
     if (SG_STEP !== 3) return;
     ev.stopImmediatePropagation(); ev.preventDefault();
+    if (!SG_GATE_OK(el)) return;
     var D = SG_DRAFT, A = SG_A();
+    D.news = el.querySelector("#a-news").checked; D.mailBack = el.querySelector("#a-mailback").checked;
     D.sports.forEach(function(k){ var r = el.querySelector('input[name="lv-' + k + '"]:checked'); D.levels[k] = r ? +r.value : 2; });
     D.refs = {}; D.sports.forEach(function(k){ if (REF_FIELDS[k]) { var rr = SG_REF_READ(el, k, "su"); if (rr) D.refs[k] = rr; } });
     var lk = LOOK_READ(el, "a-look"); if (lk) D.look = lk;
@@ -1183,7 +1188,7 @@ var SG_INVCANDS = null;
     var ref = refGet();
     nx.disabled = true;
     sb.auth.signUp({email:D.email.trim(), password:PWD, options:{emailRedirectTo:siteUrl(), data:{prenom:D.prenom, nom:D.nom || "", sports:D.sports, levels:D.levels, region:D.region, lang:D.lang, ref:ref,
-      settings:{refs:D.refs, refVis:1, agenda:1, agendaFriends:false, suggest:true, notifMail:!!D.news, notifPush:true, notifFav:true, news:!!D.news, mailBack:D.mailBack !== false,
+      settings:{refs:D.refs, refVis:1, agenda:1, agendaFriends:false, suggest:true, notifMail:!!D.news, notifPush:true, notifFav:true, news:!!D.news, mailBack:D.mailBack === true,
       look:D.look || undefined,
       /* preuve de l'acceptation (version des conditions, date, majorité déclarée) */
       accept:{terms:SG_TERMS_VERSION, privacy:SG_TERMS_VERSION, adult:true, at:new Date().toISOString()}}}}}).then(function(res){
@@ -1202,7 +1207,7 @@ var SG_INVCANDS = null;
     var f = e.target; if (!f || f.id !== "f" || f.dataset.mode !== "lead") return;
     var virt = (f.querySelector("input[name=where]:checked") || {}).value === "1";
     if (!S.uid) { e.preventDefault(); e.stopImmediatePropagation(); askAccount(); return; }
-    if (!virt && !S.form.rdv) { e.preventDefault(); e.stopImmediatePropagation(); toast(LV("rdvNeed")); var i = f.querySelector("#lv-rdv"); if (i) i.focus(); }
+    if (!virt && !S.form.rdv) { e.preventDefault(); e.stopImmediatePropagation(); toast(LV("rdvNeed")); var i = f.querySelector("#lieu-q"); if (i) i.focus(); }
   }, true);
   var _login = SG_LOGIN;
   SG_LOGIN = function(){
@@ -1449,7 +1454,7 @@ var SG_INVCANDS = null;
     }
     if (g.membres.length + 1 > ppl.length) { c.font = "700 40px " + font; c.fillStyle = "#fff"; c.fillText("+" + (g.membres.length + 1 - ppl.length), 72 + ppl.length * (sz + gap), y + 70); }
     y += sz + 100;
-    var nx = GROUPES.filter(function(x){ return x.id !== g.id && x.leader && x.leader === g.leader && brussels(x.jour, x.heure) > new Date(); }).sort(function(a, b){ return a.jour < b.jour ? -1 : a.jour > b.jour ? 1 : a.heure < b.heure ? -1 : 1; })[0];
+    var nx = GROUPES.filter(function(x){ return x.id !== g.id && x.leader && x.leader === g.leader && atMine(x.jour, x.heure) > new Date(); }).sort(function(a, b){ return a.jour < b.jour ? -1 : a.jour > b.jour ? 1 : a.heure < b.heure ? -1 : 1; })[0];
     if (nx) { c.fillStyle = "rgba(255,255,255,.14)"; roundRect(c, 72, y, W - 144, 120, 28); c.fill();
       c.font = "600 30px " + font; c.fillStyle = "rgba(255,255,255,.8)"; c.fillText(PT("sNext"), 108, y + 48);
       c.font = "700 38px " + font; c.fillStyle = "#fff"; c.fillText((fmtDate(nx.jour, {weekday:"short", day:"numeric", month:"short"}) + " · " + nx.heure + (isVirt(nx) ? "" : " · " + lieu(nx.lieu))).slice(0, 44), 108, y + 96); }
@@ -1618,7 +1623,7 @@ var SG_INVCANDS = null;
       km:"Distance (km)", dplus:"Dénivelé (m)", badLink:"Lien non reconnu : colle un lien Strava, Komoot ou RideWithGPS.", badGpx:"Ce fichier .gpx n'a pas pu être lu.", cutHint:"Touche le tracé pour marquer un raccourci (où on peut couper).",
       cut:function(k){ return "Raccourci possible au km " + k; }, cutClear:"Retirer le raccourci", diff:"Difficulté", diffL:["Facile","Accessible","Moyen","Exigeant","Très exigeant"], see:"Voir le parcours",
       dl:"Télécharger le .gpx", pass:"Passages estimés", start:"Départ", finish:"Arrivée", atCut:"Raccourci", sup:"Accompagné de", supL:{balai:"Voiture balai", ravito:"Ravitaillement", meca:"Mécano", covoit:"Covoiturage"}, opts:"Options", covFrom:function(l){ return "Covoiturage au départ de " + l; }, covHint:"Covoiturage entre membres : organisez-vous dans le chat du groupe, rendez-vous dans un lieu public, jamais au domicile. Pas de bénéfice : au plus un partage des frais réels (carburant, péage).",
-      more:"Plus de détails", moreHint:"Nom, photo, ambiance, taille du groupe, parcours, accompagnement…", moreHintNo:"Nom, photo, ambiance, taille du groupe, options…", redo:"Refaire ma dernière sortie", redoAsk:function(d, h, l){ return "Publier la même sortie " + d + " à " + h + " (" + l + ") ?"; },
+      more:"Plus d'options", moreHint:"Durée, nom, photo, ambiance, parcours, accompagnement, visibilité…", moreHintNo:"Durée, nom, photo, ambiance, visibilité…", redo:"Refaire ma dernière sortie", redoAsk:function(d, h, l){ return "Publier la même sortie " + d + " à " + h + " (" + l + ") ?"; },
       redoNone:"Pas encore de sortie à refaire.", gd:"Grand Départ SportsGroup", gdSub:"Un parcours pour tous, plusieurs vagues d'allure. Les plus lents partent en premier : tout le monde se retrouve à l'arrivée.",
       wave:function(a){ return "Vague " + a + " km/h"; }, waveJoin:"Rejoindre cette vague", waveIn:"Tu es inscrit·e", waveFull:"Complet", waveN:function(n, m){ return n + " / " + m + " inscrits"; }, waveLeader:"Chef de file",
       waves:"Les vagues", otherWaves:"Les autres vagues du Grand Départ", joined:"Inscription enregistrée. À bientôt au départ !", gdSafety:"Moins de 50 par vague, comme le veut le code de la route."},
@@ -1629,7 +1634,7 @@ var SG_INVCANDS = null;
       km:"Afstand (km)", dplus:"Hoogtemeters", badLink:"Link niet herkend: plak een link van Strava, Komoot of RideWithGPS.", badGpx:"Dit .gpx-bestand kon niet gelezen worden.", cutHint:"Tik op het parcours om een afsnijpunt te markeren.",
       cut:function(k){ return "Afsnijden mogelijk bij km " + k; }, cutClear:"Afsnijpunt wissen", diff:"Moeilijkheid", diffL:["Makkelijk","Toegankelijk","Gemiddeld","Zwaar","Zeer zwaar"], see:"Parcours bekijken",
       dl:".gpx downloaden", pass:"Geschatte doorkomst", start:"Vertrek", finish:"Aankomst", atCut:"Afsnijpunt", sup:"Begeleid door", supL:{balai:"Bezemwagen", ravito:"Bevoorrading", meca:"Mecanicien", covoit:"Carpoolen"}, opts:"Opties", covFrom:function(l){ return "Carpoolen vanuit " + l; }, covHint:"Carpoolen tussen leden: spreek af in de groepschat, op een openbare plaats, nooit aan iemands huis. Geen winst: hoogstens een verdeling van de echte kosten (brandstof, tol).",
-      more:"Meer details", moreHint:"Naam, foto, sfeer, groepsgrootte, parcours, begeleiding…", moreHintNo:"Naam, foto, sfeer, groepsgrootte, opties…", redo:"Mijn laatste rit opnieuw", redoAsk:function(d, h, l){ return "Dezelfde rit publiceren op " + d + " om " + h + " (" + l + ")?"; },
+      more:"Meer opties", moreHint:"Duur, naam, foto, sfeer, parcours, begeleiding, zichtbaarheid…", moreHintNo:"Duur, naam, foto, sfeer, zichtbaarheid…", redo:"Mijn laatste rit opnieuw", redoAsk:function(d, h, l){ return "Dezelfde rit publiceren op " + d + " om " + h + " (" + l + ")?"; },
       redoNone:"Nog geen rit om te herhalen.", gd:"SportsGroup Grand Départ", gdSub:"Eén parcours voor iedereen, meerdere snelheidsgroepen. De traagsten vertrekken eerst: iedereen komt samen aan.",
       wave:function(a){ return "Groep " + a + " km/u"; }, waveJoin:"Bij deze groep", waveIn:"Je bent ingeschreven", waveFull:"Volzet", waveN:function(n, m){ return n + " / " + m + " ingeschreven"; }, waveLeader:"Kopman",
       waves:"De groepen", otherWaves:"De andere groepen van de Grand Départ", joined:"Inschrijving bewaard. Tot aan de start!", gdSafety:"Minder dan 50 per groep, zoals de wegcode het wil."},
@@ -1640,7 +1645,7 @@ var SG_INVCANDS = null;
       km:"Distance (km)", dplus:"Elevation (m)", badLink:"Link not recognised: paste a Strava, Komoot or RideWithGPS link.", badGpx:"This .gpx file could not be read.", cutHint:"Tap the route to mark a shortcut (where you can cut).",
       cut:function(k){ return "Shortcut possible at km " + k; }, cutClear:"Remove shortcut", diff:"Difficulty", diffL:["Easy","Accessible","Moderate","Hard","Very hard"], see:"See the route",
       dl:"Download .gpx", pass:"Estimated times", start:"Start", finish:"Finish", atCut:"Shortcut", sup:"Accompanied by", supL:{balai:"Sag wagon", ravito:"Feed station", meca:"Mechanic", covoit:"Car-sharing"}, opts:"Options", covFrom:function(l){ return "Car-sharing from " + l; }, covHint:"Car-sharing between members: arrange it in the group chat, meet in a public place, never at someone's home. No profit: at most a split of real costs (fuel, tolls).",
-      more:"More details", moreHint:"Name, photo, mood, group size, route, support…", moreHintNo:"Name, photo, mood, group size, options…", redo:"Repeat my last ride", redoAsk:function(d, h, l){ return "Publish the same ride on " + d + " at " + h + " (" + l + ")?"; },
+      more:"More options", moreHint:"Duration, name, photo, mood, route, support, visibility…", moreHintNo:"Duration, name, photo, mood, visibility…", redo:"Repeat my last ride", redoAsk:function(d, h, l){ return "Publish the same ride on " + d + " at " + h + " (" + l + ")?"; },
       redoNone:"No ride to repeat yet.", gd:"SportsGroup Grand Départ", gdSub:"One route for everyone, several pace waves. The slowest start first so everyone meets at the finish.",
       wave:function(a){ return "Wave " + a + " km/h"; }, waveJoin:"Join this wave", waveIn:"You're in", waveFull:"Full", waveN:function(n, m){ return n + " / " + m + " registered"; }, waveLeader:"Ride leader",
       waves:"The waves", otherWaves:"The other Grand Départ waves", joined:"You're registered. See you at the start!", gdSafety:"Under 50 per wave, as the highway code requires."},
@@ -1651,7 +1656,7 @@ var SG_INVCANDS = null;
       km:"Distanz (km)", dplus:"Höhenmeter", badLink:"Link nicht erkannt: Füge einen Link von Strava, Komoot oder RideWithGPS ein.", badGpx:"Diese .gpx-Datei konnte nicht gelesen werden.", cutHint:"Tippe auf die Strecke, um eine Abkürzung zu markieren.",
       cut:function(k){ return "Abkürzung möglich bei km " + k; }, cutClear:"Abkürzung entfernen", diff:"Schwierigkeit", diffL:["Leicht","Zugänglich","Mittel","Anspruchsvoll","Sehr anspruchsvoll"], see:"Strecke ansehen",
       dl:".gpx herunterladen", pass:"Geschätzte Zeiten", start:"Start", finish:"Ziel", atCut:"Abkürzung", sup:"Begleitet von", supL:{balai:"Besenwagen", ravito:"Verpflegung", meca:"Mechaniker", covoit:"Fahrgemeinschaft"}, opts:"Optionen", covFrom:function(l){ return "Fahrgemeinschaft ab " + l; }, covHint:"Fahrgemeinschaft unter Mitgliedern: Absprache im Gruppenchat, Treffpunkt an einem öffentlichen Ort, nie an der Haustür. Kein Gewinn: höchstens eine Teilung der echten Kosten (Sprit, Maut).",
-      more:"Mehr Details", moreHint:"Name, Foto, Stimmung, Gruppengröße, Strecke, Begleitung…", moreHintNo:"Name, Foto, Stimmung, Gruppengröße, Optionen…", redo:"Meine letzte Ausfahrt wiederholen", redoAsk:function(d, h, l){ return "Dieselbe Ausfahrt am " + d + " um " + h + " (" + l + ") veröffentlichen?"; },
+      more:"Mehr Optionen", moreHint:"Dauer, Name, Foto, Stimmung, Strecke, Begleitung, Sichtbarkeit…", moreHintNo:"Dauer, Name, Foto, Stimmung, Sichtbarkeit…", redo:"Meine letzte Ausfahrt wiederholen", redoAsk:function(d, h, l){ return "Dieselbe Ausfahrt am " + d + " um " + h + " (" + l + ") veröffentlichen?"; },
       redoNone:"Noch keine Ausfahrt zum Wiederholen.", gd:"SportsGroup Grand Départ", gdSub:"Eine Strecke für alle, mehrere Tempogruppen. Die Langsamsten starten zuerst, alle treffen sich im Ziel.",
       wave:function(a){ return "Gruppe " + a + " km/h"; }, waveJoin:"Dieser Gruppe beitreten", waveIn:"Du bist dabei", waveFull:"Voll", waveN:function(n, m){ return n + " / " + m + " angemeldet"; }, waveLeader:"Gruppenleiter",
       waves:"Die Gruppen", otherWaves:"Die anderen Gruppen des Grand Départ", joined:"Anmeldung gespeichert. Bis zum Start!", gdSafety:"Unter 50 pro Gruppe, wie es die Straßenverkehrsordnung verlangt."}
@@ -1832,17 +1837,48 @@ var SG_INVCANDS = null;
       '<p class="sga-hint sup-cov" ' + (s.indexOf("covoit") >= 0 ? "" : "hidden") + ">🚗 " + esc(RTT("covHint")) + "</p></fieldset>"; }
   function lastLed(){ return (S.past || []).concat(GROUPES.filter(function(g){ return g.leaderMe && isUuid(g.id); })).filter(function(g){ return !g.event_id && (g.leader === S.uid || g.leaderMe); })
     .sort(function(a, b){ return (b.jour + b.heure) > (a.jour + a.heure) ? 1 : -1; })[0] || null; }
+  /* ---------- Créer une sortie en 5 champs (Martin, 28/12/2026) : jour et heure, lieu de départ, niveau, places. Le reste est replié. ----------
+     Valeurs proposées : prochaine heure ronde (ou ce qu'on vient de chercher), dernier lieu utilisé, niveau du profil. */
+  function leadNext(){
+    var tz = SG_TZ(demande.lieu), w = SG_WALL(new Date(Date.now() + 3600e3), tz), m = Math.ceil(mins(w.heure) / 30) * 30, d = w.jour;
+    if (m > 20 * 60) { d = addIso(d, 1); m = 9 * 60; } else if (m < 7 * 60) m = 9 * 60;
+    var h = String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
+    if (SPORT_KEY === "padel" && typeof PP_SLOTS !== "undefined") { var sl = PP_SLOTS.filter(function(x){ return mins(x) >= m; })[0]; if (!sl) { d = addIso(d, 1); sl = PP_SLOTS[0]; } h = sl; demande.slots = [sl]; }
+    demande.jour = JOURS[d] ? d : Object.keys(JOURS)[0]; demande.heure = h;
+  }
+  function leadDefaults(){
+    if (!S.uid || !S.ready) return;
+    if (S.form.prefilled) { if (S.form.lieu && S.form.lieu !== demande.lieu) { S.form.rdv = S.form.adr = ""; S.form.lieu = demande.lieu; SG_PINS.ride = null; SG_GEO.lead = null; } return; }
+    S.form.prefilled = true; SG_PINS.ride = null; SG_GEO.lead = null; demande.virt = false;
+    var L0 = lastLed(), asked = typeof SG_HQ !== "undefined" && SG_HQ.asked;
+    if (L0 && S.form.support == null) S.form.support = supOk(L0.support);
+    if (L0 && !isVirt(L0) && L0.rdv && (!asked || L0.lieu === demande.lieu)) { demande.lieu = L0.lieu; S.form.rdv = L0.rdv; S.form.adr = L0.adr || "";
+      if (SG_PIN_EXACT(L0)) SG_GEO.lead = SG_PINS.ride = {lat:+L0.lat, lng:+L0.lng}; }
+    S.form.lieu = demande.lieu;
+    if (!asked) { leadNext(); if (ME.cible) demande.allure = ME.cible; }
+  }
+  var _vPublierLead = vPublier;
+  vPublier = function(mode){ if (mode === "lead") leadDefaults(); return _vPublierLead.apply(this, arguments); };
+  /* Lieu choisi dans la recherche : nom et adresse du rendez-vous remplis ; point exact placé d'office pour une adresse ou un endroit précis */
+  window.SG_LEAD_PICK = function(k, p){
+    var r = document.querySelector("#main #lv-rdv"), a = document.querySelector("#main #lv-adr"), pb = document.querySelector('#main [data-pin-box="ride"]'); if (!r) return;
+    r.value = String(p.name || lieu(k)).slice(0, 120); a.value = String(p.adr || "").slice(0, 160);
+    SG_GEO.lead = p.lat != null ? {lat:+p.lat, lng:+p.lng} : null; SG_PINS.ride = p.exact ? {lat:+(+p.lat).toFixed(6), lng:+(+p.lng).toFixed(6)} : null;
+    r.dispatchEvent(new Event("input", {bubbles:true})); if (pb && pb.sgSync) pb.sgSync();
+  };
   function formEnhance(q){
     var f = q("#f"); if (!f || f.dataset.mode !== "lead" || f.querySelector(".lv-more")) return;
-    if (!S.form.prefilled) { S.form.prefilled = true; var L0 = lastLed(); if (L0) { if (S.form.support == null) S.form.support = supOk(L0.support); } }
     var det = document.createElement("details"); det.className = "lv-more"; if (S.form.moreOpen) det.open = true;
     det.innerHTML = "<summary><b>" + RTT("more") + '</b><small class="muted">' + RTT(rtSportHasRoute() ? "moreHint" : "moreHintNo") + '</small></summary><div class="stack lv-more-in" style="gap:14px"></div>';
     var inner = det.querySelector(".lv-more-in"), sub = f.querySelector("button[type=submit]");
     var move = function(el){ if (el && el.parentNode === f) inner.appendChild(el); };
+    var whereF = f.querySelector("input[name=where]"); move(whereF && whereF.closest("fieldset")); move(f.querySelector("#virt-box"));
+    move(f.querySelector("label[for=duree]"));
+    var dayF = f.querySelector(".dayform"), dayH = dayF && dayF.nextElementSibling; move(dayF); if (dayH && dayH.matches("p.hint")) move(dayH);
+    move(f.querySelector(".lv-rdv"));
     move(f.querySelector("label[for=ride-name]"));
     move(f.querySelector(".sg-tag-box"));   /* photo d'étiquette, à côté du nom (sports/etiquette.js) */
     var nerv = f.querySelector("input[name=nerv]"); move(nerv && nerv.closest("fieldset"));
-    move(f.querySelector("label[for=max]"));
     var velo = f.querySelector("input[name=velo]"); move(velo && velo.closest("fieldset"));
     /* pas de parcours (.gpx, distance, dénivelé) pour la natation, la muscu et le padel (audit des textes, 17/12/2026) */
     if (rtSportHasRoute()) { var rb = document.createElement("div"); rb.innerHTML = routeBoxHtml(); inner.appendChild(rb.firstChild); }
@@ -1854,7 +1890,18 @@ var SG_INVCANDS = null;
     redo.addEventListener("click", function(){ redoLast(f); });
     bindRouteBox(det);
   }
-  function bindRouteBox(root, st, rdvPt0){ st = st || S.form;
+  /* Accompagnement et covoiturage : à part du parcours, car le padel, la natation et la muscu n'ont pas d'encart parcours */
+  function bindSupBox(root){ if (root.dataset.supw) return; root.dataset.supw = "1";
+    root.querySelectorAll("[data-sup]").forEach(function(c){ c.addEventListener("change", function(){
+      S.form.support = Array.from(root.querySelectorAll("[data-sup]:checked")).map(function(x){ return x.dataset.sup; });
+      var hc = c.closest(".sup-box") && c.closest(".sup-box").querySelector(".sup-cov"); if (hc) hc.hidden = S.form.support.indexOf("covoit") < 0; }); });
+    /* « Covoiturage au départ de … » suit la commune choisie */
+    /* (#lieu est un champ caché rempli par la recherche de lieu : on relit sa valeur après chaque saisie ou choix) */
+    var fm = root.closest ? root.closest("#f") : null; if (fm && !fm.dataset.supb) { fm.dataset.supb = 1; var upd = function(){ setTimeout(function(){ var lv = fm.querySelector("#lieu"); if (!lv) return;
+      fm.querySelectorAll('[data-sup-l="covoit"]').forEach(function(x){ var t = supLabel("covoit", lv.value); if (x.textContent !== t) x.textContent = t; }); }, 0); };
+      ["click", "change", "input", "keydown"].forEach(function(ev){ fm.addEventListener(ev, upd); }); }
+  }
+  function bindRouteBox(root, st, rdvPt0){ st = st || S.form; if (st === S.form) bindSupBox(root);
     var box = root.querySelector(".rt-box"); if (!box) return; bindRouteViz(box);
     var redraw = function(){ var n = document.createElement("div"); n.innerHTML = routeBoxHtml(st); box.replaceWith(n.firstChild); bindRouteBox(root, st, rdvPt0); };
     var r = function(){ return st.route || (st.route = {src:"link"}); };
@@ -1875,28 +1922,21 @@ var SG_INVCANDS = null;
       var xy = JSON.parse(svg.dataset.rtXy), rc = svg.getBoundingClientRect(), x = (e.clientX - rc.left) / rc.width * 320, y = (e.clientY - rc.top) / rc.height * 200, best = 0, bd = 1e9;
       xy.forEach(function(q, i){ var d = (q[0] - x) * (q[0] - x) + (q[1] - y) * (q[1] - y); if (d < bd) { bd = d; best = i; } });
       if (best > 0 && best < xy.length - 1) { st.route.cut = best; redraw(); } });
-    root.querySelectorAll("[data-sup]").forEach(function(c){ c.addEventListener("change", function(){
-      S.form.support = Array.from(root.querySelectorAll("[data-sup]:checked")).map(function(x){ return x.dataset.sup; });
-      var hc = c.closest(".sup-box") && c.closest(".sup-box").querySelector(".sup-cov"); if (hc) hc.hidden = S.form.support.indexOf("covoit") < 0; }); });
-    /* « Covoiturage au départ de … » suit la commune choisie */
-    /* (#lieu est un champ caché rempli par la recherche de lieu : on relit sa valeur après chaque saisie ou choix) */
-    var fm = root.closest ? root.closest("#f") : null; if (fm && !fm.dataset.supb) { fm.dataset.supb = 1; var upd = function(){ setTimeout(function(){ var lv = fm.querySelector("#lieu"); if (!lv) return;
-      fm.querySelectorAll('[data-sup-l="covoit"]').forEach(function(x){ var t = supLabel("covoit", lv.value); if (x.textContent !== t) x.textContent = t; }); }, 0); };
-      ["click", "change", "input", "keydown"].forEach(function(ev){ fm.addEventListener(ev, upd); }); }
   }
   function redoLast(f){
     var L = lastLed(); if (!L) { toast(RTT("redoNone")); return; }
-    var wd = new Date(L.jour + "T12:00:00Z").getUTCDay(), days = Object.keys(JOURS).sort(), d = null;
-    for (var i = 0; i < days.length; i++) { var dd = days[i]; if (new Date(dd + "T12:00:00Z").getUTCDay() === wd && brussels(dd, L.heure) > new Date()) { d = dd; break; } }
-    if (!d) d = days.filter(function(x){ return brussels(x, L.heure) > new Date(); })[0] || days[days.length - 1];
-    if (!confirm(RTT("redoAsk")(jour(d), L.heure, isVirt(L) ? "🖥" : lieu(L.lieu)))) return;
-    demande.jour = d; demande.heure = L.heure; demande.duree = L.duree; demande.allure = L.allure; demande.lieu = L.lieu; demande.velo = L.velo || demande.velo; demande.nerv = L.nerv == null ? demande.nerv : Math.min(3, L.nerv);
+    var hL = L.heureL || L.heure, zL = isVirt(L) ? SG_MYTZ : SG_TZ(L.lieu); if (isVirt(L)) hL = L.heure;
+    var wd = new Date(((isVirt(L) ? L.jour : L.jourL) || L.jour) + "T12:00:00Z").getUTCDay(), days = Object.keys(JOURS).sort(), d = null;
+    for (var i = 0; i < days.length; i++) { var dd = days[i]; if (new Date(dd + "T12:00:00Z").getUTCDay() === wd && SG_INST(dd, hL, zL) > new Date()) { d = dd; break; } }
+    if (!d) d = days.filter(function(x){ return SG_INST(x, hL, zL) > new Date(); })[0] || days[days.length - 1];
+    if (!confirm(RTT("redoAsk")(jour(d), hL, isVirt(L) ? "🖥" : lieu(L.lieu)))) return;
+    demande.jour = d; demande.heure = hL; demande.duree = L.duree; demande.allure = L.allure; demande.lieu = L.lieu; demande.velo = L.velo || demande.velo; demande.nerv = L.nerv == null ? demande.nerv : Math.min(3, L.nerv);
     demande.max = L.max; demande.virt = isVirt(L) ? 1 : 0; demande.place = null;
     leadForm.nom = typeof L.nom === "string" ? L.nom : ""; leadForm.mods = (L.mods || []).slice(); leadForm.favFirst = L.favFirst !== false; leadForm.vis = 0; leadForm.inv = []; leadForm.meteo = !!L.meteo;
     leadForm.tag = null; leadForm.tagPath = L.tagPath || null;   /* photo d'étiquette : la même (groupe habituel, sports/etiquette.js) */
     leadForm.prev = isUuid(L.id) ? L.id : null;   /* la discussion de la sortie refaite continue (sports/discussion-reprise.js) */
-    if (typeof SG_PINS !== "undefined") SG_PINS.ride = SG_PIN_EXACT(L) ? {lat:+L.lat, lng:+L.lng} : null;
-    S.form.rdv = L.rdv || ""; S.form.adr = L.adr || ""; S.form.route = L.route ? JSON.parse(JSON.stringify(L.route)) : null; if (S.form.route) S.form.route.src = "same"; S.form.support = supOk(L.support);
+    if (typeof SG_PINS !== "undefined") SG_GEO.lead = SG_PINS.ride = SG_PIN_EXACT(L) ? {lat:+L.lat, lng:+L.lng} : null;
+    S.form.lieu = L.lieu; S.form.rdv = L.rdv || ""; S.form.adr = L.adr || ""; S.form.route = L.route ? JSON.parse(JSON.stringify(L.route)) : null; if (S.form.route) S.form.route.src = "same"; S.form.support = supOk(L.support);
     rerender();
     setTimeout(function(){ var f2 = document.querySelector("#main #f"); if (f2) { var b = f2.querySelector("button[type=submit]"); if (f2.requestSubmit) f2.requestSubmit(b); else b.click(); } }, 150);
   }
@@ -1932,7 +1972,7 @@ var SG_INVCANDS = null;
     return '<section class="card stack gd-adm"><h2>🏁 Grand Départ du mois</h2><p class="hint">Un parcours commun, une sortie par vague (49 places max chacune), départs décalés de 10 min, les plus lents d\'abord. Tu es chef de file de chaque vague au départ : nomme ensuite un membre inscrit par vague.</p>' +
       '<label>Nom<input data-gd="nom" maxlength="80" value="Grand Départ de ' + esc(new Intl.DateTimeFormat("fr-BE", {month:"long"}).format(new Date(addIso(TODAY, 7) + "T12:00:00Z"))) + '"></label>' +
       '<div class="two"><label>Date<select data-gd="jour">' + days.map(function(d){ return '<option value="' + d + '">' + esc(fmtDate(d, {weekday:"short", day:"numeric", month:"short"})) + "</option>"; }).join("") + '</select></label>' +
-      '<label>Lieu<select data-gd="lieu">' + Object.keys(LIEUX).map(function(k){ return '<option value="' + k + '"' + (k === demande.lieu ? " selected" : "") + ">" + esc(lieu(k)) + "</option>"; }).join("") + "</select></label></div>" +
+      '<div class="sg-place-f"><label for="gd-lieu-q">Lieu</label>' + SG_PLACE_FIELD("gd-lieu", demande.lieu, "town") + "</div></div>" +
       '<label>Point de rendez-vous<input data-gd="rdv" maxlength="120" placeholder="Parking de la gare, côté cafétéria"></label>' +
       '<label>Mot d\'accueil (facultatif)<textarea data-gd="note" maxlength="500" rows="2"></textarea></label>' +
       '<div class="two"><label>Allures (km/h, séparées par des virgules)<input data-gd="allures" value="25, 28, 31"></label><label>Premier départ<input type="time" data-gd="heure" value="09:00" step="300"></label></div>' +
@@ -1975,7 +2015,7 @@ var SG_INVCANDS = null;
     if (g.support && g.support.length) { var at = h.indexOf('<div class="chips">'); if (at >= 0) { var end = h.indexOf("</div>", at);
       h = h.slice(0, end) + supChips(g.support, g.lieu) + "</div>" + (g.support.indexOf("covoit") >= 0 ? '<p class="sga-hint sup-cov">🚗 ' + esc(RTT("covHint")) + "</p>" : "") + h.slice(end + 6); } }
     if (g.event_id) { var e = S.events.find(function(x){ return x.id === g.event_id; }); if (e) h = h.replace("<h1>", '<span class="gd-badge">🏁 ' + RTT("gd") + " · " + esc(e.nom) + "</span><h1>"); }
-    var rc = routeCard(g) || (g.leaderMe && geRouteOk(g) && !g.event_id && brussels(g.jour, g.heure) > new Date() ? routeAsk(g) : ""); if (rc) { var m = h.indexOf('<section class="map">'); if (m < 0) m = h.indexOf('<section class="card stack virtcard">'); if (m >= 0) h = h.slice(0, m) + rc + h.slice(m); else h += rc; }
+    var rc = routeCard(g) || (g.leaderMe && geRouteOk(g) && !g.event_id && atMine(g.jour, g.heure) > new Date() ? routeAsk(g) : ""); if (rc) { var m = h.indexOf('<section class="map">'); if (m < 0) m = h.indexOf('<section class="card stack virtcard">'); if (m >= 0) h = h.slice(0, m) + rc + h.slice(m); else h += rc; }
     if (g.event_id) { var others = S.evRides.filter(function(r){ return r.event_id === g.event_id && r.id !== g.id; });
       if (others.length) h += '<section class="card stack"><h2>' + RTT("otherWaves") + "</h2>" + others.map(function(r){ return '<a class="kv frow" href="#groupe-' + r.id + '"><span><b>' + esc(RTT("wave")(r.allure)) + '</b></span><span class="num">' + r.heure + " · " + RTT("waveN")(S.evCounts[r.id] || 0, r.max) + "</span></a>"; }).join("") + "</section>"; }
     return h;
@@ -2000,7 +2040,7 @@ var SG_INVCANDS = null;
       if (!S.uid) { askAccount(); return; } b.disabled = true;
       sb.from("ride_members").insert({ride_id:b.dataset.gdJoin, user_id:S.uid}).then(chk).then(function(){ toast(RTT("joined")); S.evSig = null; loadEvents(); reload(); }, function(e){ b.disabled = false; fail(e); }); }); });
     if (h === "admin" && q(".gd-adm")) {
-      var adm = q(".gd-adm"); bindRouteBox(adm);
+      var adm = q(".gd-adm"); bindRouteBox(adm); SG_PLACE_WIRE(adm); { var gl = adm.querySelector("#gd-lieu"); if (gl) gl.dataset.gd = "lieu"; }
       rebind(adm.querySelector("[data-gd-create]"), function(){
         var v = function(k){ return adm.querySelector('[data-gd="' + k + '"]').value.trim(); };
         var paces = v("allures").split(/[,; ]+/).map(Number).filter(function(a){ return a >= 5 && a <= 60; }).sort(function(a, b){ return a - b; }).slice(0, 6);
@@ -2099,14 +2139,15 @@ var SG_INVCANDS = null;
     if (!pd || !pd.play) return "";
     var ser = pd.serie && PADEL_SERIES.indexOf(pd.serie) >= 0 ? pd.serie + " " : "", cat = PADEL_NORM(pd.cat);
     var off = cat && cat !== "NC" ? esc(ser + cat) + " " + PDT("official") + (pd.pts ? " · " + esc(String(pd.pts)) + " pts" : "") : PDT("nc");
-    return '<span class="pd-line"><b class="pd-play">' + PDT("playsIn") + " " + esc(PADEL_NORM(pd.play)) + "</b> · " + off + (link && pd.url && PADEL_URL_RX.test(pd.url) ? ' · <a href="' + esc(pd.url) + '" target="_blank" rel="noopener noreferrer">' + PDT("sheet") + " ↗</a>" : "") + "</span>";
+    return '<span class="pd-line"><b class="pd-play">' + PDT("playsIn") + " " + esc(PADEL_SHOW(pd.play)) + "</b> · " + off + (link && pd.url && PADEL_URL_RX.test(pd.url) ? ' · <a href="' + esc(pd.url) + '" target="_blank" rel="noopener noreferrer">' + PDT("sheet") + " ↗</a>" : "") + "</span>";
   }
   function padelForm(){
     var pd = (S.prof && S.prof.padel) || {}, cats = PADEL_CATS.map(function(c){ return c[0]; }), cat0 = PADEL_NORM(pd.cat || "NC") || "NC", play0 = PADEL_NORM(pd.play || "");
     var opt = function(sel, withNc){ return (withNc ? '<option value="NC"' + (sel === "NC" || !sel ? " selected" : "") + ">" + PDT("nc") + "</option>" : '<option value="">—</option>') +
-      cats.map(function(c){ return '<option value="' + c + '"' + (c === sel ? " selected" : "") + ">" + c + "</option>"; }).join(""); };
+      cats.map(function(c){ return '<option value="' + c + '"' + (c === sel ? " selected" : "") + ">" + (withNc || PADEL_BE() ? c : PADEL_SHOW(c)) + "</option>"; }).join(""); };
     var sers = PDT("series");
-    return '<div class="pd-form stack" style="gap:10px"><h3>🎾 ' + PDT("t") + '</h3><p class="hint">' + PDT("sub") + "</p>" +
+    var world = !PADEL_BE() && cat0 === "NC" && !pd.url;   /* hors de Belgique : pas de classement belge à remplir, seulement le niveau joué */
+    return '<div class="pd-form stack' + (world ? " pd-world" : "") + '" style="gap:10px"><h3>🎾 ' + PDT("t") + '</h3><p class="hint">' + (world ? PADEL_WORLD[LANG] || PADEL_WORLD.fr : PDT("sub")) + "</p>" +
       '<div class="two"><label>' + PDT("serie") + '<select data-pd="serie"><option value="">' + PDT("serieNone") + "</option>" + PADEL_SERIES.map(function(x){ return '<option value="' + x + '"' + (pd.serie === x ? " selected" : "") + ">" + esc(sers[x]) + "</option>"; }).join("") + "</select></label>" +
       '<label>' + PDT("cat") + '<select data-pd="cat">' + opt(cat0, true) + "</select></label></div>" +
       '<label class="pd-pts">' + PDT("pts") + '<input type="number" inputmode="numeric" min="0" max="9999" step="1" data-pd="pts" value="' + esc(pd.pts != null ? pd.pts : "") + '"></label>' +
@@ -2155,7 +2196,7 @@ var SG_INVCANDS = null;
       var k = a.dataset.member ? MP_SEEN[a.dataset.member] || null : null, id = k ? idOfKey(k) : null;
       if (!a.dataset.member) { var mm = gq && gq.membres.find(function(x){ return key(x) === a.textContent.trim(); }); id = mm ? mm[4] : (a.closest(".member") && a.closest(".member").querySelector(".av.me") ? S.uid : null); }
       var p = id && (id === S.uid ? S.prof : S.people.get(id)); if (!p || !p.padel || !p.padel.play) return;
-      var t = document.createElement("span"); t.className = "pd-tag"; t.textContent = (p.padel.serie ? p.padel.serie + " " : "") + PADEL_NORM(p.padel.play); t.title = PDT("playsIn") + " " + PADEL_NORM(p.padel.play); (a.nextElementSibling && a.nextElementSibling.classList.contains("sg-jer") ? a.nextElementSibling : a).after(t);
+      var t = document.createElement("span"); t.className = "pd-tag"; t.textContent = (p.padel.serie ? p.padel.serie + " " : "") + PADEL_SHOW(p.padel.play); t.title = PDT("playsIn") + " " + PADEL_SHOW(p.padel.play); (a.nextElementSibling && a.nextElementSibling.classList.contains("sg-jer") ? a.nextElementSibling : a).after(t);
       /* Fiche officielle donnée par le joueur lui-même : celui qui rejoint voit avec qui il va jouer */
       if (p.padel.url && PADEL_URL_RX.test(p.padel.url)) { var lk = document.createElement("a"); lk.className = "pd-sheet"; lk.href = p.padel.url; lk.target = "_blank"; lk.rel = "noopener noreferrer"; lk.textContent = PDT("sheet") + " ↗"; t.after(lk); } });
     if (/^#membre-/.test(location.hash)) { var e = MP_FIND(location.hash.slice(8)), h1 = document.querySelector("#main h1"), p = e && (e.id === S.uid ? S.prof : S.people.get(e.id));
@@ -3389,7 +3430,7 @@ var SG_INVCANDS = null;
   };
   function GE(k){ var t = GET[LANG] || GET.fr; return t[k] != null ? t[k] : GET.fr[k]; }
   var LATE_MIN = [5, 10, 15, 30];
-  function geStart(g){ return brussels(g.jour, g.heure).getTime(); }
+  function geStart(g){ return atMine(g.jour, g.heure).getTime(); }
   function geLocked(g){ return g.membres.length > 0 && geStart(g) - Date.now() < 24 * 3600e3; }
   function geFields(list){ var F = GE("fields"); return (list || []).map(function(f){ return F[f] || f; }).join(", "); }
   function geAlt(g){
@@ -3407,8 +3448,9 @@ var SG_INVCANDS = null;
     return '<details class="card stack ge-edit"' + (S.geOpen === g.id ? " open" : "") + ' data-ge-box><summary>' + GE("edit") + "</summary>" +
       '<p class="hint">' + (lock ? GE("editLocked") : n ? GE("editSoon") : GE("editFree")) + "</p>" +
       '<div class="ge-grid">' +
-      inp(GE("fJour"), "jour", "date", g.jour, ' min="' + TODAY + '" max="' + addIso(TODAY, 30) + '"' + dis) +
-      inp(GE("fHeure"), "heure", "time", g.heure, dis) +
+      inp(GE("fJour"), "jour", "date", g.jourL || g.jour, ' min="' + SG_WALL(new Date(), g.tz || SG_MYTZ).jour + '" max="' + addIso(TODAY, 30) + '"' + dis) +
+      inp(GE("fHeure"), "heure", "time", g.heureL || g.heure, dis) +
+      (g.heureL && g.heureL !== g.heure ? '<p class="hint">🕒 ' + esc(SG_MO("tz")(lieu(g.lieu), g.heure)) + "</p>" : "") +
       (isVirt(g) ? "" : inp(GE("fRdv"), "rdv", "text", g.rdv, ' maxlength="120"' + dis) + inp(GE("fAdr"), "adr", "text", g.adr, ' maxlength="160"' + dis)) +
       inp(GE("fAllure"), "allure", "number", g.allure, ' min="1" max="60" step="0.5"' + dis) +
       inp(GE("fDuree"), "duree", "number", g.duree, ' min="0.25" max="12" step="0.25"' + dis) +
@@ -3498,7 +3540,7 @@ var SG_INVCANDS = null;
         if (!lock) { want.jour = v("jour"); want.heure = v("heure"); want.allure = num(v("allure")); want.duree = num(v("duree")); if (!isVirt(g)) { want.rdv = v("rdv"); want.adr = v("adr"); } }
         if (!isFinite(want.max) || want.max < Math.max(2, g.membres.length + 1) || want.max > 50 || (want.allure != null && !(want.allure >= 1 && want.allure <= 60))
             || (want.duree != null && !(want.duree >= 0.25 && want.duree <= 12 && want.duree * 4 === Math.round(want.duree * 4))) || (want.jour != null && !/^\d{4}-\d{2}-\d{2}$/.test(want.jour)) || (want.heure != null && !/^\d{2}:\d{2}$/.test(want.heure))) { toast(GE("bad")); return; }
-        var cur = {nom:typeof g.nom === "string" ? g.nom : "", max:g.max, jour:g.jour, heure:g.heure, allure:g.allure, duree:g.duree, rdv:g.rdv, adr:g.adr};
+        var cur = {nom:typeof g.nom === "string" ? g.nom : "", max:g.max, jour:g.jourL || g.jour, heure:g.heureL || g.heure, allure:g.allure, duree:g.duree, rdv:g.rdv, adr:g.adr};
         Object.keys(want).forEach(function(k){ if (want[k] != null && want[k] !== cur[k]) patch[k] = want[k]; });
         if (geRouteOk(g)) { var nr = geRouteVal(geRt(g).route); if (JSON.stringify(nr) !== JSON.stringify(g.route || null)) { patch.route = nr; if (nr && nr.dplus && !lock) patch.deniv = Math.round(nr.dplus); } }
         if (!Object.keys(patch).length) { toast(GE("nothing")); return; }
@@ -3569,7 +3611,7 @@ var SG_INVCANDS = null;
   var _vGroupeIv = vGroupe;
   vGroupe = function(id){
     var h = _vGroupeIv.apply(this, arguments), g = GROUPES.find(function(x){ return x.id === id; });
-    if (!g || !g.live || !S.uid || !g.leaderMe || !joined.has(g.id) || g.event_id || brussels(g.jour, g.heure) <= Date.now()) return h;
+    if (!g || !g.live || !S.uid || !g.leaderMe || !joined.has(g.id) || g.event_id || atMine(g.jour, g.heure) <= Date.now()) return h;
     var excl = new Set((g.invIds || []).concat(g.membres.map(function(m){ return m[4]; })));
     var card = '<details class="card stack iv-card"' + (S.ivOpen === g.id ? " open" : "") + ' data-iv-box><summary>' + IV("t") + ((g.invIds || []).length ? ' <small class="muted">· ' + esc(IV("already")(g.invIds.length)) + "</small>" : "") + "</summary>" +
       '<p class="hint">' + (g.vis === 1 ? IV("hintPriv") : IV("hintPub")) + "</p>" + ivListHtml("data-iv", [], excl) +
@@ -3580,7 +3622,7 @@ var SG_INVCANDS = null;
   var _nitIv = SG_NITEMS;
   SG_NITEMS = function(){
     var out = _nitIv.apply(this, arguments); if (!S.uid) return out;
-    GROUPES.filter(function(g){ return g.invitedMe && !joined.has(g.id) && brussels(g.jour, g.heure) > Date.now(); }).forEach(function(g){
+    GROUPES.filter(function(g){ return g.invitedMe && !joined.has(g.id) && atMine(g.jour, g.heure) > Date.now(); }).forEach(function(g){
       var p = S.people.get(g.orphan ? null : g.leader);
       out.unshift({id:"i-" + g.id, ic:"slot", html:IV("nInv")(esc(p ? p.key : "?"), esc(gname(g))), go:"groupe-" + g.id, ago:""}); });
     return out;
@@ -3676,7 +3718,7 @@ var SG_INVCANDS = null;
   var _loadRg = load;
   load = function(){ var p = _loadRg.apply(this, arguments); Promise.resolve(p).then(loadRg, loadRg); return p; };
   function rgSlot(i){ return String((T("slots") || [])[i] || "").toLowerCase(); }
-  function rgFuture(g){ return brussels(g.jour, g.heure).getTime() > Date.now(); }
+  function rgFuture(g){ return atMine(g.jour, g.heure).getTime() > Date.now(); }
   function rgOpen(g){ return g.live && g.openStart && g.orphan && rgFuture(g); }
 
   var _vGroupeRg = vGroupe;

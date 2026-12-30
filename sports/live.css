@@ -75,8 +75,8 @@ h1 .sg-jer{margin-left:8px}
 .sup-box{border:0;padding:0;margin:0}
 .sup-box legend{font-weight:600;font-size:14px;margin-bottom:6px}
 .sup-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.sup-opt{display:block;cursor:pointer}
-.sup-opt input{position:absolute;opacity:0;pointer-events:none}
+.sup-opt{display:block;position:relative;cursor:pointer}
+.sup-opt input{position:absolute;left:0;top:0;width:100%;height:100%;margin:0;opacity:0;pointer-events:none}
 .sup-opt span{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;border:1.5px solid var(--line,#ddd);border-radius:12px;font-size:13px;text-align:center}
 .sup-opt span b{font-size:22px}
 .sup-opt input:checked+span{border-color:var(--brand,#1f8a70);background:color-mix(in srgb,var(--brand,#1f8a70) 10%,transparent)}
@@ -306,3 +306,28 @@ h2.sg-rv-sec{font-size:17px}
 .sg-push-adm input[readonly]{font-family:ui-monospace,monospace;font-size:12px}
 .sg-hq-more>summary{cursor:pointer;font-weight:600;color:var(--brand)}
 .sg-hq-more[open]>summary{margin-bottom:12px}
+
+/* ---------- Connexion sans case obligatoire, lieux du monde (28/12/2026) ---------- */
+.sga-gbox{display:flex;flex-direction:column;gap:8px;margin:2px 0 14px}
+.sga-gbox + .sga-or{margin:4px 0 14px}
+.sga-agree{font-size:13px;line-height:1.45;color:var(--muted);margin:0}
+.sga-gate + .sga-agree{margin:2px 0 10px}
+.sga-agree a{color:var(--brand);text-decoration:underline;cursor:pointer}
+.sga-gate{border:2px solid transparent;border-radius:10px;padding:2px 8px;margin:4px -10px}
+.sga-gate.bad{border-color:#c62828;background:rgba(198,40,40,.06)}
+.sga-gate-msg{margin:0 0 6px;font-size:13.5px;font-weight:600;color:#b3261e}
+.sga-gate-msg:empty{display:none}
+.sglegal .btn[aria-disabled="true"]{background:#c9ced3;border-color:#c9ced3;color:#4a5158;box-shadow:none;filter:none;opacity:1}
+.sga-opt{border:0;border-top:1px solid var(--line);margin:12px 0 4px;padding:10px 0 0}
+.sga-opt legend{font-size:13px;color:var(--muted);padding:0 8px 0 0}
+#sgldoc{z-index:1200}
+.sg-place-row{align-items:start}
+.sg-place-f > label{margin:0}
+@media (max-width:460px){.two.sg-place-row{grid-template-columns:1fr}}
+.pp-switch{align-self:flex-start;background:none;border:0;padding:6px 0;font:inherit;font-size:14px;font-weight:600;color:var(--brand);text-decoration:underline;cursor:pointer;text-align:left}
+.pp-places{margin:0;font-weight:600}
+.sgf-lang{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.sgf-lang button{background:none;border:1px solid currentColor;border-radius:999px;padding:7px 12px;min-height:36px;font:inherit;font-size:13px;color:inherit;opacity:.75;cursor:pointer}
+.sgf-lang button[aria-pressed="true"]{opacity:1;font-weight:700;text-decoration:underline}
+.pd-world .pd-pts,.pd-world .pd-url,.pd-world label:has([data-pd="cat"]){display:none}
+.lv-more fieldset{min-width:0;max-width:100%}

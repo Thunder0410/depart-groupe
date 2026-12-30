@@ -1,5 +1,5 @@
 // Pages légales, polices locales, inscription (18 ans, conditions) et injection de code (XSS) via les données des membres.
-const { chromium } = require("playwright");
+const { chromium, next, town } = require("./aide.js");
 const { Pool } = require("pg");
 const db = new Pool({ host: "/tmp/pgsg", port: 5499, user: "postgres", database: "postgres" });
 const BASE = "http://localhost:8787/";
@@ -33,20 +33,22 @@ const X = n => `<img src=x onerror="window.__x=(window.__x||'')+'${n}'">`;
   ok(await p.evaluate(() => document.fonts.check("16px 'Space Grotesk'") || [...document.fonts].some(f => f.status === "loaded")), "polices locales chargées");
   // 3. Inscription : 18 ans et conditions obligatoires, même avec Strava
   await p.evaluate(() => { document.getElementById("sglegal").hidden = true; SG_SIGNUP(1); }); await sleep(200);
-  ok((await p.evaluate(() => document.querySelector("#sglegal").innerText)).includes("18 ans"), "case « 18 ans ou plus »");
+  ok(await p.evaluate(() => { const e = document.querySelector("#sglegal"); return !e.querySelector("input[type=checkbox]") && !!e.querySelector('[data-legal="terms"]') && !!e.querySelector('[data-legal="privacy"]'); }), "première étape : aucune case, liens vers les conditions et la politique");
   await p.fill("#a-first", "Alice");
   if (await p.$("#sglegal [data-strava]")) { // bouton absent en mode test (Strava arrive plus tard)
     await p.click("#sglegal [data-strava]"); await sleep(200);
-    ok(await p.evaluate(() => SG_STEP === 1 && !document.querySelector("#sglegal .sga-err").hidden), "Strava refusé sans les cases cochées");
+    ok(await p.evaluate(() => SG_STEP === 1 && !document.querySelector("#sglegal .sga-err").hidden), "Strava refusé sans adresse ni mot de passe");
   }
-  await p.click("#sglegal [data-next]"); await sleep(200);
-  ok(await p.evaluate(() => SG_STEP === 1 && !document.querySelector("#sglegal .sga-err").hidden), "inscription refusée sans les cases cochées");
+  await next(p); await sleep(200);
+  ok(await p.evaluate(() => SG_STEP === 1 && !document.querySelector("#sglegal .sga-err").hidden), "inscription refusée sans adresse ni mot de passe");
   await p.fill("#a-last", "Durand"); await p.fill("#a-email", "alice@test.be"); await p.fill("#a-pwd", "motdepasse123");
-  await p.check("#a-age"); await p.check("#a-terms");
-  await p.click("#sglegal [data-next]"); await sleep(200);
-  await p.selectOption("#a-region", "tournai");
-  await p.click("#sglegal [data-next]"); await sleep(200);
-  await p.click("#sglegal [data-next]"); await sleep(2500);
+
+  await next(p); await sleep(200);
+  await town(p, "a-region", "tournai");
+  await next(p); await sleep(200);
+  await p.click("#sglegal [data-next]", { force: true }); await sleep(600);
+  ok(await p.evaluate(() => { const a = document.querySelector("#a-age"); return !!a && !a.checked && /18 ans ou plus/.test(a.closest("label").textContent) && /Coche la case ci-dessus pour continuer/.test(document.querySelector("#sglegal").textContent); }) && (await db.query("select count(*)::int n from auth.users where email = 'alice@test.be'")).rows[0].n === 0, "sans la case « 18 ans ou plus » : aucun compte créé");
+  await next(p); await sleep(2500);
   const acc = (await db.query("select f.settings->'accept' as a from private_profiles f")).rows[0];
   ok(acc && acc.a && acc.a.adult === true && acc.a.terms, "preuve d'acceptation enregistrée " + JSON.stringify(acc && acc.a));
   // 4. XSS : données piégées insérées directement (comme le ferait un attaquant via l'API)

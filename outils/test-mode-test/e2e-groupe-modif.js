@@ -1,6 +1,6 @@
 // Modifier un groupe (libre tant que personne n'a rejoint, puis jusqu'à 24 h avant), chef de file qui se retire
 // (reprise en un clic, « je maintiens », groupe proche proposé), retards annoncés et malus de confiance.
-const { chromium } = require("playwright");
+const { chromium, next } = require("./aide.js");
 const { Pool } = require(__dirname + "/node_modules/pg");
 const db = new Pool({ host: "/tmp/pgsg", port: 5499, user: "postgres", database: "postgres" });
 const BASE = "http://localhost:8787/";
@@ -14,8 +14,8 @@ async function user(browser, prenom, email){
   p.on("dialog", d => d.accept());
   await p.goto(BASE); await sleep(1500); await hide(p);
   await p.evaluate(() => SG_SIGNUP(1)); await sleep(200);
-  await p.fill("#a-first", prenom); await p.fill("#a-email", email); await p.fill("#a-pwd", "motdepasse123"); await p.check("#a-age"); await p.check("#a-terms");
-  for (let i = 0; i < 3; i++) { await p.click("#sglegal [data-next]"); await sleep(400); }
+  await p.fill("#a-first", prenom); await p.fill("#a-email", email); await p.fill("#a-pwd", "motdepasse123");
+  for (let i = 0; i < 3; i++) { await next(p); await sleep(400); }
   await sleep(2500); await hide(p);
   return p;
 }

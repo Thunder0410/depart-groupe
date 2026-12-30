@@ -2,7 +2,7 @@
 // au lieu de https://xxxx.supabase.co/auth/v1/verify… (Hotmail/Outlook se méfiait des liens vers un autre domaine et ses robots
 // consommaient le lien à usage unique). Le site vérifie le jeton (verifyOtp), dans n'importe quel navigateur.
 // Lancer : CONFIRM=1 node server.js <site> 8787, puis node e2e-lien-email.js (base remise à zéro).
-const { chromium } = require("playwright");
+const { chromium, next } = require("./aide.js");
 const BASE = "http://localhost:8787/", EMAIL = "bryan.hotmail@test.be", PWD = "motdepasse123";
 const errors = []; const sleep = ms => new Promise(r => setTimeout(r, ms));
 let step = 0; const ok = (c, m) => { step++; console.log((c ? "OK  " : "FAIL") + " " + step + ". " + m); if (!c) process.exitCode = 1; };
@@ -19,8 +19,8 @@ const uid = p => p.evaluate(async () => { const s = (await SG_LV.sb.auth.getSess
   const a = await fresh(browser);
   await a.goto(BASE); await sleep(1800); await hideIntro(a);
   await a.evaluate(() => SG_SIGNUP(1)); await sleep(200);
-  await a.fill("#a-first", "Bryan"); await a.fill("#a-email", EMAIL); await a.fill("#a-pwd", PWD); await a.check("#a-age"); await a.check("#a-terms");
-  for (let i = 0; i < 3; i++) { await a.click("#sglegal [data-next]"); await sleep(400); }
+  await a.fill("#a-first", "Bryan"); await a.fill("#a-email", EMAIL); await a.fill("#a-pwd", PWD);
+  for (let i = 0; i < 3; i++) { await next(a); await sleep(400); }
   await sleep(2000);
   ok(!(await uid(a)), "après l'inscription : pas encore connecté (adresse à confirmer)");
   const t = await th(); ok(/^pkce_[0-9a-f]{56}$/.test(t.email || ""), "jeton de confirmation émis");

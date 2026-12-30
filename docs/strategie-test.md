@@ -83,6 +83,12 @@ Sur environ 25 grandes fonctions, 9 servent directement le cœur. Les autres son
 - **Accueil d'un membre engagé** : ses sorties prévues, puis le **calendrier de ses favoris sur deux semaines** (ses sorties, les groupes où vont ses favoris, les dispos que ses amis partagent). « Ajouter une sortie » et son formulaire sont retirés : le bouton « + » suffit. Sans engagement, la question « Quand veux-tu rouler ? » reste en tête, le calendrier juste après. Les liens Ma semaine, RDV habituels et Mode d'emploi restent.
 - **Padel simplifié (idées de Piet, feu vert de Martin)** : créneaux fixes de 1 h 30 à choix multiple (09h00, 10h30, 12h00, 13h30, 15h00, 16h30, 18h00, 19h30, 21h00) au lieu de l'horloge ; « Club souhaité » : un ou plusieurs clubs belges dans un menu, les derniers clubs en tête, l'adresse reprise du club (plus de point de RDV précis) ; plus de durée (toujours 1 h 30), de taille (toujours 4, 2 si le club a un terrain simple) ni de type de partie ; niveaux wallons 100 à 1000 (série MD, WD ou MX au profil, jamais un filtre) au lieu de P50 à P1000 ; créer sa partie directement depuis l'accueil, avec jusqu'à 2 amis déjà partants (favoris réciproques) ; lien facultatif vers la fiche AFPadel saisi par le membre. Toujours pas de réservation ni de paiement : lien vers le site du club.
 
+**Ajout du 28 décembre 2026 (demande de Martin, à valider avant fusion)** :
+- **Ouverture au monde entier** : villes et adresses de tous les pays, recherche par rayon (5, 10, 25 ou 50 km), heure de chacun, kilomètres ou miles, français, néerlandais, anglais et allemand.
+- **Cela élargit ce que le site permet, pas le test.** Le test reste autour de Tournai et Taintignies : un groupe se forme quand assez de personnes sont au même endroit, et des membres éparpillés dans plusieurs pays n'y trouveraient personne. Ouvrir une autre région se décide une par une, avec au moins 10 personnes sur place.
+- **Connexion plus simple** : plus de case avant « Continuer avec Google » ; « 18 ans ou plus » est demandé une seule fois, juste avant de créer le profil.
+- **Créer une sortie en 5 champs** : jour, heure, lieu de départ, niveau, nombre de places. Le reste est sous « Plus d'options ».
+
 ## Périmètre du test
 
 Un test de 3 semaines autour de Tournai et Taintignies, dans deux cercles séparés : le vélo (avec si possible un club) et le padel. Le site garde tout son code. Un réglage masque le reste pendant le test, et on le rallume fonction par fonction.

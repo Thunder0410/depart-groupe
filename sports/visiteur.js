@@ -3,7 +3,7 @@
    « Connecte-toi ». Désormais :
    1. Sans compte, on voit les sorties et parties prévues (commune, jour, heure, allure, places) mais jamais les prénoms,
       photos, messages ni le point de rendez-vous exact : la base ne donne pas ces colonnes aux visiteurs (schema.sql).
-   2. L'inscription est demandée au moment d'agir (« Je viens ! ») : e-mail, mot de passe, 18 ans et plus, conditions.
+   2. L'inscription est demandée au moment d'agir (« Je viens ! ») : e-mail, mot de passe, 18 ans et plus.
       Le groupe choisi est gardé (clé « sg-want » 7 jours, et avec le compte jusqu'à la première connexion) puis rejoint
       dès que la personne a donné son prénom (dernière étape, sports/live.js onboardPanel).
    3. Ma semaine, Mes sorties, les fiches des membres, les défis, l'admin et la création d'un groupe restent réservés aux membres.
@@ -71,13 +71,12 @@ var SG_QUICK = null;
     if (!anon()) return;
     var A = SG_A(), g = ctx.ride ? GROUPES.find(function(x){ return x.id === ctx.ride; }) : null;
     if (g && !ctx.gl) wantSave(g.id);
-    var ck = function(id, html, on){ return SG_CHECK(id, html, on); };
     var el = SG_PANEL(A.signup,
       '<p class="sgq-ctx' + (g ? " sga-ok" : "") + '">' + esc(g ? SG_VI_TX("keep")(gname(g), when(g)) : SG_VI_TX("lead")) + "</p>" +
       SG_STRAVA_BTN() + '<div class="sgq-form">' +
       SG_FIELD("a-email", A.email, "email", draft.email || "", "", 'autocomplete="email" required') + SG_FIELD("a-pwd", A.pwd, "password", "", A.pwdHint) +
       '<div class="sg-trap" aria-hidden="true"><label for="a-site">Ne pas remplir</label><input id="a-site" name="a-site" type="text" tabindex="-1" autocomplete="off"></div>' +
-      ck("a-age", A.age, draft.age) + ck("a-terms", A.terms, draft.terms) + ck("a-news", A.news, draft.news) + ck("a-mailback", A.mailBack, draft.mailBack !== false) + "</div>" +
+      SG_GATE(draft.age) + "</div>" +
       '<p class="sga-err" role="alert" hidden></p><div class="sga-actions"><button type="button" class="btn btn-main" data-q-go>' + esc(SG_VI_TX("go")) + "</button></div>" +
       '<p class="sga-hint sgq-after">' + esc(SG_VI_TX("after")) + "</p>" +
       '<p class="sga-swap">' + A.hasAcc + ' <button type="button" class="sga-link" data-swap>' + A.login + "</button></p>" +
@@ -85,23 +84,22 @@ var SG_QUICK = null;
     var card = el.querySelector(".sgl-card"); if (card) card.classList.add("sgq");
     H.panelFix(el); if (SG_LV.refBanner) SG_LV.refBanner(el);
     var read = function(){ var v = function(id){ var i = el.querySelector("#" + id); return i ? (i.type === "checkbox" ? i.checked : i.value) : ""; };
-      return {email:String(v("a-email")).trim(), age:v("a-age"), terms:v("a-terms"), news:v("a-news"), mailBack:v("a-mailback")}; };
+      return {email:String(v("a-email")).trim(), age:v("a-age")}; };
     el.querySelectorAll("[data-show]").forEach(function(b){ b.addEventListener("click", function(){ var i = el.querySelector("#" + b.dataset.show); i.type = i.type === "password" ? "text" : "password"; }); });
-    /* Lire les conditions puis revenir au formulaire, sans perdre ce qui est rempli (sauf le mot de passe) */
-    el.querySelectorAll("a[data-legal]").forEach(function(x){ x.href = "#"; x.addEventListener("click", function(e){ e.preventDefault(); var d = read(); SG_LEGAL(x.dataset.legal);
-      var c = document.querySelector("#sglegal .sgl-x"); if (c) c.addEventListener("click", function(){ SG_QUICK(ctx, d); }, {once:true}); }); });
+    SG_LEGAL_LINKS(el); SG_GATE_WIRE(el);
     el.querySelector("[data-swap]").addEventListener("click", function(){ SG_LOGIN(); });
     el.querySelector("[data-q-full]").addEventListener("click", function(){ var d = read(); SG_DRAFT = {}; SG_SIGNUP(1); var e2 = document.getElementById("sglegal"), m = e2 && e2.querySelector("#a-email"); if (m && d.email) m.value = d.email; });
     var go = el.querySelector("[data-q-go]");
     el.querySelector("#a-pwd").addEventListener("keydown", function(e){ if (e.key === "Enter") go.click(); });
     go.addEventListener("click", function(){
       var d = read(), pw = el.querySelector("#a-pwd").value;
-      if (!SG_ERR(el, !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email) ? A.errEmail : pw.length < 8 ? A.errPwd : !d.age ? A.errAge : !d.terms ? A.errTerms : "")) {
-        var bad = el.querySelector(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email) ? "#a-email" : pw.length < 8 ? "#a-pwd" : !d.age ? "#a-age" : "#a-terms"); if (bad) bad.focus(); return; }
+      if (!SG_ERR(el, !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email) ? A.errEmail : pw.length < 8 ? A.errPwd : "")) {
+        var bad = el.querySelector(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email) ? "#a-email" : "#a-pwd"); if (bad) bad.focus(); return; }
+      if (!SG_GATE_OK(el)) return;
       var want = ctx.gl ? "" : wantGet(), done = function(msg){ SG_PANEL(A.signup, '<p class="sga-ok">' + esc(msg) + "</p>" + (want || ctx.gl ? '<p class="sga-hint">' + esc(SG_VI_TX("kept")) + "</p>" : "")); };
       /* champ piège rempli (robot) : même réponse, aucun compte créé */
       if (el.querySelector("#a-site").value) { done(H.LV("checkMail")(d.email)); return; }
-      var st = {quick:true, refVis:1, agenda:1, agendaFriends:false, suggest:true, notifMail:!!d.news, notifPush:true, notifFav:true, news:!!d.news, mailBack:d.mailBack !== false,
+      var st = {quick:true, refVis:1, agenda:1, agendaFriends:false, suggest:true, notifMail:false, notifPush:true, notifFav:true, news:false, mailBack:false,   /* e-mails facultatifs : proposés à la dernière étape, jamais cochés d'avance */
         /* preuve de l'acceptation (version des conditions, date, majorité déclarée), comme l'inscription complète */
         accept:{terms:SG_TERMS_VERSION, privacy:SG_TERMS_VERSION, adult:true, at:new Date().toISOString(), via:"quick"}};
       if (want) st.want = want;

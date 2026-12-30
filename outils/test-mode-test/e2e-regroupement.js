@@ -1,6 +1,6 @@
 // Regrouper sans chef de file et appel aux chefs de file volontaires (02/12/2026).
 // Site construit en mode test (valeur par défaut). Les deux leviers sont éteints par défaut : le test les allume dans la base.
-const { chromium, devices } = require("playwright");
+const { chromium, devices, next } = require("./aide.js");
 const { Pool } = require("pg");
 const BASE = "http://localhost:8787/";
 const db = new Pool({ host: "/tmp/pgsg", port: 5499, user: "postgres", database: "postgres" });
@@ -16,8 +16,8 @@ const asUser = async (id, sql) => { const c = await db.connect(); try { await c.
   await p.goto(BASE); await sleep(1500); await noIntro();
   await p.evaluate(() => SG_SIGNUP(1)); await sleep(200);
   await p.fill("#a-first", "Vera"); await p.fill("#a-last", "Test"); await p.fill("#a-email", "vera.velo@test.be"); await p.fill("#a-pwd", "motdepasse123");
-  await p.check("#a-age"); await p.check("#a-terms");
-  for (let i = 0; i < 3; i++) { await p.click("#sglegal [data-next]"); await sleep(400); }
+
+  for (let i = 0; i < 3; i++) { await next(p); await sleep(400); }
   await sleep(2500); await noIntro();
   const vera = (await db.query("select id from auth.users where email = 'vera.velo@test.be'")).rows[0].id;
   const W = await p.evaluate(() => WEEK);

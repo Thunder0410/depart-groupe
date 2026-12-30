@@ -1,5 +1,5 @@
 // Téléphone : le menu se ferme quand on ouvre son profil, ma photo dans le bandeau du haut, bouton « Installer l'appli » visible puis caché.
-const { chromium, devices } = require("playwright");
+const { chromium, devices, next } = require("./aide.js");
 const BASE = "http://localhost:8787/";
 const errors = []; const sleep = ms => new Promise(r => setTimeout(r, ms));
 let step = 0; const ok = (c, m) => { step++; console.log((c ? "OK  " : "FAIL") + " " + step + ". " + m); if (!c) process.exitCode = 1; };
@@ -13,8 +13,8 @@ let step = 0; const ok = (c, m) => { step++; console.log((c ? "OK  " : "FAIL") +
   ok(!pages || await p.evaluate(() => !!document.querySelector("#main .sg-ins-card")), "accueil : carte « Installe l'appli » bien visible");
   await p.evaluate(() => SG_SIGNUP(1)); await sleep(200);
   await p.fill("#a-first", "Martin"); await p.fill("#a-last", "Martens"); await p.fill("#a-email", "martin.mobile@test.be"); await p.fill("#a-pwd", "motdepasse123");
-  await p.check("#a-age"); await p.check("#a-terms");
-  for (let i = 0; i < 3; i++) { await p.click("#sglegal [data-next]"); await sleep(400); }
+
+  for (let i = 0; i < 3; i++) { await next(p); await sleep(400); }
   await sleep(2500); await p.evaluate(() => { const i = document.getElementById("intro"); if (i) i.hidden = true; }); await sleep(300);
   ok(await p.evaluate(() => { const b = document.getElementById("sg-me-top"); return !!b && b.checkVisibility() && b.textContent === "M"; }), "bandeau du haut : rond « M » (pas encore de photo)");
   await p.click("#sg-me-top"); await sleep(700);

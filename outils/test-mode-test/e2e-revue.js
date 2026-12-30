@@ -3,7 +3,7 @@
 // Relève : erreurs JavaScript, requêtes refusées par la base (4xx/5xx), messages d'erreur affichés,
 // textes non traduits (undefined, NaN, [object…]), et vérifie que chaque geste laisse une trace en base.
 // Site construit avec SG_LIVE_URL=http://localhost:8787/sb (mode test), base vide, server.js relancé.
-const { chromium, devices } = require("playwright");
+const { chromium, devices, next, rdv } = require("./aide.js");
 const { Pool } = require("pg");
 const BASE = "http://localhost:8787/";
 const db = new Pool({ host: "/tmp/pgsg", port: 5499, user: "postgres", database: "postgres" });
@@ -26,8 +26,8 @@ const main = p => p.evaluate(() => document.getElementById("main").innerText);
 async function signup(p, first, email) {
   await p.evaluate(() => SG_SIGNUP(1)); await sleep(250);
   await p.fill("#a-first", first); await p.fill("#a-last", "Testeur"); await p.fill("#a-email", email); await p.fill("#a-pwd", "motdepasse123");
-  await p.check("#a-age"); await p.check("#a-terms");
-  for (let i = 0; i < 3; i++) { await p.click("#sglegal [data-next]"); await sleep(400); }
+
+  for (let i = 0; i < 3; i++) { await next(p); await sleep(400); }
   await sleep(2500); await noIntro(p);
 }
 async function ask(p, day, time) {
@@ -68,7 +68,7 @@ async function monkey(p, h) {
   await db.query("update profiles set is_admin = true where id = (select id from auth.users where email = 'camille.revue@test.be')").catch(() => {});
   await ask(A, day, "09:00");
   await A.click(".sg-hq-lead [data-go=publier]"); await sleep(800);
-  await A.fill("#lv-rdv", "Grand-Place de Tournai, devant le beffroi"); await A.evaluate(() => { SG_PINS.ride = {lat:50.606414, lng:3.388203}; });
+  await rdv(A, "Grand-Place de Tournai, devant le beffroi"); await A.evaluate(() => { SG_PINS.ride = {lat:50.606414, lng:3.388203}; });
   await A.click("#f button[type=submit]"); await sleep(2500);
   const ride = await one("select id, leader from rides order by created_at desc limit 1");
   ok(!!ride.id, "Camille lance son groupe depuis « Rien ne colle »");

@@ -1652,4 +1652,46 @@ do $$ begin
   if exists (select 1 from public.messages where ride_id = 'ea000000-0000-0000-0000-000000000001') then raise exception 'FAILLE 30q : discussion gardée plus de 30 jours après la dernière sortie de la suite'; end if;
   raise notice 'OK 30i : discussion effacée 30 jours après la dernière sortie de la suite';
 end $$;
+
+-- ---------- 31. Lieux du monde entier (28/12/2026) : clé piégée, fuseau forgé, coordonnées cachées aux visiteurs ----------
+set local role authenticated;
+select set_config('request.jwt.claim.sub','a0000000-0000-0000-0000-000000000001',true);
+select set_config('request.jwt.claims','{"sub":"a0000000-0000-0000-0000-000000000001","aal":"aal2"}',true);
+do $$ declare k text; begin
+  foreach k in array array['FR~50.63~3.06~Europe/Paris~<img src=x onerror=alert(1)>', 'FR~50.63~3.06~Europe/Paris~Li"lle', 'FR~50.63~3.06~Europe/Paris~Li''lle',
+      'FR~50.63~3.06~Pas/UnFuseau~Lille', 'FR~95~3.06~Europe/Paris~Lille', 'FR~50.63~200~Europe/Paris~Lille', 'fr~50.63~3.06~Europe/Paris~Lille',
+      'FR~50.6312~3.0634~Europe/Paris~Lille', 'FR~50.63~3.06~Europe/Paris~' || repeat('x', 61), 'FR~50.63~Lille'] loop
+    begin
+      insert into public.rides(sport,leader,lieu,jour,heure,duree,allure,max) values ('velo',auth.uid(),k,current_date+2,'09:00',2,28,10);
+      raise exception 'FAILLE 31a : lieu piégé accepté (%)', k;
+    exception when check_violation then null; end;
+    begin update public.profiles set region = k where id = auth.uid(); raise exception 'FAILLE 31b : ville de profil piégée acceptée (%)', k;
+    exception when check_violation then null; end;
+    begin insert into public.dispos(sport,jour,slot,lieu) values ('velo',current_date+2,0,k); raise exception 'FAILLE 31c : disponibilité avec un lieu piégé (%)', k;
+    exception when check_violation then null; end;
+  end loop;
+  raise notice 'OK 31a : lieux piégés refusés (balises, guillemets, faux fuseau, coordonnées impossibles ou trop précises)';
+end $$;
+do $$ declare x public.rides; begin
+  insert into public.rides(sport,leader,lieu,jour,heure,duree,allure,max,tz,pays,ville)
+    values ('velo',auth.uid(),'FR~50.63~3.06~Europe/Paris~Lille',current_date+2,'09:00',2,28,10,'Pacific/Auckland','NZ','<b>x</b>') returning * into x;
+  if (x.tz, x.pays, x.ville) is distinct from ('Europe/Paris', 'FR', 'Lille') then raise exception 'FAILLE 31d : fuseau, pays ou ville forgés'; end if;
+  if x.lat is distinct from 50.63 then raise exception 'FAILLE 31e : pas de position par défaut'; end if;
+  update public.rides set tz = 'Pacific/Auckland' where id = x.id returning * into x;
+  if x.tz <> 'Europe/Paris' then raise exception 'FAILLE 31f : fuseau modifiable'; end if;
+  begin insert into public.rides(sport,leader,lieu,jour,heure,duree,allure,max,starts_at) values ('velo',auth.uid(),'tournai',current_date+2,'09:00',2,28,10,now());
+    raise exception 'FAILLE 31g : instant de départ forgé';
+  exception when others then if sqlerrm like 'FAILLE%' then raise; end if; end;
+  raise notice 'OK 31b : fuseau, pays, ville et instant de départ tenus par le serveur';
+end $$;
+reset role;
+do $$ begin
+  set local role anon;
+  perform tz, pays, ville, starts_at from public.rides limit 1;
+  begin perform lat from public.rides limit 1; raise exception 'FAILLE 31h : coordonnées exactes données aux visiteurs';
+  exception when insufficient_privilege then null; end;
+  reset role;
+  raise notice 'OK 31c : le visiteur a la ville et le fuseau, jamais le point exact';
+end $$;
+reset role;
 rollback;

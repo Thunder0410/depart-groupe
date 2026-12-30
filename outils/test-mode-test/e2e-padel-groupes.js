@@ -1,6 +1,6 @@
 // Padel : le site forme des parties de 4 de niveau proche depuis « Ma semaine » (docs/strategie-test.md, décision 3).
 // Site construit en mode test (valeur par défaut). Pas de réservation de terrain.
-const { chromium, devices } = require("playwright");
+const { chromium, devices, next } = require("./aide.js");
 const { Pool } = require("pg");
 const BASE = "http://localhost:8787/padel/";
 const db = new Pool({ host: "/tmp/pgsg", port: 5499, user: "postgres", database: "postgres" });
@@ -13,8 +13,8 @@ let step = 0; const ok = (c, m) => { step++; console.log((c ? "OK  " : "FAIL") +
   await p.goto(BASE); await sleep(1500); await p.evaluate(() => { const i = document.getElementById("intro"); if (i) i.hidden = true; });
   await p.evaluate(() => SG_SIGNUP(1)); await sleep(200);
   await p.fill("#a-first", "Paula"); await p.fill("#a-last", "Test"); await p.fill("#a-email", "paula.padel@test.be"); await p.fill("#a-pwd", "motdepasse123");
-  await p.check("#a-age"); await p.check("#a-terms");
-  for (let i = 0; i < 3; i++) { await p.click("#sglegal [data-next]"); await sleep(400); }
+
+  for (let i = 0; i < 3; i++) { await next(p); await sleep(400); }
   await sleep(2500); await p.evaluate(() => { const i = document.getElementById("intro"); if (i) i.hidden = true; });
   const day = await p.evaluate(() => WEEK[4]);
   // 3 autres joueurs de niveau proche dispos le même matin, à Tournai ; un 4e trop fort

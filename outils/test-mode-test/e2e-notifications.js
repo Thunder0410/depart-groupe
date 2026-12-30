@@ -4,7 +4,7 @@
 // Base remise à zéro, construction en mode test (SG_LIVE_URL=http://localhost:8787/sb python3 sports/build.py), server.js relancé.
 // Chromium sans Google ne peut pas créer de vrai abonnement : le navigateur est simulé (PushManager, permission),
 // tout le reste (site, base, RLS) est réel. Le chiffrement et l'envoi sont vérifiés par test-webpush.mjs.
-const { chromium } = require("playwright");
+const { chromium, next } = require("./aide.js");
 const { Pool } = require("pg");
 const fs = require("fs"), path = require("path"), vm = require("vm");
 const db = new Pool({ host: "/tmp/pgsg", port: 5499, user: "postgres", database: "postgres" });
@@ -38,8 +38,8 @@ async function member(browser, prenom, email) {
   p.on("console", m => { if (m.type() === "error" && !/favicon|hero-|groupe-|og\/|Failed to load resource|open-meteo/.test(m.text())) errors.push(prenom + " console: " + m.text()); });
   await p.goto(BASE); await sleep(1500); await hide(p);
   await p.evaluate(() => SG_SIGNUP(1)); await sleep(200);
-  await p.fill("#a-first", prenom); await p.fill("#a-last", "Test"); await p.fill("#a-email", email); await p.fill("#a-pwd", "motdepasse123"); await p.check("#a-age"); await p.check("#a-terms");
-  for (let i = 0; i < 3; i++) { await p.click("#sglegal [data-next]"); await sleep(400); }
+  await p.fill("#a-first", prenom); await p.fill("#a-last", "Test"); await p.fill("#a-email", email); await p.fill("#a-pwd", "motdepasse123");
+  for (let i = 0; i < 3; i++) { await next(p); await sleep(400); }
   await sleep(2500); await hide(p);
   p.uid = await p.evaluate(() => SG_LV.S.uid);
   return p;
@@ -139,8 +139,8 @@ const boxTxt = p => p.evaluate(() => (document.querySelector("#sglegal [data-pus
   const ictx = await browser.newContext({ userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1", viewport: { width: 390, height: 844 } });
   const ip = await ictx.newPage(); await ip.goto(BASE); await sleep(1500); await hide(ip);
   await ip.evaluate(() => SG_SIGNUP(1)); await sleep(200);
-  await ip.fill("#a-first", "Ivy"); await ip.fill("#a-last", "Test"); await ip.fill("#a-email", "ivy.push@test.be"); await ip.fill("#a-pwd", "motdepasse123"); await ip.check("#a-age"); await ip.check("#a-terms");
-  for (let i = 0; i < 3; i++) { await ip.click("#sglegal [data-next]"); await sleep(400); }
+  await ip.fill("#a-first", "Ivy"); await ip.fill("#a-last", "Test"); await ip.fill("#a-email", "ivy.push@test.be"); await ip.fill("#a-pwd", "motdepasse123");
+  for (let i = 0; i < 3; i++) { await next(ip); await sleep(400); }
   await sleep(2500); await hide(ip); await profile(ip);
   ok((await boxTxt(ip)).includes("écran d'accueil") && !!(await ip.$("#sglegal [data-push-ios]")), "iPhone non installé : comment installer pour recevoir les notifications");
 

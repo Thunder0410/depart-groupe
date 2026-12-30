@@ -191,9 +191,10 @@ nav.tabs svg{width:22px;height:22px}
 .gbar i{position:absolute;inset:0 auto 0 0;border-radius:999px;background:var(--ok)}.z1 .gbar i{background:var(--warn)}.z2 .gbar i{background:#c0392b}
 .gbar span{position:absolute;top:0;bottom:0;width:2px;background:var(--fg);opacity:.35}
 .combo{position:relative}.combo input{width:100%}
-#lieu-sug{position:absolute;z-index:20;left:0;right:0;top:calc(100% + 4px);margin:0;padding:4px;list-style:none;background:var(--surface);border:1.5px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.15);max-height:260px;overflow:auto}
-#lieu-sug li{display:flex;flex-direction:column;padding:8px 10px;border-radius:8px;cursor:pointer}#lieu-sug li small{font-size:12px;color:var(--muted)}
-#lieu-sug li:hover,#lieu-sug li[aria-selected="true"]{background:var(--brand-soft)}
+.sg-place-sug{position:absolute;z-index:20;left:0;right:0;top:calc(100% + 4px);margin:0;padding:4px;list-style:none;background:var(--surface);border:1.5px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.15);max-height:260px;overflow:auto}
+.sg-place-sug li{display:flex;flex-direction:column;padding:8px 10px;border-radius:8px;cursor:pointer;font-weight:400;font-size:15px;color:var(--ink)}.sg-place-sug li b{font-weight:600}.sg-place-sug li small{font-size:12px;color:var(--muted)}
+.sg-place-sug li[data-i]:hover,.sg-place-sug li[aria-selected="true"]{background:var(--brand-soft)}.sg-place-sug .sg-place-note{cursor:default;color:var(--muted);font-size:13.5px}.sg-place-sug .sg-place-me{font-weight:600;color:var(--brand)}
+.sg-place{display:block}.sg-place.busy input{opacity:.6}.sg-place[data-bad] input{border-color:#c62828;outline:2px solid #c62828}.sg-place-f{display:flex;flex-direction:column;gap:6px}.sg-place-priv{font-size:12px;line-height:1.35}.sg-local{font-size:13.5px;color:var(--muted);margin:2px 0}
 .hint.err{color:#c0392b;font-weight:600}
 .rsvp,.splitp{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.splitp{grid-template-columns:1fr 1fr}
 .rsvp button,.splitp button{font:inherit;font-size:13.5px;padding:9px 4px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:var(--fg);cursor:pointer}
@@ -433,6 +434,8 @@ nav.tabs svg{width:22px;height:22px}
 /* ---------- Langues ---------- */
 const LANGS = {fr:"fr-BE", nl:"nl-BE", en:"en-GB", de:"de-BE"};
 let LANG = "fr";
+/* Première visite : la langue du navigateur parmi FR, NL, EN et DE, sinon le français. Rien n'est enregistré tant que la personne ne choisit pas. */
+try { const nl = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language]).map(x => String(x || "").slice(0,2).toLowerCase()).find(x => LANGS[x]); if (nl) LANG = nl; } catch(e) {}
 try { const l = localStorage.getItem("dg-lang"); if (l && LANGS[l]) LANG = l; } catch(e) {}
 
 const pl = (n, one, many) => n > 1 ? many : one;
@@ -442,12 +445,12 @@ fr:{
   hello:n=>`Salut ${n}`, heroTitle:"Tu roules quand ce week-end ?",
   heroText:"Dis-nous quand, d'où et à quelle allure. On te propose un groupe qui part au même moment.",
   publish:"Lancer mon groupe", favsRiding:"Tes favoris roulent", favJoined:(k,g)=>`<b>${k}</b> a rejoint <b>${g}</b>`,
-  placesLeft:n=>`${n} ${pl(n,"place restante","places restantes")}`, soon:"Groupes qui partent bientôt", country:"Belgique",
+  placesLeft:n=>`${n} ${pl(n,"place restante","places restantes")}`, soon:"Groupes qui partent bientôt", country:"",
   how:"Comment ça marche", howSteps:["Tu publies ton intention de sortie : jour, heure, lieu, durée, allure, vélo.","On te montre les groupes compatibles, avec ce qui colle et ce qui diffère.","Tu rejoins le groupe et tu retrouves les autres au point de RDV."],
   noDating:"Pas de profils photo ni de messages privés : on se retrouve pour rouler, c'est tout.",
   full:"Complet", riders:(n,m)=>`${n}/${m} cyclos`, ridersN:n=>`${n} cyclos`, step:n=>`Étape ${n} sur 2`,
   publishIntro:"Tes critères servent à te trouver un groupe. Tu pourras ajuster après.",
-  day:"Jour", time:"Heure de départ", place:"Lieu de départ", radius:"On cherche les groupes dans un rayon de 30 km.", radiusLead:"Les cyclos dispos dans un rayon de 30 km verront ton groupe en premier.",
+  day:"Jour", time:"Heure de départ", place:"Lieu de départ", radius:"On cherche les groupes autour de ce lieu, dans le rayon choisi.", radiusLead:"Un lieu public (parking, place, gare), jamais ton domicile.",
   duration:"Durée souhaitée", pace:"Ta vitesse du jour", maxSize:"Taille max du groupe", bike:"Type de vélo",
   bikes:{route:"Route",gravel:"Gravel",vtt:"VTT",vae:"VAE"}, find:"Trouver mon groupe", kmh:"km/h",
   paceHint:["Balade, on discute en roulant.","Rythme cool, accessible.","Rythme soutenu, cyclo régulier.","Rapide, habitué des relais."],
@@ -534,7 +537,7 @@ fr:{
   barRead:(v,n)=>`<b>${v} km/h</b> : ${n} cyclos`, paceHintChart:"Touche une barre pour voir combien de cyclos visent cette vitesse.",
   myTarget:"Ma vitesse cible", targetHint:"Affichée sur ta fiche et dans les groupes, pour que chacun sache à quoi s'attendre.", youLab:"Toi",
   filtLocked:"Filtrer par région, période et type de vélo", regLab:"Région", perLab:"Période", veloLab:"Vélo",
-  regs:{all:"Toute la Belgique",hainaut:"Hainaut",namur:"Namur",liege:"Liège",bxl:"Bruxelles",flandre:"Flandre"},
+  regs:{all:"Tous les pays",hainaut:"Hainaut",namur:"Namur",liege:"Liège",bxl:"Bruxelles",flandre:"Flandre"},
   pers:{"12m":"12 derniers mois",winter:"Cet hiver",summer:"Cet été"},
   groupTargets:(a,b,m)=>`Vitesses cibles des membres : ${a} à ${b} km/h, moyenne ${m}`, paceAt:n=>`${n} cyclos visent cette allure`,
   dayForm:["En forme","Normal","Plus calme","Récup"], dayHint:c=>`Ta vitesse cible habituelle : ${c} km/h. Jambes lourdes ? Baisse-la pour qu'on te propose des groupes plus calmes, sans toucher à ton profil.`,
@@ -627,12 +630,12 @@ nl:{
   hello:n=>`Hoi ${n}`, heroTitle:"Wanneer fiets jij dit weekend?",
   heroText:"Zeg ons wanneer, van waar en aan welk tempo. Wij stellen een groep voor die op hetzelfde moment vertrekt.",
   publish:"Mijn groep starten", favsRiding:"Je favorieten fietsen", favJoined:(k,g)=>`<b>${k}</b> rijdt mee met <b>${g}</b>`,
-  placesLeft:n=>`nog ${n} ${pl(n,"plaats","plaatsen")}`, soon:"Groepen die binnenkort vertrekken", country:"België",
+  placesLeft:n=>`nog ${n} ${pl(n,"plaats","plaatsen")}`, soon:"Groepen die binnenkort vertrekken", country:"",
   how:"Hoe werkt het", howSteps:["Je plaatst je rit: dag, uur, plaats, duur, tempo, fiets.","Wij tonen passende groepen, met wat klopt en wat verschilt.","Je rijdt mee en ontmoet de anderen op het verzamelpunt."],
   noDating:"Geen profielfoto's of privéberichten: we spreken af om te fietsen, meer niet.",
   full:"Volzet", riders:(n,m)=>`${n}/${m} fietsers`, ridersN:n=>`${n} fietsers`, step:n=>`Stap ${n} van 2`,
   publishIntro:"Met je criteria zoeken we een groep voor je. Je kunt ze daarna nog aanpassen.",
-  day:"Dag", time:"Vertrekuur", place:"Vertrekplaats", radius:"We zoeken groepen binnen een straal van 30 km.", radiusLead:"Fietsers die binnen een straal van 30 km vrij zijn, zien je groep als eerste.",
+  day:"Dag", time:"Vertrekuur", place:"Vertrekplaats", radius:"We zoeken groepen rond deze plaats, binnen de gekozen straal.", radiusLead:"Een openbare plek (parking, plein, station), nooit je woning.",
   duration:"Gewenste duur", pace:"Je snelheid van vandaag", maxSize:"Max. groepsgrootte", bike:"Type fiets",
   bikes:{route:"Koers",gravel:"Gravel",vtt:"MTB",vae:"E-bike"}, find:"Vind mijn groep", kmh:"km/u",
   paceHint:["Toertocht, we babbelen onderweg.","Rustig tempo, toegankelijk.","Stevig tempo, regelmatige fietser.","Snel, gewend aan kopwerk."],
@@ -719,7 +722,7 @@ nl:{
   barRead:(v,n)=>`<b>${v} km/u</b>: ${n} fietsers`, paceHintChart:"Tik op een staaf om te zien hoeveel fietsers die snelheid nastreven.",
   myTarget:"Mijn doelsnelheid", targetHint:"Zichtbaar op je profiel en in de groepen, zodat iedereen weet wat te verwachten.", youLab:"Jij",
   filtLocked:"Filteren op regio, periode en type fiets", regLab:"Regio", perLab:"Periode", veloLab:"Fiets",
-  regs:{all:"Heel België",hainaut:"Henegouwen",namur:"Namen",liege:"Luik",bxl:"Brussel",flandre:"Vlaanderen"},
+  regs:{all:"Alle landen",hainaut:"Henegouwen",namur:"Namen",liege:"Luik",bxl:"Brussel",flandre:"Vlaanderen"},
   pers:{"12m":"Laatste 12 maanden",winter:"Deze winter",summer:"Deze zomer"},
   groupTargets:(a,b,m)=>`Doelsnelheden van de leden: ${a} tot ${b} km/u, gemiddeld ${m}`, paceAt:n=>`${n} fietsers mikken op dit tempo`,
   dayForm:["In vorm","Normaal","Rustiger","Herstel"], dayHint:c=>`Je gewone doelsnelheid: ${c} km/u. Zware benen? Zet hem lager en we stellen rustigere groepen voor, zonder je profiel te wijzigen.`,
@@ -812,12 +815,12 @@ en:{
   hello:n=>`Hi ${n}`, heroTitle:"When are you riding this weekend?",
   heroText:"Tell us when, where from and at what pace. We'll suggest a group leaving at the same time.",
   publish:"Start my group", favsRiding:"Your favourites are riding", favJoined:(k,g)=>`<b>${k}</b> joined <b>${g}</b>`,
-  placesLeft:n=>`${n} ${pl(n,"spot","spots")} left`, soon:"Groups leaving soon", country:"Belgium",
+  placesLeft:n=>`${n} ${pl(n,"spot","spots")} left`, soon:"Groups leaving soon", country:"",
   how:"How it works", howSteps:["Post your ride plan: day, time, place, length, pace, bike.","We show you matching groups, with what fits and what differs.","Join the group and meet the others at the meeting point."],
   noDating:"No profile photos or private messages: we meet up to ride, that's all.",
   full:"Full", riders:(n,m)=>`${n}/${m} riders`, ridersN:n=>`${n} riders`, step:n=>`Step ${n} of 2`,
   publishIntro:"We use your criteria to find you a group. You can adjust them later.",
-  day:"Day", time:"Start time", place:"Starting point", radius:"We look for groups within 30 km.", radiusLead:"Riders free within 30 km will see your group first.",
+  day:"Day", time:"Start time", place:"Starting point", radius:"We look for groups around this place, within the distance you choose.", radiusLead:"A public place (car park, square, station), never your home.",
   duration:"Ride length", pace:"Your speed today", maxSize:"Max group size", bike:"Bike type",
   bikes:{route:"Road",gravel:"Gravel",vtt:"MTB",vae:"E-bike"}, find:"Find my group", kmh:"km/h",
   paceHint:["Easy spin, chatting as we ride.","Relaxed pace, open to all.","Steady pace, regular riders.","Fast, used to paceline work."],
@@ -904,7 +907,7 @@ en:{
   barRead:(v,n)=>`<b>${v} km/h</b>: ${n} riders`, paceHintChart:"Tap a bar to see how many riders aim for that speed.",
   myTarget:"My target speed", targetHint:"Shown on your profile and in groups, so everyone knows what to expect.", youLab:"You",
   filtLocked:"Filter by region, period and bike type", regLab:"Region", perLab:"Period", veloLab:"Bike",
-  regs:{all:"All of Belgium",hainaut:"Hainaut",namur:"Namur",liege:"Liège",bxl:"Brussels",flandre:"Flanders"},
+  regs:{all:"All countries",hainaut:"Hainaut",namur:"Namur",liege:"Liège",bxl:"Brussels",flandre:"Flanders"},
   pers:{"12m":"Last 12 months",winter:"This winter",summer:"This summer"},
   groupTargets:(a,b,m)=>`Members' target speeds: ${a} to ${b} km/h, average ${m}`, paceAt:n=>`${n} riders aim for this pace`,
   dayForm:["Feeling strong","Normal","Easier","Recovery"], dayHint:c=>`Your usual target speed: ${c} km/h. Heavy legs? Lower it and we'll suggest calmer groups, without changing your profile.`,
@@ -997,12 +1000,12 @@ de:{
   hello:n=>`Hallo ${n}`, heroTitle:"Wann fährst du am Wochenende?",
   heroText:"Sag uns wann, von wo und in welchem Tempo. Wir schlagen dir eine Gruppe vor, die zur gleichen Zeit startet.",
   publish:"Meine Gruppe starten", favsRiding:"Deine Favoriten fahren", favJoined:(k,g)=>`<b>${k}</b> fährt bei <b>${g}</b> mit`,
-  placesLeft:n=>`noch ${n} ${pl(n,"Platz","Plätze")}`, soon:"Gruppen, die bald starten", country:"Belgien",
+  placesLeft:n=>`noch ${n} ${pl(n,"Platz","Plätze")}`, soon:"Gruppen, die bald starten", country:"",
   how:"So funktioniert's", howSteps:["Du trägst deine Ausfahrt ein: Tag, Uhrzeit, Ort, Dauer, Tempo, Rad.","Wir zeigen dir passende Gruppen, mit dem, was passt und was abweicht.","Du trittst der Gruppe bei und triffst die anderen am Treffpunkt."],
   noDating:"Keine Profilfotos, keine Privatnachrichten: Wir treffen uns zum Radfahren, sonst nichts.",
   full:"Voll", riders:(n,m)=>`${n}/${m} Fahrer`, ridersN:n=>`${n} Fahrer`, step:n=>`Schritt ${n} von 2`,
   publishIntro:"Mit deinen Kriterien finden wir eine Gruppe für dich. Du kannst sie danach noch anpassen.",
-  day:"Tag", time:"Startzeit", place:"Startort", radius:"Wir suchen Gruppen im Umkreis von 30 km.", radiusLead:"Fahrer, die im Umkreis von 30 km Zeit haben, sehen deine Gruppe zuerst.",
+  day:"Tag", time:"Startzeit", place:"Startort", radius:"Wir suchen Gruppen rund um diesen Ort, im gewählten Umkreis.", radiusLead:"Ein öffentlicher Ort (Parkplatz, Platz, Bahnhof), nie deine Wohnung.",
   duration:"Gewünschte Dauer", pace:"Dein Tempo heute", maxSize:"Max. Gruppengröße", bike:"Fahrradtyp",
   bikes:{route:"Rennrad",gravel:"Gravel",vtt:"MTB",vae:"E-Bike"}, find:"Meine Gruppe finden", kmh:"km/h",
   paceHint:["Gemütlich, wir plaudern unterwegs.","Lockeres Tempo, für alle.","Zügiges Tempo, regelmäßige Fahrer.","Schnell, Führungswechsel gewohnt."],
@@ -1089,7 +1092,7 @@ de:{
   barRead:(v,n)=>`<b>${v} km/h</b>: ${n} Radfahrer`, paceHintChart:"Tippe auf einen Balken, um zu sehen, wie viele Radfahrer dieses Tempo anpeilen.",
   myTarget:"Mein Zieltempo", targetHint:"Sichtbar in deinem Profil und in den Gruppen, damit alle wissen, was sie erwartet.", youLab:"Du",
   filtLocked:"Nach Region, Zeitraum und Radtyp filtern", regLab:"Region", perLab:"Zeitraum", veloLab:"Rad",
-  regs:{all:"Ganz Belgien",hainaut:"Hennegau",namur:"Namur",liege:"Lüttich",bxl:"Brüssel",flandre:"Flandern"},
+  regs:{all:"Alle Länder",hainaut:"Hennegau",namur:"Namur",liege:"Lüttich",bxl:"Brüssel",flandre:"Flandern"},
   pers:{"12m":"Letzte 12 Monate",winter:"Diesen Winter",summer:"Diesen Sommer"},
   groupTargets:(a,b,m)=>`Zieltempo der Mitglieder: ${a} bis ${b} km/h, im Schnitt ${m}`, paceAt:n=>`${n} Radfahrer peilen dieses Tempo an`,
   dayForm:["Gut drauf","Normal","Ruhiger","Erholung"], dayHint:c=>`Dein übliches Zieltempo: ${c} km/h. Schwere Beine? Senke es, dann schlagen wir ruhigere Gruppen vor, ohne dein Profil zu ändern.`,
@@ -1181,7 +1184,18 @@ const T = k => I18N[LANG][k];
 
 /* ---------- Données (fictives) ---------- */
 /* Noms de villes dans chaque langue ; points de RDV et messages restent dans la langue de qui les a écrits. */
-const LIEUX = {
+/* Une ville du monde est une clé qui se décrit elle-même : PAYS~lat~lng~Fuseau~Nom (voir sg_place dans supabase/schema.sql) ;
+   les villes belges d'origine gardent leur clé courte. LIEUX[clé] répond aux deux, Object.keys(LIEUX) ne donne que les villes d'origine. */
+const PLACE_RX = /^([A-Z]{2})~(-?\d{1,2}(?:\.\d{1,2})?)~(-?\d{1,3}(?:\.\d{1,2})?)~([A-Za-z0-9_+\/-]{1,40})~([^~<>"&'`\u0000-\u001f]{1,60})$/;
+const PLACE_CACHE = {};
+function placeOf(k){
+  if (typeof k !== "string" || k.length > 120) return undefined;
+  if (k in PLACE_CACHE) return PLACE_CACHE[k];
+  const m = PLACE_RX.exec(k); if (!m || Math.abs(+m[2]) > 90 || Math.abs(+m[3]) > 180) return undefined;
+  try { new Intl.DateTimeFormat("en", {timeZone:m[4]}); } catch(e) { return undefined; }
+  return PLACE_CACHE[k] = {nom:{fr:m[5],nl:m[5],en:m[5],de:m[5]}, rdv:m[5], adr:m[5], lat:+m[2], lng:+m[3], tz:m[4], pays:m[1], world:true};
+}
+const LIEUX = new Proxy({
   namur:   {nom:{fr:"Namur",nl:"Namen",en:"Namur",de:"Namur"}, rdv:"Parking de la Citadelle", adr:"Route Merveilleuse 64, 5000 Namur", lat:50.4605,lng:4.8606},
   bxl:     {nom:{fr:"Bruxelles",nl:"Brussel",en:"Brussels",de:"Brüssel"}, rdv:"Bois de la Cambre / Ter Kamerenbos", adr:"Av. de Diane, 1000 Bruxelles", lat:50.8115,lng:4.3760},
   wavre:   {nom:{fr:"Wavre",nl:"Waver",en:"Wavre",de:"Wavre"}, rdv:"Gare de Wavre, côté parking", adr:"Pl. de la Gare 1, 1300 Wavre", lat:50.7155,lng:4.6110},
@@ -1191,11 +1205,11 @@ const LIEUX = {
   gand:    {nom:{fr:"Gand",nl:"Gent",en:"Ghent",de:"Gent"}, rdv:"Watersportbaan, ingang Noord", adr:"Yachtdreef, 9000 Gent", lat:51.0470,lng:3.6930},
   tournai: {nom:{fr:"Tournai",nl:"Doornik",en:"Tournai",de:"Tournai"}, rdv:"Hall des sports de Kain", adr:"Rue de la Lys, 7540 Kain", lat:50.6276,lng:3.3826},
   oudenaarde:{nom:{fr:"Audenarde",nl:"Oudenaarde",en:"Oudenaarde",de:"Oudenaarde"}, rdv:"Centrum Ronde van Vlaanderen", adr:"Markt 43, 9700 Oudenaarde", lat:50.8460,lng:3.6050}
-};
-const lieu = k => LIEUX[k].nom[LANG];
+}, {get:(t,k) => k in t ? t[k] : placeOf(k)});
+const lieu = k => LIEUX[k] ? LIEUX[k].nom[LANG] || LIEUX[k].nom.fr : String(k || "");
 const JOURS = {lun30:"2026-11-30", mar1:"2026-12-01", mer2:"2026-12-02", jeu3:"2026-12-03", ven4:"2026-12-04", sam5:"2026-12-05", dim6:"2026-12-06"};
 const WEEK=Object.keys(JOURS);
-const jour = (k,part) => { const d=new Date(JOURS[k]+"T12:00:00");
+const jour = (k,part) => { const d=new Date((JOURS[k]||k)+"T12:00:00");
   return part==="wd" ? new Intl.DateTimeFormat(LANGS[LANG],{weekday:"short"}).format(d).replace(".","")
                      : new Intl.DateTimeFormat(LANGS[LANG],{weekday:"short",day:"numeric",month:"short"}).format(d); };
 
@@ -1279,7 +1293,7 @@ const wxOf=(k,lk,h)=>{const W=WX[lk],i=WEEK.indexOf(k),hr=h?+h.slice(0,2):null;
 const wxSrc=lk=>WX[lk]&&WX[lk].src==="api"?T("wxApi"):T("wxDemo");
 const wxChip=(k,lk,h)=>{const w=wxOf(k,lk,h);return w?`<span class="wx num" title="${esc(T("wxDay")(pname(lk)))} · ${esc(wxSrc(lk))}">${wxIcon(w[0])} ${Math.round(w[1])}° · ${w[2]} %</span>`:""};
 function loadWx(lk){if(WX[lk])return;WX[lk]={src:"pending"};const L=geo(lk);if(!L){WX[lk]={src:"demo"};return}
-  try{fetch(`https://api.open-meteo.com/v1/forecast?latitude=${L.lat}&longitude=${L.lng}&daily=weather_code,temperature_2m_max,precipitation_probability_max&hourly=weather_code,temperature_2m,precipitation_probability&timezone=Europe%2FBrussels&start_date=${JOURS.lun30}&end_date=${JOURS.dim6}`)
+  try{fetch(`https://api.open-meteo.com/v1/forecast?latitude=${L.lat}&longitude=${L.lng}&daily=weather_code,temperature_2m_max,precipitation_probability_max&hourly=weather_code,temperature_2m,precipitation_probability&timezone=${encodeURIComponent(typeof SG_MYTZ!=="undefined"?SG_MYTZ:"Europe/Brussels")}&start_date=${JOURS.lun30}&end_date=${JOURS.dim6}`)
     .then(r=>r.ok?r.json():Promise.reject()).then(j=>{const D=j.daily;if(!D||!D.time||D.time.length<7)throw 0;const H=j.hourly||{};WX[lk]={src:"api",d:D.time.map((_,i)=>[D.weather_code[i],D.temperature_2m_max[i],D.precipitation_probability_max[i]??0]),hr:H.time?{c:H.weather_code,t:H.temperature_2m,p:H.precipitation_probability}:null};const a=document.activeElement;if(!a||!a.matches("input,select"))rerender()}).catch(()=>{WX[lk]={src:"demo"}})}catch(e){WX[lk]={src:"demo"}}}
 /* Ma semaine : dispos du cyclo, le réseau forme les groupes */
 const SLOTH=["09:00","12:00","13:30","18:30"];
@@ -1419,7 +1433,7 @@ function rideTile(g){
     <div class="time num"><b>${g.heure}</b><small>${jour(g.jour,"wd")}</small></div>
     <div class="meta">
       ${orgBadge(g)}<h3>${esc(gname(g))}</h3>
-      <p class="muted" style="font-size:14px">${whereOf(g)} · ${jour(g.jour)}${g.org?` · ${esc(g.org.name)}`:""}</p>
+      <p class="muted" style="font-size:14px">${esc(whereOf(g))} · ${jour(g.jour)}${g.org?` · ${esc(g.org.name)}`:""}</p>${typeof SG_LOCAL==="function"?SG_LOCAL(g):""}
       ${fv.length?`<span class="fav-badge">★ ${fv.join(", ")}</span>`:""}
       <div class="wxrow">${isEv(g)?"":nervChip(g)}${gWx(g)}${g.meteo?`<span class="wx" style="color:var(--brand)">${T("meteoTag")}</span>`:""}</div>
       <div class="chips"><span class="chip velo">${T("bikes")[g.velo]}</span><span class="chip num">${kmh(g.allure)}</span><span class="chip num">${fmtDuree(g.duree)}</span><span class="chip num">~${Math.round(g.allure*g.duree)} km</span></div>
@@ -1467,6 +1481,8 @@ function vAccueil(){
     </section>`;
 }
 
+/* Texte du champ « Lieu de départ » à la création : le point de rendez-vous déjà choisi (sports/live.js), sinon vide */
+function leadPlace(){return typeof SG_LV!=="undefined"&&SG_LV.S&&SG_LV.S.form?SG_LV.S.form.rdv||"":lieu(demande.lieu)}
 function vPublier(mode){
   const d=demande, lead=mode==="lead";
   const opt=(keys,sel,lab)=>keys.map(k=>`<option value="${k}" ${k===sel?"selected":""}>${lab(k)}</option>`).join("");
@@ -1478,7 +1494,7 @@ function vPublier(mode){
       <label for="jour">${T("day")}<select id="jour">${opt(Object.keys(JOURS),d.jour,k=>jour(k))}</select></label>
       <label for="heure">${T("time")}<input id="heure" type="time" value="${d.heure}" step="900"></label>
     </div>
-    <p class="wxline" id="wx-line" ${d.virt?"hidden":""}></p>
+    <p class="hint" id="tz-line" hidden></p><p class="wxline" id="wx-line" ${d.virt?"hidden":""}></p>
     <fieldset style="border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:6px"><legend style="font-weight:600;font-size:14px;margin-bottom:6px">${T("whereLab")}</legend>
       <div class="seg" style="grid-template-columns:1fr 1fr">${T("whereOpts").map((t,i)=>`<label><input type="radio" name="where" value="${i}" ${(!!d.virt)===(i===1)?"checked":""}><span>${i?"🖥 ":""}${t}</span></label>`).join("")}</div>
     </fieldset>
@@ -1487,8 +1503,9 @@ function vPublier(mode){
       ${lead?`<label for="v-event">${T("eventLab")}<input id="v-event" value="${esc(leadForm.event||"")}" placeholder="https://…"></label>`:""}
     </div>
     <div class="stack" id="lieu-box" style="gap:6px" ${d.virt?"hidden":""}><label for="lieu-q" style="margin:0">${T("place")}</label>
-      <div class="combo"><input id="lieu-q" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="lieu-sug" autocomplete="off" value="${esc(pname(d.place||d.lieu))}" placeholder="${T("placePh")}"><ul id="lieu-sug" role="listbox" hidden></ul></div>
-      <input type="hidden" id="lieu" value="${d.lieu}"><span class="hint" id="lieu-hint">${T(mode==="lead"?"radiusLead":"radius")}</span></div>
+      ${SG_PLACE_FIELD("lieu",d.lieu,lead?"addr":"town",lead?leadPlace():lieu(d.lieu))}
+      <span class="hint" id="lieu-hint">${T(lead?"radiusLead":"radius")}</span><small class="muted sg-place-priv">${esc(SG_MO("priv"))}</small>
+      ${lead?"":SG_RADIUS_FIELD("f-rayon")}</div>
     <label for="duree"><span class="range-head">${T("duration")} <output id="o-duree" class="num"></output></span><input id="duree" type="range" min="0.25" max="6" step="0.25" value="${d.duree}"></label>
     <label for="allure"><span class="range-head">${T("pace")} <output id="o-allure" class="num"></output></span><input id="allure" type="range" min="14" max="35" step="1" value="${d.allure}"><span class="hint" id="h-allure"></span></label>
     <div class="dayform" role="group" aria-label="${T("pace")}">${T("dayForm").map((t,i)=>{const v=ME.cible+DAYOFF[i];return `<button type="button" data-day="${v}" aria-pressed="${d.allure===v}">${t}<small class="num">${v}</small></button>`}).join("")}</div>
@@ -1515,7 +1532,7 @@ function vPublier(mode){
     <fieldset style="border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:8px"><legend style="font-weight:600;font-size:14px;margin-bottom:6px">${T("orgLabel")}</legend>
       <div class="seg" style="grid-template-columns:1fr 1fr"><label><input type="radio" name="org" value="me" id="org-me" ${!d.club?"checked":""}><span>${T("orgMe")}</span></label><label><input type="radio" name="org" value="club" id="org-club" ${d.club?"checked":""}><span>${T("orgClub")}</span></label></div>
       <div class="stack" id="club-box" style="gap:10px" ${d.club?"":"hidden"}>
-        <label for="club-name">${T("clubName")}<input id="club-name" value="${esc(d.clubName||"")}" placeholder="Cyclo-club Les Mosans"></label>
+        <label for="club-name">${T("clubName")}<input id="club-name" value="${esc(d.clubName||"")}" placeholder="Velo Club"></label>
         <label class="check" for="club-open"><input type="checkbox" id="club-open" ${d.clubOpen!==false?"checked":""}><span>${T("openAll")}</span></label>
         <span class="hint">${T("clubHint")}</span>
       </div>
@@ -1577,7 +1594,7 @@ function vGroupe(id){
   const fx=T("facts");
   return `<button class="back" data-back>${T("back")}</button>
   <div class="stack" style="gap:6px">
-    <span class="eyebrow">${jour(g.jour)} · ${whereOf(g)}</span>
+    <span class="eyebrow">${jour(g.jour)} · ${esc(whereOf(g))}</span>
     ${orgBadge(g)}<h1>${esc(gname(g))}</h1>
     <div class="chips"><span class="chip velo">${T("bikes")[g.velo]}</span><span class="chip">${T("paceChip")[paceIdx(g.allure)]}</span>${isEv(g)?"":`<span class="chip">${nervChip(g)}</span>`}${isVirt(g)?`<span class="chip">🖥 ${esc(g.virtuel.app)}</span>`:`<span class="chip num">${gWx(g)}</span>`}${g.meteo?`<span class="chip">${T("meteoTag")}</span>`:""}</div>
   </div>
@@ -1588,7 +1605,7 @@ function vGroupe(id){
     <div><b>${fmtDuree(g.duree)}</b><small>${fx[1]}</small></div>
     <div><b>${g.allure}</b><small>${fx[2]}</small></div>
     <div><b>${g.deniv||"—"}</b><small>${fx[3]}</small></div>
-  </div>
+  </div>${typeof SG_LOCAL==="function"?SG_LOCAL(g):""}
   ${isVirt(g)?`<section class="card stack virtcard"><h2>🖥 ${T("virtCardT")}</h2><div class="kv"><span>${T("appLab")}</span><b>${esc(g.virtuel.app)}</b></div>${g.virtuel.event?`<div class="kv"><span>${T("eventLab")}</span><b>${esc(g.virtuel.event)}</b></div>`:""}<p class="muted" style="font-size:13.5px">${T("virtLinkNote")}</p></section>`:`<section class="map">
     ${mapSvg(g)}
     <div class="addr"><div><b>${esc(L.rdv)}</b><p class="muted" style="font-size:13.5px">${esc(L.adr)}</p></div>
@@ -1980,7 +1997,7 @@ function vRdv(){
   <section class="card stack">
     <div><h2>${T("addTitle")}</h2><p class="muted" style="font-size:14px">${T("addText")}</p></div>
     <form id="rdv-form">
-      <label for="rv-ville">${T("fVillage")}<input id="rv-ville" placeholder="Taintignies"></label>
+      <div class="sg-place-f"><label for="rv-ville-q">${T("fVillage")}</label>${SG_PLACE_FIELD("rv-ville","","town","")}</div>
       <label for="rv-spot">${T("fSpot")}<input id="rv-spot" placeholder="${esc(RDVS[0].spot)}"></label>
       <div class="two"><label for="rv-wd">${T("day")}<select id="rv-wd">${[6,0,1,2,3,4,5].map(w=>`<option value="${w}">${wdName(w)}</option>`).join("")}</select></label>
       <label for="rv-h">${T("time")}<input id="rv-h" type="time" value="09:00" step="900"></label></div>
@@ -2132,9 +2149,9 @@ function bind(h){
     document.querySelectorAll("[data-rsvp]").forEach(b=>b.addEventListener("click",()=>{const [id,v]=b.dataset.rsvp.split("|");if(rdvResp.get(id)===v)rdvResp.delete(id);else{rdvResp.set(id,v);if(v==="yes")toast(T("tGo"))}rerender()}));
     document.querySelectorAll("[data-split]").forEach(b=>b.addEventListener("click",()=>{const [id,x]=b.dataset.split.split("|");rdvSplit.set(id,+x);rerender()}));
     document.querySelectorAll("[data-rwas]").forEach(b=>b.addEventListener("click",()=>{rdvWas.add(b.dataset.rwas);toast(T("tIWas"));rerender()}));
-    const f=$("#rdv-form"); if(f) f.addEventListener("submit",e=>{e.preventDefault();const v=$("#rv-ville").value.trim(),sp=$("#rv-spot").value.trim();
+    const f=$("#rdv-form"); if(f) SG_PLACE_WIRE(f,(id,k,p)=>{SG_GEO.spot={lat:p.lat,lng:p.lng}}); if(f) f.addEventListener("submit",e=>{e.preventDefault();const vk=$("#rv-ville").value,v=vk?lieu(vk):"",sp=$("#rv-spot").value.trim();
       if(!v||!sp){$("#rv-err").textContent=T("fMissing");return} if(!$("#rv-ack").checked){$("#rv-err").textContent=T("fAckErr");return}
-      rdvMine.push({id:"m"+rdvMine.length,ville:v,spot:sp,wd:+$("#rv-wd").value,h:$("#rv-h").value||"09:00",saison:$("#rv-season").value,allure:+$("#rv-pace").value,pending:true,...(typeof SG_PINS!=="undefined"&&SG_PINS.spot?{lat:SG_PINS.spot.lat,lng:SG_PINS.spot.lng}:{})});if(typeof SG_PINS!=="undefined")SG_PINS.spot=null;
+      rdvMine.push({id:"m"+rdvMine.length,ville:v,spot:sp,wd:+$("#rv-wd").value,h:$("#rv-h").value||"09:00",saison:$("#rv-season").value,allure:+$("#rv-pace").value,pending:true,tz:SG_TZ(vk),lat:LIEUX[vk].lat,lng:LIEUX[vk].lng,...(typeof SG_PINS!=="undefined"&&SG_PINS.spot?{lat:SG_PINS.spot.lat,lng:SG_PINS.spot.lng}:{})});if(typeof SG_PINS!=="undefined")SG_PINS.spot=null;
       toast(T("tAdded"));rerender()});
   }
   if(h==="parrainer"){
@@ -2180,7 +2197,7 @@ function bind(h){
     const f=$("#f");
     document.querySelectorAll("[data-day]").forEach(b=>b.addEventListener("click",()=>{$("#allure").value=b.dataset.day;upd()}));
     const upd=()=>{
-      demande.jour=$("#jour").value; demande.heure=$("#heure").value||"08:30"; demande.lieu=$("#lieu").value;
+      demande.jour=$("#jour").value; demande.heure=$("#heure").value||"08:30"; demande.lieu=$("#lieu").value; if($("#f-rayon")) demande.rayon=+$("#f-rayon").value;
       demande.virt=(f.querySelector("input[name=where]:checked")||{}).value==="1"; demande.app=$("#app").value; if($("#v-event")) leadForm.event=$("#v-event").value;
       $("#virt-box").hidden=!demande.virt; $("#lieu-box").hidden=demande.virt; $("#wx-line").hidden=demande.virt;
       demande.duree=+$("#duree").value; demande.allure=+$("#allure").value; demande.max=+$("#max").value;
@@ -2191,26 +2208,16 @@ function bind(h){
       if($("#ride-name")){leadForm.nom=$("#ride-name").value; leadForm.mods=[...f.querySelectorAll("[data-mod]:checked")].map(x=>+x.dataset.mod); if($("#fav-first"))leadForm.favFirst=$("#fav-first").checked; leadForm.meteo=$("#meteo-opt").checked;
         leadForm.vis=+((f.querySelector("input[name=vis]:checked")||{}).value||0); $("#inv-box").hidden=!leadForm.vis; leadForm.inv=[...f.querySelectorAll("[data-inv]:checked")].map(x=>x.dataset.inv)}
       document.querySelectorAll("[data-day]").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.day===demande.allure));
-      {const pk=demande.place||demande.lieu;$("#wx-line").innerHTML=`${esc(T("wxAt")(pname(pk),demande.heure))} : ${wxChip(demande.jour,pk,demande.heure)} <span class="muted">· ${esc(wxSrc(pk))}</span>`; loadWx(pk);}
+      {const pk=demande.place||demande.lieu;$("#wx-line").innerHTML=`${esc(T("wxAt")(pname(pk),demande.heure))} : ${wxChip(demande.jour,pk,demande.heure)} <span class="muted">· ${esc(wxSrc(pk))}</span>`; if(!demande.virt) $("#wx-line").hidden=!wxChip(demande.jour,pk,demande.heure); loadWx(pk);}
+      {const tl=$("#tz-line"),tz=SG_TZ(demande.lieu),me=SG_WALL(SG_INST(demande.jour,demande.heure,tz),SG_MYTZ); tl.hidden=demande.virt||!me.heure||me.heure===demande.heure; tl.textContent="🕒 "+SG_MO("tz")(lieu(demande.lieu),me.heure)}
       $("#o-duree").textContent=fmtDuree(demande.duree); $("#o-allure").textContent=kmh(demande.allure);
       $("#o-max").textContent=T("ridersN")(demande.max); {const pv=PACE.velo[demande.velo]?demande.velo:"route",D=paceDist({reg:"all",per:"12m",velo:pv}),nn=D.bins.filter(([v])=>Math.abs(v-demande.allure)<=1).reduce((a,b)=>a+b[1],0);$("#h-allure").textContent=T("paceHint")[paceIdx(demande.allure)]+" · "+T("paceAt")(fmtN(nn))}
       const ln=$("#live-n"); if(ln){const n=GROUPES.map(g=>compat(g,demande)).filter(r=>r&&!r.hidden&&!r.profHidden).length; ln.textContent=n; $("#live-t").textContent=n?T("groupsFor")(n):T("noGroup")}
     };
-    const q=$("#lieu-q"), sug=$("#lieu-sug"); let act=-1, opts=[];
-    const pick=p=>{demande.place=p.k; $("#lieu").value=p.lieu; q.value=pname(p.k); demande.placeOk=true; sug.hidden=true; q.setAttribute("aria-expanded","false"); $("#lieu-hint").textContent=T(location.hash==="#publier"?"radiusLead":"radius"); $("#lieu-hint").classList.remove("err"); upd()};
-    const show=()=>{const t=norm(q.value.trim()); opts=PLACES.filter(p=>!t||norm(pname(p.k)).includes(t)).sort((a,b)=>norm(pname(a.k)).indexOf(t)-norm(pname(b.k)).indexOf(t)).slice(0,6); act=-1;
-      sug.innerHTML=opts.map((p,i)=>`<li role="option" id="sug-${i}" data-i="${i}"><b>${esc(pname(p.k))}</b><small>${p.lieu!==p.k?esc(lieu(p.lieu))+" · ":""}${T("place")}</small></li>`).join("");
-      sug.hidden=!opts.length; q.setAttribute("aria-expanded",String(!!opts.length))};
-    if(q){q.addEventListener("input",()=>{demande.placeOk=false;show()}); q.addEventListener("focus",()=>{q.select();show()});
-      q.addEventListener("blur",()=>setTimeout(()=>{sug.hidden=true;q.setAttribute("aria-expanded","false")},150));
-      q.addEventListener("keydown",e=>{if(sug.hidden)return; if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();act=(act+(e.key==="ArrowDown"?1:-1)+opts.length)%opts.length;
-        sug.querySelectorAll("li").forEach((li,i)=>li.setAttribute("aria-selected",i===act));q.setAttribute("aria-activedescendant","sug-"+act)}
-        else if(e.key==="Enter"&&opts.length){e.preventDefault();pick(opts[act<0?0:act])} else if(e.key==="Escape"){sug.hidden=true}});
-      sug.addEventListener("mousedown",e=>{const li=e.target.closest("li");if(li){e.preventDefault();pick(opts[+li.dataset.i])}});}
-    if(demande.placeOk===undefined) demande.placeOk=true;
+    const box=f.querySelector("[data-place=lieu]"), q=$("#lieu-q");
+    SG_PLACE_WIRE(f,(id,k,p)=>{demande.place=null; $("#lieu-hint").classList.remove("err"); if(typeof SG_LEAD_PICK==="function"&&h==="publier") SG_LEAD_PICK(k,p); upd()});
     f.addEventListener("input",upd); upd();
     f.addEventListener("submit",e=>{e.preventDefault();upd();
-      if(!demande.virt&&demande.placeOk===false){const hn=$("#lieu-hint");hn.textContent=T("placeErr");hn.classList.add("err");q.focus();show();return}
       if(h==="publier"){const id=createRide({...demande});leadForm.nom="";toast(T("tGroup"));history_.push("#publier");go("groupe-"+id)}
       else {history_.push("#trouver");go("groupes")}});
   }

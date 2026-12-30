@@ -52,7 +52,7 @@ function SG_RV_SCORE(r, f){
     var t = Math.PI / 180, dl = (r.lat - L.lat) * t, dg = (r.lng - L.lng) * t;
     var h = Math.sin(dl / 2) * Math.sin(dl / 2) + Math.cos(L.lat * t) * Math.cos(r.lat * t) * Math.sin(dg / 2) * Math.sin(dg / 2);
     var km = 2 * 6371 * Math.asin(Math.sqrt(h)); s -= Math.min(km, 80) * 1.2;
-    if (km >= SG_TOL.kmOk) why.push({ok:false, tol:km <= SG_TOL.kmTol, t:T("farPlace")(Math.round(km))});
+    if (km >= SG_TOL.kmOk) why.push({ok:false, tol:km <= SG_RADIUS(), t:T("farPlace")(Math.round(km))});
   }
   if (r.allure) { var da = Math.abs(r.allure - f.allure); s -= da * 4; why.push(SG_PR_ITEM(da, SG_TOL.pace, da === 0 ? T("samePace")(r.allure) : T("diffPace")(r.allure, f.allure))); }
   if (!SG_RV_INSEASON(r, f)) { s -= 25; why.push({ok:false, t:SG_RV_TX("season")(T("seasons")[r.saison])}); }
@@ -62,12 +62,11 @@ function SG_RV_FORM(f){
   var P = typeof SPORT_KEY !== "undefined" && SPORT_KEY === "padel", velo = typeof SPORT_KEY === "undefined" || SPORT_KEY === "velo";
   var max = typeof SG_PACE_MAX !== "undefined" ? SG_PACE_MAX : 36, a = Math.max(14, Math.min(max, +f.allure || 25));
   var num = function(v){ return velo ? kmh(v) : SPORT_NUM(v); };
-  var lieux = Object.keys(LIEUX).sort(function(x, y){ return lieu(x).localeCompare(lieu(y), LANGS[LANG]); });
   return '<form class="card stack sg-hq-form sg-rv-form" id="sg-rv" novalidate><div><h2>' + SG_RV_TX("title") + '</h2><p class="muted" style="font-size:14px">' + SG_RV_TX(P ? "subp" : "sub") + "</p></div>" +
     '<div class="two"><label for="rv-f-day">' + SG_HQ_TX("day") + '<select id="rv-f-day"><option value="">' + SG_RV_TX("any") + "</option>" +
     WEEK.map(function(k){ return '<option value="' + k + '"' + (k === f.jour ? " selected" : "") + ">" + jour(k) + "</option>"; }).join("") + "</select></label>" +
     '<label for="rv-f-time">' + SG_HQ_TX("time") + '<input id="rv-f-time" type="time" step="900" value="' + esc(f.heure || "09:00") + '"></label></div>' +
-    '<label for="rv-f-from">' + SG_HQ_TX("from") + '<select id="rv-f-from">' + lieux.map(function(k){ return '<option value="' + k + '"' + (k === f.lieu ? " selected" : "") + ">" + esc(lieu(k)) + "</option>"; }).join("") + "</select></label>" +
+    '<div class="two sg-place-row"><div class="sg-place-f"><label for="rv-f-from-q">' + SG_HQ_TX("from") + "</label>" + SG_PLACE_FIELD("rv-f-from", f.lieu, "town") + "</div>" + SG_RADIUS_FIELD("rv-f-rayon") + "</div>" +
     '<label for="rv-f-pace"><span class="range-head">' + SG_HQ_TX(P ? "level" : "pace") + ' <output class="num" id="rv-f-o">' + num(a) + "</output></span>" +
     '<input id="rv-f-pace" type="range" min="14" max="' + max + '" step="1" value="' + a + '"></label>' +
     '<button class="btn btn-main" type="submit">' + SG_RV_TX("go") + "</button></form>";
@@ -79,7 +78,9 @@ function SG_RV_FORM(f){
   var byScore = function(a, b){ return SG_RV.sc[b.id].score - SG_RV.sc[a.id].score || mins(a.h) - mins(b.h); };
   vRdv = function(){
     if (!rdvAccepted || !RDVS.length) return baseView();
-    var f = SG_RV_FILTER(), keep = RDVS.slice();
+    var f = SG_RV_FILTER(), keep = RDVS.slice(), at = LIEUX[f.lieu], near = RDVS.filter(function(r){ return !at || r.lat == null || SG_KM2(at, r) <= SG_TOL.max2 || rdvResp.get(r.id); });
+    /* un RDV d'un autre pays à plus de 200 km n'aide personne à partir cette semaine ; sans rien de proche, on les garde tous */
+    if (near.length) { RDVS.length = 0; near.forEach(function(r){ RDVS.push(r); }); }
     SG_RV.f = f; SG_RV.sc = {}; SG_RV.n = 0;
     RDVS.forEach(function(r){ SG_RV.sc[r.id] = SG_RV_SCORE(r, f); });
     RDVS.sort(byScore);
@@ -100,11 +101,13 @@ function SG_RV_FORM(f){
     if (!e.target || e.target.id !== "rv-f-pace") return;
     var o = document.getElementById("rv-f-o"); if (o) o.textContent = SPORT_KEY === "velo" ? kmh(+e.target.value) : SPORT_NUM(+e.target.value);
   });
+  var _bindRV = bind;
+  bind = function(h){ _bindRV.apply(this, arguments); var f = h === "rdv" && document.getElementById("sg-rv"); if (f) SG_PLACE_WIRE(f); };
   document.addEventListener("submit", function(e){
     if (!e.target || e.target.id !== "sg-rv") return;
     e.preventDefault();
     var v = function(id){ return document.getElementById(id).value; };
-    SG_RV.manual = true;
+    SG_RV.manual = true; demande.rayon = +v("rv-f-rayon");
     SG_RV.f = {jour:v("rv-f-day"), heure:v("rv-f-time") || "09:00", lieu:v("rv-f-from"), allure:+v("rv-f-pace")};
     rerender();
     setTimeout(function(){ var h = document.querySelector(".sg-rv-sec"); if (h) h.scrollIntoView({behavior:"smooth", block:"start"}); }, 40);

@@ -1,4 +1,4 @@
-const { chromium } = require("playwright");
+const { chromium, next, town, rdv } = require("./aide.js");
 const { Pool } = require("pg");
 const db = new Pool({ host: "/tmp/pgsg", port: 5499, user: "postgres", database: "postgres" });
 const BASE = "http://localhost:8787/";
@@ -18,9 +18,9 @@ const text = p => p.evaluate(() => document.querySelector("#main").innerText);
 async function signup(p, prenom, nom, email) {
   await p.evaluate(() => SG_SIGNUP(1)); await sleep(200);
   await p.fill("#a-first", prenom); await p.fill("#a-last", nom); await p.fill("#a-email", email); await p.fill("#a-pwd", "motdepasse123");
-  await p.check("#a-age"); await p.check("#a-terms"); await p.click("#sglegal [data-next]"); await sleep(200);
-  await p.selectOption("#a-region", "tournai"); await p.click("#sglegal [data-next]"); await sleep(200);
-  await p.click("#sglegal [data-next]"); await sleep(2500);
+ await next(p); await sleep(200);
+  await town(p, "a-region", "tournai"); await next(p); await sleep(200);
+  await next(p); await sleep(2500);
   await sleep(800); global.INTRO = await p.evaluate(() => !document.getElementById("intro").hidden); await p.evaluate(() => { document.getElementById("intro").hidden = true; });
 }
 (async () => {
@@ -30,7 +30,7 @@ async function signup(p, prenom, nom, email) {
   const b = await newPage(browser, "B"); await signup(b, "Sophie", "Leroy", "sophie@test.be");
   const c = await newPage(browser, "C"); await signup(c, "Jules", "Durand", "jules@test.be");
   // B publie une sortie publique, A la rejoint (A et B se sont « croisés »)
-  await go(b, "publier"); await b.evaluate(() => { const d = document.querySelector(".lv-more"); if (d) d.open = true; }); await b.fill("#ride-name", "Sortie publique de Sophie"); await b.fill("#lv-rdv", "Gare de Tournai"); await b.evaluate(() => { SG_PINS.ride = {lat:50.613244, lng:3.396876}; });
+  await go(b, "publier"); await b.evaluate(() => { const d = document.querySelector(".lv-more"); if (d) d.open = true; }); await b.fill("#ride-name", "Sortie publique de Sophie"); await rdv(b, "Gare de Tournai"); await b.evaluate(() => { SG_PINS.ride = {lat:50.613244, lng:3.396876}; });
   await b.click("#f button[type=submit]"); await sleep(2500);
   let r = await db.query("select id, vis from rides"); ok(r.rows.length === 1 && r.rows[0].vis === 0, "sortie publique (vis 0)");
   const pub = r.rows[0].id;
@@ -45,11 +45,11 @@ async function signup(p, prenom, nom, email) {
   r = await db.query("select (select count(*)::int from ride_maybe) m, (select count(*)::int from ride_members where ride_id=$1) n", [pub]); ok(r.rows[0].m === 0 && r.rows[0].n === 3, "C inscrit, plus de peut-être");
   // A publie une sortie sur invitation pour B, avec un lieu précis choisi dans les suggestions
   await reload(a); await go(a, "publier"); await sleep(300);
-  await a.evaluate(() => { const d = document.querySelector(".lv-more"); if (d) d.open = true; }); await a.fill("#ride-name", "Sortie privée"); await a.fill("#lv-rdv", "Église"); await a.evaluate(() => { SG_PINS.ride = {lat:50.553712, lng:3.304455}; });
-  await a.click("#lieu-q"); await a.fill("#lieu-q", "Rum"); await sleep(200);
+  await a.evaluate(() => { const d = document.querySelector(".lv-more"); if (d) d.open = true; }); await a.fill("#ride-name", "Sortie privée");
+  await a.click("#lieu-q"); await a.fill("#lieu-q", "Tournai"); await sleep(1500);
   const sug = await a.evaluate(() => [...document.querySelectorAll("#lieu-sug li")].map(l => l.innerText));
-  ok(sug.some(s => s.includes("Rumes")), "suggestion « Rumes » proposée");
-  await a.dispatchEvent("#lieu-sug li", "mousedown"); await sleep(200);
+  ok(sug.some(s => s.includes("Tournai")), "suggestion « Tournai » proposée");
+  await a.dispatchEvent("#lieu-sug li", "mousedown"); await sleep(200); await rdv(a, "Église"); await a.evaluate(() => { SG_PINS.ride = {lat:50.553712, lng:3.304455}; });
   const cands = await a.evaluate(() => invCands());
   ok(cands.includes("Sophie L.") && cands.includes("Jules D.") && !cands.some(k => /Céline|Thibault|Karim/.test(k)), "invités possibles = personnes croisées, sans fictifs");
   await a.click('input[name=vis][value="1"]', { force: true }); await sleep(200);

@@ -1,7 +1,7 @@
 // Durée dès 15 minutes (curseur « Durée souhaitée », pas de 15 min) et boutons « Ta vitesse du jour » lisibles une fois choisis,
 // dans les trois univers, en clair et en sombre (20/12/2026). Démo autonome, sans base :
 //   python3 sports/build.py && node outils/test-mode-test/e2e-duree.js
-const { chromium } = require("playwright");
+const { chromium } = require("./aide.js");
 const path = require("path");
 const FILE = "file://" + path.resolve(__dirname, "../../dist/sportsgroup-multisports.html");
 const SHOTS = process.env.SHOTS || "";

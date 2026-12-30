@@ -2,7 +2,7 @@
 // d'une sortie à l'autre avec « Refaire ma dernière sortie » (sports/discussion-reprise.js), 20/12/2026.
 //   SG_LIVE_URL=http://localhost:8787/sb python3 sports/build.py ; base remise à zéro ; node server.js ../.. 8787 ; node e2e-etiquette-live.js
 //   (reconstruire ensuite sans SG_LIVE_URL : ne jamais committer cette construction)
-const { chromium } = require("playwright");
+const { chromium, next, rdv } = require("./aide.js");
 const { Pool } = require(__dirname + "/node_modules/pg");
 const db = new Pool({ host: "/tmp/pgsg", port: 5499, user: "postgres", database: "postgres" });
 const BASE = "http://localhost:8787/";
@@ -18,8 +18,8 @@ async function person(browser, prenom, nom, email) {
   await p.goto(BASE); await sleep(1800); await hideIntro(p);
   await p.evaluate(() => SG_SIGNUP(1)); await sleep(200);
   await p.fill("#a-first", prenom); await p.fill("#a-last", nom); await p.fill("#a-email", email); await p.fill("#a-pwd", "motdepasse123");
-  await p.check("#a-age"); await p.check("#a-terms");
-  for (let i = 0; i < 3; i++) { await p.click("#sglegal [data-next]"); await sleep(400); }
+
+  for (let i = 0; i < 3; i++) { await next(p); await sleep(400); }
   await sleep(2500); await hideIntro(p); return p;
 }
 const go = async (p, h) => { await p.evaluate(x => { location.hash = x; }, h); await sleep(900); };
@@ -40,7 +40,7 @@ async function image(p, color) {
   ok(await a.evaluate(() => !!document.querySelector(".lv-more .sg-tag-box [data-tag-pick]")), "photo d'étiquette dans « Plus de détails », à côté du nom");
   const [fc] = await Promise.all([a.waitForEvent("filechooser"), a.click("[data-tag-pick]")]);
   await fc.setFiles(await image(a, "#e67e22")); await sleep(400); await a.check("#ph-ok"); await a.click("[data-ph-use]"); await sleep(200);
-  await a.fill("#ride-name", "Les Lève-tôt"); await a.fill("#lv-rdv", "Place du marché"); await a.evaluate(() => { SG_PINS.ride = {lat:50.4669, lng:4.8675}; });
+  await a.fill("#ride-name", "Les Lève-tôt"); await rdv(a, "Place du marché"); await a.evaluate(() => { SG_PINS.ride = {lat:50.4669, lng:4.8675}; });
   await a.click("#f button[type=submit]"); await sleep(3000);
   let row = (await db.query("select * from rides where leader=$1", [ids.Martin])).rows[0];
   ok(row && new RegExp("^" + ids.Martin + "/tag-[a-z0-9]+\\.jpg$").test(row.tag_path || ""), "photo envoyée dans le dossier du chef de file : " + (row && row.tag_path));

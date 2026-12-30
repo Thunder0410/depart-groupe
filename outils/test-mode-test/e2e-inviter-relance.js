@@ -2,7 +2,7 @@
 // en mode test (vrais comptes, faux Supabase) :
 //   SG_LIVE_URL=http://localhost:8787/sb python3 sports/build.py (copie du site), base remise à zéro, node server.js <site> 8787,
 //   puis node e2e-inviter-relance.js   (SHOTS=<dossier> : captures sur téléphone)
-const { chromium, devices } = require("playwright");
+const { chromium, devices, next } = require("./aide.js");
 const { Pool } = require("pg");
 const db = new Pool({ host: "/tmp/pgsg", port: 5499, user: "postgres", database: "postgres" });
 const BASE = "http://localhost:8787/", SHOTS = process.env.SHOTS || "";
@@ -17,9 +17,15 @@ const watch = (p, who) => {
 const SHARE_STUB = () => { window.__shared = []; navigator.share = d => { window.__shared.push(d); return Promise.resolve(); }; navigator.canShare = () => true; };
 async function signup(p, prenom, email, keepMailBack) {
   await p.evaluate(() => SG_SIGNUP(1)); await sleep(250);
-  await p.fill("#a-first", prenom); await p.fill("#a-last", "Test"); await p.fill("#a-email", email); await p.fill("#a-pwd", "motdepasse123"); await p.check("#a-age"); await p.check("#a-terms");
-  if (keepMailBack === false) await p.uncheck("#a-mailback");
-  for (let i = 0; i < 3; i++) { await p.click("#sglegal [data-next]"); await sleep(400); }
+  await p.fill("#a-first", prenom); await p.fill("#a-last", "Test"); await p.fill("#a-email", email); await p.fill("#a-pwd", "motdepasse123");
+  for (let i = 0; i < 3; i++) {
+    if (i === 2) {   // case facultative de la dernière étape : décochée d'avance, jamais bloquante
+      ok(await p.evaluate(() => { const c = document.querySelector("#a-mailback"); return c && !c.checked && /3 semaines.*2 e-mails au plus/.test(c.closest("label").textContent); }),
+        "inscription : case « M'écrire si je ne passe plus pendant 3 semaines (2 e-mails au plus…) » décochée d'avance");
+      if (keepMailBack) await p.check("#a-mailback");
+    }
+    await next(p); await sleep(400);
+  }
   await sleep(2500); await hide(p);
   return p.evaluate(() => SG_LV.S.uid);
 }
@@ -32,12 +38,8 @@ const go = async (p, h) => { await p.evaluate(() => { location.hash = "semaine";
   const a = await ctxA.newPage(); watch(a, "Anne");
   await a.goto(BASE); await sleep(1500); await hide(a);
 
-  // Inscription : la case « M'écrire si je ne passe plus » est cochée par défaut, et dit combien d'e-mails au plus
-  await a.evaluate(() => SG_SIGNUP(1)); await sleep(250);
-  ok(await a.evaluate(() => { const c = document.querySelector("#a-mailback"); return c && c.checked && /3 semaines.*2 e-mails au plus/.test(c.closest("label").textContent); }),
-    "inscription : case « M'écrire si je ne passe plus pendant 3 semaines (2 e-mails au plus…) » cochée, décochable");
-  await hide(a);
-  const ua = await signup(a, "Anne", "anne.invite@test.be");
+  // Inscription : Anne choisit de cocher « M'écrire si je ne passe plus » (décochée par défaut)
+  const ua = await signup(a, "Anne", "anne.invite@test.be", true);
   let st = (await db.query("select settings from public.private_profiles where id = $1", [ua])).rows[0].settings;
   ok(st.mailBack === true, "réglage mailBack enregistré à l'inscription");
   const act = (await db.query("select last_visit::text, mail1_at from public.member_activity where user_id = $1", [ua])).rows[0];
@@ -83,7 +85,7 @@ const go = async (p, h) => { await p.evaluate(() => { location.hash = "semaine";
   ok(await b.evaluate(() => !/ref=/.test(location.href) && /Anne T\. t'invite/.test((document.querySelector(".sg-refby") || {}).textContent || "")), "l'ami arrive sur l'inscription : « Anne T. t'invite… », adresse nettoyée");
   const ub = await signup(b, "Bruno", "bruno.invite@test.be", false);
   ok((await db.query("select referred_by from public.private_profiles where id = $1", [ub])).rows[0].referred_by === ua, "inscription par le lien : parrain = Anne");
-  ok((await db.query("select settings->>'mailBack' as m from public.private_profiles where id = $1", [ub])).rows[0].m === "false", "case décochée à l'inscription : mailBack = false");
+  ok((await db.query("select settings->>'mailBack' as m from public.private_profiles where id = $1", [ub])).rows[0].m === "false", "case laissée décochée à l'inscription : mailBack = false");
 
   // Mon profil : la case est là, cochée pour Anne ; la décocher coupe les relances
   await a.evaluate(() => SG_PROFILE()); await sleep(500);

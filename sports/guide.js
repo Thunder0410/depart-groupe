@@ -29,13 +29,13 @@ var SG_GUIDE = {
       ["Si tu as lancé le groupe", "« Modifier le groupe » (jour, heure, lieu et allure jusqu'à 24 h avant le départ ; les membres sont prévenus), « Annuler la sortie » ou « Me retirer du groupe » : un autre membre peut alors reprendre le rôle de chef de file."]]},
     {h:"➕ Rouler : lancer mon groupe", i:[
       ["Le bouton +", "Il ouvre une petite fenêtre avec deux choix : rejoindre un groupe qui part déjà, ou créer le tien."],
-      ["Le formulaire", "Jour, heure, commune, point de rendez-vous précis (un lieu public : parking, église, café…), allure et durée, puis « Publier ».", "v"],
+      ["Le formulaire", "Cinq champs déjà remplis au mieux : jour, heure, lieu de départ (cherche une adresse ou un lieu public, dans tous les pays), allure et nombre de places, puis « Publier ». Le reste (durée, nom, parcours…) est sous « Plus d'options ».", "v"],
       ["Le formulaire", "Jour, un ou plusieurs créneaux possibles, le club (son adresse est reprise toute seule) et le niveau, puis « Proposer la partie ». Une partie dure toujours 1 h 30 et se joue à 4.", "p"],
       ["Déjà partants avec toi", "Coche jusqu'à 2 amis (vous vous êtes mis en favori ★ tous les deux) qui t'ont déjà dit oui : ils sont inscrits et prévenus, et peuvent se retirer en un clic. Celui qui rejoint voit avec qui il va jouer et leur fiche officielle s'ils l'ont donnée.", "p"],
       ["Fixer le créneau", "Si tu as proposé plusieurs créneaux : sur la page de la partie, « Fixer 18h00 » dès que vous êtes 4 et que le terrain est réservé. Les joueurs voient la nouvelle heure.", "p"],
       ["Réserver le terrain", "Toujours auprès du club (site, téléphone ou système du club). SportsGroup ne réserve et ne fait rien payer.", "p"],
       ["Refaire ma dernière sortie", "Remplit le formulaire avec ta sortie précédente : il ne reste qu'à choisir le jour. La discussion de la sortie précédente continue : ceux qui y étaient la retrouvent au-dessus des nouveaux messages."],
-      ["Photo d'étiquette", "Dans « Plus de détails », mets ta propre photo (logo, paysage, maillot…) sur ton groupe : elle s'affiche devant son nom dans les listes, et ton groupe habituel se reconnaît d'un coup d'œil. Facultative ; tu la changes ou la retires depuis la page du groupe."]]},
+      ["Photo d'étiquette", "Dans « Plus d'options », mets ta propre photo (logo, paysage, maillot…) sur ton groupe : elle s'affiche devant son nom dans les listes, et ton groupe habituel se reconnaît d'un coup d'œil. Facultative ; tu la changes ou la retires depuis la page du groupe."]]},
     {h:"📅 Ma semaine", i:[
       ["Matin · Midi · Après-midi · Soir", "Coche les moments où tu es libre cette semaine. Rien n'est publié à ton nom."],
       ["📌 Prévu", "Tes sorties de ce jour-là (groupes et RDV habituels) s'affichent en tête du jour, et 📌 marque leur créneau."],
@@ -89,13 +89,13 @@ var SG_GUIDE = {
       ["Als jij de groep startte", "« Groep aanpassen » (dag, uur, plek en tempo tot 24 u voor het vertrek; de leden worden verwittigd), « Rit annuleren » of je terugtrekken: een ander lid kan dan de rol van kopman overnemen."]]},
     {h:"➕ Rijden: mijn groep starten", i:[
       ["De knop +", "Die opent een klein venster met twee keuzes: aansluiten bij een groep die al vertrekt, of je eigen groep maken."],
-      ["Het formulier", "Dag, uur, gemeente, precies afspraakpunt (een openbare plek: parking, kerk, café…), tempo en duur, dan « Publiceren ».", "v"],
+      ["Het formulier", "Vijf velden, al zo goed mogelijk ingevuld: dag, uur, vertrekplaats (zoek een adres of openbare plek, in elk land), tempo en aantal plaatsen, dan « Publiceren ». De rest (duur, naam, route…) staat onder « Meer opties ».", "v"],
       ["Het formulier", "Dag, één of meer mogelijke tijdsloten, de club (het adres wordt automatisch ingevuld) en het niveau. Een match duurt altijd 1 u 30 en wordt met 4 gespeeld.", "p"],
       ["Al partant met jou", "Vink tot 2 vrienden aan (jullie hebben elkaar allebei als favoriet ★) die al ja zeiden: ze worden ingeschreven en verwittigd, en kunnen zich met één klik terugtrekken. Wie aansluit, ziet met wie hij speelt.", "p"],
       ["Het tijdslot vastleggen", "Heb je meerdere tijdsloten voorgesteld: op de pagina van de match « 18u00 vastleggen » zodra jullie met 4 zijn en het terrein gereserveerd is.", "p"],
       ["Het terrein reserveren", "Altijd bij de club (site, telefoon of systeem van de club). SportsGroup reserveert niets en laat niets betalen.", "p"],
       ["Mijn laatste rit opnieuw", "Vult het formulier in met je vorige rit: je kiest alleen nog de dag. Het gesprek van de vorige rit loopt verder: wie erbij was, vindt het boven de nieuwe berichten."],
-      ["Groepsfoto", "Zet in « Meer details » je eigen foto (logo, landschap, shirt…) op je groep: ze staat voor de naam in de lijsten, zodat je vaste groep meteen herkenbaar is. Optioneel; je wijzigt of verwijdert ze op de pagina van de groep."]]},
+      ["Groepsfoto", "Zet in « Meer opties » je eigen foto (logo, landschap, shirt…) op je groep: ze staat voor de naam in de lijsten, zodat je vaste groep meteen herkenbaar is. Optioneel; je wijzigt of verwijdert ze op de pagina van de groep."]]},
     {h:"📅 Mijn week", i:[
       ["Ochtend · Middag · Namiddag · Avond", "Vink de momenten aan waarop je deze week vrij bent. Er wordt niets op jouw naam gepubliceerd."],
       ["📌 Gepland", "Je ritten van die dag (groepen en vaste afspraken) staan bovenaan de dag, en 📌 markeert hun tijdslot."],
@@ -149,13 +149,13 @@ var SG_GUIDE = {
       ["If you started the group", "\"Edit the group\" (day, time, place and pace up to 24 h before the start; members are told), \"Cancel the ride\" or step down: another member can then take over as ride leader."]]},
     {h:"➕ Ride: start my group", i:[
       ["The + button", "It opens a small window with two choices: join a group that's already going, or create your own."],
-      ["The form", "Day, time, town, exact meeting point (a public place: car park, church, café…), pace and duration, then \"Publish\".", "v"],
+      ["The form", "Five fields, filled in for you where possible: day, time, starting point (search for an address or public place, in any country), pace and number of places, then \"Publish\". Everything else (duration, name, route…) is under \"More options\".", "v"],
       ["The form", "Day, one or more possible slots, the club (its address is filled in for you) and the level. A match always lasts 1 h 30 and is played by 4.", "p"],
       ["Already in with you", "Tick up to 2 friends (you've both added each other as favourites ★) who already said yes: they are signed up and told, and can drop out in one click. Whoever joins sees who they'll play with.", "p"],
       ["Set the slot", "If you offered several slots: on the match page, \"Set 18h00\" once you're 4 and the court is booked.", "p"],
       ["Book the court", "Always with the club (website, phone or the club's own system). SportsGroup books nothing and charges nothing.", "p"],
       ["Redo my last ride", "Fills the form with your previous ride: you only pick the day. The previous ride's conversation carries on: those who were there find it above the new messages."],
-      ["Group label photo", "Under « More details », put your own photo (logo, landscape, jersey…) on your group: it shows in front of its name in lists, so your regular group stands out at a glance. Optional; change or remove it from the group's page."]]},
+      ["Group label photo", "Under « More options », put your own photo (logo, landscape, jersey…) on your group: it shows in front of its name in lists, so your regular group stands out at a glance. Optional; change or remove it from the group's page."]]},
     {h:"📅 My week", i:[
       ["Morning · Midday · Afternoon · Evening", "Tick the times you're free this week. Nothing is published under your name."],
       ["📌 Planned", "Your rides on that day (groups and regular meet-ups) show at the top of the day, and 📌 marks their slot."],
@@ -209,13 +209,13 @@ var SG_GUIDE = {
       ["Wenn du die Gruppe gestartet hast", "„Gruppe bearbeiten“ (Tag, Uhrzeit, Ort und Tempo bis 24 Std. vor dem Start; die Mitglieder werden benachrichtigt), „Ausfahrt absagen“ oder zurücktreten: ein anderes Mitglied kann dann die Rolle des Gruppenleiters übernehmen."]]},
     {h:"➕ Fahren: meine Gruppe starten", i:[
       ["Der Knopf +", "Er öffnet ein kleines Fenster mit zwei Möglichkeiten: einer Gruppe beitreten, die schon fährt, oder deine eigene erstellen."],
-      ["Das Formular", "Tag, Uhrzeit, Gemeinde, genauer Treffpunkt (ein öffentlicher Ort: Parkplatz, Kirche, Café…), Tempo und Dauer, dann „Veröffentlichen“.", "v"],
+      ["Das Formular", "Fünf Felder, schon so weit wie möglich ausgefüllt: Tag, Uhrzeit, Startort (such eine Adresse oder einen öffentlichen Ort, in jedem Land), Tempo und Anzahl der Plätze, dann „Veröffentlichen“. Der Rest (Dauer, Name, Strecke…) steht unter „Mehr Optionen“.", "v"],
       ["Das Formular", "Tag, ein oder mehrere mögliche Zeitfenster, der Club (seine Adresse wird automatisch übernommen) und die Stufe. Ein Spiel dauert immer 1 Std. 30 und wird zu viert gespielt.", "p"],
       ["Schon mit dir dabei", "Kreuze bis zu 2 Freunde an (ihr habt euch gegenseitig als Favorit ★ markiert), die schon zugesagt haben: Sie werden eingetragen und benachrichtigt und können sich mit einem Klick zurückziehen. Wer beitritt, sieht, mit wem er spielt.", "p"],
       ["Zeitfenster festlegen", "Wenn du mehrere Zeitfenster angeboten hast: auf der Seite des Spiels „18h00 festlegen“, sobald ihr zu viert seid und der Platz gebucht ist.", "p"],
       ["Platz buchen", "Immer beim Club (Website, Telefon oder System des Clubs). SportsGroup bucht nichts und kassiert nichts.", "p"],
       ["Meine letzte Ausfahrt wiederholen", "Füllt das Formular mit deiner vorigen Ausfahrt: du wählst nur noch den Tag. Das Gespräch der vorigen Ausfahrt geht weiter: Wer dabei war, findet es über den neuen Nachrichten."],
-      ["Gruppenfoto", "Setze unter « Mehr Details » dein eigenes Foto (Logo, Landschaft, Trikot…) auf deine Gruppe: Es erscheint in Listen vor ihrem Namen, damit deine feste Gruppe auf einen Blick zu erkennen ist. Freiwillig; du änderst oder entfernst es auf der Seite der Gruppe."]]},
+      ["Gruppenfoto", "Setze unter « Mehr Optionen » dein eigenes Foto (Logo, Landschaft, Trikot…) auf deine Gruppe: Es erscheint in Listen vor ihrem Namen, damit deine feste Gruppe auf einen Blick zu erkennen ist. Freiwillig; du änderst oder entfernst es auf der Seite der Gruppe."]]},
     {h:"📅 Meine Woche", i:[
       ["Morgen · Mittag · Nachmittag · Abend", "Hake die Zeiten an, an denen du diese Woche frei bist. Nichts wird unter deinem Namen veröffentlicht."],
       ["📌 Geplant", "Deine Ausfahrten an diesem Tag (Gruppen und feste Treffs) stehen oben im Tag, und 📌 markiert ihr Zeitfenster."],

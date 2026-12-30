@@ -1,7 +1,7 @@
 // Modération (08/12/2026) : signalement précis depuis la fiche d'un membre, file « À modérer », fiche de modération,
 // effacement + verrou, décision motivée sur l'accueil du membre (texte échappé), contestation, réponse de l'équipe,
 // témoin informé sans détail, 2FA obligatoire pour l'admin (avec SG_ADMIN_2FA=1 : base réglée sg.admin_2fa = 'on').
-const { chromium } = require("playwright");
+const { chromium, next } = require("./aide.js");
 const { Pool } = require("pg");
 const db = new Pool({ host: "/tmp/pgsg", port: 5499, user: "postgres", database: "postgres" });
 const BASE = "http://localhost:8787/";
@@ -14,8 +14,8 @@ async function signup(browser, prenom, email) {
   p.on("console", m => { if (m.type() === "error" && !/favicon|hero-|groupe-|og\/|Failed to load resource|open-meteo/.test(m.text())) errors.push(prenom + " console: " + m.text()); });
   await p.goto(BASE); await sleep(1500); await hide(p);
   await p.evaluate(() => SG_SIGNUP(1)); await sleep(200);
-  await p.fill("#a-first", prenom); await p.fill("#a-last", "Test"); await p.fill("#a-email", email); await p.fill("#a-pwd", "motdepasse123"); await p.check("#a-age"); await p.check("#a-terms");
-  for (let i = 0; i < 3; i++) { await p.click("#sglegal [data-next]"); await sleep(400); }
+  await p.fill("#a-first", prenom); await p.fill("#a-last", "Test"); await p.fill("#a-email", email); await p.fill("#a-pwd", "motdepasse123");
+  for (let i = 0; i < 3; i++) { await next(p); await sleep(400); }
   await sleep(2500); await hide(p);
   p.uid = await p.evaluate(() => SG_LV.S.uid);
   return p;

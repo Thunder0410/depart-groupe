@@ -197,7 +197,6 @@ def build(src, sport, mode, depth):
     html = patch(html, '<span class="chip num">${gWx(g)}</span>', '${gWx(g)?`<span class="chip num">${gWx(g)}</span>`:""}', "météo : pas de puce vide", required=True)
     html = patch(html, " · ${gWx(g)}`}", '${gWx(g)?" · "+gWx(g):""}`}', "météo : pas de séparateur vide", required=True)
     html = patch(html, "start_date=${JOURS.lun30}&end_date=${JOURS.dim6}", "start_date=${JOURS[WEEK[0]]}&end_date=${JOURS[WEEK[WEEK.length-1]]}", "test : météo de la semaine", required=True)
-    html = patch(html, 'const jour = (k,part) => { const d=new Date(JOURS[k]+"T12:00:00");', 'const jour = (k,part) => { const d=new Date((JOURS[k]||k)+"T12:00:00");', "test : dates", required=True)
     html = patch(html, "const L=LIEUX[g.lieu], n=nbMembres(g)", "const L=SG_LIEU(g), n=nbMembres(g)", "test : lieu fiche", required=True)
     html = patch(html, "function mapSvg(g){\n  const L=LIEUX[g.lieu];", "function mapSvg(g){\n  const L=SG_LIEU(g);", "test : lieu carte", required=True)
     html = patch(html, "${esc(LIEUX[g.lieu].rdv)}", "${esc(SG_LIEU(g).rdv)}", "test : lieu liste", required=True)
@@ -281,7 +280,7 @@ def build(src, sport, mode, depth):
                  "/* ---------- Application des données et textes ---------- */",
                  (HERE / "padel.js").read_text().replace("SPORT_VOCAB.padel", "var SPORT_VOCAB_PADEL") + "\n" + (HERE / "vocab.js").read_text() + "\n/* ---------- Application des données et textes ---------- */", 1)
              + "\nvar LEGAL_DOCS = " + json.dumps({f.stem: f.read_text() for f in sorted((HERE / "legal").glob("*.html"))}, ensure_ascii=False).replace("</", "<\\/") + ";\n"
-             + (HERE / "legal.js").read_text() + "\n" + (HERE / "account.js").read_text() + "\n" + (HERE / "refs.js").read_text() + "\n" + (HERE / "finance.js").read_text() + "\n" + (HERE / "design.js").read_text()
+             + (HERE / "monde.js").read_text() + "\n" + (HERE / "legal.js").read_text() + "\n" + (HERE / "account.js").read_text() + "\n" + (HERE / "refs.js").read_text() + "\n" + (HERE / "finance.js").read_text() + "\n" + (HERE / "design.js").read_text()
              + "\n" + (HERE / "profile.js").read_text() + "\n" + (HERE / "photo.js").read_text()
              + "\n" + live_cfg + (HERE / "live.js").read_text()
              + "\n" + (HERE / "carte-rdv.js").read_text()

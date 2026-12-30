@@ -2,7 +2,7 @@
 // l'accueil commence par les groupes rejoints et les RDV habituels « Je participe » / « Peut-être », la réponse à un RDV
 // est datée (prochaine date), et Ma semaine montre ces sorties en tête du jour avec 📌 sur le créneau.
 //   python3 sports/build.py && node outils/test-mode-test/e2e-sorties-prevues.js
-const { chromium } = require("playwright");
+const { chromium } = require("./aide.js");
 const path = require("path");
 const FILE = "file://" + path.resolve(__dirname, "../../dist/sportsgroup-multisports.html");
 let step = 0; const ok = (c, m) => { step++; console.log((c ? "OK  " : "FAIL") + " " + step + ". " + m); if (!c) process.exitCode = 1; };

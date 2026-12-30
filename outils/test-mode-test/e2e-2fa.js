@@ -1,6 +1,6 @@
 // Double authentification (2FA) facultative : annoncée à l'inscription, ligne discrète sur l'accueil, activation par QR code,
 // code demandé à la connexion (la base ne montre rien sans lui), désactivation en un clic.
-const { chromium } = require("playwright");
+const { chromium, next } = require("./aide.js");
 const BASE = "http://localhost:8787/", EMAIL = "martin.2fa@test.be", PWD = "motdepasse123";
 const errors = []; const sleep = ms => new Promise(r => setTimeout(r, ms));
 let step = 0; const ok = (c, m) => { step++; console.log((c ? "OK  " : "FAIL") + " " + step + ". " + m); if (!c) process.exitCode = 1; };
@@ -14,8 +14,8 @@ const hideIntro = p => p.evaluate(() => { const i = document.getElementById("int
   await p.goto(BASE); await sleep(1800); await hideIntro(p);
   await p.evaluate(() => SG_SIGNUP(1)); await sleep(200);
   ok(await p.evaluate(() => { const h = document.querySelector("#sglegal .mf-hint"); return !!h && h.checkVisibility() && /double authentification/i.test(h.textContent); }), "inscription : une ligne discrète annonce la double authentification sous le mot de passe");
-  await p.fill("#a-first", "Martin"); await p.fill("#a-email", EMAIL); await p.fill("#a-pwd", PWD); await p.check("#a-age"); await p.check("#a-terms");
-  for (let i = 0; i < 3; i++) { await p.click("#sglegal [data-next]"); await sleep(400); }
+  await p.fill("#a-first", "Martin"); await p.fill("#a-email", EMAIL); await p.fill("#a-pwd", PWD);
+  for (let i = 0; i < 3; i++) { await next(p); await sleep(400); }
   await sleep(2500); await hideIntro(p); await p.evaluate(() => { const l = document.getElementById("sglegal"); if (l) l.hidden = true; location.hash = "accueil"; }); await sleep(800);
   ok(await p.evaluate(() => { const n = document.querySelector("#main .mf-nudge"); return !!n && n.checkVisibility() && !!n.querySelector("[data-mf-on]"); }), "accueil : ligne « Protège ton compte… Activer (2 min) · Plus tard »");
   await p.click("#main [data-mf-later]"); await sleep(200);

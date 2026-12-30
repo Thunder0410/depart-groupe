@@ -3,6 +3,8 @@
   "requete": {
     "pakolkhmykjyonmcgweg.supabase.co": "Supabase",
     "api.open-meteo.com": "Open-Meteo",
+    "geocoding-api.open-meteo.com": "Open-Meteo",
+    "photon.komoot.io": "Photon",
     "tile.openstreetmap.org": "OpenStreetMap"
   },
   "lien": [

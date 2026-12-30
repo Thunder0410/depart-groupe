@@ -1,5 +1,5 @@
 // Tracé GPX d'une sortie : repères sur le tracé, profil chiffré, durée estimée, survol, carte des listes, parcours ajouté ou retiré après publication.
-const { chromium } = require("playwright");
+const { chromium, next, rdv } = require("./aide.js");
 const fs = require("fs"), path = require("path"), os = require("os");
 const { Pool } = require(__dirname + "/node_modules/pg");
 const db = new Pool({ host: "/tmp/pgsg", port: 5499, user: "postgres", database: "postgres" });
@@ -21,8 +21,8 @@ async function person(browser, prenom, nom, email) {
   await p.goto(BASE); await sleep(1800); await hideIntro(p);
   await p.evaluate(() => SG_SIGNUP(1)); await sleep(200);
   await p.fill("#a-first", prenom); await p.fill("#a-last", nom); await p.fill("#a-email", email); await p.fill("#a-pwd", "motdepasse123");
-  await p.check("#a-age"); await p.check("#a-terms");
-  for (let i = 0; i < 3; i++) { await p.click("#sglegal [data-next]"); await sleep(400); }
+
+  for (let i = 0; i < 3; i++) { await next(p); await sleep(400); }
   await sleep(2500); await hideIntro(p); return p;
 }
 const go = async (p, h) => { await p.evaluate(x => { location.hash = x; }, h); await sleep(900); };
@@ -35,7 +35,7 @@ const go = async (p, h) => { await p.evaluate(x => { location.hash = x; }, h); a
   await go(a, "publier"); await a.click(".lv-more summary"); await sleep(200);
   await a.setInputFiles("[data-rt-gpx]", GPX); await sleep(800);
   ok(await a.evaluate(() => !!document.querySelector(".rt-box .rt-viz .rt-map.rt-click") && !!document.querySelector(".rt-box .rt-prof")), "aperçu du tracé et du profil dans le formulaire");
-  await a.fill("#ride-name", "Boucle de la Meuse"); await a.fill("#lv-rdv", "Pont de Jambes");
+  await a.fill("#ride-name", "Boucle de la Meuse"); await rdv(a, "Pont de Jambes"); await a.evaluate(() => { SG_PINS.ride = { lat: 50.458, lng: 4.867 }; });
   await a.click("#f button[type=submit]"); await sleep(2500);
   const row = (await db.query("select * from rides where leader=$1", [ids.Martin])).rows[0];
   ok(row && row.route && row.route.pts.length > 50, "sortie enregistrée avec son tracé (" + (row && row.route ? row.route.pts.length : 0) + " points)");
@@ -63,7 +63,7 @@ const go = async (p, h) => { await p.evaluate(x => { location.hash = x; }, h); a
   // 4. Sortie sans parcours : le chef de file est invité à en ajouter un, après publication
   await go(a, "publier"); await a.evaluate(() => { document.querySelector(".lv-more").open = true; }); await sleep(200);
   await a.evaluate(() => { const j = document.querySelector("#jour"); const o = [...j.options || []]; if (o.length > 2) { j.value = o[2].value; j.dispatchEvent(new Event("change", { bubbles: true })); } });
-  await a.fill("#ride-name", "Sortie sans tracé"); await a.fill("#lv-rdv", "Gare de Namur");
+  await a.fill("#ride-name", "Sortie sans tracé"); await rdv(a, "Gare de Namur"); await a.evaluate(() => { SG_PINS.ride = { lat: 50.469, lng: 4.862 }; });
   await a.click("#f button[type=submit]"); await sleep(2500);
   const r2 = (await db.query("select * from rides where leader=$1 and nom='Sortie sans tracé'", [ids.Martin])).rows[0];
   ok(r2 && !r2.route, "deuxième sortie publiée sans parcours");

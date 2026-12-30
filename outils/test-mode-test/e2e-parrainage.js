@@ -1,6 +1,6 @@
 // Parrainage : le lien ?ref= ouvre l'inscription « X t'invite », le code survit à la navigation, et le parrain est relié en base
 // (inscription par e-mail et par Google simulée).
-const { chromium } = require("playwright");
+const { chromium, next } = require("./aide.js");
 const { Pool } = require("pg");
 const db = new Pool({ host: "/tmp/pgsg", port: 5499, user: "postgres", database: "postgres" });
 const BASE = "http://localhost:8787/";
@@ -15,8 +15,8 @@ async function page(browser, name, url) {
 }
 async function fillSignup(p, prenom, nom, email) {
   await p.fill("#a-first", prenom); await p.fill("#a-last", nom); await p.fill("#a-email", email); await p.fill("#a-pwd", "motdepasse123");
-  await p.check("#a-age"); await p.check("#a-terms");
-  for (let i = 0; i < 3; i++) { await p.click("#sglegal [data-next]"); await sleep(400); }
+
+  for (let i = 0; i < 3; i++) { await next(p); await sleep(400); }
   await sleep(2500); await hideIntro(p);
 }
 (async () => {
@@ -43,8 +43,8 @@ async function fillSignup(p, prenom, nom, email) {
   const c = await page(browser, "google", BASE + "?ref=" + code);
   await c.click("#sglegal .sgl-x"); await sleep(200);
   await c.evaluate(() => { SG_DRAFT = {}; SG_SIGNUP(1); }); await sleep(300);
-  await c.check("#a-age"); await c.check("#a-terms"); await c.click("#sglegal [data-google]"); await sleep(3500);
-  await c.click("#sglegal [data-g-done]"); await sleep(2500);
+ await c.click("#sglegal [data-google]"); await sleep(3500);
+  await c.check("#sglegal #a-age"); await c.click("#sglegal [data-g-done]"); await sleep(2500);
   r = await db.query("select p.prenom from private_profiles f join profiles p on p.id = f.referred_by join profiles me on me.id = f.id where me.prenom = 'Jeanne'");
   ok(r.rows.length === 1 && r.rows[0].prenom === "Martin", "inscription Google reliée au parrain");
   // Personne ne peut changer son parrain ensuite

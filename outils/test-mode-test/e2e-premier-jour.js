@@ -1,6 +1,6 @@
 // Premier jour d'un nouveau venu (audit du 16/12/2026) : pas de calendrier vide, et le meilleur créneau de la semaine
 // autour de sa région (3 personnes au moins, jamais qui). Site construit en mode test avec SG_LIVE_URL.
-const { chromium, devices } = require("playwright");
+const { chromium, devices, next } = require("./aide.js");
 const { Pool } = require("pg");
 const BASE = "http://localhost:8787/";
 const db = new Pool({ host: "/tmp/pgsg", port: 5499, user: "postgres", database: "postgres" });
@@ -14,8 +14,8 @@ let step = 0; const ok = (c, m) => { step++; console.log((c ? "OK  " : "FAIL") +
   await p.goto(BASE); await sleep(1500); await noIntro();
   await p.evaluate(() => SG_SIGNUP(1)); await sleep(200);
   await p.fill("#a-first", "Nina"); await p.fill("#a-last", "Test"); await p.fill("#a-email", "nina.neuve@test.be"); await p.fill("#a-pwd", "motdepasse123");
-  await p.check("#a-age"); await p.check("#a-terms");
-  for (let i = 0; i < 3; i++) { await p.click("#sglegal [data-next]"); await sleep(400); }
+
+  for (let i = 0; i < 3; i++) { await next(p); await sleep(400); }
   await sleep(2500); await noIntro();
   const W = await p.evaluate(() => WEEK);
   // 1) Nouveau venu sans favori ni sortie : une ligne utile au lieu d'un calendrier vide, et aucun chiffre (personne n'est dispo)

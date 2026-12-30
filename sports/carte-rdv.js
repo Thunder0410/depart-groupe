@@ -51,7 +51,7 @@ function SG_ADR_OK(t){
 function SG_PIN_EXACT(g){
   if (!g || g.lat == null || g.lng == null) return false;
   var same = function(p){ return p && p.lat === +g.lat && p.lng === +g.lng; };
-  if (Object.keys(LIEUX).some(function(k){ return same(LIEUX[k]); })) return false;
+  if (same(LIEUX[g.lieu]) || Object.keys(LIEUX).some(function(k){ return same(LIEUX[k]); })) return false;
   return !(typeof PLACES !== "undefined" && PLACES.some(same));
 }
 
@@ -138,6 +138,7 @@ function sgPinBox(kind, anchor, textOf, centerOf){
         c2.addEventListener("click", function(){ SG_PINS[kind] = null; paint(); }); acts.appendChild(c2); } });
   }
   box.sgOpen = function(){ open = true; paint(); var m = box.querySelector(".pin-map"); if (m) { m.scrollIntoView({block:"center"}); m.focus(); } };
+  box.sgSync = function(){ open = false; paint(); };   /* nouveau lieu choisi : la carte repart de là */
   box.sgText = function(){ if (!open) paint(); else { var why = box.querySelector(".pin-why"), ok = SG_ADR_OK(textOf());
     if (!SG_PINS[kind] && why) { why.textContent = ok ? PT("opt") : PT("need"); box.classList.toggle("pin-need", !ok); } } };
   paint();
@@ -158,17 +159,18 @@ function sgPinCenter(lk){
       var rdv = q("#lv-rdv"), lvBox = q(".lv-rdv");
       if (rdv && lvBox) {
         var txt = function(){ var a = q("#lv-adr"); return (rdv.value || "") + " " + (a ? a.value : ""); };
-        sgPinBox("ride", lvBox, txt, function(){ var lv = q("#lieu"); return sgPinCenter(demande.place || (lv && lv.value) || demande.lieu); });
+        /* juste sous « Lieu de départ » ; le nom et l'adresse du point sont repliés sous « Plus d'options » */
+        sgPinBox("ride", q("#lieu-box"), txt, function(){ var lv = q("#lieu"); return SG_GEO.lead || sgPinCenter(demande.place || (lv && lv.value) || demande.lieu); });
         var pb = q('[data-pin-box="ride"]');
-        lvBox.addEventListener("input", function(){ pb.sgText(); });
-        var hide = function(){ pb.hidden = lvBox.hidden; }; hide(); q("#f").addEventListener("change", function(){ setTimeout(hide, 0); }); q("#f").addEventListener("input", function(){ setTimeout(hide, 0); });
+        lvBox.addEventListener("input", function(){ pb.sgText(); hide(); });
+        var hide = function(){ var lb = q("#lieu-box"); if (lb) pb.hidden = lb.hidden || !rdv.value.trim(); }; hide(); q("#f").addEventListener("change", function(){ setTimeout(hide, 0); }); q("#f").addEventListener("input", function(){ setTimeout(hide, 0); });
       }
     }
     /* Proposer un RDV habituel (démo et mode test) */
     if (h === "rdv") {
       var sp = q("#rv-spot"), lab = sp && sp.closest("label");
       if (lab) {
-        sgPinBox("spot", lab, function(){ return sp.value; }, function(){ return sgPinCenter(null); });
+        sgPinBox("spot", lab, function(){ return sp.value; }, function(){ return SG_GEO.spot || sgPinCenter((q("#rv-ville") || {}).value || null); });
         var bx = q('[data-pin-box="spot"]'); sp.addEventListener("input", function(){ bx.sgText(); });
       }
     }

@@ -1,6 +1,6 @@
 // Bonus chef de file : le formulaire « Publier » dit si le créneau manque de groupes (robinet offre/demande),
 // l'admin règle les seuils, la tâche de nuit accorde la semaine de Plus et le membre la voit dans Plus.
-const { chromium } = require("playwright");
+const { chromium, next } = require("./aide.js");
 const { Pool } = require(__dirname + "/node_modules/pg");
 const db = new Pool({ host: "/tmp/pgsg", port: 5499, user: "postgres", database: "postgres" });
 const BASE = "http://localhost:8787/";
@@ -15,8 +15,8 @@ const hideIntro = p => p.evaluate(() => { const i = document.getElementById("int
   await p.goto(BASE); await sleep(1800); await hideIntro(p);
   await p.evaluate(() => SG_SIGNUP(1)); await sleep(200);
   await p.fill("#a-first", "Martin"); await p.fill("#a-last", "Martens"); await p.fill("#a-email", "martin@test.be"); await p.fill("#a-pwd", "motdepasse123");
-  await p.check("#a-age"); await p.check("#a-terms");
-  for (let i = 0; i < 3; i++) { await p.click("#sglegal [data-next]"); await sleep(400); }
+
+  for (let i = 0; i < 3; i++) { await next(p); await sleep(400); }
   await sleep(2500); await hideIntro(p);
   const me = (await db.query("select id from profiles where prenom='Martin'")).rows[0].id;
   await db.query("update profiles set is_admin = true where id = $1", [me]);

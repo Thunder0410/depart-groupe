@@ -61,6 +61,6 @@ jobs:
         run: psql -X -q -v ON_ERROR_STOP=1 -f outils/test-mode-test/test-securite-rls.sql
       - name: Notifications, relances e-mail, liens d'invitation, bonus chef de file
         run: |
-          for t in test-notifications test-relance-email test-lien-groupe test-bonus-chef-de-file; do
+          for t in test-notifications test-relance-email test-lien-groupe test-bonus-chef-de-file test-monde; do
             echo "== $t"; psql -X -q -v ON_ERROR_STOP=1 -f "outils/test-mode-test/$t.sql"
           done

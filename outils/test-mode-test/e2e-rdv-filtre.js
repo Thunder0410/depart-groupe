@@ -2,7 +2,7 @@
 // le filtre de l'accueil revient sur la page des RDV, les RDV qui collent passent en premier, chaque carte dit ses écarts,
 // rien n'est masqué, les boutons des cartes restent intacts, l'ordre de RDVS est rendu après l'affichage.
 //   python3 sports/build.py && node outils/test-mode-test/e2e-rdv-filtre.js
-const { chromium } = require("playwright");
+const { chromium, town } = require("./aide.js");
 const path = require("path");
 const FILE = "file://" + path.resolve(__dirname, "../../dist/sportsgroup-multisports.html");
 let step = 0; const ok = (c, m) => { step++; console.log((c ? "OK  " : "FAIL") + " " + step + ". " + m); if (!c) process.exitCode = 1; };
@@ -18,7 +18,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     const n0 = await p.evaluate(() => RDVS.length), order0 = await p.evaluate(() => RDVS.map(r => r.id).join());
     // Recherche sur l'accueil : dimanche 08:30 depuis Tournai, 28 km/h
     await p.evaluate(() => { location.hash = "#accueil"; }); await sleep(150);
-    await p.selectOption("#hq-day", "dim6"); await p.fill("#hq-time", "08:30"); await p.selectOption("#hq-from", "tournai");
+    await p.selectOption("#hq-day", "dim6"); await p.fill("#hq-time", "08:30"); await town(p, "hq-from", "tournai");
     await p.$eval("#hq-pace", e => { e.value = "28"; e.dispatchEvent(new Event("input")); });
     await p.$eval("#sg-hq", f => f.requestSubmit()); await sleep(250);
     await p.evaluate(() => { location.hash = "#rdv"; }); await sleep(200);
