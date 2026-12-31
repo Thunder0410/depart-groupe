@@ -6916,8 +6916,13 @@ render = function(){ _renderPhoto.apply(this, arguments); PH_WIRE(document.getEl
 var SG_LIVE_ON = false;
 var SG_LV = {slots:{}};
 /* Point de rendez-vous d'une sortie : celui saisi par le chef de file, sinon celui de la ville */
+/* Un visiteur sans compte ne reçoit pas le point de rendez-vous (RIDE_COLS_ANON) : on lui dit la commune, jamais le lieu par
+   défaut de la ville, qui passerait pour le vrai départ (31/12/2026). */
+var SG_LIEU_ANON = {fr:"Lieu exact visible une fois inscrit.", nl:"De exacte plaats zie je zodra je ingeschreven bent.",
+  en:"Exact place visible once you've signed up.", de:"Der genaue Ort ist nach der Anmeldung sichtbar."};
 function SG_LIEU(g){
   var L = LIEUX[g.lieu] || LIEUX[Object.keys(LIEUX)[0]];
+  if (SG_LV.anon && SG_LV.anon()) return {nom:L.nom, rdv:L.nom[LANG] || L.nom.fr, adr:SG_LIEU_ANON[LANG] || SG_LIEU_ANON.fr, lat:L.lat, lng:L.lng};
   if (!g.rdv && !g.adr && g.lat == null) return L;
   return {nom:L.nom, rdv:g.rdv || L.rdv, adr:g.adr || (g.rdv ? L.nom[LANG] || L.nom.fr : L.adr), lat:g.lat != null ? g.lat : L.lat, lng:g.lng != null ? g.lng : L.lng};
 }
@@ -7671,6 +7676,7 @@ var SG_INVCANDS = null;
     var h = _vGroupe.apply(this, arguments), g = GROUPES.find(function(x){ return x.id === id; });
     if (!g) return h;
     if (g.rdv && !isVirt(g) && !(typeof SG_PIN_EXACT === "function" && SG_PIN_EXACT(g))) h = h.replace(/query=[-\d.]+,[-\d.]+/, "query=" + encodeURIComponent(g.rdv + ", " + (g.adr || lieu(g.lieu))));
+    if (SG_LV.anon()) h = h.replace(/<a [^>]*href="https:\/\/www\.google\.com\/maps\/search[^>]*>[\s\S]*?<\/a>/, "");   /* pas d'itinéraire vers un lieu qu'on ne connaît pas */
     if (!S.uid) h = h.replace('<div class="members">', '<p class="hint">' + LV("loginFirst") + '</p><div class="members">');
     if (joined.has(id) && isUuid(id) && (g.leaderMe || h.indexOf('id="leave"') < 0)) {
       var btn = g.leaderMe ? '<button type="button" class="btn btn-ghost sgl-act" data-lv-cancel>' + (g.membres.length ? GE("leave") : LV("cancelRide")) + "</button>" : '<button type="button" class="btn btn-ghost sgl-act" data-lv-leave>' + LV("leave") + "</button>";
