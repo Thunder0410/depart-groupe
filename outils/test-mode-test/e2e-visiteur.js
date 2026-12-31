@@ -66,6 +66,7 @@ async function lastStep(p, prenom) {
   const page = await v.evaluate(() => document.getElementById("main").innerText);
   ok(/Tournai/.test(page) && /09:00/.test(page), "page du groupe visible sans compte (commune, heure)");
   ok(!/Anne|Grand-Place|Rue Royale/.test(page), "ni prénom du chef de file, ni point de RDV, ni adresse");
+  ok(!/Hall des sports|Rue de la Lys/.test(page) && /Lieu exact visible une fois inscrit/.test(page) && !(await v.$('#main a[href*="google.com/maps"]')), "commune seule : pas de lieu par défaut de la ville présenté comme le RDV, pas d'itinéraire");
   ok(/visibles une fois inscrit/.test(page), "phrase : prénoms, RDV exact et messages visibles une fois inscrit");
   const raw = v.rides.map(x => x.body).join(" ");
   if (process.env.DEBUG) console.log(v.rides.map(x => decodeURIComponent(x.url) + " => " + x.body.slice(0, 200)).join("\n"));
